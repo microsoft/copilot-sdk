@@ -15,12 +15,10 @@ namespace Microsoft.Copilot.Test.E2E;
 /// <summary>
 /// Custom fixture for multi-client tests that uses TCP mode so a second client can connect.
 /// </summary>
-public class MultiClientTestFixture : IAsyncLifetime
+public abstract class MultiClientFixture(string connectionToken) : IAsyncLifetime
 {
     public E2ETestContext Ctx { get; private set; } = null!;
     public CopilotClient Client1 { get; private set; } = null!;
-
-    public const string SharedToken = "multi-client-shared-token";
 
     public async Task InitializeAsync()
     {
@@ -28,9 +26,31 @@ public class MultiClientTestFixture : IAsyncLifetime
         Client1 = Ctx.CreateClient(options: new CopilotClientOptions
         {
             Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: SharedToken)
+            Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: connectionToken)
         }, persistent: true);
     }
+
+    internal async Task<CopilotClient> CreateSecondClientAsync(string testName)
+    {
+        await Ctx.CleanupAfterTestAsync();
+        await Ctx.ConfigureForTestAsync("multi_client", testName);
+
+        // Trigger connection so we can read the port
+        var initSession = await Ctx.CreateSessionAsync(Client1, new CreateSessionOptions
+        { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
+        await initSession.DisposeAsync();
+
+        var port = Client1.RuntimePort
+            ?? throw new InvalidOperationException("Client1 is not using TCP mode; RuntimePort is null");
+        return CreatePeer(port);
+    }
+
+    internal CopilotClient CreatePeer(int port) =>
+        Ctx.CreateClient(options: new CopilotClientOptions
+        {
+            Mode = CopilotClientMode.CodingAgent,
+            Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: connectionToken)
+        });
 
     public async Task DisposeAsync()
     {
@@ -39,6 +59,11 @@ public class MultiClientTestFixture : IAsyncLifetime
             await Ctx.DisposeAsync();
         }
     }
+}
+
+public class MultiClientTestFixture() : MultiClientFixture(MultiClientTestFixture.SharedToken)
+{
+    public const string SharedToken = "multi-client-shared-token";
 }
 
 public class MultiClientE2ETests : IClassFixture<MultiClientTestFixture>, IAsyncLifetime
@@ -58,22 +83,7 @@ public class MultiClientE2ETests : IClassFixture<MultiClientTestFixture>, IAsync
 
     public async Task InitializeAsync()
     {
-        await Ctx.CleanupAfterTestAsync();
-        await Ctx.ConfigureForTestAsync("multi_client", _testName);
-
-        // Trigger connection so we can read the port
-        var initSession = await Ctx.CreateSessionAsync(Client1, new CreateSessionOptions
-        { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
-        await initSession.DisposeAsync();
-
-        var port = Client1.RuntimePort
-            ?? throw new InvalidOperationException("Client1 is not using TCP mode; RuntimePort is null");
-
-        _client2 = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: MultiClientTestFixture.SharedToken)
-        });
+        _client2 = await _fixture.CreateSecondClientAsync(_testName);
     }
 
     public async Task DisposeAsync()
@@ -265,11 +275,7 @@ public class MultiClientE2ETests : IClassFixture<MultiClientTestFixture>, IAsync
 
         // Recreate client2 for cleanup
         var port = Client1.RuntimePort!.Value;
-        _client2 = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: MultiClientTestFixture.SharedToken)
-        });
+        _client2 = _fixture.CreatePeer(port);
 
         // Now only stable_tool should be available
         var afterResponse = await session1.SendAndWaitAsync(

@@ -198,16 +198,12 @@ record AhpSessionLeaseResult(
     @JsonProperty("generation") Long generation
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code generation}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -216,10 +212,7 @@ record AhpSessionLeaseResult(
         private Long generation;
 
         /**
-         * Sets the {@code generation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code generation}: Generation released or restored by this operation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder generation(Long value) {
@@ -227,12 +220,7 @@ record AhpSessionLeaseResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpSessionLeaseResult build() {
             return new AhpSessionLeaseResult(WireJson.required(generation, "generation"));
         }
@@ -256,15 +244,11 @@ record AhpSessionProjectionResult(
     @JsonProperty("closed") Boolean closed
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code revision, snapshotJson, closed}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -274,10 +258,7 @@ record AhpSessionProjectionResult(
         private Boolean closed;
 
         /**
-         * Sets the {@code revision} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code revision}: Monotonic revision within this attachment.
          */
         public Builder revision(Long value) {
             this.revision = value;
@@ -285,10 +266,7 @@ record AhpSessionProjectionResult(
         }
 
         /**
-         * Sets the {@code snapshotJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code snapshotJson}: Serialized collaboration, approval, and pending-request snapshot.
          */
         public Builder snapshotJson(String value) {
             this.snapshotJson = value;
@@ -296,22 +274,14 @@ record AhpSessionProjectionResult(
         }
 
         /**
-         * Sets the {@code closed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code closed}: Whether this attachment has closed.
          */
         public Builder closed(Boolean value) {
             this.closed = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpSessionProjectionResult build() {
             return new AhpSessionProjectionResult(WireJson.required(revision, "revision"), WireJson.required(snapshotJson, "snapshotJson"), WireJson.required(closed, "closed"));
         }
@@ -334,16 +304,12 @@ record RemoteAttachMissionControlResult(
     @JsonProperty("started") Boolean started
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code started}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -352,10 +318,8 @@ record RemoteAttachMissionControlResult(
         private Boolean started;
 
         /**
-         * Sets the {@code started} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code started}: True when this call starts polling; false when the session already has an
+         * attachment.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder started(Boolean value) {
@@ -363,12 +327,7 @@ record RemoteAttachMissionControlResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteAttachMissionControlResult build() {
             return new RemoteAttachMissionControlResult(WireJson.required(started, "started"));
         }
@@ -393,16 +352,12 @@ record RemoteWaitForStartResult(
     @JsonProperty("errorMessage") String errorMessage
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code started}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -412,10 +367,7 @@ record RemoteWaitForStartResult(
         private String errorMessage;
 
         /**
-         * Sets the {@code started} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code started}: True only after the attached cloud task publishes session.start.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder started(Boolean value) {
@@ -424,10 +376,7 @@ record RemoteWaitForStartResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Startup error when started is false; absent on success.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -435,12 +384,7 @@ record RemoteWaitForStartResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteWaitForStartResult build() {
             return new RemoteWaitForStartResult(WireJson.required(started, "started"), errorMessage);
         }
@@ -489,15 +433,14 @@ record SessionRemoteAttachMissionControlParams(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code publicSessionId, authInfo, integrationId, taskId,
+     * observedEventsJson, remoteSteerable, rpcEnabled}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -519,10 +462,7 @@ record SessionRemoteAttachMissionControlParams(
         private Boolean rpcEnabled;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -531,10 +471,8 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code publicSessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code publicSessionId}: Public facade identifier used for the host's frontend URL
+         * registration.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder publicSessionId(String value) {
@@ -543,10 +481,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code baseUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseUrl}: Explicit Mission Control endpoint; omission derives it from the identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder baseUrl(String value) {
@@ -555,10 +490,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code frontendBaseUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code frontendBaseUrl}: Explicit frontend origin; omission derives it from the identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder frontendBaseUrl(String value) {
@@ -567,10 +499,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code authInfo}: Identity whose credential and endpoints the runtime resolves.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(AuthIdentity value) {
@@ -579,10 +508,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Registered credential owner, when the host uses one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -591,10 +517,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Integration identifier sent to Mission Control.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -603,10 +526,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code taskId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code taskId}: Cloud task whose events and commands this session follows.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskId(String value) {
@@ -615,10 +535,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code repositoryOwner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repositoryOwner}: Repository owner associated with the remote task.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryOwner(String value) {
@@ -627,10 +544,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code repositoryName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repositoryName}: Repository name associated with the remote task.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryName(String value) {
@@ -639,10 +553,8 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code observedEventsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code observedEventsJson}: Previously observed events, including events excluded from
+         * replay.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder observedEventsJson(String value) {
@@ -651,10 +563,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code remoteSteerable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code remoteSteerable}: Whether this facade permits steering.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder remoteSteerable(Boolean value) {
@@ -663,10 +572,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code pollIntervalMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pollIntervalMs}: Poll interval in milliseconds; omission uses the runtime default.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pollIntervalMs(Long value) {
@@ -675,10 +581,7 @@ record SessionRemoteAttachMissionControlParams(
         }
 
         /**
-         * Sets the {@code rpcEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code rpcEnabled}: Whether the attachment provides remote JSON-RPC commands.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder rpcEnabled(Boolean value) {
@@ -686,12 +589,7 @@ record SessionRemoteAttachMissionControlParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionRemoteAttachMissionControlParams build() {
             return new SessionRemoteAttachMissionControlParams(sessionId, WireJson.required(publicSessionId, "publicSessionId"), baseUrl, frontendBaseUrl, WireJson.required(authInfo, "authInfo"),
                     authContextId, WireJson.required(integrationId, "integrationId"), WireJson.required(taskId, "taskId"), repositoryOwner, repositoryName,
@@ -727,16 +625,12 @@ record SessionRemotePublishStateParams(
      */
     SessionRemotePublishStateParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -748,10 +642,7 @@ record SessionRemotePublishStateParams(
         private String viewJson;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -760,10 +651,7 @@ record SessionRemotePublishStateParams(
         }
 
         /**
-         * Sets the {@code draftText} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code draftText}: Latest composer text, when the composer changes.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder draftText(String value) {
@@ -772,10 +660,7 @@ record SessionRemotePublishStateParams(
         }
 
         /**
-         * Sets the {@code viewJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code viewJson}: Serialized peer view, when the visible surfaces change.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder viewJson(String value) {
@@ -783,12 +668,7 @@ record SessionRemotePublishStateParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionRemotePublishStateParams build() {
             return new SessionRemotePublishStateParams(sessionId, draftText, viewJson, WireJson.explicitNulls($explicitNulls::contains, "draftText", "viewJson"));
         }
@@ -836,16 +716,12 @@ record SessionRemoteReadProjectionParams(
      */
     SessionRemoteReadProjectionParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -856,10 +732,7 @@ record SessionRemoteReadProjectionParams(
         private Long afterRevision;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -868,10 +741,7 @@ record SessionRemoteReadProjectionParams(
         }
 
         /**
-         * Sets the {@code afterRevision} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code afterRevision}: Last observed revision. An unchanged projection waits for an update.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder afterRevision(Long value) {
@@ -879,12 +749,7 @@ record SessionRemoteReadProjectionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionRemoteReadProjectionParams build() {
             return new SessionRemoteReadProjectionParams(sessionId, afterRevision, $explicitNulls);
         }
@@ -924,16 +789,12 @@ record SessionRemoteReattachParams(
     @JsonProperty("phase") Object phase
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code phase}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -943,10 +804,7 @@ record SessionRemoteReattachParams(
         private Object phase;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -955,10 +813,7 @@ record SessionRemoteReattachParams(
         }
 
         /**
-         * Sets the {@code phase} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code phase}: Release or restore operation for the caller's attachment lease.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder phase(Object value) {
@@ -966,12 +821,7 @@ record SessionRemoteReattachParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionRemoteReattachParams build() {
             return new SessionRemoteReattachParams(sessionId, WireJson.required(phase, "phase"));
         }
@@ -998,16 +848,12 @@ The runtime validates these options and owns their preparation and routing. */
     @JsonProperty("requestJson") String requestJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code admissionId, requestJson}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1018,10 +864,7 @@ The runtime validates these options and owns their preparation and routing. */
         private String requestJson;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1030,10 +873,8 @@ The runtime validates these options and owns their preparation and routing. */
         }
 
         /**
-         * Sets the {@code admissionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code admissionId}: Opaque identity registered by the originating client before this
+         * request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder admissionId(String value) {
@@ -1042,10 +883,8 @@ The runtime validates these options and owns their preparation and routing. */
         }
 
         /**
-         * Sets the {@code requestJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestJson}: Serialized canonical SendRequest, including clientTurnId and all
+         * supplied message options. The runtime validates these options and owns their preparation and routing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestJson(String value) {
@@ -1053,12 +892,7 @@ The runtime validates these options and owns their preparation and routing. */
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionRemoteSendWithAdmissionParams build() {
             return new SessionRemoteSendWithAdmissionParams(sessionId, WireJson.required(admissionId, "admissionId"), WireJson.required(requestJson, "requestJson"));
         }
@@ -1082,16 +916,12 @@ record SessionRemoteWaitForStartParams(
     @JsonProperty("timeoutMs") Long timeoutMs
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1101,10 +931,7 @@ record SessionRemoteWaitForStartParams(
         private Long timeoutMs;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1113,10 +940,7 @@ record SessionRemoteWaitForStartParams(
         }
 
         /**
-         * Sets the {@code timeoutMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code timeoutMs}: Maximum wait in milliseconds; omission uses the cloud startup default.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder timeoutMs(Long value) {
@@ -1124,12 +948,7 @@ record SessionRemoteWaitForStartParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionRemoteWaitForStartParams build() {
             return new SessionRemoteWaitForStartParams(sessionId, timeoutMs);
         }

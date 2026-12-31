@@ -7,6 +7,12 @@ See [GitHub Releases](https://github.com/github/copilot-sdk/releases) for the fu
 
 ## [Unreleased]
 
+### Fix: Fusion events report phases halted by the user
+
+The experimental `assistant.fusion_phase_completed` and `session.fusion_completed` events can now report `haltedByUser` when a person stops a phase by rejecting a tool call. For a completed turn, the flag describes the phase selected for the commit.
+
+**Source break:** In Rust, an exhaustive literal of `SessionFusionCompletedData` must add `halted_by_user: None` or use `..Default::default()` to leave it unset. `AssistantFusionPhaseCompletedData` has private fields, so build it with `Default::default()` and assign its public fields. Exhaustive destructuring patterns must bind or ignore the new field, or add `..`. In Go, switch positional literals of either type to keyed literals, which can omit `HaltedByUser`. In Java, the two data records gain a `haltedByUser` component, so direct canonical constructor calls must pass it; their `builder()` callers are unaffected.
+
 ### Feature: decision model convenience APIs
 
 Every SDK adds two experimental client methods for [decision models](./docs/features/decision-models.md), which answer yes/no, choice, and score questions with probabilities. `listDecisionModels()` lists the models from `models.list`'s `decisionModels`, sharing `listModels()`' cache, and `decisions.ask()` calls the `decisions.ask` RPC, raising a typed decision error whose `kind` says why a request failed. `listModels()` documentation now states that it returns conversation models only.

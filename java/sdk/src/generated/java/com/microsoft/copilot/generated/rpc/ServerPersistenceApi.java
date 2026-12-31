@@ -68,15 +68,11 @@ record PersistenceWriteRawJsonLockedParams(
      */
     PersistenceWriteRawJsonLockedParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path, dataJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -87,10 +83,8 @@ record PersistenceWriteRawJsonLockedParams(
         private String fileHeader;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Absolute path of the file to replace. Parent directories are created when
+         * missing.
          */
         public Builder path(String value) {
             this.path = value;
@@ -98,10 +92,8 @@ record PersistenceWriteRawJsonLockedParams(
         }
 
         /**
-         * Sets the {@code dataJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code dataJson}: The serialized JSON document to write. It replaces the file's contents
+         * entirely; nothing is merged.
          */
         public Builder dataJson(String value) {
             this.dataJson = value;
@@ -109,22 +101,15 @@ record PersistenceWriteRawJsonLockedParams(
         }
 
         /**
-         * Sets the {@code fileHeader} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code fileHeader}: Comment lines to emit above the document, for a format that tolerates them. Omit
+         * for strict JSON.
          */
         public Builder fileHeader(String value) {
             this.fileHeader = WireJson.trackNull(this.$explicitNulls, "fileHeader", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PersistenceWriteRawJsonLockedParams build() {
             return new PersistenceWriteRawJsonLockedParams(WireJson.required(path, "path"), WireJson.required(dataJson, "dataJson"), fileHeader, $explicitNulls);
         }
@@ -170,15 +155,11 @@ record PersistenceWriteRawJsonLockedResult(
      */
     PersistenceWriteRawJsonLockedResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code success}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -188,10 +169,7 @@ record PersistenceWriteRawJsonLockedResult(
         private String error;
 
         /**
-         * Sets the {@code success} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code success}: Whether the file now holds the requested contents.
          */
         public Builder success(Boolean value) {
             this.success = value;
@@ -199,22 +177,15 @@ record PersistenceWriteRawJsonLockedResult(
         }
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: Why the write failed. Absent when `success` is true. A lock the runtime could not
+         * acquire in time reports here rather than raising.
          */
         public Builder error(String value) {
             this.error = WireJson.trackNull(this.$explicitNulls, "error", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PersistenceWriteRawJsonLockedResult build() {
             return new PersistenceWriteRawJsonLockedResult(WireJson.required(success, "success"), error, $explicitNulls);
         }

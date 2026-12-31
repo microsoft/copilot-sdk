@@ -36,16 +36,12 @@ record SessionWorkflowRunFromToolParams(
     @JsonProperty("toolCallId") String toolCallId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name, args}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -59,10 +55,7 @@ record SessionWorkflowRunFromToolParams(
         private String toolCallId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -71,10 +64,7 @@ record SessionWorkflowRunFromToolParams(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Registered workflow name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder name(String value) {
@@ -83,10 +73,7 @@ record SessionWorkflowRunFromToolParams(
         }
 
         /**
-         * Sets the {@code args} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code args}, even if null: Workflow input value.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder args(Object value) {
@@ -96,10 +83,7 @@ record SessionWorkflowRunFromToolParams(
         }
 
         /**
-         * Sets the {@code options} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code options}: Tool-originated workflow invocation options.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder options(WorkflowToolRunOptions value) {
@@ -108,10 +92,7 @@ record SessionWorkflowRunFromToolParams(
         }
 
         /**
-         * Sets the {@code toolCallId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code toolCallId}: Opaque identifier of the originating tool call.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder toolCallId(String value) {
@@ -119,12 +100,7 @@ record SessionWorkflowRunFromToolParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionWorkflowRunFromToolParams build() {
             return new SessionWorkflowRunFromToolParams(sessionId, WireJson.required(name, "name"), WireJson.required(args, "args", $presence2), options, toolCallId);
         }
@@ -149,16 +125,12 @@ record WorkflowToolRunOptions(
     @JsonProperty("resumeFromRunId") String resumeFromRunId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -168,10 +140,7 @@ record WorkflowToolRunOptions(
         private String resumeFromRunId;
 
         /**
-         * Sets the {@code limits} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code limits}: Per-invocation resource ceiling overrides.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder limits(WorkflowRunLimits value) {
@@ -180,10 +149,7 @@ record WorkflowToolRunOptions(
         }
 
         /**
-         * Sets the {@code resumeFromRunId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resumeFromRunId}: Run identifier whose journal and progress should seed this resumed run.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resumeFromRunId(String value) {
@@ -191,12 +157,7 @@ record WorkflowToolRunOptions(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public WorkflowToolRunOptions build() {
             return new WorkflowToolRunOptions(limits, resumeFromRunId);
         }

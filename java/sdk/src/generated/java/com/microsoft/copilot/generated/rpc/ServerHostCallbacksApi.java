@@ -77,16 +77,12 @@ record HostCallbacksRegisterApplicationParams(
     @JsonProperty("cliDocumentationHelp") Boolean cliDocumentationHelp
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -100,10 +96,8 @@ record HostCallbacksRegisterApplicationParams(
         private Boolean cliDocumentationHelp;
 
         /**
-         * Sets the {@code mcpOauth} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mcpOauth}: Forward host-driven MCP OAuth store, progress, and authorization requests to this
+         * application.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder mcpOauth(Boolean value) {
@@ -112,10 +106,8 @@ record HostCallbacksRegisterApplicationParams(
         }
 
         /**
-         * Sets the {@code sessionDisposal} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionDisposal}: Ask the application to release session-local resources during canonical
+         * shutdown.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionDisposal(Boolean value) {
@@ -124,10 +116,7 @@ record HostCallbacksRegisterApplicationParams(
         }
 
         /**
-         * Sets the {@code memorySnapshots} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code memorySnapshots}: Allow memory snapshot requests to the original application.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder memorySnapshots(Boolean value) {
@@ -136,10 +125,8 @@ record HostCallbacksRegisterApplicationParams(
         }
 
         /**
-         * Sets the {@code shutdown} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code shutdown}: Ask the original application to finish its cleanup and final telemetry before
+         * runtime shutdown.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder shutdown(Boolean value) {
@@ -148,10 +135,8 @@ record HostCallbacksRegisterApplicationParams(
         }
 
         /**
-         * Sets the {@code extensionHostStateChanged} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code extensionHostStateChanged}: Notify the original application when extension negotiation or
+         * configuration settles.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder extensionHostStateChanged(Boolean value) {
@@ -160,10 +145,7 @@ record HostCallbacksRegisterApplicationParams(
         }
 
         /**
-         * Sets the {@code cliDocumentationHelp} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliDocumentationHelp}: Ask the original application for its CLI documentation help.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliDocumentationHelp(Boolean value) {
@@ -171,12 +153,7 @@ record HostCallbacksRegisterApplicationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public HostCallbacksRegisterApplicationParams build() {
             return new HostCallbacksRegisterApplicationParams(mcpOauth, sessionDisposal, memorySnapshots, shutdown, extensionHostStateChanged, cliDocumentationHelp);
         }

@@ -10,13 +10,9 @@ import (
 
 func TestExternalToolCancellationE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should_cancel_tool_handler_when_session_disconnects", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should_cancel_tool_handler_when_session_disconnects", func(t *testing.T) {
 		type ValueParams struct {
 			Value string `json:"value" jsonschema:"Value to analyze"`
 		}

@@ -3,7 +3,6 @@ package rpc
 import (
 	"encoding/json"
 	"errors"
-	"io"
 	"reflect"
 	"testing"
 
@@ -315,11 +314,7 @@ func TestMCPToolsPreservesNestedNumbers(t *testing.T) {
 }
 
 func TestCommandsInvokeUnmarshalsSlashCommandInvocationResult(t *testing.T) {
-	clientToServerReader, clientToServerWriter := io.Pipe()
-	serverToClientReader, serverToClientWriter := io.Pipe()
-
-	client := jsonrpc2.NewClient(clientToServerWriter, serverToClientReader)
-	server := jsonrpc2.NewClient(serverToClientWriter, clientToServerReader)
+	client, server := newPipePeers(t)
 	server.SetRequestHandler("session.commands.invoke", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
 		var request struct {
 			Input     string `json:"input"`
@@ -343,14 +338,6 @@ func TestCommandsInvokeUnmarshalsSlashCommandInvocationResult(t *testing.T) {
 
 	client.Start()
 	server.Start()
-	t.Cleanup(func() {
-		client.Stop()
-		server.Stop()
-		_ = clientToServerWriter.Close()
-		_ = clientToServerReader.Close()
-		_ = serverToClientWriter.Close()
-		_ = serverToClientReader.Close()
-	})
 
 	input := "details"
 	result, err := NewSessionRPC(client, "session-1").Commands.Invoke(t.Context(), &CommandsInvokeRequest{

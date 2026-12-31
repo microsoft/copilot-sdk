@@ -60,16 +60,12 @@ record ResearchListReportsResult(
     @JsonProperty("reports") List<ResearchStoredReport> reports
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code reports}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -78,10 +74,7 @@ record ResearchListReportsResult(
         private List<ResearchStoredReport> reports;
 
         /**
-         * Sets the {@code reports} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code reports}: Reports sorted by descending modification time with stable ties.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder reports(List<ResearchStoredReport> value) {
@@ -89,12 +82,7 @@ record ResearchListReportsResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ResearchListReportsResult build() {
             return new ResearchListReportsResult(WireJson.required(reports, "reports"));
         }
@@ -123,16 +111,12 @@ record ResearchStoredReport(
     @JsonProperty("filePath") String filePath
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code id, topic, timestamp, filePath}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -144,10 +128,7 @@ record ResearchStoredReport(
         private String filePath;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: The file name without its final .md extension.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder id(String value) {
@@ -156,10 +137,7 @@ record ResearchStoredReport(
         }
 
         /**
-         * Sets the {@code topic} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code topic}: The identifier with hyphens replaced by spaces.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder topic(String value) {
@@ -168,10 +146,7 @@ record ResearchStoredReport(
         }
 
         /**
-         * Sets the {@code timestamp} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code timestamp}: The file modification time as a UTC ISO timestamp.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder timestamp(String value) {
@@ -180,10 +155,7 @@ record ResearchStoredReport(
         }
 
         /**
-         * Sets the {@code filePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code filePath}: The full report path on the runtime host.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder filePath(String value) {
@@ -191,12 +163,7 @@ record ResearchStoredReport(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ResearchStoredReport build() {
             return new ResearchStoredReport(WireJson.required(id, "id"), WireJson.required(topic, "topic"), WireJson.required(timestamp, "timestamp"), WireJson.required(filePath, "filePath"));
         }

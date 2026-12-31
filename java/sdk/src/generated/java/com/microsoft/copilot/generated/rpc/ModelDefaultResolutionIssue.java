@@ -26,15 +26,11 @@ record ModelDefaultResolutionIssue(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -43,10 +39,7 @@ record ModelDefaultResolutionIssue(
         private String message;
 
         /**
-         * Sets the {@code code} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code code}: Advisory code. Missing or non-string input reads as an empty string.
          */
         public Builder code(String value) {
             this.code = value;
@@ -54,22 +47,14 @@ record ModelDefaultResolutionIssue(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code message}: Advisory text. Missing or non-string input reads as an empty string.
          */
         public Builder message(String value) {
             this.message = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ModelDefaultResolutionIssue build() {
             return new ModelDefaultResolutionIssue(code, message);
         }

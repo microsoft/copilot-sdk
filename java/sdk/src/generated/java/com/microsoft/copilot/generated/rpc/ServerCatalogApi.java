@@ -123,15 +123,11 @@ record CatalogReleasableHandle(
     @JsonProperty("handle") String handle
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind, handle}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -140,10 +136,8 @@ record CatalogReleasableHandle(
         private String handle;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Kind of disposable handle. Selection references require catalog.select
+         * instead.
          */
         public Builder kind(CatalogReleasableHandleKind value) {
             this.kind = value;
@@ -151,22 +145,15 @@ record CatalogReleasableHandle(
         }
 
         /**
-         * Sets the {@code handle} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code handle}: Opaque handle returned by a catalog search or installation plan. Never log
+         * this value.
          */
         public Builder handle(String value) {
             this.handle = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CatalogReleasableHandle build() {
             return new CatalogReleasableHandle(WireJson.required(kind, "kind"), WireJson.required(handle, "handle"));
         }
@@ -215,15 +202,11 @@ record CatalogReleaseHandlesParams(
     @JsonProperty("handles") List<CatalogReleasableHandle> handles
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code handles}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -231,22 +214,15 @@ record CatalogReleaseHandlesParams(
         private List<CatalogReleasableHandle> handles;
 
         /**
-         * Sets the {@code handles} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code handles}: Handles to discard. Results retain this order, including repeated
+         * handles.
          */
         public Builder handles(List<CatalogReleasableHandle> value) {
             this.handles = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CatalogReleaseHandlesParams build() {
             return new CatalogReleaseHandlesParams(WireJson.required(handles, "handles"));
         }

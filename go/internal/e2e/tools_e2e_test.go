@@ -17,12 +17,9 @@ import (
 
 func TestToolsE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("string schema apply_patch override binds patch input", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
+	ctx.RunReplay(t, "string schema apply_patch override binds patch input", func(t *testing.T) {
 		const patch = "*** Begin Patch\n*** Add File: override-marker.txt\n+from-native\n*** End Patch"
 		type capturedPatch struct {
 			patch     string
@@ -37,12 +34,7 @@ func TestToolsE2E(t *testing.T) {
 		tool.OverridesBuiltInTool = true
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Tools: copilot.SessionToolOptions{Definitions: []copilot.Tool{tool}}})
 		requireNoError(t, err, "Failed to create session")
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{Prompt: "Use apply_patch to apply the supplied patch."})
-		requireNoError(t, err, "Failed to send message")
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session, "Use apply_patch to apply the supplied patch.")
 		select {
 		case call := <-calls:
 			if call.patch != patch || call.arguments != patch {
@@ -59,9 +51,7 @@ func TestToolsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("low_level_tool_definition", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "low_level_tool_definition", func(t *testing.T) {
 		type PhaseArgs struct {
 			Phase string `json:"phase" jsonschema:"Current phase,enum=searching,enum=analyzing,enum=done"`
 		}
@@ -96,15 +86,7 @@ func TestToolsE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{
-			Prompt: "First, set the current phase to 'analyzing'. Then search for items with keyword 'copilot'. Report the phase and search results.",
-		})
-		requireNoError(t, err, "Failed to send message")
-
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session, "First, set the current phase to 'analyzing'. Then search for items with keyword 'copilot'. Report the phase and search results.")
 
 		if answer == nil {
 			t.Fatalf("Expected non-nil assistant message")
@@ -138,9 +120,7 @@ func TestToolsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("handles tool calling errors", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "handles tool calling errors", func(t *testing.T) {
 		type EmptyParams struct{}
 
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Tools: copilot.SessionToolOptions{Definitions: []copilot.Tool{
@@ -152,15 +132,7 @@ func TestToolsE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{
-			Prompt: "What is my location? If you can't find out, just say 'unknown'.",
-		})
-		requireNoError(t, err, "Failed to send message")
-
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session, "What is my location? If you can't find out, just say 'unknown'.")
 
 		// Check the underlying traffic
 		traffic, err := ctx.GetExchanges()
@@ -217,9 +189,7 @@ func TestToolsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("can receive and return complex types", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "can receive and return complex types", func(t *testing.T) {
 		type DbQuery struct {
 			Table         string `json:"table"`
 			IDs           []int  `json:"ids"`
@@ -262,16 +232,8 @@ func TestToolsE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{
-			Prompt: "Perform a DB query for the 'cities' table using IDs 12 and 19, sorting ascending. " +
-				"Reply only with lines of the form: [cityname] [population]",
-		})
-		requireNoError(t, err, "Failed to send message")
-
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session, "Perform a DB query for the 'cities' table using IDs 12 and 19, sorting ascending. "+
+			"Reply only with lines of the form: [cityname] [population]")
 
 		if answer == nil {
 			t.Fatalf("Expected assistant message with content")
@@ -310,9 +272,7 @@ func TestToolsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("skipPermission sent in tool definition", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "skipPermission sent in tool definition", func(t *testing.T) {
 		type LookupParams struct {
 			ID string `json:"id" jsonschema:"ID to look up"`
 		}
@@ -333,13 +293,7 @@ func TestToolsE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{Prompt: "Use safe_lookup to look up 'test123'"})
-		requireNoError(t, err, "Failed to send message")
-
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session, "Use safe_lookup to look up 'test123'")
 
 		if md, ok := answer.Data.(*copilot.AssistantMessageData); !ok || !strings.Contains(md.Content, "RESULT: test123") {
 			t.Errorf("Expected answer to contain 'RESULT: test123', got %v", answer.Data)
@@ -350,9 +304,7 @@ func TestToolsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should execute multiple custom tools in parallel single turn", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should execute multiple custom tools in parallel single turn", func(t *testing.T) {
 		type CityParams struct {
 			City string `json:"city" jsonschema:"City name"`
 		}
@@ -421,9 +373,7 @@ func TestToolsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("overrides built-in tool with custom tool", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "overrides built-in tool with custom tool", func(t *testing.T) {
 		type GrepParams struct {
 			Query string `json:"query" jsonschema:"Search query"`
 		}
@@ -440,22 +390,14 @@ func TestToolsE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{Prompt: "Use grep to search for the word 'hello'"})
-		requireNoError(t, err, "Failed to send message")
-
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session, "Use grep to search for the word 'hello'")
 
 		if md, ok := answer.Data.(*copilot.AssistantMessageData); !ok || !strings.Contains(md.Content, "CUSTOM_GREP_RESULT") {
 			t.Errorf("Expected answer to contain 'CUSTOM_GREP_RESULT', got %v", answer.Data)
 		}
 	})
 
-	t.Run("invokes custom tool with permission handler", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "invokes custom tool with permission handler", func(t *testing.T) {
 		type EncryptParams struct {
 			Input string `json:"input" jsonschema:"String to encrypt"`
 		}
@@ -477,13 +419,7 @@ func TestToolsE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{Prompt: "Use encrypt_string to encrypt this string: Hello"})
-		requireNoError(t, err, "Failed to send message")
-
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session, "Use encrypt_string to encrypt this string: Hello")
 
 		if md, ok := answer.Data.(*copilot.AssistantMessageData); !ok || !strings.Contains(md.Content, "HELLO") {
 			t.Errorf("Expected answer to contain 'HELLO', got %v", answer.Data)
@@ -506,9 +442,7 @@ func TestToolsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("denies custom tool when permission denied", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "denies custom tool when permission denied", func(t *testing.T) {
 		type EncryptParams struct {
 			Input string `json:"input" jsonschema:"String to encrypt"`
 		}
@@ -527,13 +461,7 @@ func TestToolsE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{Prompt: "Use encrypt_string to encrypt this string: Hello"})
-		requireNoError(t, err, "Failed to send message")
-
-		_, err = finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		sendForFinalAssistantMessage(t, session, "Use encrypt_string to encrypt this string: Hello")
 
 		if toolHandlerCalled {
 			t.Errorf("Tool handler should NOT have been called since permission was denied")

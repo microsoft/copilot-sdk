@@ -20,12 +20,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 
 /**
  * Cancellation and error coverage for {@link CopilotRequestHandler}. These two
@@ -45,18 +44,12 @@ import com.microsoft.copilot.rpc.PermissionHandler;
 @Tag("e2e")
 public class CopilotRequestCancelErrorE2ETest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /** Throws from every inference request to exercise the error-reporting path. */
@@ -107,8 +100,7 @@ public class CopilotRequestCancelErrorE2ETest {
         ThrowingRequestHandler handler = new ThrowingRequestHandler();
 
         try (CopilotClient client = newLlmClient(ctx, handler)) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             var failure = ExpectedExceptionLogs.assertThrows(java.util.concurrent.ExecutionException.class,
                     () -> session.sendAndWait(new MessageOptions().setPrompt("Say OK.")).get(60, TimeUnit.SECONDS));
@@ -126,8 +118,7 @@ public class CopilotRequestCancelErrorE2ETest {
         CancellingRequestHandler handler = new CancellingRequestHandler();
 
         try (CopilotClient client = newLlmClient(ctx, handler)) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             session.send(new MessageOptions().setPrompt("Say OK.")).get(60, TimeUnit.SECONDS);
             handler.inferenceEntered.get(60, TimeUnit.SECONDS);

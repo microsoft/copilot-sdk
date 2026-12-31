@@ -9,13 +9,9 @@ import (
 
 func TestErrorResilienceE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should throw when sending to disconnected session", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should throw when sending to disconnected session", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
 		requireNoError(t, session.Disconnect(), "Disconnect failed")

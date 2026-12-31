@@ -212,15 +212,14 @@ record SessionLoadedSkillSnapshotEntry(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code name, description, source, userInvocable,
+     * disableModelInvocation, enabled}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -250,10 +249,7 @@ record SessionLoadedSkillSnapshotEntry(
         private String repositoryBoundary;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Original skill name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder name(String value) {
@@ -262,10 +258,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code description}: Human-readable skill purpose.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder description(String value) {
@@ -274,10 +267,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code source}: Source label as published by the local or remote catalog owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder source(String value) {
@@ -286,10 +276,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code userInvocable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userInvocable}: Whether the user can invoke this skill.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder userInvocable(Boolean value) {
@@ -298,10 +285,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code disableModelInvocation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disableModelInvocation}: Whether model invocation is disabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disableModelInvocation(Boolean value) {
@@ -310,10 +294,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enabled}: Whether the session enables this skill.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder enabled(Boolean value) {
@@ -322,10 +303,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code allowedTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowedTools}: Tool names allowed by the skill definition.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowedTools(List<String> value) {
@@ -334,10 +312,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code isCommand} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isCommand}: Whether this row comes from a plugin command definition.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isCommand(Boolean value) {
@@ -346,10 +321,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code filePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code filePath}: Absolute local definition path, when the skill has one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder filePath(String value) {
@@ -358,10 +330,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code baseDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseDir}: Local resource directory, when the skill has one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder baseDir(String value) {
@@ -370,10 +339,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code content} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code content}: Loaded definition body, when available.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder content(String value) {
@@ -382,10 +348,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code pluginId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pluginId}: Owning plugin's opaque identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pluginId(String value) {
@@ -394,10 +357,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code pluginName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pluginName}: Owning plugin's display name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pluginName(String value) {
@@ -406,10 +366,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code pluginVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pluginVersion}: Owning plugin's version.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pluginVersion(String value) {
@@ -418,10 +375,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code invocationName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code invocationName}: Invocation identity supplied by the source.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder invocationName(String value) {
@@ -430,10 +384,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code commandName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code commandName}: Canonical slash-command identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder commandName(String value) {
@@ -442,10 +393,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code argumentHint} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code argumentHint}: Freeform argument hint from the definition.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder argumentHint(String value) {
@@ -454,10 +402,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code mcpOrigin} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mcpOrigin}: MCP server and resource identity without private activation metadata.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder mcpOrigin(McpSkillOrigin value) {
@@ -466,10 +411,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code originalName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code originalName}: Provider's original name before qualification.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder originalName(String value) {
@@ -478,10 +420,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code relativePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code relativePath}: Provider-relative definition path.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder relativePath(String value) {
@@ -490,10 +429,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code relativeDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code relativeDir}: Provider-relative resource directory.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder relativeDir(String value) {
@@ -502,10 +438,7 @@ record SessionLoadedSkillSnapshotEntry(
         }
 
         /**
-         * Sets the {@code repositoryBoundary} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repositoryBoundary}: Repository boundary for local resource reads.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryBoundary(String value) {
@@ -513,12 +446,7 @@ record SessionLoadedSkillSnapshotEntry(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionLoadedSkillSnapshotEntry build() {
             return new SessionLoadedSkillSnapshotEntry(WireJson.required(name, "name"), WireJson.required(description, "description"), WireJson.required(source, "source"),
                     WireJson.required(userInvocable, "userInvocable"), WireJson.required(disableModelInvocation, "disableModelInvocation"), WireJson.required(enabled, "enabled"), allowedTools,
@@ -587,15 +515,14 @@ record SessionSkillInventoryEntry(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code name, description, source, userInvocable,
+     * disableModelInvocation, enabled}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -625,10 +552,7 @@ record SessionSkillInventoryEntry(
         private String repositoryBoundary;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Original skill name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder name(String value) {
@@ -637,10 +561,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code description}: Human-readable skill purpose.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder description(String value) {
@@ -649,10 +570,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code source}: Runtime-owned source classification.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder source(SkillSource value) {
@@ -661,10 +579,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code userInvocable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userInvocable}: Whether the user can invoke this skill.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder userInvocable(Boolean value) {
@@ -673,10 +588,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code disableModelInvocation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disableModelInvocation}: Whether model invocation is disabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disableModelInvocation(Boolean value) {
@@ -685,10 +597,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enabled}: Whether the session enables this skill.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder enabled(Boolean value) {
@@ -697,10 +606,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code allowedTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowedTools}: Tool names allowed by the skill definition.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowedTools(List<String> value) {
@@ -709,10 +615,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code isCommand} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isCommand}: Whether this row comes from a plugin command definition.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isCommand(Boolean value) {
@@ -721,10 +624,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code filePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code filePath}: Absolute local definition path, when the skill has one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder filePath(String value) {
@@ -733,10 +633,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code baseDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseDir}: Local resource directory, when the skill has one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder baseDir(String value) {
@@ -745,10 +642,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code content} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code content}: Loaded definition body, when available.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder content(String value) {
@@ -757,10 +651,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code pluginId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pluginId}: Owning plugin's opaque identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pluginId(String value) {
@@ -769,10 +660,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code pluginName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pluginName}: Owning plugin's display name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pluginName(String value) {
@@ -781,10 +669,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code pluginVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pluginVersion}: Owning plugin's version.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pluginVersion(String value) {
@@ -793,10 +678,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code invocationName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code invocationName}: Invocation identity supplied by the source.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder invocationName(String value) {
@@ -805,10 +687,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code commandName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code commandName}: Canonical slash-command identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder commandName(String value) {
@@ -817,10 +696,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code argumentHint} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code argumentHint}: Freeform argument hint from the definition.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder argumentHint(String value) {
@@ -829,10 +705,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code mcpOrigin} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mcpOrigin}: MCP server and resource identity without private activation metadata.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder mcpOrigin(McpSkillOrigin value) {
@@ -841,10 +714,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code originalName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code originalName}: Provider's original name before qualification.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder originalName(String value) {
@@ -853,10 +723,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code relativePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code relativePath}: Provider-relative definition path.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder relativePath(String value) {
@@ -865,10 +732,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code relativeDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code relativeDir}: Provider-relative resource directory.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder relativeDir(String value) {
@@ -877,10 +741,7 @@ record SessionSkillInventoryEntry(
         }
 
         /**
-         * Sets the {@code repositoryBoundary} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repositoryBoundary}: Repository boundary for local resource reads.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryBoundary(String value) {
@@ -888,12 +749,7 @@ record SessionSkillInventoryEntry(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSkillInventoryEntry build() {
             return new SessionSkillInventoryEntry(WireJson.required(name, "name"), WireJson.required(description, "description"), WireJson.required(source, "source"),
                     WireJson.required(userInvocable, "userInvocable"), WireJson.required(disableModelInvocation, "disableModelInvocation"), WireJson.required(enabled, "enabled"), allowedTools,
@@ -925,16 +781,12 @@ record SessionSkillsInspectInventoryResult(
     @JsonProperty("errors") List<String> errors
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code skills, disabledSkills, warnings, errors}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -946,10 +798,7 @@ record SessionSkillsInspectInventoryResult(
         private List<String> errors;
 
         /**
-         * Sets the {@code skills} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code skills}: Full local and provider rows visible to this session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder skills(List<SessionSkillInventoryEntry> value) {
@@ -958,10 +807,7 @@ record SessionSkillsInspectInventoryResult(
         }
 
         /**
-         * Sets the {@code disabledSkills} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disabledSkills}: Effective disabled identities, including host and MCP aliases.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disabledSkills(List<String> value) {
@@ -970,10 +816,7 @@ record SessionSkillsInspectInventoryResult(
         }
 
         /**
-         * Sets the {@code warnings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code warnings}: Nonfatal loader warnings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder warnings(List<String> value) {
@@ -982,10 +825,7 @@ record SessionSkillsInspectInventoryResult(
         }
 
         /**
-         * Sets the {@code errors} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code errors}: Source failures that make this inventory incomplete.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errors(List<String> value) {
@@ -993,12 +833,7 @@ record SessionSkillsInspectInventoryResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSkillsInspectInventoryResult build() {
             return new SessionSkillsInspectInventoryResult(WireJson.required(skills, "skills"), WireJson.required(disabledSkills, "disabledSkills"), WireJson.required(warnings, "warnings"),
                     WireJson.required(errors, "errors"));
@@ -1022,16 +857,12 @@ record SessionSkillsLoadedSnapshotResult(
     @JsonProperty("skills") List<SessionLoadedSkillSnapshotEntry> skills
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code skills}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1040,10 +871,8 @@ record SessionSkillsLoadedSnapshotResult(
         private List<SessionLoadedSkillSnapshotEntry> skills;
 
         /**
-         * Sets the {@code skills} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code skills}: Visible local and provider records in their current catalog order,
+         * including disabled skills.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder skills(List<SessionLoadedSkillSnapshotEntry> value) {
@@ -1051,12 +880,7 @@ record SessionSkillsLoadedSnapshotResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSkillsLoadedSnapshotResult build() {
             return new SessionSkillsLoadedSnapshotResult(WireJson.required(skills, "skills"));
         }

@@ -114,16 +114,12 @@ record PermissionSandboxPathGrant(
     @JsonProperty("rerunMayRepeatSideEffects") Boolean rerunMayRepeatSideEffects
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path, access}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -137,10 +133,7 @@ record PermissionSandboxPathGrant(
         private Boolean rerunMayRepeatSideEffects;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Absolute path to add to the sandbox filesystem policy
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder path(String value) {
@@ -149,10 +142,12 @@ record PermissionSandboxPathGrant(
         }
 
         /**
-         * Sets the {@code deniedPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deniedPath}: The path the sandbox refused, present only when it differs from path. That
+         * happens when a write under a read-only folder moves the folder to the read-write paths, when a path that does
+         * not exist yet is granted through its nearest existing folder, because the OS sandbox cannot grant a path
+         * before it exists, and when either is spelled through a symlink, because a grant covers its path as written,
+         * so path is then the resolved location. Hosts should then name path in the offer, since the denial names this
+         * one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder deniedPath(String value) {
@@ -161,10 +156,8 @@ record PermissionSandboxPathGrant(
         }
 
         /**
-         * Sets the {@code access} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code access}: Which access the grant confers, and so which policy list the path is added
+         * to
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder access(PermissionSandboxPathGrantAccess value) {
@@ -173,10 +166,9 @@ record PermissionSandboxPathGrant(
         }
 
         /**
-         * Sets the {@code removedReadonlyPaths} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code removedReadonlyPaths}: readonlyPaths entries the grant removes, exactly as written in the
+         * policy, because a read-only entry for the same location would otherwise keep the path read-only. A host that
+         * persists the path must remove these entries from its stored readonlyPaths too.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder removedReadonlyPaths(List<String> value) {
@@ -185,10 +177,10 @@ record PermissionSandboxPathGrant(
         }
 
         /**
-         * Sets the {@code persistedPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code persistedPath}: Policy spelling to persist for the grant. This can differ from path when a
+         * managed allowlist names the same location through an environment expression. Hosts that persist sandbox
+         * settings must save this value when present. When it is absent, they must escape every literal `$` in path as
+         * `$$` before saving path so the policy grammar does not interpret it as an environment reference.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder persistedPath(String value) {
@@ -197,10 +189,10 @@ record PermissionSandboxPathGrant(
         }
 
         /**
-         * Sets the {@code rerunMayRepeatSideEffects} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code rerunMayRepeatSideEffects}: True when the blocked operation is a shell command that is not
+         * proven read-only, so re-running it after the grant could repeat steps it already completed. Hosts can then
+         * also offer to accept the grant without re-running, with session.sandbox.grantPathWithoutRerunForRequest.
+         * Absent when re-running is safe or the operation is not a shell command.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder rerunMayRepeatSideEffects(Boolean value) {
@@ -208,12 +200,7 @@ record PermissionSandboxPathGrant(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PermissionSandboxPathGrant build() {
             return new PermissionSandboxPathGrant(WireJson.required(path, "path"), deniedPath, WireJson.required(access, "access"), removedReadonlyPaths, persistedPath, rerunMayRepeatSideEffects);
         }
@@ -263,15 +250,11 @@ record SandboxAuthoredFilesystem(
     @JsonProperty("platforms") SandboxAuthoredFilesystemPlatforms platforms
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -283,10 +266,7 @@ record SandboxAuthoredFilesystem(
         private SandboxAuthoredFilesystemPlatforms platforms;
 
         /**
-         * Sets the {@code readwritePaths} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code readwritePaths}: Authored shared read/write paths, if the key is present.
          */
         public Builder readwritePaths(List<String> value) {
             this.readwritePaths = value;
@@ -294,10 +274,7 @@ record SandboxAuthoredFilesystem(
         }
 
         /**
-         * Sets the {@code readonlyPaths} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code readonlyPaths}: Authored shared read-only paths, if the key is present.
          */
         public Builder readonlyPaths(List<String> value) {
             this.readonlyPaths = value;
@@ -305,10 +282,7 @@ record SandboxAuthoredFilesystem(
         }
 
         /**
-         * Sets the {@code deniedPaths} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deniedPaths}: Authored shared denied paths, if the key is present.
          */
         public Builder deniedPaths(List<String> value) {
             this.deniedPaths = value;
@@ -316,10 +290,7 @@ record SandboxAuthoredFilesystem(
         }
 
         /**
-         * Sets the {@code enumeratePaths} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enumeratePaths}: Authored shared enumerate-only paths, if the key is present.
          */
         public Builder enumeratePaths(List<String> value) {
             this.enumeratePaths = value;
@@ -327,22 +298,15 @@ record SandboxAuthoredFilesystem(
         }
 
         /**
-         * Sets the {@code platforms} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code platforms}: Authored per-OS filesystem overrides under userPolicy.filesystem.platforms, if
+         * present.
          */
         public Builder platforms(SandboxAuthoredFilesystemPlatforms value) {
             this.platforms = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxAuthoredFilesystem build() {
             return new SandboxAuthoredFilesystem(readwritePaths, readonlyPaths, deniedPaths, enumeratePaths, platforms);
         }
@@ -368,15 +332,11 @@ record SandboxAuthoredFilesystemPlatform(
     @JsonProperty("enumeratePaths") List<String> enumeratePaths
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -387,10 +347,7 @@ record SandboxAuthoredFilesystemPlatform(
         private List<String> enumeratePaths;
 
         /**
-         * Sets the {@code readwritePaths} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code readwritePaths}: Authored read/write paths for this OS branch, if the key is present.
          */
         public Builder readwritePaths(List<String> value) {
             this.readwritePaths = value;
@@ -398,10 +355,7 @@ record SandboxAuthoredFilesystemPlatform(
         }
 
         /**
-         * Sets the {@code readonlyPaths} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code readonlyPaths}: Authored read-only paths for this OS branch, if the key is present.
          */
         public Builder readonlyPaths(List<String> value) {
             this.readonlyPaths = value;
@@ -409,10 +363,7 @@ record SandboxAuthoredFilesystemPlatform(
         }
 
         /**
-         * Sets the {@code deniedPaths} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deniedPaths}: Authored denied paths for this OS branch, if the key is present.
          */
         public Builder deniedPaths(List<String> value) {
             this.deniedPaths = value;
@@ -420,22 +371,14 @@ record SandboxAuthoredFilesystemPlatform(
         }
 
         /**
-         * Sets the {@code enumeratePaths} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enumeratePaths}: Authored enumerate-only paths for this OS branch, if the key is present.
          */
         public Builder enumeratePaths(List<String> value) {
             this.enumeratePaths = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxAuthoredFilesystemPlatform build() {
             return new SandboxAuthoredFilesystemPlatform(readwritePaths, readonlyPaths, deniedPaths, enumeratePaths);
         }
@@ -459,15 +402,11 @@ record SandboxAuthoredFilesystemPlatforms(
     @JsonProperty("macos") SandboxAuthoredFilesystemPlatform macos
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -477,10 +416,7 @@ record SandboxAuthoredFilesystemPlatforms(
         private SandboxAuthoredFilesystemPlatform macos;
 
         /**
-         * Sets the {@code windows} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code windows}: Authored Windows filesystem path overrides, if present.
          */
         public Builder windows(SandboxAuthoredFilesystemPlatform value) {
             this.windows = value;
@@ -488,10 +424,7 @@ record SandboxAuthoredFilesystemPlatforms(
         }
 
         /**
-         * Sets the {@code linux} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code linux}: Authored Linux filesystem path overrides, if present.
          */
         public Builder linux(SandboxAuthoredFilesystemPlatform value) {
             this.linux = value;
@@ -499,22 +432,14 @@ record SandboxAuthoredFilesystemPlatforms(
         }
 
         /**
-         * Sets the {@code macos} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code macos}: Authored macOS filesystem path overrides, if present.
          */
         public Builder macos(SandboxAuthoredFilesystemPlatform value) {
             this.macos = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxAuthoredFilesystemPlatforms build() {
             return new SandboxAuthoredFilesystemPlatforms(windows, linux, macos);
         }
@@ -590,15 +515,11 @@ record SandboxPathListEdit(
     @JsonProperty("add") List<String> add
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code branch, list}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -609,10 +530,8 @@ record SandboxPathListEdit(
         private List<String> add;
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: Authored filesystem branch (`common`, `windows`, `linux`, or `macos`) to
+         * edit.
          */
         public Builder branch(SandboxPathBranch value) {
             this.branch = value;
@@ -620,10 +539,7 @@ record SandboxPathListEdit(
         }
 
         /**
-         * Sets the {@code list} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code list}: Filesystem path list key to edit within the target branch.
          */
         public Builder list(SandboxPathListKey value) {
             this.list = value;
@@ -631,10 +547,7 @@ record SandboxPathListEdit(
         }
 
         /**
-         * Sets the {@code remove} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remove}: Literal path entries to remove from the target list.
          */
         public Builder remove(List<String> value) {
             this.remove = value;
@@ -642,22 +555,14 @@ record SandboxPathListEdit(
         }
 
         /**
-         * Sets the {@code add} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code add}: Literal path entries to append to the target list.
          */
         public Builder add(List<String> value) {
             this.add = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxPathListEdit build() {
             return new SandboxPathListEdit(WireJson.required(branch, "branch"), WireJson.required(list, "list"), remove, add);
         }
@@ -706,15 +611,11 @@ record SandboxSettingsApplyDefaultsParams(
     @JsonProperty("stored") Object stored
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code stored}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -723,10 +624,8 @@ record SandboxSettingsApplyDefaultsParams(
         private boolean $presence0;
 
         /**
-         * Sets the {@code stored} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code stored}, even if null: The sandbox settings as stored in the settings file.
+         * An empty object resolves to the defaults alone.
          */
         public Builder stored(Object value) {
             this.stored = value;
@@ -734,12 +633,7 @@ record SandboxSettingsApplyDefaultsParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public SandboxSettingsApplyDefaultsParams build() {
             return new SandboxSettingsApplyDefaultsParams(WireJson.required(stored, "stored", $presence0));
         }
@@ -765,15 +659,11 @@ record SandboxSettingsGetPathParams(
     @JsonProperty("environment") Map<String, Object> environment
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code homeDirectory, environment}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -783,10 +673,8 @@ record SandboxSettingsGetPathParams(
         private Map<String, Object> environment;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: The Copilot configuration directory, when the host set one. Takes precedence over
+         * `COPILOT_HOME` and the home directory.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -794,10 +682,8 @@ record SandboxSettingsGetPathParams(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: The user's home directory, used when neither a configuration
+         * directory nor `COPILOT_HOME` is set.
          */
         public Builder homeDirectory(String value) {
             this.homeDirectory = value;
@@ -805,22 +691,15 @@ record SandboxSettingsGetPathParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code environment}: The host's environment variables. `COPILOT_HOME` is read from here,
+         * as are the variables a settings hook may expand.
          */
         public Builder environment(Map<String, Object> value) {
             this.environment = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxSettingsGetPathParams build() {
             return new SandboxSettingsGetPathParams(configDir, WireJson.required(homeDirectory, "homeDirectory"), WireJson.required(environment, "environment"));
         }
@@ -844,15 +723,11 @@ record SandboxSettingsLoadParams(
     @JsonProperty("rejectWarnings") Boolean rejectWarnings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -861,10 +736,8 @@ record SandboxSettingsLoadParams(
         private Boolean rejectWarnings;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: The configuration directory, home directory, and environment used to
+         * resolve settings.json.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
@@ -872,22 +745,15 @@ record SandboxSettingsLoadParams(
         }
 
         /**
-         * Sets the {@code rejectWarnings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code rejectWarnings}: Reject a settings warning instead of returning recovered settings, for a
+         * caller about to edit the document.
          */
         public Builder rejectWarnings(Boolean value) {
             this.rejectWarnings = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxSettingsLoadParams build() {
             return new SandboxSettingsLoadParams(WireJson.required(context, "context"), rejectWarnings);
         }
@@ -917,15 +783,11 @@ record SandboxSettingsLoadResult(
     @JsonProperty("authoredFilesystem") SandboxAuthoredFilesystem authoredFilesystem
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settingsPath, resolved, stored}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -939,10 +801,7 @@ record SandboxSettingsLoadResult(
         private SandboxAuthoredFilesystem authoredFilesystem;
 
         /**
-         * Sets the {@code settingsPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code settingsPath}: The resolved path to the user's settings.json file.
          */
         public Builder settingsPath(String value) {
             this.settingsPath = value;
@@ -950,10 +809,7 @@ record SandboxSettingsLoadResult(
         }
 
         /**
-         * Sets the {@code resolved} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code resolved}, even if null: Sandbox settings with all runtime defaults applied.
          */
         public Builder resolved(Object value) {
             this.resolved = value;
@@ -962,10 +818,8 @@ record SandboxSettingsLoadResult(
         }
 
         /**
-         * Sets the {@code stored} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code stored}, even if null: The stored sandbox object, or an empty object when
+         * the user has no override.
          */
         public Builder stored(Object value) {
             this.stored = value;
@@ -974,10 +828,7 @@ record SandboxSettingsLoadResult(
         }
 
         /**
-         * Sets the {@code executionTarget} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code executionTarget}: Runtime execution OS target when supported, omitted when unknown.
          */
         public Builder executionTarget(SandboxExecutionTarget value) {
             this.executionTarget = value;
@@ -985,22 +836,15 @@ record SandboxSettingsLoadResult(
         }
 
         /**
-         * Sets the {@code authoredFilesystem} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authoredFilesystem}: Verbatim authored userPolicy.filesystem projection preserving absent
+         * keys and explicit empty arrays.
          */
         public Builder authoredFilesystem(SandboxAuthoredFilesystem value) {
             this.authoredFilesystem = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxSettingsLoadResult build() {
             return new SandboxSettingsLoadResult(WireJson.required(settingsPath, "settingsPath"), WireJson.required(resolved, "resolved", $presence1), WireJson.required(stored, "stored", $presence2),
                     executionTarget, authoredFilesystem);
@@ -1025,16 +869,12 @@ record SandboxSettingsPersistPathGrantParams(
     @JsonProperty("grant") PermissionSandboxPathGrant grant
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context, grant}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1044,10 +884,8 @@ record SandboxSettingsPersistPathGrantParams(
         private PermissionSandboxPathGrant grant;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: The configuration directory, home directory, and environment used to
+         * resolve settings.json.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder context(UserSettingsHostContext value) {
@@ -1056,10 +894,8 @@ record SandboxSettingsPersistPathGrantParams(
         }
 
         /**
-         * Sets the {@code grant} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code grant}: The path grant to persist, including read-only entries to remove by their
+         * exact stored spelling.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder grant(PermissionSandboxPathGrant value) {
@@ -1067,12 +903,7 @@ record SandboxSettingsPersistPathGrantParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxSettingsPersistPathGrantParams build() {
             return new SandboxSettingsPersistPathGrantParams(WireJson.required(context, "context"), WireJson.required(grant, "grant"));
         }
@@ -1101,15 +932,11 @@ record SandboxSettingsUpdateParams(
     @JsonProperty("validationSessionId") String validationSessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context, patch}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1121,10 +948,8 @@ record SandboxSettingsUpdateParams(
         private String validationSessionId;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: The configuration directory, home directory, and environment used to
+         * resolve settings.json.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
@@ -1132,10 +957,8 @@ record SandboxSettingsUpdateParams(
         }
 
         /**
-         * Sets the {@code patch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code patch}, even if null: Sandbox settings changes. Filesystem, network, and
+         * seatbelt fields merge into userPolicy; other supported fields merge at the sandbox root.
          */
         public Builder patch(Object value) {
             this.patch = value;
@@ -1144,10 +967,7 @@ record SandboxSettingsUpdateParams(
         }
 
         /**
-         * Sets the {@code filesystemEdits} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code filesystemEdits}: Optional sparse entry-level deltas for authored filesystem path lists.
          */
         public Builder filesystemEdits(List<SandboxPathListEdit> value) {
             this.filesystemEdits = value;
@@ -1155,22 +975,15 @@ record SandboxSettingsUpdateParams(
         }
 
         /**
-         * Sets the {@code validationSessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code validationSessionId}: Optional local session ID used to validate newly introduced Windows
+         * Enumerate overlaps against the session's effective policy before saving.
          */
         public Builder validationSessionId(String value) {
             this.validationSessionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxSettingsUpdateParams build() {
             return new SandboxSettingsUpdateParams(WireJson.required(context, "context"), WireJson.required(patch, "patch", $presence1), filesystemEdits, validationSessionId);
         }

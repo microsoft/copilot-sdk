@@ -130,10 +130,9 @@ class TestEventFidelity:
     ):
         Path(ctx.work_dir, "order.txt").write_text("ORDER_CONTENT_42", encoding="utf-8")
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all}
-        )
-        try:
+        ) as session:
             await session.send_and_wait(
                 "Read the file 'order.txt' and tell me what the number is.", timeout=float("inf")
             )
@@ -178,5 +177,3 @@ class TestEventFidelity:
             # Verify assistant.message references the file content
             assistant_events = [m for m in messages if isinstance(m.data, AssistantMessageData)]
             assert any("42" in (e.data.content or "") for e in assistant_events)
-        finally:
-            await session.disconnect()

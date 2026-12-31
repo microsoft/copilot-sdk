@@ -68,16 +68,12 @@ record DebugCollectLogsForHostParams(
     @JsonProperty("additionalEnvironments") List<Map<String, String>> additionalEnvironments
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId, destination}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -91,10 +87,8 @@ record DebugCollectLogsForHostParams(
         private List<Map<String, String>> additionalEnvironments;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Archive metadata and process-log selection identity, not a live session
+         * reference.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -103,10 +97,7 @@ record DebugCollectLogsForHostParams(
         }
 
         /**
-         * Sets the {@code destination} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code destination}: Where the bundle should be written.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder destination(Object value) {
@@ -115,10 +106,7 @@ record DebugCollectLogsForHostParams(
         }
 
         /**
-         * Sets the {@code include} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code include}: Explicit diagnostic paths and selection. No session defaults are inferred.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder include(DebugCollectLogsInclude value) {
@@ -127,10 +115,7 @@ record DebugCollectLogsForHostParams(
         }
 
         /**
-         * Sets the {@code additionalEntries} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalEntries}: Caller-provided server-local files or directories to include.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder additionalEntries(List<DebugCollectLogsEntry> value) {
@@ -139,10 +124,8 @@ record DebugCollectLogsForHostParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code environment}: Caller environment snapshot. Only runtime-selected sensitive values affect this
+         * collection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder environment(Map<String, String> value) {
@@ -151,10 +134,8 @@ record DebugCollectLogsForHostParams(
         }
 
         /**
-         * Sets the {@code additionalEnvironments} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalEnvironments}: Child environment snapshots whose selected secrets must also be
+         * redacted. Values are not registered globally.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder additionalEnvironments(List<Map<String, String>> value) {
@@ -162,12 +143,7 @@ record DebugCollectLogsForHostParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public DebugCollectLogsForHostParams build() {
             return new DebugCollectLogsForHostParams(WireJson.required(sessionId, "sessionId"), WireJson.required(destination, "destination"), include, additionalEntries, environment,
                     additionalEnvironments);

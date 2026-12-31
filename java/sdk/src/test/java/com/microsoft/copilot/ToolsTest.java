@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
@@ -39,18 +39,12 @@ import com.microsoft.copilot.rpc.ToolDefinition;
 @Tag("e2e")
 public class ToolsTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /**

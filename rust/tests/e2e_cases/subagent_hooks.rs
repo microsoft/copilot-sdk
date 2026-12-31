@@ -15,7 +15,7 @@ use parking_lot::Mutex;
 use tokio::sync::watch;
 
 use super::support::{
-    assistant_message_content, is_inference_url, wait_for_event, with_e2e_context,
+    assistant_message_content, is_inference_url, wait_for_event, with_dedicated_e2e_context,
 };
 
 const CHILD_CONTEXT: &str = "Subagent start hook verified: read the requested file.";
@@ -26,180 +26,172 @@ async fn should_apply_subagent_lifecycle_hook_outputs() {
     if super::support::skip_inprocess("LLM inference providers are process-global in-process") {
         return;
     }
-    with_e2e_context(
-        "subagent_hooks",
-        "should_apply_subagent_lifecycle_hook_outputs",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                std::fs::write(
-                    ctx.work_dir().join("subagent-test.txt"),
-                    "Hello from subagent test!",
-                )
-                .expect("write test file");
+    with_dedicated_e2e_context("subagent_hooks", "should_apply_subagent_lifecycle_hook_outputs", async |ctx| {
+        std::fs::write(
+            ctx.work_dir().join("subagent-test.txt"),
+            "Hello from subagent test!",
+        )
+        .expect("write test file");
 
-                let hook_log = Arc::new(Mutex::new(Vec::<HookEntry>::new()));
-                let subagent_starts = Arc::new(Mutex::new(Vec::new()));
-                let subagent_stops = Arc::new(Mutex::new(Vec::new()));
-                let request_log = Arc::new(RecordingRequestHandler::default());
-                let waiting_text = "I've launched an explore agent to read subagent-test.txt. Waiting for it to complete...";
-                let final_text = "The explore agent successfully read the file. The contents of **subagent-test.txt** are:\n\n```\nHello from subagent test!\n```";
-                let (parent_reply, parent_reply_observed) = watch::channel(false);
+        let hook_log = Arc::new(Mutex::new(Vec::<HookEntry>::new()));
+        let subagent_starts = Arc::new(Mutex::new(Vec::new()));
+        let subagent_stops = Arc::new(Mutex::new(Vec::new()));
+        let request_log = Arc::new(RecordingRequestHandler::default());
+        let waiting_text = "I've launched an explore agent to read subagent-test.txt. Waiting for it to complete...";
+        let final_text = "The explore agent successfully read the file. The contents of **subagent-test.txt** are:\n\n```\nHello from subagent test!\n```";
+        let (parent_reply, parent_reply_observed) = watch::channel(false);
 
-                let client = ctx
-                    .start_llm_client(Arc::clone(&request_log))
-                    .await;
+        let client = ctx
+            .start_llm_client(Arc::clone(&request_log))
+            .await;
 
-                let config = ctx.approve_all_session_config().with_hooks(|group| group.with_handlers(Arc::new(
-                    RecordingHooks {
-                        log: Arc::clone(&hook_log),
-                        parent_reply_observed,
-                        subagent_starts: Arc::clone(&subagent_starts),
-                        subagent_stops: Arc::clone(&subagent_stops),
-                    },
-                )));
-                let session = client
-                    .create_session(config)
-                    .await
-                    .expect("create session");
+        let config = ctx.approve_all_session_config().with_hooks(|group| group.with_handlers(Arc::new(
+            RecordingHooks {
+                log: Arc::clone(&hook_log),
+                parent_reply_observed,
+                subagent_starts: Arc::clone(&subagent_starts),
+                subagent_stops: Arc::clone(&subagent_stops),
+            },
+        )));
+        let session = client
+            .create_session(config)
+            .await
+            .expect("create session");
 
-                let saw_final_response = Cell::new(false);
-                let completion = wait_for_event(
-                    session.subscribe(),
-                    "parent waiting reply and subagent result followed by session.idle",
-                    |event| {
-                        if !event.agent_id.as_deref().is_none_or(str::is_empty) {
-                            return false;
-                        }
-                        if event.parsed_type() == SessionEventType::AssistantMessage {
-                            let content = assistant_message_content(event);
-                            if content == waiting_text {
-                                parent_reply
-                                    .send(true)
-                                    .expect("sub-agent hook should await the parent reply");
-                            }
-                            if content == final_text {
-                                saw_final_response.set(true);
-                            }
-                        }
-                        event.parsed_type() == SessionEventType::SessionIdle
-                            && saw_final_response.get()
-                    },
-                );
-                let (send_result, _) = tokio::join!(
-                    session.send_and_wait(
-                        "Use the task tool to spawn an explore agent that reads the file \
-                         subagent-test.txt in the current directory and reports its contents. \
-                         You must use the task tool.",
-                    ),
-                    completion,
-                );
-                send_result.expect("send");
-                let history = session.get_events().await.expect("get durable history");
-                let replies: Vec<_> = history.iter()
-                    .filter(|event| event.agent_id.as_deref().is_none_or(str::is_empty)
-                        && event.parsed_type() == SessionEventType::AssistantMessage)
-                    .map(assistant_message_content)
-                    .filter(|content| *content == waiting_text || *content == final_text)
-                    .collect();
-                assert_eq!(replies, [waiting_text, final_text],
-                    "durable history must contain the waiting reply before the final reply");
-
-                let log = hook_log.lock().clone();
-
-                // Parent tool hooks fire for "task"
-                let task_pre = log
-                    .iter()
-                    .find(|h| h.kind == "pre" && h.tool_name == "task");
-                assert!(
-                    task_pre.is_some(),
-                    "preToolUse should fire for the parent's 'task' tool call"
-                );
-
-                // Sub-agent tool hooks fire for "view"
-                let view_pre: Vec<_> = log
-                    .iter()
-                    .filter(|h| h.kind == "pre" && h.tool_name == "view")
-                    .collect();
-                let view_post: Vec<_> = log
-                    .iter()
-                    .filter(|h| h.kind == "post" && h.tool_name == "view")
-                    .collect();
-                assert!(
-                    !view_pre.is_empty(),
-                    "preToolUse should fire for the sub-agent's 'view' tool call"
-                );
-                assert!(
-                    !view_post.is_empty(),
-                    "postToolUse should fire for the sub-agent's 'view' tool call"
-                );
-
-                // input.session_id distinguishes parent from sub-agent
-                assert_ne!(
-                    view_pre[0].session_id,
-                    task_pre.unwrap().session_id,
-                    "Sub-agent tool hooks should have a different sessionId than parent tool hooks"
-                );
-                let requests = request_log.inference_records();
-                assert_subagent_request_metadata(&requests);
-                assert!(
-                    requests
-                        .iter()
-                        .filter(|request| request.parent_agent_id.is_some())
-                        .any(|request| {
-                            let body: serde_json::Value = serde_json::from_str(&request.body)
-                                .expect("child inference request body");
-                            has_child_context(&body)
-                        }),
-                    "start hook context should be prepended to the child inference prompt"
-                );
-                assert!(
-                    requests.iter().any(|request| {
-                        request.parent_agent_id.is_none()
-                            && request.body.contains(STOP_RESPONSE_PREFIX)
-                    }),
-                    "rewritten stop response should reach a parent inference request"
-                );
-
-                {
-                    let starts = subagent_starts.lock();
-                    assert_eq!(starts.len(), 1, "one subagentStart per launched child");
-                    let start = &starts[0];
-                    assert_eq!(start.session_id, session.id().as_str());
-                    assert!(start.timestamp > 0.0);
-                    assert_eq!(
-                        start
-                            .working_directory
-                            .canonicalize()
-                            .expect("canonical hook working directory"),
-                        ctx.work_dir().canonicalize().expect("canonical test directory")
-                    );
-                    assert_eq!(start.agent_name, "explore");
-                    assert_eq!(start.agent_display_name, None);
-                    assert_eq!(start.agent_description, None);
-
-                    let stops = subagent_stops.lock();
-                    assert_eq!(stops.len(), 1, "one subagentStop per completed child");
-                    let stop = &stops[0];
-                    assert_eq!(stop.session_id, start.session_id);
-                    assert!(stop.timestamp >= start.timestamp);
-                    assert_eq!(stop.working_directory, start.working_directory);
-                    assert_eq!(stop.transcript_path, start.transcript_path);
-                    assert_eq!(stop.agent_name, start.agent_name);
-                    assert_eq!(stop.agent_type, "explore");
-                    assert!(stop.agent_id.as_ref().is_some_and(|id| !id.is_empty()));
-                    assert_eq!(stop.agent_display_name, start.agent_display_name);
-                    assert_eq!(stop.agent_description, start.agent_description);
-                    assert_eq!(stop.stop_reason, "end_turn");
-                    assert!(stop.response.contains("Hello from subagent test!"));
+        let saw_final_response = Cell::new(false);
+        let completion = wait_for_event(
+            session.subscribe(),
+            "parent waiting reply and subagent result followed by session.idle",
+            |event| {
+                if !event.agent_id.as_deref().is_none_or(str::is_empty) {
+                    return false;
                 }
+                if event.parsed_type() == SessionEventType::AssistantMessage {
+                    let content = assistant_message_content(event);
+                    if content == waiting_text {
+                        parent_reply
+                            .send(true)
+                            .expect("sub-agent hook should await the parent reply");
+                    }
+                    if content == final_text {
+                        saw_final_response.set(true);
+                    }
+                }
+                event.parsed_type() == SessionEventType::SessionIdle
+                    && saw_final_response.get()
+            },
+        );
+        let (send_result, _) = tokio::join!(
+            session.send_and_wait(
+                "Use the task tool to spawn an explore agent that reads the file \
+                 subagent-test.txt in the current directory and reports its contents. \
+                 You must use the task tool.",
+            ),
+            completion,
+        );
+        send_result.expect("send");
+        let history = session.get_events().await.expect("get durable history");
+        let replies: Vec<_> = history.iter()
+            .filter(|event| event.agent_id.as_deref().is_none_or(str::is_empty)
+                && event.parsed_type() == SessionEventType::AssistantMessage)
+            .map(assistant_message_content)
+            .filter(|content| *content == waiting_text || *content == final_text)
+            .collect();
+        assert_eq!(replies, [waiting_text, final_text],
+            "durable history must contain the waiting reply before the final reply");
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
-        },
-    )
-    .await;
+        let log = hook_log.lock().clone();
+
+        // Parent tool hooks fire for "task"
+        let task_pre = log
+            .iter()
+            .find(|h| h.kind == "pre" && h.tool_name == "task");
+        assert!(
+            task_pre.is_some(),
+            "preToolUse should fire for the parent's 'task' tool call"
+        );
+
+        // Sub-agent tool hooks fire for "view"
+        let view_pre: Vec<_> = log
+            .iter()
+            .filter(|h| h.kind == "pre" && h.tool_name == "view")
+            .collect();
+        let view_post: Vec<_> = log
+            .iter()
+            .filter(|h| h.kind == "post" && h.tool_name == "view")
+            .collect();
+        assert!(
+            !view_pre.is_empty(),
+            "preToolUse should fire for the sub-agent's 'view' tool call"
+        );
+        assert!(
+            !view_post.is_empty(),
+            "postToolUse should fire for the sub-agent's 'view' tool call"
+        );
+
+        // input.session_id distinguishes parent from sub-agent
+        assert_ne!(
+            view_pre[0].session_id,
+            task_pre.unwrap().session_id,
+            "Sub-agent tool hooks should have a different sessionId than parent tool hooks"
+        );
+        let requests = request_log.inference_records();
+        assert_subagent_request_metadata(&requests);
+        assert!(
+            requests
+                .iter()
+                .filter(|request| request.parent_agent_id.is_some())
+                .any(|request| {
+                    let body: serde_json::Value = serde_json::from_str(&request.body)
+                        .expect("child inference request body");
+                    has_child_context(&body)
+                }),
+            "start hook context should be prepended to the child inference prompt"
+        );
+        assert!(
+            requests.iter().any(|request| {
+                request.parent_agent_id.is_none()
+                    && request.body.contains(STOP_RESPONSE_PREFIX)
+            }),
+            "rewritten stop response should reach a parent inference request"
+        );
+
+        {
+            let starts = subagent_starts.lock();
+            assert_eq!(starts.len(), 1, "one subagentStart per launched child");
+            let start = &starts[0];
+            assert_eq!(start.session_id, session.id().as_str());
+            assert!(start.timestamp > 0.0);
+            assert_eq!(
+                start
+                    .working_directory
+                    .canonicalize()
+                    .expect("canonical hook working directory"),
+                ctx.work_dir().canonicalize().expect("canonical test directory")
+            );
+            assert_eq!(start.agent_name, "explore");
+            assert_eq!(start.agent_display_name, None);
+            assert_eq!(start.agent_description, None);
+
+            let stops = subagent_stops.lock();
+            assert_eq!(stops.len(), 1, "one subagentStop per completed child");
+            let stop = &stops[0];
+            assert_eq!(stop.session_id, start.session_id);
+            assert!(stop.timestamp >= start.timestamp);
+            assert_eq!(stop.working_directory, start.working_directory);
+            assert_eq!(stop.transcript_path, start.transcript_path);
+            assert_eq!(stop.agent_name, start.agent_name);
+            assert_eq!(stop.agent_type, "explore");
+            assert!(stop.agent_id.as_ref().is_some_and(|id| !id.is_empty()));
+            assert_eq!(stop.agent_display_name, start.agent_display_name);
+            assert_eq!(stop.agent_description, start.agent_description);
+            assert_eq!(stop.stop_reason, "end_turn");
+            assert!(stop.response.contains("Hello from subagent test!"));
+        }
+
+        session.disconnect().await.expect("disconnect session");
+        client.stop().await.expect("stop client");
+    }).await;
 }
 
 fn has_child_context(body: &serde_json::Value) -> bool {

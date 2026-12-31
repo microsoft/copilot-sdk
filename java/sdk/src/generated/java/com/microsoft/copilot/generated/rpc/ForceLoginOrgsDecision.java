@@ -37,15 +37,11 @@ record ForceLoginOrgsDecision(
     @JsonProperty("policyDiagnostics") List<String> policyDiagnostics
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code allowed, enforced, requiredOrgs, policyDiagnostics}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -59,10 +55,8 @@ record ForceLoginOrgsDecision(
         private List<String> policyDiagnostics;
 
         /**
-         * Sets the {@code allowed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allowed}: Whether the client may proceed. True whenever no pin is in force, so an
+         * unmanaged host is never blocked.
          */
         public Builder allowed(Boolean value) {
             this.allowed = value;
@@ -70,10 +64,9 @@ record ForceLoginOrgsDecision(
         }
 
         /**
-         * Sets the {@code enforced} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enforced}: Whether a pin applies at all. Distinguishes "allowed because unmanaged"
+         * from "allowed because the account is approved", which a diagnostics surface needs and which also decides
+         * whether a bring-your-own-key provider may serve inference.
          */
         public Builder enforced(Boolean value) {
             this.enforced = value;
@@ -81,10 +74,8 @@ record ForceLoginOrgsDecision(
         }
 
         /**
-         * Sets the {@code requiredOrgs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requiredOrgs}: The approved organization logins, as configured. Enterprise
+         * configuration rather than user data, so it is safe to name in a message or a log line.
          */
         public Builder requiredOrgs(List<String> value) {
             this.requiredOrgs = value;
@@ -92,10 +83,7 @@ record ForceLoginOrgsDecision(
         }
 
         /**
-         * Sets the {@code matchedOrg} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code matchedOrg}: The approved organization the account matched, when allowed under a pin.
          */
         public Builder matchedOrg(String value) {
             this.matchedOrg = value;
@@ -103,10 +91,10 @@ record ForceLoginOrgsDecision(
         }
 
         /**
-         * Sets the {@code denial} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code denial}: A stable kebab-case reason code when refused: `org-not-approved`,
+         * `unverifiable-credential`, `policy-undetermined`, `policy-invalid`, `not-signed-in`, or `membership-unknown`.
+         * Omitted when allowed. Treat an unrecognized code as a refusal rather than mapping it to an allow: a code this
+         * host has not been taught about still denied the credential.
          */
         public Builder denial(String value) {
             this.denial = value;
@@ -114,10 +102,7 @@ record ForceLoginOrgsDecision(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code message}: A developer-facing explanation of the refusal. Omitted when allowed.
          */
         public Builder message(String value) {
             this.message = value;
@@ -125,22 +110,17 @@ record ForceLoginOrgsDecision(
         }
 
         /**
-         * Sets the {@code policyDiagnostics} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyDiagnostics}: Error-level detail from managed-policy discovery — which file
+         * failed to load, which field failed validation. Carried on the decision rather than left to the log because a
+         * refusal can exit the process before a log sink exists, which would discard the only actionable diagnostic a
+         * misconfigured managed device produces.
          */
         public Builder policyDiagnostics(List<String> value) {
             this.policyDiagnostics = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ForceLoginOrgsDecision build() {
             return new ForceLoginOrgsDecision(WireJson.required(allowed, "allowed"), WireJson.required(enforced, "enforced"), WireJson.required(requiredOrgs, "requiredOrgs"), matchedOrg, denial,
                     message, WireJson.required(policyDiagnostics, "policyDiagnostics"));

@@ -32,8 +32,7 @@ func TestModeHandlersE2E(t *testing.T) {
 		t.Fatalf("Failed to set copilot user for mode handler test: %v", err)
 	}
 
-	t.Run("should opt in to recovery on create and resume", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
+	ctx.RunReplay(t, "should opt in to recovery on create and resume", func(t *testing.T) {
 		options := &copilot.CreateSessionOptions{
 			Interaction: copilot.SessionInteractionOptions{OnAutoModeSwitchRequest: func(copilot.AutoModeSwitchRequest, copilot.AutoModeSwitchInvocation) (copilot.AutoModeSwitchResponse, error) {
 				return copilot.AutoModeSwitchResponseNo, nil
@@ -68,9 +67,7 @@ func TestModeHandlersE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should invoke exit plan mode handler when model uses tool", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should invoke exit plan mode handler when model uses tool", func(t *testing.T) {
 		var mu sync.Mutex
 		var exitPlanModeRequests []copilot.ExitPlanModeRequest
 
@@ -150,9 +147,7 @@ func TestModeHandlersE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should invoke auto mode switch handler when rate limited", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should invoke auto mode switch handler when rate limited", func(t *testing.T) {
 		var mu sync.Mutex
 		var autoModeSwitchRequests []copilot.AutoModeSwitchRequest
 

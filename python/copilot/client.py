@@ -585,6 +585,22 @@ def _requested_memory_store(
     return store_memory
 
 
+def _put_if_set(payload: dict[str, Any], key: str, value: object) -> None:
+    if value is not None:
+        payload[key] = value
+
+
+def _infinite_sessions_to_wire(config: InfiniteSessionConfig) -> dict[str, Any]:
+    wire: dict[str, Any] = {}
+    if "enabled" in config:
+        wire["enabled"] = config["enabled"]
+    if "background_compaction_threshold" in config:
+        wire["backgroundCompactionThreshold"] = config["background_compaction_threshold"]
+    if "buffer_exhaustion_threshold" in config:
+        wire["bufferExhaustionThreshold"] = config["buffer_exhaustion_threshold"]
+    return wire
+
+
 def _memory_to_wire(config: Mapping[str, Any]) -> dict[str, Any]:
     """Convert a ``MemoryConfiguration`` mapping to wire format."""
     wire: dict[str, Any] = {"enabled": config["enabled"]}
@@ -4180,12 +4196,10 @@ class CopilotClient:
             payload["clientName"] = client_name
         if reasoning_effort:
             payload["reasoningEffort"] = reasoning_effort
-        if allow_multiple_tool_calls is not None:
-            payload["allowMultipleToolCalls"] = allow_multiple_tool_calls
+        _put_if_set(payload, "allowMultipleToolCalls", allow_multiple_tool_calls)
         if reasoning_summary:
             payload["reasoningSummary"] = reasoning_summary
-        if enable_experimental_mode is not None:
-            payload["isExperimentalMode"] = enable_experimental_mode
+        _put_if_set(payload, "isExperimentalMode", enable_experimental_mode)
         if context_tier:
             payload["contextTier"] = context_tier
         if service_tier is not None:
@@ -4204,10 +4218,8 @@ class CopilotClient:
         if programmatic_tool_calling is not None:
             payload["programmaticToolCalling"] = dict(programmatic_tool_calling)
 
-        if available_tools is not None:
-            payload["availableTools"] = available_tools
-        if excluded_tools is not None:
-            payload["excludedTools"] = excluded_tools
+        _put_if_set(payload, "availableTools", available_tools)
+        _put_if_set(payload, "excludedTools", excluded_tools)
 
         # Enable permission request callback if handler provided
         payload["requestPermission"] = bool(on_permission_request)
@@ -4219,8 +4231,7 @@ class CopilotClient:
             payload["requestUserInput"] = True
         if on_shell_authentication_request:
             payload["requestShellAuthentication"] = True
-        if ask_user_variant is not None:
-            payload["askUserVariant"] = ask_user_variant
+        _put_if_set(payload, "askUserVariant", ask_user_variant)
 
         # Enable elicitation request callback if handler provided
         payload["requestElicitation"] = bool(on_elicitation_request)
@@ -4246,30 +4257,24 @@ class CopilotClient:
             payload["hooks"] = True
 
         # Add GitHub token for per-session authentication
-        if github_token is not None:
-            payload["gitHubToken"] = github_token
+        _put_if_set(payload, "gitHubToken", github_token)
 
         # Add cloud session options if provided
         if cloud is not None:
             payload["cloud"] = _cloud_session_options_to_dict(cloud)
 
-        if feature_flags is not None:
-            payload["featureFlags"] = feature_flags
+        _put_if_set(payload, "featureFlags", feature_flags)
 
         # Add ExP assignment data if provided (trusted integrator)
         if exp_assignments is not None:
             payload["expAssignments"] = _exp_assignment_response_to_dict(exp_assignments)
 
         # Opt the runtime into self-fetching enterprise managed settings
-        if enable_managed_settings is not None:
-            payload["enableManagedSettings"] = enable_managed_settings
-        if excluded_managed_settings is not None:
-            payload["excludedManagedSettings"] = excluded_managed_settings
-        if enforce_managed_model_defaults is not None:
-            payload["enforceManagedModelDefaults"] = enforce_managed_model_defaults
+        _put_if_set(payload, "enableManagedSettings", enable_managed_settings)
+        _put_if_set(payload, "excludedManagedSettings", excluded_managed_settings)
+        _put_if_set(payload, "enforceManagedModelDefaults", enforce_managed_model_defaults)
 
-        if interactive_user is not None:
-            payload["interactiveUser"] = interactive_user
+        _put_if_set(payload, "interactiveUser", interactive_user)
 
         if permission_mode is not None:
             payload["permissionMode"] = PermissionMode(permission_mode).value
@@ -4281,12 +4286,10 @@ class CopilotClient:
         # Add working directory if provided
         if working_directory:
             payload["workingDirectory"] = working_directory
-        if additional_directories is not None:
-            payload["additionalDirectories"] = additional_directories
+        _put_if_set(payload, "additionalDirectories", additional_directories)
 
         # Add streaming option if provided
-        if streaming is not None:
-            payload["streaming"] = streaming
+        _put_if_set(payload, "streaming", streaming)
 
         # Include sub-agent streaming events (defaults to True)
         payload["includeSubAgentStreamingEvents"] = (
@@ -4313,28 +4316,19 @@ class CopilotClient:
         if models is not None:
             payload["models"] = [self._convert_model_to_wire_format(m) for m in models]
 
-        if enable_session_telemetry is not None:
-            payload["enableSessionTelemetry"] = enable_session_telemetry
-        if enable_citations is not None:
-            payload["enableCitations"] = enable_citations
-        if enable_file_change_tracking is not None:
-            payload["enableFileChangeTracking"] = enable_file_change_tracking
-        if excluded_builtin_agents is not None:
-            payload["excludedBuiltinAgents"] = excluded_builtin_agents
-        if included_builtin_agents is not None:
-            payload["includedBuiltinAgents"] = included_builtin_agents
+        _put_if_set(payload, "enableSessionTelemetry", enable_session_telemetry)
+        _put_if_set(payload, "enableCitations", enable_citations)
+        _put_if_set(payload, "enableFileChangeTracking", enable_file_change_tracking)
+        _put_if_set(payload, "excludedBuiltinAgents", excluded_builtin_agents)
+        _put_if_set(payload, "includedBuiltinAgents", included_builtin_agents)
         if session_limits is not None:
             payload["sessionLimits"] = _session_limits_to_wire(session_limits)
         if autopilot is not None:
             payload["autopilot"] = _autopilot_to_wire(autopilot)
-        if max_tool_turns is not None:
-            payload["maxToolTurns"] = max_tool_turns
-        if refresh_custom_instructions is not None:
-            payload["refreshCustomInstructions"] = refresh_custom_instructions
-        if trust_working_directory is not None:
-            payload["trustWorkingDirectory"] = trust_working_directory
-        if trusted_roots is not None:
-            payload["trustedRoots"] = trusted_roots
+        _put_if_set(payload, "maxToolTurns", max_tool_turns)
+        _put_if_set(payload, "refreshCustomInstructions", refresh_custom_instructions)
+        _put_if_set(payload, "trustWorkingDirectory", trust_working_directory)
+        _put_if_set(payload, "trustedRoots", trusted_roots)
 
         # Add model capabilities override if provided
         if model_capabilities:
@@ -4347,13 +4341,10 @@ class CopilotClient:
             payload["diagnostics"] = diagnostics.to_dict()
         # Mode "empty" defaults MCP OAuth token storage to in-memory; caller wins.
         mcp_oauth_token_storage = _mcp_oauth_token_storage_default(mode, mcp_oauth_token_storage)
-        if mcp_oauth_token_storage is not None:
-            payload["mcpOAuthTokenStorage"] = mcp_oauth_token_storage
-        if auth_client_id_metadata_url is not None:
-            payload["authClientIdMetadataUrl"] = auth_client_id_metadata_url
+        _put_if_set(payload, "mcpOAuthTokenStorage", mcp_oauth_token_storage)
+        _put_if_set(payload, "authClientIdMetadataUrl", auth_client_id_metadata_url)
         embedding_cache_storage = _embedding_cache_storage_default(mode, embedding_cache_storage)
-        if embedding_cache_storage is not None:
-            payload["embeddingCacheStorage"] = embedding_cache_storage
+        _put_if_set(payload, "embeddingCacheStorage", embedding_cache_storage)
         payload["envValueMode"] = "direct"
 
         # Add custom agents configuration if provided
@@ -4361,8 +4352,7 @@ class CopilotClient:
             payload["customAgents"] = [
                 self._convert_custom_agent_to_wire_format(agent) for agent in custom_agents
             ]
-        if custom_agents_local_only is not None:
-            payload["customAgentsLocalOnly"] = custom_agents_local_only
+        _put_if_set(payload, "customAgentsLocalOnly", custom_agents_local_only)
 
         # Add default agent configuration if provided
         if default_agent:
@@ -4377,78 +4367,52 @@ class CopilotClient:
             payload["configDir"] = config_directory
 
         # Add config discovery flag if provided
-        if enable_config_discovery is not None:
-            payload["enableConfigDiscovery"] = enable_config_discovery
+        _put_if_set(payload, "enableConfigDiscovery", enable_config_discovery)
         if session_lifecycle_mode is not None:
             payload["sessionLifecycleMode"] = SessionLifecycleMode(session_lifecycle_mode).value
-        if extension_sources is not None:
-            payload["extensionSources"] = extension_sources
-        if extension_paths is not None:
-            payload["extensionPaths"] = extension_paths
-        if skip_embedding_retrieval is not None:
-            payload["skipEmbeddingRetrieval"] = skip_embedding_retrieval
-        if organization_custom_instructions is not None:
-            payload["organizationCustomInstructions"] = organization_custom_instructions
-        if enable_on_demand_instruction_discovery is not None:
-            payload["enableOnDemandInstructionDiscovery"] = enable_on_demand_instruction_discovery
+        _put_if_set(payload, "extensionSources", extension_sources)
+        _put_if_set(payload, "extensionPaths", extension_paths)
+        _put_if_set(payload, "skipEmbeddingRetrieval", skip_embedding_retrieval)
+        _put_if_set(payload, "organizationCustomInstructions", organization_custom_instructions)
+        _put_if_set(
+            payload, "enableOnDemandInstructionDiscovery", enable_on_demand_instruction_discovery
+        )
         include_additional_directories = (instructions or {}).get("include_additional_directories")
-        if include_additional_directories is not None:
-            payload["includeAdditionalDirectoryInstructions"] = include_additional_directories
-        if enable_file_hooks is not None:
-            payload["enableFileHooks"] = enable_file_hooks
-        if enable_host_hooks is not None:
-            payload["enableHostHooks"] = enable_host_hooks
-        if enable_host_git_operations is not None:
-            payload["enableHostGitOperations"] = enable_host_git_operations
-        if enable_session_store is not None:
-            payload["enableSessionStore"] = enable_session_store
-        if max_images_retained is not None:
-            payload["maxImagesRetained"] = max_images_retained
-        if enable_skills is not None:
-            payload["enableSkills"] = enable_skills
+        _put_if_set(
+            payload, "includeAdditionalDirectoryInstructions", include_additional_directories
+        )
+        _put_if_set(payload, "enableFileHooks", enable_file_hooks)
+        _put_if_set(payload, "enableHostHooks", enable_host_hooks)
+        _put_if_set(payload, "enableHostGitOperations", enable_host_git_operations)
+        _put_if_set(payload, "enableSessionStore", enable_session_store)
+        _put_if_set(payload, "maxImagesRetained", max_images_retained)
+        _put_if_set(payload, "enableSkills", enable_skills)
         if skill_provider is not None:
             payload["hasSkillProvider"] = True
         if store_memory is not None:
             payload["hasMemoryStore"] = True
 
         # Add skill directories configuration if provided
-        if skill_directories is not None:
-            payload["skillDirectories"] = skill_directories
-        if agent_directories is not None:
-            payload["agentDirectories"] = agent_directories
-        if hook_directories is not None:
-            payload["hookDirectories"] = hook_directories
+        _put_if_set(payload, "skillDirectories", skill_directories)
+        _put_if_set(payload, "agentDirectories", agent_directories)
+        _put_if_set(payload, "hookDirectories", hook_directories)
 
         # Add plugin directories configuration if provided
-        if plugin_directories is not None:
-            payload["pluginDirectories"] = plugin_directories
+        _put_if_set(payload, "pluginDirectories", plugin_directories)
 
         # Add instruction directories configuration if provided
-        if instruction_directories is not None:
-            payload["instructionDirectories"] = instruction_directories
+        _put_if_set(payload, "instructionDirectories", instruction_directories)
 
         # Add disabled skills configuration if provided
         if disabled_skills:
             payload["disabledSkills"] = disabled_skills
-        if disabled_mcp_servers is not None:
-            payload["disabledMcpServers"] = disabled_mcp_servers
+        _put_if_set(payload, "disabledMcpServers", disabled_mcp_servers)
         if sandbox_config is not None:
             payload["sandboxConfig"] = sandbox_config.to_dict()
 
         # Add infinite sessions configuration if provided
         if infinite_sessions:
-            wire_config: dict[str, Any] = {}
-            if "enabled" in infinite_sessions:
-                wire_config["enabled"] = infinite_sessions["enabled"]
-            if "background_compaction_threshold" in infinite_sessions:
-                wire_config["backgroundCompactionThreshold"] = infinite_sessions[
-                    "background_compaction_threshold"
-                ]
-            if "buffer_exhaustion_threshold" in infinite_sessions:
-                wire_config["bufferExhaustionThreshold"] = infinite_sessions[
-                    "buffer_exhaustion_threshold"
-                ]
-            payload["infiniteSessions"] = wire_config
+            payload["infiniteSessions"] = _infinite_sessions_to_wire(infinite_sessions)
 
         if large_output is not None:
             payload["largeOutput"] = _large_output_to_wire(large_output)
@@ -4458,16 +4422,11 @@ class CopilotClient:
 
         if canvas_definitions:
             payload["canvases"] = [c.to_dict() for c in canvas_definitions]
-        if request_canvas_renderer is not None:
-            payload["requestCanvasRenderer"] = request_canvas_renderer
-        if request_extensions is not None:
-            payload["requestExtensions"] = request_extensions
-        if extension_sdk_path is not None:
-            payload["extensionSdkPath"] = extension_sdk_path
-        if require_repository_trust is not None:
-            payload["requireRepositoryTrust"] = require_repository_trust
-        if disabled_extensions is not None:
-            payload["disabledExtensions"] = disabled_extensions
+        _put_if_set(payload, "requestCanvasRenderer", request_canvas_renderer)
+        _put_if_set(payload, "requestExtensions", request_extensions)
+        _put_if_set(payload, "extensionSdkPath", extension_sdk_path)
+        _put_if_set(payload, "requireRepositoryTrust", require_repository_trust)
+        _put_if_set(payload, "disabledExtensions", disabled_extensions)
         if extension_info is not None:
             payload["extensionInfo"] = extension_info.to_dict()
         if canvas_provider is not None:
@@ -4489,10 +4448,8 @@ class CopilotClient:
         local_session_id: str | None = (
             None if use_server_generated_id else (session_id or str(uuid.uuid4()))
         )
-        if local_session_id is not None:
-            payload["sessionId"] = local_session_id
-        if name is not None:
-            payload["name"] = name
+        _put_if_set(payload, "sessionId", local_session_id)
+        _put_if_set(payload, "name", name)
         github_token_provider_registration_id = self._register_github_token_provider(
             github_token_provider, local_session_id
         )
@@ -5377,12 +5334,10 @@ class CopilotClient:
             payload["model"] = model
         if reasoning_effort:
             payload["reasoningEffort"] = reasoning_effort
-        if allow_multiple_tool_calls is not None:
-            payload["allowMultipleToolCalls"] = allow_multiple_tool_calls
+        _put_if_set(payload, "allowMultipleToolCalls", allow_multiple_tool_calls)
         if reasoning_summary:
             payload["reasoningSummary"] = reasoning_summary
-        if enable_experimental_mode is not None:
-            payload["isExperimentalMode"] = enable_experimental_mode
+        _put_if_set(payload, "isExperimentalMode", enable_experimental_mode)
         if context_tier:
             payload["contextTier"] = context_tier
         if service_tier is not None:
@@ -5398,10 +5353,8 @@ class CopilotClient:
             payload["imageGeneration"] = _image_generation_to_wire(image_generation)
         if programmatic_tool_calling is not None:
             payload["programmaticToolCalling"] = dict(programmatic_tool_calling)
-        if available_tools is not None:
-            payload["availableTools"] = available_tools
-        if excluded_tools is not None:
-            payload["excludedTools"] = excluded_tools
+        _put_if_set(payload, "availableTools", available_tools)
+        _put_if_set(payload, "excludedTools", excluded_tools)
         if inference is not None and "default_provider" in inference:
             payload["defaultProvider"] = inference["default_provider"]
         if capi is not None:
@@ -5412,26 +5365,19 @@ class CopilotClient:
             ]
         if models is not None:
             payload["models"] = [self._convert_model_to_wire_format(m) for m in models]
-        if enable_session_telemetry is not None:
-            payload["enableSessionTelemetry"] = enable_session_telemetry
-        if enable_citations is not None:
-            payload["enableCitations"] = enable_citations
-        if enable_file_change_tracking is not None:
-            payload["enableFileChangeTracking"] = enable_file_change_tracking
-        if excluded_builtin_agents is not None:
-            payload["excludedBuiltinAgents"] = excluded_builtin_agents
-        if included_builtin_agents is not None:
-            payload["includedBuiltinAgents"] = included_builtin_agents
+        _put_if_set(payload, "enableSessionTelemetry", enable_session_telemetry)
+        _put_if_set(payload, "enableCitations", enable_citations)
+        _put_if_set(payload, "enableFileChangeTracking", enable_file_change_tracking)
+        _put_if_set(payload, "excludedBuiltinAgents", excluded_builtin_agents)
+        _put_if_set(payload, "includedBuiltinAgents", included_builtin_agents)
         if session_limits is not None:
             payload["sessionLimits"] = _session_limits_to_wire(session_limits)
         if autopilot is not None:
             payload["autopilot"] = _autopilot_to_wire(autopilot)
-        if max_tool_turns is not None:
-            payload["maxToolTurns"] = max_tool_turns
+        _put_if_set(payload, "maxToolTurns", max_tool_turns)
         if model_capabilities:
             payload["modelCapabilities"] = model_capabilities.to_dict()
-        if streaming is not None:
-            payload["streaming"] = streaming
+        _put_if_set(payload, "streaming", streaming)
 
         # Include sub-agent streaming events (defaults to True)
         payload["includeSubAgentStreamingEvents"] = (
@@ -5454,8 +5400,7 @@ class CopilotClient:
             payload["requestUserInput"] = True
         if on_shell_authentication_request:
             payload["requestShellAuthentication"] = True
-        if ask_user_variant is not None:
-            payload["askUserVariant"] = ask_user_variant
+        _put_if_set(payload, "askUserVariant", ask_user_variant)
 
         # Enable elicitation request callback if handler provided
         payload["requestElicitation"] = bool(on_elicitation_request)
@@ -5480,26 +5425,20 @@ class CopilotClient:
             payload["hooks"] = True
 
         # Add GitHub token for per-session authentication
-        if github_token is not None:
-            payload["gitHubToken"] = github_token
+        _put_if_set(payload, "gitHubToken", github_token)
 
-        if feature_flags is not None:
-            payload["featureFlags"] = feature_flags
+        _put_if_set(payload, "featureFlags", feature_flags)
 
         # Add ExP assignment data if provided (trusted integrator)
         if exp_assignments is not None:
             payload["expAssignments"] = _exp_assignment_response_to_dict(exp_assignments)
 
         # Opt the runtime into self-fetching enterprise managed settings
-        if enable_managed_settings is not None:
-            payload["enableManagedSettings"] = enable_managed_settings
-        if excluded_managed_settings is not None:
-            payload["excludedManagedSettings"] = excluded_managed_settings
-        if enforce_managed_model_defaults is not None:
-            payload["enforceManagedModelDefaults"] = enforce_managed_model_defaults
+        _put_if_set(payload, "enableManagedSettings", enable_managed_settings)
+        _put_if_set(payload, "excludedManagedSettings", excluded_managed_settings)
+        _put_if_set(payload, "enforceManagedModelDefaults", enforce_managed_model_defaults)
 
-        if interactive_user is not None:
-            payload["interactiveUser"] = interactive_user
+        _put_if_set(payload, "interactiveUser", interactive_user)
 
         if permission_mode is not None:
             payload["permissionMode"] = PermissionMode(permission_mode).value
@@ -5510,57 +5449,42 @@ class CopilotClient:
 
         if working_directory:
             payload["workingDirectory"] = working_directory
-        if additional_directories is not None:
-            payload["additionalDirectories"] = additional_directories
+        _put_if_set(payload, "additionalDirectories", additional_directories)
         if config_directory:
             payload["configDir"] = config_directory
         trust_working_directory = (filesystem or {}).get("trust_working_directory")
-        if trust_working_directory is not None:
-            payload["trustWorkingDirectory"] = trust_working_directory
+        _put_if_set(payload, "trustWorkingDirectory", trust_working_directory)
         trusted_roots = (filesystem or {}).get("trusted_roots")
-        if trusted_roots is not None:
-            payload["trustedRoots"] = trusted_roots
-        if enable_config_discovery is not None:
-            payload["enableConfigDiscovery"] = enable_config_discovery
+        _put_if_set(payload, "trustedRoots", trusted_roots)
+        _put_if_set(payload, "enableConfigDiscovery", enable_config_discovery)
         if session_lifecycle_mode is not None:
             payload["sessionLifecycleMode"] = SessionLifecycleMode(session_lifecycle_mode).value
-        if extension_sources is not None:
-            payload["extensionSources"] = extension_sources
-        if extension_paths is not None:
-            payload["extensionPaths"] = extension_paths
-        if skip_embedding_retrieval is not None:
-            payload["skipEmbeddingRetrieval"] = skip_embedding_retrieval
-        if organization_custom_instructions is not None:
-            payload["organizationCustomInstructions"] = organization_custom_instructions
-        if enable_on_demand_instruction_discovery is not None:
-            payload["enableOnDemandInstructionDiscovery"] = enable_on_demand_instruction_discovery
+        _put_if_set(payload, "extensionSources", extension_sources)
+        _put_if_set(payload, "extensionPaths", extension_paths)
+        _put_if_set(payload, "skipEmbeddingRetrieval", skip_embedding_retrieval)
+        _put_if_set(payload, "organizationCustomInstructions", organization_custom_instructions)
+        _put_if_set(
+            payload, "enableOnDemandInstructionDiscovery", enable_on_demand_instruction_discovery
+        )
         include_additional_directories = (instructions or {}).get("include_additional_directories")
-        if include_additional_directories is not None:
-            payload["includeAdditionalDirectoryInstructions"] = include_additional_directories
-        if enable_file_hooks is not None:
-            payload["enableFileHooks"] = enable_file_hooks
-        if enable_host_hooks is not None:
-            payload["enableHostHooks"] = enable_host_hooks
-        if enable_host_git_operations is not None:
-            payload["enableHostGitOperations"] = enable_host_git_operations
-        if enable_session_store is not None:
-            payload["enableSessionStore"] = enable_session_store
-        if max_images_retained is not None:
-            payload["maxImagesRetained"] = max_images_retained
-        if enable_skills is not None:
-            payload["enableSkills"] = enable_skills
+        _put_if_set(
+            payload, "includeAdditionalDirectoryInstructions", include_additional_directories
+        )
+        _put_if_set(payload, "enableFileHooks", enable_file_hooks)
+        _put_if_set(payload, "enableHostHooks", enable_host_hooks)
+        _put_if_set(payload, "enableHostGitOperations", enable_host_git_operations)
+        _put_if_set(payload, "enableSessionStore", enable_session_store)
+        _put_if_set(payload, "maxImagesRetained", max_images_retained)
+        _put_if_set(payload, "enableSkills", enable_skills)
         if skill_provider is not None:
             payload["hasSkillProvider"] = True
         if store_memory is not None:
             payload["hasMemoryStore"] = True
 
-        if continue_pending_work is not None:
-            payload["continuePendingWork"] = continue_pending_work
-        if allow_transcript_recovery is not None:
-            payload["allowTranscriptRecovery"] = allow_transcript_recovery
+        _put_if_set(payload, "continuePendingWork", continue_pending_work)
+        _put_if_set(payload, "allowTranscriptRecovery", allow_transcript_recovery)
 
-        if suppress_resume_event is not None:
-            payload["disableResume"] = suppress_resume_event
+        _put_if_set(payload, "disableResume", suppress_resume_event)
 
         if mcp_servers is not None:
             payload["mcpServers"] = _mcp_servers_to_wire(mcp_servers)
@@ -5568,21 +5492,17 @@ class CopilotClient:
             payload["diagnostics"] = diagnostics.to_dict()
         # Mode "empty" defaults MCP OAuth token storage to in-memory; caller wins.
         mcp_oauth_token_storage = _mcp_oauth_token_storage_default(mode, mcp_oauth_token_storage)
-        if mcp_oauth_token_storage is not None:
-            payload["mcpOAuthTokenStorage"] = mcp_oauth_token_storage
-        if auth_client_id_metadata_url is not None:
-            payload["authClientIdMetadataUrl"] = auth_client_id_metadata_url
+        _put_if_set(payload, "mcpOAuthTokenStorage", mcp_oauth_token_storage)
+        _put_if_set(payload, "authClientIdMetadataUrl", auth_client_id_metadata_url)
         embedding_cache_storage = _embedding_cache_storage_default(mode, embedding_cache_storage)
-        if embedding_cache_storage is not None:
-            payload["embeddingCacheStorage"] = embedding_cache_storage
+        _put_if_set(payload, "embeddingCacheStorage", embedding_cache_storage)
         payload["envValueMode"] = "direct"
 
         if custom_agents is not None:
             payload["customAgents"] = [
                 self._convert_custom_agent_to_wire_format(a) for a in custom_agents
             ]
-        if custom_agents_local_only is not None:
-            payload["customAgentsLocalOnly"] = custom_agents_local_only
+        _put_if_set(payload, "customAgentsLocalOnly", custom_agents_local_only)
 
         # Add default agent configuration if provided
         if default_agent:
@@ -5590,36 +5510,19 @@ class CopilotClient:
 
         if agent:
             payload["agent"] = agent
-        if skill_directories is not None:
-            payload["skillDirectories"] = skill_directories
-        if agent_directories is not None:
-            payload["agentDirectories"] = agent_directories
-        if hook_directories is not None:
-            payload["hookDirectories"] = hook_directories
-        if plugin_directories is not None:
-            payload["pluginDirectories"] = plugin_directories
-        if instruction_directories is not None:
-            payload["instructionDirectories"] = instruction_directories
+        _put_if_set(payload, "skillDirectories", skill_directories)
+        _put_if_set(payload, "agentDirectories", agent_directories)
+        _put_if_set(payload, "hookDirectories", hook_directories)
+        _put_if_set(payload, "pluginDirectories", plugin_directories)
+        _put_if_set(payload, "instructionDirectories", instruction_directories)
         if disabled_skills is not None:
             payload["disabledSkills"] = disabled_skills
-        if disabled_mcp_servers is not None:
-            payload["disabledMcpServers"] = disabled_mcp_servers
+        _put_if_set(payload, "disabledMcpServers", disabled_mcp_servers)
         if sandbox_config is not None:
             payload["sandboxConfig"] = sandbox_config.to_dict()
 
         if infinite_sessions:
-            wire_config: dict[str, Any] = {}
-            if "enabled" in infinite_sessions:
-                wire_config["enabled"] = infinite_sessions["enabled"]
-            if "background_compaction_threshold" in infinite_sessions:
-                wire_config["backgroundCompactionThreshold"] = infinite_sessions[
-                    "background_compaction_threshold"
-                ]
-            if "buffer_exhaustion_threshold" in infinite_sessions:
-                wire_config["bufferExhaustionThreshold"] = infinite_sessions[
-                    "buffer_exhaustion_threshold"
-                ]
-            payload["infiniteSessions"] = wire_config
+            payload["infiniteSessions"] = _infinite_sessions_to_wire(infinite_sessions)
 
         if large_output is not None:
             payload["largeOutput"] = _large_output_to_wire(large_output)
@@ -5631,16 +5534,11 @@ class CopilotClient:
             payload["canvases"] = [c.to_dict() for c in canvas_definitions]
         if open_canvases:
             payload["openCanvases"] = [inst.to_dict() for inst in open_canvases]
-        if request_canvas_renderer is not None:
-            payload["requestCanvasRenderer"] = request_canvas_renderer
-        if request_extensions is not None:
-            payload["requestExtensions"] = request_extensions
-        if extension_sdk_path is not None:
-            payload["extensionSdkPath"] = extension_sdk_path
-        if require_repository_trust is not None:
-            payload["requireRepositoryTrust"] = require_repository_trust
-        if disabled_extensions is not None:
-            payload["disabledExtensions"] = disabled_extensions
+        _put_if_set(payload, "requestCanvasRenderer", request_canvas_renderer)
+        _put_if_set(payload, "requestExtensions", request_extensions)
+        _put_if_set(payload, "extensionSdkPath", extension_sdk_path)
+        _put_if_set(payload, "requireRepositoryTrust", require_repository_trust)
+        _put_if_set(payload, "disabledExtensions", disabled_extensions)
         if extension_info is not None:
             payload["extensionInfo"] = extension_info.to_dict()
         if canvas_provider is not None:

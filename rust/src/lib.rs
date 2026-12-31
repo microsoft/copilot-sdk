@@ -3785,23 +3785,13 @@ impl Client {
         params: Option<serde_json::Value>,
     ) -> Result<serde_json::Value> {
         #[cfg(feature = "local-runtime")]
-        let abandoned = (method == "session.detach")
-            .then_some(params.as_ref())
-            .flatten()
-            .and_then(|params| {
-                Some((
-                    SessionId::from(params.get("sessionId")?.as_str()?),
-                    params.get("attachmentId")?.as_str()?.to_owned(),
-                ))
-            });
+        let rollback = self.terminal_attachment_rollback(method, params.as_ref());
         let result = self.call_with_inline_callback(method, params, None).await;
         #[cfg(feature = "local-runtime")]
         if result.is_err()
-            && let Some((session_id, attachment_id)) = abandoned
+            && let Some(rollback) = rollback
         {
-            self.inner
-                .router
-                .complete_terminal_attachment(&session_id, &attachment_id, false);
+            rollback();
         }
         result
     }
@@ -3856,12 +3846,32 @@ impl Client {
             .and_then(|p| p.get("sessionId").or_else(|| p.get("controllerSessionId")))
             .and_then(|v| v.as_str())
             .map(SessionId::from);
+        #[cfg(feature = "local-runtime")]
+        let rollback = self.terminal_attachment_rollback(method, params.as_ref());
         let inline_callback = self.resume_detach_callback(method, params.as_ref());
         let request =
             self.inner
                 .rpc
-                .begin_request_with_inline_callback(method, params, inline_callback)?;
-        Ok(async move { Self::call_result(request.await?, session_id, preserve_error_text) })
+                .begin_request_with_inline_callback(method, params, inline_callback);
+        #[cfg(feature = "local-runtime")]
+        let request = request.inspect_err(|_| {
+            if let Some(rollback) = &rollback {
+                rollback();
+            }
+        });
+        let request = request?;
+        Ok(async move {
+            let result = request
+                .await
+                .and_then(|response| Self::call_result(response, session_id, preserve_error_text));
+            #[cfg(feature = "local-runtime")]
+            if result.is_err()
+                && let Some(rollback) = rollback
+            {
+                rollback();
+            }
+            result
+        })
     }
 
     /// Detach `session_id`. `registration` is the caller's own registration
@@ -3957,22 +3967,33 @@ impl Client {
         params: Option<&serde_json::Value>,
     ) -> Option<crate::jsonrpc::InlineResponseCallback> {
         #[cfg(feature = "local-runtime")]
-        if method == "session.detach" {
-            let params = params?;
-            let session_id = SessionId::from(params.get("sessionId")?.as_str()?);
-            let attachment_id = params.get("attachmentId")?.as_str()?.to_owned();
-            let inner = Arc::downgrade(&self.inner);
+        if let Some(rollback) = self.terminal_attachment_rollback(method, params) {
             return Some(Box::new(move |_| {
-                if let Some(inner) = inner.upgrade() {
-                    inner
-                        .router
-                        .complete_terminal_attachment(&session_id, &attachment_id, false);
-                }
+                rollback();
                 Ok(())
             }));
         }
         let _ = (method, params);
         None
+    }
+
+    #[cfg(feature = "local-runtime")]
+    fn terminal_attachment_rollback(
+        &self,
+        method: &str,
+        params: Option<&serde_json::Value>,
+    ) -> Option<impl Fn() + Send + Sync + 'static + use<>> {
+        let params = params.filter(|_| method == "session.detach")?;
+        let session_id = SessionId::from(params.get("sessionId")?.as_str()?);
+        let attachment_id = params.get("attachmentId")?.as_str()?.to_owned();
+        let inner = Arc::downgrade(&self.inner);
+        Some(move || {
+            if let Some(inner) = inner.upgrade() {
+                inner
+                    .router
+                    .complete_terminal_attachment(&session_id, &attachment_id, false);
+            }
+        })
     }
 
     fn preserve_rpc_error_text(method: &str) -> bool {

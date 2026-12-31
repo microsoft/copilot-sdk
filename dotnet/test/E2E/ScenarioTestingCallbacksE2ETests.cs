@@ -103,14 +103,8 @@ public class ScenarioTestingCallbacksE2ETests(E2ETestFixture fixture, ITestOutpu
         var events = new List<SessionEvent>();
         var allEventsReceived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var (cliPath, capturePath) = await ScenarioTestingTestCli.CreateAsync(Ctx);
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--behavior", "emit-ui-events"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--behavior", "emit-ui-events");
 
         await using var session = await Ctx.CreateSessionAsync(client, new CreateSessionOptions
         {

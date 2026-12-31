@@ -2,6 +2,9 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod duplex_client;
+mod reverse_rpc;
+
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -12,40 +15,17 @@ use copilot_sdk::{
     Client, CreateSessionOptions, Error, ErrorKind, MemoryStore, ResumeSessionOptions, SessionId,
     StoredMemory,
 };
+use reverse_rpc::write_frame;
 use serde_json::{Value, json};
-use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream, duplex};
+use tokio::io::DuplexStream;
 use tokio::time::timeout;
 
 const TIMEOUT: Duration = Duration::from_secs(2);
 
-async fn write_frame(writer: &mut DuplexStream, message: Value) {
-    let body = serde_json::to_vec(&message).unwrap();
-    writer
-        .write_all(format!("Content-Length: {}\r\n\r\n", body.len()).as_bytes())
-        .await
-        .unwrap();
-    writer.write_all(&body).await.unwrap();
-}
-
 async fn read_frame(reader: &mut DuplexStream) -> Value {
-    timeout(TIMEOUT, async {
-        let mut header = Vec::new();
-        while !header.ends_with(b"\r\n\r\n") {
-            header.push(reader.read_u8().await.unwrap());
-        }
-        let length = String::from_utf8(header)
-            .unwrap()
-            .trim()
-            .strip_prefix("Content-Length: ")
-            .unwrap()
-            .parse()
-            .unwrap();
-        let mut body = vec![0; length];
-        reader.read_exact(&mut body).await.unwrap();
-        serde_json::from_slice(&body).unwrap()
-    })
-    .await
-    .expect("SDK must send a frame")
+    timeout(TIMEOUT, reverse_rpc::read_frame(reader))
+        .await
+        .expect("SDK must send a frame")
 }
 
 struct Store {
@@ -103,15 +83,8 @@ impl Fixture {
         memory_store: Arc<dyn MemoryStore>,
         calls: Arc<Mutex<Vec<StoredMemory>>>,
     ) -> Self {
-        let (client_write, mut reader) = duplex(8192);
-        let (mut writer, client_read) = duplex(8192);
-        let client = Client::from_streams(
-            copilot_sdk::ClientMode::CodingAgent,
-            client_read,
-            client_write,
-            std::env::temp_dir(),
-        )
-        .unwrap();
+        let (client, mut reader, mut writer) =
+            duplex_client::coding_agent(8192, std::env::temp_dir());
         let config = CreateSessionOptions::default()
             .with_state(|group| group.with_memory(MemoryConfiguration::enabled()))
             .with_state(|group| group.with_memory_store(memory_store));
@@ -152,15 +125,7 @@ impl Fixture {
 
 #[tokio::test]
 async fn memory_store_serves_requests_while_session_create_is_pending() {
-    let (client_write, mut reader) = duplex(8192);
-    let (mut writer, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
+    let (client, mut reader, mut writer) = duplex_client::coding_agent(8192, std::env::temp_dir());
     let calls = Arc::new(Mutex::new(Vec::new()));
     let config = CreateSessionOptions::default()
         .with_state(|group| group.with_memory(MemoryConfiguration::enabled()))
@@ -238,15 +203,7 @@ async fn memory_store_is_rebound_by_session_resume() {
 
 #[tokio::test]
 async fn memory_store_requires_memory_enabled_before_any_request() {
-    let (client_write, mut reader) = duplex(8192);
-    let (_writer, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
+    let (client, mut reader, _writer) = duplex_client::coding_agent(8192, std::env::temp_dir());
     let calls = Arc::new(Mutex::new(Vec::new()));
 
     let Err(error) = client

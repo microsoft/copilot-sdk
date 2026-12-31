@@ -17,7 +17,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -39,18 +39,12 @@ class SetToolsIT {
     // cover the shared runtime's retention of previously sent definitions.
     private static final Map<String, Boolean> CONTROL_ARM = Map.of("STABLE_PROMPT_PREFIX", false);
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @Test

@@ -83,14 +83,13 @@ record HookResourceRow(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code id, event, isPolicy, index, name, description, disableKey,
+     * enabled}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -106,10 +105,7 @@ record HookResourceRow(
         private Boolean enabled;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: Loader identity of the hook action.
          */
         public Builder id(String value) {
             this.id = value;
@@ -117,10 +113,7 @@ record HookResourceRow(
         }
 
         /**
-         * Sets the {@code event} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code event}: Hook event name.
          */
         public Builder event(String value) {
             this.event = value;
@@ -128,10 +121,7 @@ record HookResourceRow(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code source}: Source label. Absent when the loader supplies no source.
          */
         public Builder source(String value) {
             this.source = value;
@@ -139,10 +129,8 @@ record HookResourceRow(
         }
 
         /**
-         * Sets the {@code isPolicy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isPolicy}: Whether managed policy supplies the action. Policy actions cannot be
+         * disabled.
          */
         public Builder isPolicy(Boolean value) {
             this.isPolicy = value;
@@ -150,10 +138,7 @@ record HookResourceRow(
         }
 
         /**
-         * Sets the {@code index} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code index}: Index of the action within its source event.
          */
         public Builder index(Long value) {
             this.index = value;
@@ -161,10 +146,7 @@ record HookResourceRow(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Display name of the hook.
          */
         public Builder name(String value) {
             this.name = value;
@@ -172,10 +154,7 @@ record HookResourceRow(
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code description}: Display description of the hook action.
          */
         public Builder description(String value) {
             this.description = value;
@@ -183,10 +162,7 @@ record HookResourceRow(
         }
 
         /**
-         * Sets the {@code disableKey} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disableKey}: Durable content-hash key that user.settings.setHookDisabled accepts.
          */
         public Builder disableKey(String value) {
             this.disableKey = value;
@@ -194,22 +170,14 @@ record HookResourceRow(
         }
 
         /**
-         * Sets the {@code enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enabled}: False when the user disabledHooks setting contains the disable key.
          */
         public Builder enabled(Boolean value) {
             this.enabled = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HookResourceRow build() {
             return new HookResourceRow(WireJson.required(id, "id"), WireJson.required(event, "event"), source, WireJson.required(isPolicy, "isPolicy"), WireJson.required(index, "index"),
                     WireJson.required(name, "name"), WireJson.required(description, "description"), WireJson.required(disableKey, "disableKey"), WireJson.required(enabled, "enabled"));
@@ -234,15 +202,11 @@ record HooksListResourcesParams(
     @JsonProperty("configDir") String configDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code workingDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -251,10 +215,8 @@ record HooksListResourcesParams(
         private String configDir;
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Absolute working directory used as the hook source root and the
+         * repository root for managed-policy discovery.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -262,22 +224,16 @@ record HooksListResourcesParams(
         }
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Copilot configuration directory whose settings and `hooks` directory to read,
+         * taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to
+         * read the directory the server resolved for itself.
          */
         public Builder configDir(String value) {
             this.configDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HooksListResourcesParams build() {
             return new HooksListResourcesParams(WireJson.required(workingDirectory, "workingDirectory"), configDir);
         }
@@ -297,15 +253,11 @@ record HooksListResourcesResult(
     @JsonProperty("hooks") List<HookResourceRow> hooks
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hooks}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -313,22 +265,14 @@ record HooksListResourcesResult(
         private List<HookResourceRow> hooks;
 
         /**
-         * Sets the {@code hooks} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hooks}: Hook actions in loader order.
          */
         public Builder hooks(List<HookResourceRow> value) {
             this.hooks = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HooksListResourcesResult build() {
             return new HooksListResourcesResult(WireJson.required(hooks, "hooks"));
         }

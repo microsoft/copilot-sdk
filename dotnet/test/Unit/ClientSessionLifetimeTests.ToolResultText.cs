@@ -27,14 +27,7 @@ public sealed partial class ClientSessionLifetimeTests
         await using var client = server.CreateCodingAgentClient();
         await using var session = await client.CreateSessionAsync(new CreateSessionOptions { Tools = new SessionToolOptions { Definitions = [tool] } });
 
-        await server.SendSessionEventAsync(session.SessionId, "external_tool.requested", new()
-        {
-            ["requestId"] = "text-request",
-            ["sessionId"] = session.SessionId,
-            ["toolCallId"] = "text-call",
-            ["toolName"] = "record_note",
-            ["arguments"] = new Dictionary<string, object?>(),
-        });
+        await server.RequestToolWithoutArgumentsAsync(session.SessionId, "text-request", "text-call", "record_note");
         var response = await WaitForRequestAsync(server, "session.tools.handlePendingToolCall");
 
         Assert.Equal(expected, response.Params.GetProperty("result").GetProperty("textResultForLlm").GetString());

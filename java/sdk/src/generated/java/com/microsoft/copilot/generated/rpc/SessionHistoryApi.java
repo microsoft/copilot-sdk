@@ -251,16 +251,12 @@ record HistoryGetChatMessagesResult(
     @JsonProperty("messages") List<Object> messages
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code messages}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -269,10 +265,8 @@ record HistoryGetChatMessagesResult(
         private List<Object> messages;
 
         /**
-         * Sets the {@code messages} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code messages}: Chat completion messages in conversation order, without runtime-private
+         * fields.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder messages(List<Object> value) {
@@ -280,12 +274,7 @@ record HistoryGetChatMessagesResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HistoryGetChatMessagesResult build() {
             return new HistoryGetChatMessagesResult(WireJson.required(messages, "messages"));
         }
@@ -308,16 +297,12 @@ record HistoryWasFileChangeTrackingActiveResult(
     @JsonProperty("active") Boolean active
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code active}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -326,10 +311,8 @@ record HistoryWasFileChangeTrackingActiveResult(
         private Boolean active;
 
         /**
-         * Sets the {@code active} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code active}: True when file-change tracking was active in an earlier run of this
+         * session, so a resume can continue tracking without a capture gap.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder active(Boolean value) {
@@ -337,12 +320,7 @@ record HistoryWasFileChangeTrackingActiveResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HistoryWasFileChangeTrackingActiveResult build() {
             return new HistoryWasFileChangeTrackingActiveResult(WireJson.required(active, "active"));
         }
@@ -368,16 +346,12 @@ record SessionHistoryGetChatMessagesParams(
     @JsonProperty("pathSeparator") String pathSeparator
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code outputDir, pathSeparator}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -388,10 +362,7 @@ record SessionHistoryGetChatMessagesParams(
         private String pathSeparator;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -400,10 +371,8 @@ record SessionHistoryGetChatMessagesParams(
         }
 
         /**
-         * Sets the {@code outputDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code outputDir}: Session filesystem directory that receives deferred shell output that
+         * is too large to return inline.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder outputDir(String value) {
@@ -412,10 +381,7 @@ record SessionHistoryGetChatMessagesParams(
         }
 
         /**
-         * Sets the {@code pathSeparator} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code pathSeparator}: Path separator of the session filesystem.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pathSeparator(String value) {
@@ -423,12 +389,7 @@ record SessionHistoryGetChatMessagesParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionHistoryGetChatMessagesParams build() {
             return new SessionHistoryGetChatMessagesParams(sessionId, WireJson.required(outputDir, "outputDir"), WireJson.required(pathSeparator, "pathSeparator"));
         }

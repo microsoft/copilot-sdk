@@ -12,6 +12,7 @@ import (
 	"time"
 
 	copilot "github.com/microsoft/copilot-sdk/go/v2"
+	"github.com/microsoft/copilot-sdk/go/v2/internal/e2e/testharness"
 )
 
 func requireNoError(t *testing.T, err error, context ...string) {
@@ -35,6 +36,17 @@ func testDeadlineContext(t *testing.T) context.Context {
 	ctx, cancel := context.WithDeadline(t.Context(), deadline)
 	t.Cleanup(cancel)
 	return ctx
+}
+
+func sendForFinalAssistantMessage(t *testing.T, session *copilot.Session, prompt string) *copilot.SessionEvent {
+	t.Helper()
+	finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
+	defer finalMessage.Close()
+	_, err := session.Send(t.Context(), copilot.MessageOptions{Prompt: prompt})
+	requireNoError(t, err, "Failed to send message")
+	answer, err := finalMessage.Wait(t.Context())
+	requireNoError(t, err, "Failed to get assistant message")
+	return answer
 }
 
 func assistantContent(t *testing.T, event *copilot.SessionEvent) string {
@@ -115,6 +127,39 @@ func useTCP(options *copilot.ClientOptions, port int, token string) {
 		Port:                      port,
 		ConnectionToken:           token,
 	}
+}
+
+// Peers need a known token because they cannot read the owner's generated one.
+const sharedTCPToken = "tcp-shared-test-token"
+
+func startTCPServerClient(t *testing.T, ctx *testharness.TestContext, initFailure string) *testharness.Client {
+	t.Helper()
+	server := ctx.NewClient(func(opts *copilot.ClientOptions) {
+		useTCP(opts, 0, sharedTCPToken)
+	})
+	t.Cleanup(func() { server.ForceStop() })
+	// A first connection populates RuntimePort.
+	initSession, err := server.CreateSession(t.Context(), &copilot.CreateSessionOptions{
+		Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll},
+	})
+	requireNoError(t, err, initFailure)
+	initSession.Disconnect()
+	return server
+}
+
+func startMultiClientRuntime(t *testing.T) (*testharness.TestContext, *testharness.Client, int) {
+	t.Helper()
+	ctx := testharness.NewTestContext(t)
+	server := startTCPServerClient(t, ctx, "Failed to create init session")
+	port := server.RuntimePort()
+	if port == 0 {
+		t.Fatal("Expected non-zero port from TCP mode client")
+	}
+	return ctx, server, port
+}
+
+func sharedTCPConnection(port int) copilot.TCPConnection {
+	return copilot.TCPConnection{Host: "127.0.0.1", Port: port, ConnectionToken: sharedTCPToken}
 }
 
 func waitForListedSessions(t *testing.T, client interface {

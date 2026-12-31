@@ -5,12 +5,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use async_trait::async_trait;
 use copilot_sdk::{Client, Error, ListModelsHandler, Model};
 
-use super::support::{is_inprocess_default, with_e2e_context};
+use super::support::{is_inprocess_default, with_dedicated_e2e_context};
 
 #[tokio::test]
 async fn should_start_ping_and_stop_stdio_client() {
-    with_e2e_context("client", "should_start_ping_and_stop_stdio_client", |ctx| {
-        Box::pin(async move {
+    with_dedicated_e2e_context(
+        "client",
+        "should_start_ping_and_stop_stdio_client",
+        async |ctx| {
             let client = ctx.start_client().await;
             let timings = client.startup_timings().expect("startup timings");
             if is_inprocess_default() {
@@ -33,8 +35,8 @@ async fn should_start_ping_and_stop_stdio_client() {
             assert!(status.protocol_version > 0);
 
             client.stop().await.expect("stop client");
-        })
-    })
+        },
+    )
     .await;
 }
 
@@ -46,8 +48,10 @@ async fn should_start_ping_and_stop_tcp_client() {
         vec!["--host=0.0.0.0"],
         vec!["--host=::"],
     ] {
-        with_e2e_context("client", "should_start_ping_and_stop_tcp_client", |ctx| {
-            Box::pin(async move {
+        with_dedicated_e2e_context(
+            "client",
+            "should_start_ping_and_stop_tcp_client",
+            async |ctx| {
                 let client = Client::start(ctx.client_options_with_transport(
                     RuntimeConnection::SpawnedTcp(SpawnedTcpRuntimeOptions {
                         process: SpawnedProcessOptions {
@@ -71,62 +75,61 @@ async fn should_start_ping_and_stop_tcp_client() {
                 assert_eq!(response.message, "pong: tcp hello");
 
                 client.stop().await.expect("stop client");
-            })
-        })
+            },
+        )
         .await;
     }
 }
 
 #[tokio::test]
 async fn should_use_configured_github_host_for_authentication() {
-    with_e2e_context("client", "should_get_authenticated_status", |ctx| {
-        Box::pin(async move {
-            for (copilot_host, gh_host, expected_host) in [
-                (
-                    "tenant.ghe.example",
-                    "fallback.ghe.example",
-                    "https://tenant.ghe.example",
-                ),
-                ("", "fallback.ghe.example", "https://fallback.ghe.example"),
-                ("", "", "https://github.com"),
-            ] {
-                // This tests process-environment precedence, not embedded configuration.
-                let mut options = ctx
-                    .client_options_with_transport(RuntimeConnection::for_spawned_stdio(
-                        Default::default(),
-                    ))
-                    .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN));
-                options
-                    .runtime
-                    .as_mut()
-                    .unwrap()
-                    .child_process_options_mut()
-                    .unwrap()
-                    .env
-                    .as_mut()
-                    .expect("harness replacement environment")
-                    .extend([
-                        ("COPILOT_GH_HOST".into(), copilot_host.into()),
-                        ("GH_HOST".into(), gh_host.into()),
-                    ]);
-                let client = Client::start(options).await.expect("start client");
-                let status = client.get_auth_status().await.expect("auth status");
+    with_dedicated_e2e_context("client", "should_get_authenticated_status", async |ctx| {
+        for (copilot_host, gh_host, expected_host) in [
+            (
+                "tenant.ghe.example",
+                "fallback.ghe.example",
+                "https://tenant.ghe.example",
+            ),
+            ("", "fallback.ghe.example", "https://fallback.ghe.example"),
+            ("", "", "https://github.com"),
+        ] {
+            // This tests process-environment precedence, not embedded configuration.
+            let mut options = ctx
+                .client_options_with_transport(RuntimeConnection::for_spawned_stdio(
+                    Default::default(),
+                ))
+                .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN));
+            options
+                .runtime
+                .as_mut()
+                .unwrap()
+                .child_process_options_mut()
+                .unwrap()
+                .env
+                .as_mut()
+                .expect("harness replacement environment")
+                .extend([
+                    ("COPILOT_GH_HOST".into(), copilot_host.into()),
+                    ("GH_HOST".into(), gh_host.into()),
+                ]);
+            let client = Client::start(options).await.expect("start client");
+            let status = client.get_auth_status().await.expect("auth status");
 
-                assert!(status.is_authenticated, "{status:?}");
-                assert_eq!(status.host.as_deref(), Some(expected_host));
+            assert!(status.is_authenticated, "{status:?}");
+            assert_eq!(status.host.as_deref(), Some(expected_host));
 
-                client.stop().await.expect("stop client");
-            }
-        })
+            client.stop().await.expect("stop client");
+        }
     })
     .await;
 }
 
 #[tokio::test]
 async fn should_list_models_when_authenticated() {
-    with_e2e_context("client", "should_list_models_when_authenticated", |ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
+    with_dedicated_e2e_context(
+        "client",
+        "should_list_models_when_authenticated",
+        async |ctx| {
             let client = Client::start(
                 ctx.client_options_with_github_token(super::support::DEFAULT_TEST_TOKEN),
             )
@@ -143,40 +146,38 @@ async fn should_list_models_when_authenticated() {
             );
 
             client.stop().await.expect("stop client");
-        })
-    })
+        },
+    )
     .await;
 }
 
 #[tokio::test]
 async fn listmodels_withcustomhandler_callshandler() {
-    with_e2e_context(
+    with_dedicated_e2e_context(
         "client",
         "listmodels_withcustomhandler_callshandler",
-        |ctx| {
-            Box::pin(async move {
-                let handler = CountingModelsHandler::default();
-                let calls = Arc::clone(&handler.calls);
-                let client = Client::start(
-                    ctx.client_options()
-                        .with_models(|group| group.with_list_models_handler(handler))
-                        .with_github(|group| group.with_use_logged_in_user(false)),
-                )
-                .await
-                .expect("start client");
+        async |ctx| {
+            let handler = CountingModelsHandler::default();
+            let calls = Arc::clone(&handler.calls);
+            let client = Client::start(
+                ctx.client_options()
+                    .with_models(|group| group.with_list_models_handler(handler))
+                    .with_github(|group| group.with_use_logged_in_user(false)),
+            )
+            .await
+            .expect("start client");
 
-                let models = client.list_models().await.expect("list models");
+            let models = client.list_models().await.expect("list models");
 
-                assert_eq!(calls.load(Ordering::SeqCst), 1);
-                assert_eq!(models.len(), 1);
-                assert_eq!(models[0].id, "custom-handler-model");
+            assert_eq!(calls.load(Ordering::SeqCst), 1);
+            assert_eq!(models.len(), 1);
+            assert_eq!(models[0].id, "custom-handler-model");
 
-                let cached = client.list_models().await.expect("list models cached");
-                assert_eq!(calls.load(Ordering::SeqCst), 1);
-                assert_eq!(cached[0].id, models[0].id);
+            let cached = client.list_models().await.expect("list models cached");
+            assert_eq!(calls.load(Ordering::SeqCst), 1);
+            assert_eq!(cached[0].id, models[0].id);
 
-                client.stop().await.expect("stop client");
-            })
+            client.stop().await.expect("stop client");
         },
     )
     .await;
@@ -184,21 +185,18 @@ async fn listmodels_withcustomhandler_callshandler() {
 
 #[tokio::test]
 async fn should_not_throw_when_disposing_session_after_stopping_client() {
-    with_e2e_context(
+    with_dedicated_e2e_context(
         "client",
         "should_not_throw_when_disposing_session_after_stopping_client",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(ctx.approve_all_session_config())
-                    .await
-                    .expect("create session");
+        async |ctx| {
+            let client = ctx.start_client().await;
+            let session = client
+                .create_session(ctx.approve_all_session_config())
+                .await
+                .expect("create session");
 
-                client.stop().await.expect("stop client");
-                drop(session);
-            })
+            client.stop().await.expect("stop client");
+            drop(session);
         },
     )
     .await;

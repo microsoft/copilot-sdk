@@ -93,7 +93,7 @@ class TestSessions:
     ):
         custom_tone = "Respond in a warm, professional tone. Be thorough in explanations."
         appended_content = "Always mention quarterly earnings."
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             system_message={
                 "mode": "customize",
                 "sections": {
@@ -103,9 +103,7 @@ class TestSessions:
                 "content": appended_content,
             },
             permissions={"on_request": PermissionHandler.approve_all},
-        )
-
-        try:
+        ) as session:
             await session.send("Who are you?")
 
             # Validate the system message sent to the model
@@ -114,16 +112,12 @@ class TestSessions:
             assert custom_tone in system_message
             assert appended_content in system_message
             assert "<code_change_instructions>" not in system_message
-        finally:
-            await session.disconnect()
 
     async def test_should_create_a_session_with_availableTools(self, ctx: E2ETestContext):
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             tools={"available_tools": ["view", "edit"]},
-        )
-
-        try:
+        ) as session:
             await session.send("What is 1+1?")
 
             # It only tells the model about the specified tools and no others
@@ -133,16 +127,12 @@ class TestSessions:
             assert len(tool_names) == 2
             assert "view" in tool_names
             assert "edit" in tool_names
-        finally:
-            await session.disconnect()
 
     async def test_should_create_a_session_with_excludedTools(self, ctx: E2ETestContext):
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             tools={"excluded_tools": ["view"]},
-        )
-
-        try:
+        ) as session:
             await session.send("What is 1+1?")
 
             # It has other tools, but not the one we excluded
@@ -152,8 +142,6 @@ class TestSessions:
             assert "edit" in tool_names
             assert "grep" in tool_names
             assert "view" not in tool_names
-        finally:
-            await session.disconnect()
 
     async def test_should_create_a_session_with_defaultAgent_excludedTools(
         self, ctx: E2ETestContext
@@ -168,13 +156,11 @@ class TestSessions:
             },
         )
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             tools={"definitions": [secret_tool]},
             agents={"default": {"excluded_tools": ["secret_tool"]}},
-        )
-
-        try:
+        ) as session:
             await session.send("What is 1+1?")
 
             # The real assertion: verify the runtime excluded the tool from the CAPI request
@@ -182,8 +168,6 @@ class TestSessions:
             tools = traffic[0]["request"]["tools"]
             tool_names = [t["function"]["name"] for t in tools]
             assert "secret_tool" not in tool_names
-        finally:
-            await session.disconnect()
 
     async def test_should_resume_a_session_using_the_same_client(self, ctx: E2ETestContext):
         session1 = await ctx.client.create_session(

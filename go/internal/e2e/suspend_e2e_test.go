@@ -13,9 +13,7 @@ func TestSuspendE2E(t *testing.T) {
 	t.Parallel()
 	ctx := testharness.NewTestContext(t)
 
-	t.Run("should cancel pending permission request when suspending", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should cancel pending permission request when suspending", func(t *testing.T) {
 		client := ctx.NewClient()
 		t.Cleanup(func() { client.ForceStop() })
 
@@ -73,9 +71,7 @@ func TestSuspendE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should reject pending external tool when suspending", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should reject pending external tool when suspending", func(t *testing.T) {
 		client := ctx.NewClient()
 		t.Cleanup(func() { client.ForceStop() })
 

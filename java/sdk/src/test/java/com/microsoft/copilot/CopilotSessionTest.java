@@ -20,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -51,18 +51,12 @@ import com.microsoft.copilot.rpc.SystemMessageConfig;
 @Tag("e2e")
 public class CopilotSessionTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /**
@@ -75,8 +69,7 @@ public class CopilotSessionTest {
         ctx.configureForTest("session", "should_receive_session_events");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             assertNotNull(session.getSessionId());
             assertTrue(session.getSessionId().matches("^[a-f0-9-]+$"));
@@ -119,8 +112,7 @@ public class CopilotSessionTest {
         ctx.configureForTest("session", "should_receive_session_events");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             List<SessionEvent> receivedEvents = new CopyOnWriteArrayList<>();
             CompletableFuture<Void> idleReceived = new CompletableFuture<>();
@@ -165,8 +157,7 @@ public class CopilotSessionTest {
         ctx.configureForTest("session", "sendandwait_blocks_until_session_idle_and_returns_final_assistant_message");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             var events = new ArrayList<String>();
             var idleReceived = new CompletableFuture<Void>();
@@ -204,8 +195,7 @@ public class CopilotSessionTest {
 
         try (CopilotClient client = ctx.createClient()) {
             // Create initial session
-            CopilotSession session1 = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session1 = client.createSession(ctx.newApproveAllSessionConfig()).get();
             String sessionId = session1.getSessionId();
 
             AssistantMessageEvent answer = session1.sendAndWait(new MessageOptions().setPrompt("What is 1+1?")).get(60,
@@ -339,8 +329,7 @@ public class CopilotSessionTest {
         ctx.configureForTest("session", "should_abort_a_session");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
             assertNotNull(session.getSessionId());
 
             // Set up wait for tool execution to start BEFORE sending
@@ -401,8 +390,7 @@ public class CopilotSessionTest {
         ctx.configureForTest("session", "sendandwait_throws_on_timeout");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             // Use a short timeout that will trigger before any response
             try {
@@ -437,12 +425,10 @@ public class CopilotSessionTest {
 
         try (CopilotClient client = ctx.createClient()) {
             // Create two sessions and send one message to each (matches snapshot format)
-            CopilotSession session1 = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session1 = client.createSession(ctx.newApproveAllSessionConfig()).get();
             session1.sendAndWait(new MessageOptions().setPrompt("Say hello")).get(60, TimeUnit.SECONDS);
 
-            CopilotSession session2 = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session2 = client.createSession(ctx.newApproveAllSessionConfig()).get();
             session2.sendAndWait(new MessageOptions().setPrompt("Say goodbye")).get(60, TimeUnit.SECONDS);
 
             // List all sessions
@@ -482,8 +468,7 @@ public class CopilotSessionTest {
 
         try (CopilotClient client = ctx.createClient()) {
             // Create a session
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
             String sessionId = session.getSessionId();
 
             session.sendAndWait(new MessageOptions().setPrompt("Hello")).get(60, TimeUnit.SECONDS);
@@ -529,9 +514,7 @@ public class CopilotSessionTest {
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession session = null;
             for (int attempt = 1; attempt <= 2; attempt++) {
-                CompletableFuture<CopilotSession> createFuture = client
-                        .createSession(ctx.newSessionConfig().setPermissions(
-                                ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL)));
+                CompletableFuture<CopilotSession> createFuture = client.createSession(ctx.newApproveAllSessionConfig());
                 try {
                     session = E2ETestContext.awaitReply(createFuture, 45, TimeUnit.SECONDS);
                     break;
@@ -574,8 +557,7 @@ public class CopilotSessionTest {
         ctx.configureForTest("session", "should_get_session_metadata_by_id");
 
         try (CopilotClient client = ctx.createClient()) {
-            var session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            var session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             // Send a message to persist the session to disk
             E2ETestContext.awaitReply(session.sendAndWait(new MessageOptions().setPrompt("Say hello")), 60,

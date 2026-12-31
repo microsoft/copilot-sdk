@@ -22,7 +22,7 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +30,6 @@ import com.microsoft.copilot.CopilotRequestTestSupport.InterceptedRequest;
 import com.microsoft.copilot.CopilotRequestTestSupport.RecordingRequestHandler;
 import com.microsoft.copilot.generated.AssistantMessageEvent;
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 
 /**
  * End-to-end coverage for {@link CopilotRequestHandler}: a synthetic HTTP turn
@@ -40,18 +39,12 @@ import com.microsoft.copilot.rpc.PermissionHandler;
 @Tag("e2e")
 public class CopilotRequestHandlerE2ETest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @Test
@@ -60,8 +53,7 @@ public class CopilotRequestHandlerE2ETest {
         RecordingRequestHandler handler = new RecordingRequestHandler(SYNTHETIC_TEXT);
 
         try (CopilotClient client = newLlmClient(ctx, handler)) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             AssistantMessageEvent result = session.sendAndWait(new MessageOptions().setPrompt("Say OK.")).get(60,
                     TimeUnit.SECONDS);
@@ -143,10 +135,7 @@ public class CopilotRequestHandlerE2ETest {
 
             try (CopilotClient client = newLlmClient(ctx, handler,
                     "COPILOT_EXP_COPILOT_CLI_WEBSOCKET_RESPONSES=true")) {
-                CopilotSession session = client
-                        .createSession(ctx.newSessionConfig().setPermissions(
-                                ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL)))
-                        .get();
+                CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
                 AssistantMessageEvent result = session.sendAndWait(new MessageOptions().setPrompt("Say OK.")).get(60,
                         TimeUnit.SECONDS);

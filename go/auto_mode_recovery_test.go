@@ -21,6 +21,16 @@ import (
 	"github.com/microsoft/copilot-sdk/go/v2/rpc"
 )
 
+func handleRecoveryRequest(server *jsonrpc2.Client, method string, handle func(map[string]any) (json.RawMessage, *jsonrpc2.Error)) {
+	server.SetRequestHandler(method, func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
+		var input map[string]any
+		if err := json.Unmarshal(params, &input); err != nil {
+			return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
+		}
+		return handle(input)
+	})
+}
+
 func autoModeRecoveryClient(t *testing.T, caps *SessionCapabilities) (*Client, *jsonrpc2.Client, *requestRecorder) {
 	t.Helper()
 	client, server, requests, _ := autoModeRecoveryClientWithPeer(t, caps)
@@ -37,11 +47,7 @@ func autoModeRecoveryClientWithPeer(t *testing.T, caps *SessionCapabilities) (*C
 	client.setupNotificationHandler()
 	requests := &requestRecorder{}
 	for _, method := range []string{"session.create", "session.resume", "session.detach", "session.delete", "session.options.update", "session.skills.reload"} {
-		server.SetRequestHandler(method, func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-			var input map[string]any
-			if err := json.Unmarshal(params, &input); err != nil {
-				return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-			}
+		handleRecoveryRequest(server, method, func(input map[string]any) (json.RawMessage, *jsonrpc2.Error) {
 			requests.append(recordedRequest{Method: method, Params: input})
 			output := map[string]any{"success": true}
 			switch method {
@@ -179,11 +185,7 @@ func TestAutoModeRecoveryPostCreateFailureRollsBackAssignedID(t *testing.T) {
 				}
 				t.Run(fmt.Sprintf("%s/cloud-%t/cleanup-failure-%t", failureMethod, cloud, cleanupFailure), func(t *testing.T) {
 					client, server, requests := autoModeRecoveryClient(t, nil)
-					server.SetRequestHandler("session.create", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-						var input map[string]any
-						if err := json.Unmarshal(params, &input); err != nil {
-							return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-						}
+					handleRecoveryRequest(server, "session.create", func(input map[string]any) (json.RawMessage, *jsonrpc2.Error) {
 						id, _ := input["sessionId"].(string)
 						if id == "" {
 							id = "cloud-setup-failed"
@@ -196,11 +198,7 @@ func TestAutoModeRecoveryPostCreateFailureRollsBackAssignedID(t *testing.T) {
 					server.SetRequestHandler(failureMethod, func(json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
 						return nil, &jsonrpc2.Error{Code: -32603, Message: "post-create setup failed"}
 					})
-					server.SetRequestHandler("session.delete", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-						var input map[string]any
-						if err := json.Unmarshal(params, &input); err != nil {
-							return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-						}
+					handleRecoveryRequest(server, "session.delete", func(input map[string]any) (json.RawMessage, *jsonrpc2.Error) {
 						requests.append(recordedRequest{Method: "session.delete", Params: input})
 						if cleanupFailure {
 							return []byte(`{"success":false,"error":"cloud rollback rejected"}`), nil
@@ -532,11 +530,7 @@ func TestAutoModeRecoveryComposesWithPermissionEnvelopeAndMCPAuthRuntimeRefresh(
 			})
 			acceptEventLogInterest(server)
 			handled := make(chan map[string]any, 1)
-			server.SetRequestHandler("session.mcp.oauth.handlePendingRequest", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-				var request map[string]any
-				if err := json.Unmarshal(params, &request); err != nil {
-					return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-				}
+			handleRecoveryRequest(server, "session.mcp.oauth.handlePendingRequest", func(request map[string]any) (json.RawMessage, *jsonrpc2.Error) {
 				handled <- request
 				return []byte(`{}`), nil
 			})
@@ -726,22 +720,14 @@ func TestAutoModeRecoveryRejectedCloudCreateDeletesServerAssignedSession(t *test
 	for _, cleanupFailure := range []bool{false, true} {
 		t.Run(fmt.Sprintf("cleanup-failure-%t", cleanupFailure), func(t *testing.T) {
 			client, server, requests := autoModeRecoveryClient(t, nil)
-			server.SetRequestHandler("session.create", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-				var input map[string]any
-				if err := json.Unmarshal(params, &input); err != nil {
-					return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-				}
+			handleRecoveryRequest(server, "session.create", func(input map[string]any) (json.RawMessage, *jsonrpc2.Error) {
 				if _, exists := input["sessionId"]; exists {
 					t.Error("cloud create sent a client-assigned session ID")
 				}
 				requests.append(recordedRequest{Method: "session.create", Params: input})
 				return []byte(`{"sessionId":"cloud-recovery-rejected"}`), nil
 			})
-			server.SetRequestHandler("session.delete", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-				var input map[string]any
-				if err := json.Unmarshal(params, &input); err != nil {
-					return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-				}
+			handleRecoveryRequest(server, "session.delete", func(input map[string]any) (json.RawMessage, *jsonrpc2.Error) {
 				requests.append(recordedRequest{Method: "session.delete", Params: input})
 				if cleanupFailure {
 					return []byte(`{"success":false,"error":"cloud rollback rejected"}`), nil
@@ -808,11 +794,7 @@ func TestAutoModeRecoveryCancelledCloudCreateKeepsReuseBehindDeletion(t *testing
 	release := sync.OnceFunc(func() { close(releaseDelete) })
 	defer release()
 	var deleteFinished atomic.Bool
-	server.SetRequestHandler("session.create", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-		var input map[string]any
-		if err := json.Unmarshal(params, &input); err != nil {
-			return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-		}
+	handleRecoveryRequest(server, "session.create", func(input map[string]any) (json.RawMessage, *jsonrpc2.Error) {
 		if sessionID, ok := input["sessionId"]; ok {
 			output, err := json.Marshal(map[string]any{"sessionId": sessionID})
 			if err != nil {
@@ -1056,11 +1038,7 @@ func TestAutoModeRecoveryAbbreviatedResumeOwnership(t *testing.T) {
 					return []byte(`{"sessionId":"abcdef12-3456-4789-abcd-0123456789ab"}`), nil
 				})
 				callbacks := make(chan string, 1)
-				server.SetRequestHandler("session.detach", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-					var input map[string]any
-					if err := json.Unmarshal(params, &input); err != nil {
-						return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-					}
+				handleRecoveryRequest(server, "session.detach", func(input map[string]any) (json.RawMessage, *jsonrpc2.Error) {
 					requests.append(recordedRequest{Method: "session.detach", Params: input})
 					reply, err := server.Request(t.Context(), "autoModeSwitch.request", autoModeSwitchRequest{
 						SessionID: canonicalID, ErrorCode: ptr("user_weekly_rate_limited"),
@@ -1476,11 +1454,7 @@ func TestAutoModeRecoveryAbbreviatedResumeFencesCanonicalInitialization(t *testi
 	server.SetRequestHandler("session.resume", func(json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
 		return []byte(`{"sessionId":"abcdef12-3456-4789-abcd-0123456789ab","capabilities":{"ui":{"autoModeRecovery":true}}}`), nil
 	})
-	server.SetRequestHandler("session.options.update", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-		var input map[string]any
-		if err := json.Unmarshal(params, &input); err != nil {
-			return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-		}
+	handleRecoveryRequest(server, "session.options.update", func(input map[string]any) (json.RawMessage, *jsonrpc2.Error) {
 		if input["sessionId"] != canonicalID {
 			t.Errorf("options patch used abbreviated identity: %+v", input)
 		}
@@ -1706,11 +1680,7 @@ func TestAutoModeRecoverySuccessfulResumeKeepsAcceptedOwnerWithoutAcknowledgment
 			})
 			requireNoError(t, err)
 			t.Cleanup(resident.stopEventProcessing)
-			server.SetRequestHandler("session.resume", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-				var input map[string]any
-				if err := json.Unmarshal(params, &input); err != nil {
-					return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-				}
+			handleRecoveryRequest(server, "session.resume", func(input map[string]any) (json.RawMessage, *jsonrpc2.Error) {
 				requests.append(recordedRequest{Method: "session.resume", Params: input})
 				data, err := json.Marshal(map[string]any{
 					"sessionId": input["sessionId"], "capabilities": test.caps, "workspacePath": "resumed-workspace",

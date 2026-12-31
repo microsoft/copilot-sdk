@@ -1444,9 +1444,7 @@ func TestClient_DefaultProviderPresence(t *testing.T) {
 			expected string
 		}{{"omitted", nil, ""}, {"cleared", &cleared, "null"}, {"named", &selected, `"named"`}} {
 			t.Run(fmt.Sprintf("resume=%t/%s", resume, test.name), func(t *testing.T) {
-				rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-				t.Cleanup(server.Stop)
-				client := &Client{client: rpcClient, RPC: rpc.NewServerRPC(rpcClient), sessions: make(map[string]*Session)}
+				client, server := newTestRPCClient(t)
 				t.Cleanup(client.ForceStop)
 				requests := make(chan json.RawMessage, 1)
 				method := "session.create"
@@ -1611,9 +1609,7 @@ func TestClient_FailedResumeKeepsResidentCallbacksUntilStopDetachCompletes(t *te
 }
 
 func TestClient_StopRetiresResidentAfterCanceledResumeAndQueuedCreate(t *testing.T) {
-	rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-	t.Cleanup(server.Stop)
-	client := &Client{client: rpcClient, RPC: rpc.NewServerRPC(rpcClient), sessions: make(map[string]*Session)}
+	client, server := newTestRPCClient(t)
 	t.Cleanup(client.ForceStop)
 	release := make(chan struct{})
 	defer close(release)

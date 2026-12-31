@@ -199,16 +199,12 @@ record SandboxInvokeOwnedResult(
     @JsonProperty("value") Object value
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code value}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -218,10 +214,8 @@ record SandboxInvokeOwnedResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code value}, even if null: Operation-specific result, including null for
+         * operations without a value.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder value(Object value) {
@@ -230,12 +224,7 @@ record SandboxInvokeOwnedResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public SandboxInvokeOwnedResult build() {
             return new SandboxInvokeOwnedResult(WireJson.required(value, "value", $presence0));
         }
@@ -261,16 +250,12 @@ record SessionSandboxInvokeOwnedParams(
     @JsonProperty("operation") Object operation
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code owner, operation}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -281,10 +266,7 @@ record SessionSandboxInvokeOwnedParams(
         private Object operation;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -293,10 +275,7 @@ record SessionSandboxInvokeOwnedParams(
         }
 
         /**
-         * Sets the {@code owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code owner}: Transport selector; runtime authority and bindings still govern access.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder owner(Object value) {
@@ -305,10 +284,7 @@ record SessionSandboxInvokeOwnedParams(
         }
 
         /**
-         * Sets the {@code operation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code operation}: Typed operation and its existing request parameters.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder operation(Object value) {
@@ -316,12 +292,7 @@ record SessionSandboxInvokeOwnedParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSandboxInvokeOwnedParams build() {
             return new SessionSandboxInvokeOwnedParams(sessionId, WireJson.required(owner, "owner"), WireJson.required(operation, "operation"));
         }

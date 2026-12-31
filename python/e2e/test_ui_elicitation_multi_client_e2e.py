@@ -8,15 +8,11 @@ Tests:
 """
 
 import asyncio
-import contextlib
-import os
-import shutil
-import tempfile
 
 import pytest
 import pytest_asyncio
 
-from copilot import CopilotClient, RuntimeConnection
+from copilot import CopilotClient
 from copilot.session import (
     ElicitationContext,
     ElicitationResult,
@@ -24,8 +20,7 @@ from copilot.session import (
 )
 from copilot.session_events import CapabilitiesChangedData
 
-from .testharness.context import SNAPSHOTS_DIR, get_cli_path_for_tests
-from .testharness.proxy import CapiProxy
+from .testharness.multi_client import MultiClientServer, external_client
 
 pytestmark = pytest.mark.asyncio(loop_scope="module")
 
@@ -35,58 +30,17 @@ pytestmark = pytest.mark.asyncio(loop_scope="module")
 # ---------------------------------------------------------------------------
 
 
-class ElicitationMultiClientContext:
+class ElicitationMultiClientContext(MultiClientServer):
     """Test context managing multiple clients on one CLI server."""
 
     def __init__(self):
-        self.cli_path: str = ""
-        self.home_dir: str = ""
-        self.work_dir: str = ""
-        self.proxy_url: str = ""
-        self._proxy: CapiProxy | None = None
-        self._client1: CopilotClient | None = None
-        self._client2: CopilotClient | None = None
+        super().__init__()
         self._actual_port: int | None = None
 
     async def setup(self):
-        self.cli_path = get_cli_path_for_tests()
-        self.home_dir = os.path.realpath(tempfile.mkdtemp(prefix="copilot-elicit-config-"))
-        self.work_dir = os.path.realpath(tempfile.mkdtemp(prefix="copilot-elicit-work-"))
-
-        self._proxy = CapiProxy()
-        self.proxy_url = await self._proxy.start()
-
-        github_token = (
-            "fake-token-for-e2e-tests" if os.environ.get("GITHUB_ACTIONS") == "true" else None
-        )
-
-        # Client 1 uses TCP mode so additional clients can connect
-        self._client1 = CopilotClient(
-            mode="coding-agent",
-            runtime=RuntimeConnection.for_spawned_tcp(
-                path=self.cli_path,
-                connection_token="py-tcp-shared-test-token",
-                working_directory=self.work_dir,
-                env=self._get_env(),
-            ),
-            github={"token": github_token},
-        )
-
-        # Trigger connection to obtain the TCP port
-        init_session = await self._client1.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
-        await init_session.disconnect()
-
-        self._actual_port = self._client1.runtime_port
+        self._actual_port = await self.start_owner("elicit")
         assert self._actual_port is not None
-
-        self._client2 = CopilotClient(
-            mode="coding-agent",
-            runtime=RuntimeConnection.for_tcp(
-                "127.0.0.1", self._actual_port, connection_token="py-tcp-shared-test-token"
-            ),
-        )
+        self._client2 = external_client(self._actual_port)
 
     async def teardown(self, test_failed: bool = False):
         for c in (self._client2, self._client1):
@@ -97,52 +51,12 @@ class ElicitationMultiClientContext:
                     pass  # Best-effort cleanup during teardown
         self._client1 = self._client2 = None
 
-        if self._proxy:
-            await self._proxy.stop(skip_writing_cache=test_failed)
-            self._proxy = None
-
-        for d in (self.home_dir, self.work_dir):
-            if d and os.path.exists(d):
-                shutil.rmtree(d, ignore_errors=True)
-
-    async def configure_for_test(self, test_file: str, test_name: str):
-        import re
-
-        sanitized_name = re.sub(r"[^a-zA-Z0-9]", "_", test_name).lower()
-        snapshot_path = SNAPSHOTS_DIR / test_file / f"{sanitized_name}.yaml"
-        if self._proxy:
-            await self._proxy.configure(str(snapshot_path.resolve()), self.work_dir)
-        from pathlib import Path
-
-        for d in (self.home_dir, self.work_dir):
-            for item in Path(d).iterdir():
-                if item.is_dir():
-                    shutil.rmtree(item, ignore_errors=True)
-                else:
-                    with contextlib.suppress(OSError):
-                        item.unlink(missing_ok=True)
-
-    def _get_env(self) -> dict:
-        env = os.environ.copy()
-        env.update(
-            {
-                "COPILOT_API_URL": self.proxy_url,
-                "COPILOT_HOME": self.home_dir,
-                "XDG_CONFIG_HOME": self.home_dir,
-                "XDG_STATE_HOME": self.home_dir,
-            }
-        )
-        return env
+        await self.stop_proxy_and_clean_dirs(test_failed)
 
     def make_external_client(self) -> CopilotClient:
         """Create a new external client connected to the same CLI server."""
         assert self._actual_port is not None
-        return CopilotClient(
-            mode="coding-agent",
-            runtime=RuntimeConnection.for_tcp(
-                "127.0.0.1", self._actual_port, connection_token="py-tcp-shared-test-token"
-            ),
-        )
+        return external_client(self._actual_port)
 
     @property
     def client1(self) -> CopilotClient:

@@ -104,16 +104,12 @@ record SessionNameGenerateParams(
     @JsonProperty("manual") Boolean manual
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code userMessage}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -124,10 +120,7 @@ record SessionNameGenerateParams(
         private Boolean manual;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -136,10 +129,7 @@ record SessionNameGenerateParams(
         }
 
         /**
-         * Sets the {@code userMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userMessage}: Conversation text from which to derive a name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder userMessage(String value) {
@@ -148,10 +138,7 @@ record SessionNameGenerateParams(
         }
 
         /**
-         * Sets the {@code manual} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code manual}: Whether a user explicitly requested the name. Defaults to false.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder manual(Boolean value) {
@@ -159,12 +146,7 @@ record SessionNameGenerateParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionNameGenerateParams build() {
             return new SessionNameGenerateParams(sessionId, WireJson.required(userMessage, "userMessage"), manual);
         }

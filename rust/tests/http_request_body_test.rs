@@ -15,7 +15,10 @@
 //! binary's tests on parallel threads, so the counting case is `#[serial]` and every other case
 //! `#[parallel]`: nothing else runs while it counts.
 
+mod http_peer;
+
 use copilot_sdk::{RuntimeConnection, TcpRuntimeOptions};
+use http_peer::{accept_provider, frame_bytes, read_frame};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -25,13 +28,13 @@ use async_trait::async_trait;
 use bytes::Bytes;
 use copilot_sdk::{
     Client, ClientOptions, CopilotHttpRequest, CopilotHttpResponse, CopilotRequestContext,
-    CopilotRequestError, CopilotRequestHandler, SDK_PROTOCOL_VERSION,
+    CopilotRequestError, CopilotRequestHandler,
 };
 use futures_util::stream;
 use http::HeaderMap;
 use serde_json::{Value, json};
 use serial_test::{parallel, serial};
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
 use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
 use tokio::sync::mpsc;
@@ -156,33 +159,6 @@ impl CopilotRequestHandler for CaptureHandler {
     }
 }
 
-/// One frame in the SDK's JSON-RPC shape: a `Content-Length` header, a blank line, the body.
-fn frame_bytes(message: &Value) -> Vec<u8> {
-    let body = serde_json::to_vec(message).expect("a JSON-RPC message serialises");
-    let mut frame = format!("Content-Length: {}\r\n\r\n", body.len()).into_bytes();
-    frame.extend_from_slice(&body);
-    frame
-}
-
-/// The next frame the SDK wrote, decoded.
-async fn read_frame(read: &mut BufReader<OwnedReadHalf>) -> Value {
-    let mut length = None;
-    loop {
-        let mut line = String::new();
-        let read_bytes = read.read_line(&mut line).await.expect("a header line");
-        assert_ne!(read_bytes, 0, "the SDK closed the socket");
-        if line == "\r\n" {
-            break;
-        }
-        if let Some(value) = line.strip_prefix("Content-Length:") {
-            length = Some(value.trim().parse::<usize>().expect("a decimal length"));
-        }
-    }
-    let mut body = vec![0; length.expect("a Content-Length header")];
-    read.read_exact(&mut body).await.expect("the frame body");
-    serde_json::from_slice(&body).expect("a JSON frame body")
-}
-
 /// The CLI's side of one SDK client: the public `Client` over real loopback TCP, with the
 /// request handler registered through `llmInference.setProvider`.
 struct Peer {
@@ -209,31 +185,7 @@ impl Peer {
             }))
             .with_models(|group| group.with_request_handler(CaptureHandler(captured_tx)));
         let (client, (read, write)) = timeout(DEADLINE, async {
-            tokio::join!(Client::start(options), async {
-                let (socket, _) = listener.accept().await.expect("the SDK connects");
-                socket.set_nodelay(true).expect("TCP_NODELAY");
-                let (read, mut write) = socket.into_split();
-                let mut read = BufReader::new(read);
-                for method in ["connect", "llmInference.setProvider"] {
-                    let message = read_frame(&mut read).await;
-                    assert_eq!(message["method"], method);
-                    let result = if method == "connect" {
-                        json!({
-                            "ok": true,
-                            "version": "test",
-                            "protocolVersion": SDK_PROTOCOL_VERSION
-                        })
-                    } else {
-                        json!({"success": true})
-                    };
-                    let reply = json!({"jsonrpc": "2.0", "id": message["id"], "result": result});
-                    write
-                        .write_all(&frame_bytes(&reply))
-                        .await
-                        .expect("the handshake reply");
-                }
-                (read, write)
-            })
+            tokio::join!(Client::start(options), accept_provider(&listener))
         })
         .await
         .expect("the client handshake finishes");

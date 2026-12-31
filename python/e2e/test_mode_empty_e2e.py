@@ -78,11 +78,10 @@ class TestModeEmpty:
         client = _make_empty_client(ctx)
         try:
             await client.start()
-            session = await client.create_session(
+            async with await client.create_session(
                 permissions={"on_request": PermissionHandler.approve_all},
                 tools={"available_tools": ToolSet().add_builtin(BUILTIN_TOOLS_ISOLATED)},
-            )
-            try:
+            ) as session:
                 await session.send_and_wait("Say hi.", timeout=float("inf"))
                 tool_names = _tool_names(await _last_exchange(ctx))
                 for banned in ("bash", "powershell", "edit", "grep", "web_fetch"):
@@ -92,8 +91,6 @@ class TestModeEmpty:
                 assert any(name in tool_names for name in BUILTIN_TOOLS_ISOLATED), (
                     f"expected at least one isolated tool to be registered, got {tool_names}"
                 )
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
@@ -101,18 +98,15 @@ class TestModeEmpty:
         client = _make_empty_client(ctx)
         try:
             await client.start()
-            session = await client.create_session(
+            async with await client.create_session(
                 permissions={"on_request": PermissionHandler.approve_all},
                 tools={"available_tools": ToolSet().add_builtin("*")},
-            )
-            try:
+            ) as session:
                 await session.send_and_wait("Say hi.", timeout=float("inf"))
                 tool_names = _tool_names(await _last_exchange(ctx))
                 assert _shell_tool_name() in tool_names, (
                     f"builtin:* should expose the shell tool, got {tool_names}"
                 )
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
@@ -123,22 +117,19 @@ class TestModeEmpty:
         client = _make_empty_client(ctx)
         try:
             await client.start()
-            session = await client.create_session(
+            async with await client.create_session(
                 permissions={"on_request": PermissionHandler.approve_all},
                 tools={
                     "available_tools": ToolSet().add_builtin("*"),
                     "excluded_tools": [f"builtin:{shell}"],
                 },
-            )
-            try:
+            ) as session:
                 await session.send_and_wait("Say hi.", timeout=float("inf"))
                 tool_names = _tool_names(await _last_exchange(ctx))
                 assert shell not in tool_names, (
                     f"excluded shell must not be exposed, got {tool_names}"
                 )
                 assert len(tool_names) > 0
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
@@ -148,7 +139,7 @@ class TestModeEmpty:
         client = _make_empty_client(ctx)
         try:
             await client.start()
-            session = await client.create_session(
+            async with await client.create_session(
                 system_message={
                     "mode": "customize",
                     "content": (
@@ -158,15 +149,12 @@ class TestModeEmpty:
                 },
                 permissions={"on_request": PermissionHandler.approve_all},
                 tools={"available_tools": ToolSet().add_builtin(BUILTIN_TOOLS_ISOLATED)},
-            )
-            try:
+            ) as session:
                 reply = await session.send_and_wait("Name an element.", timeout=float("inf"))
                 assert reply is not None
                 assert "ARGON" in reply.data.content
                 system_message = _system_message(await _last_exchange(ctx))
                 assert "Current working directory:" not in system_message
                 assert "Operating System:" not in system_message
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()

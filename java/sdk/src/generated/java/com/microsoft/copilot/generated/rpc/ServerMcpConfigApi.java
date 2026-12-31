@@ -282,15 +282,11 @@ record McpConfigComposeAdditionalParams(
     @JsonProperty("sources") List<Object> sources
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sources}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -298,22 +294,14 @@ record McpConfigComposeAdditionalParams(
         private List<Object> sources;
 
         /**
-         * Sets the {@code sources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sources}: Documents in low-to-high precedence order.
          */
         public Builder sources(List<Object> value) {
             this.sources = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigComposeAdditionalParams build() {
             return new McpConfigComposeAdditionalParams(WireJson.required(sources, "sources"));
         }
@@ -334,15 +322,11 @@ record McpConfigComposeAdditionalResult(
     @JsonProperty("mcpServers") Map<String, Object> mcpServers
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code mcpServers}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -350,22 +334,14 @@ record McpConfigComposeAdditionalResult(
         private Map<String, Object> mcpServers;
 
         /**
-         * Sets the {@code mcpServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code mcpServers}: Server names mapped to their validated document configuration.
          */
         public Builder mcpServers(Map<String, Object> value) {
             this.mcpServers = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigComposeAdditionalResult build() {
             return new McpConfigComposeAdditionalResult(WireJson.required(mcpServers, "mcpServers"));
         }
@@ -389,15 +365,11 @@ record McpConfigFile(
     @JsonProperty("birthtimeMs") Double birthtimeMs
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code file, mtimeMs, birthtimeMs}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -407,10 +379,7 @@ record McpConfigFile(
         private Double birthtimeMs;
 
         /**
-         * Sets the {@code file} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code file}: File name relative to the MCP configuration directory.
          */
         public Builder file(String value) {
             this.file = value;
@@ -418,10 +387,7 @@ record McpConfigFile(
         }
 
         /**
-         * Sets the {@code mtimeMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code mtimeMs}: Modification time in milliseconds since the Unix epoch.
          */
         public Builder mtimeMs(Double value) {
             this.mtimeMs = value;
@@ -429,22 +395,15 @@ record McpConfigFile(
         }
 
         /**
-         * Sets the {@code birthtimeMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code birthtimeMs}: Birth time in milliseconds since the Unix epoch, using the existing
+         * platform fallback when unavailable.
          */
         public Builder birthtimeMs(Double value) {
             this.birthtimeMs = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigFile build() {
             return new McpConfigFile(WireJson.required(file, "file"), WireJson.required(mtimeMs, "mtimeMs"), WireJson.required(birthtimeMs, "birthtimeMs"));
         }
@@ -466,16 +425,12 @@ record McpConfigFilesParams(
     @JsonProperty("configDir") String configDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -484,10 +439,8 @@ record McpConfigFilesParams(
         private String configDir;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Configuration root override. Omitted uses the host's root without changing its
+         * authentication owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configDir(String value) {
@@ -495,12 +448,7 @@ record McpConfigFilesParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public McpConfigFilesParams build() {
             return new McpConfigFilesParams(configDir);
         }
@@ -520,15 +468,11 @@ record McpConfigFilesResult(
     @JsonProperty("files") List<McpConfigFile> files
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code files}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -536,22 +480,15 @@ record McpConfigFilesResult(
         private List<McpConfigFile> files;
 
         /**
-         * Sets the {@code files} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code files}: File metadata with stable ordering for equal whole-millisecond modification
+         * times.
          */
         public Builder files(List<McpConfigFile> value) {
             this.files = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigFilesResult build() {
             return new McpConfigFilesResult(WireJson.required(files, "files"));
         }
@@ -596,15 +533,11 @@ Other clients must omit this field and use runtime folder-trust discovery. */
      */
     McpConfigMergeSourcesParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code workingDirectory, configDir}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -620,10 +553,8 @@ Other clients must omit this field and use runtime folder-trust discovery. */
         private Boolean resolvedWorkspaceTrust;
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Working directory for workspace discovery and relative source
+         * references.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -631,10 +562,7 @@ Other clients must omit this field and use runtime folder-trust discovery. */
         }
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code configDir}: Configuration root for the user MCP document.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -642,10 +570,7 @@ Other clients must omit this field and use runtime folder-trust discovery. */
         }
 
         /**
-         * Sets the {@code repoRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repoRoot}: Repository boundary for upward workspace discovery.
          */
         public Builder repoRoot(String value) {
             this.repoRoot = value;
@@ -653,10 +578,7 @@ Other clients must omit this field and use runtime folder-trust discovery. */
         }
 
         /**
-         * Sets the {@code installedPlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code installedPlugins}: Resolved installed, live, and explicit plugin records in precedence order.
          */
         public Builder installedPlugins(List<?> value) {
             this.installedPlugins = value;
@@ -664,10 +586,7 @@ Other clients must omit this field and use runtime folder-trust discovery. */
         }
 
         /**
-         * Sets the {@code builtinPlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code builtinPlugins}: Host-bundled plugin records, below user and workspace configuration.
          */
         public Builder builtinPlugins(List<?> value) {
             this.builtinPlugins = value;
@@ -675,10 +594,7 @@ Other clients must omit this field and use runtime folder-trust discovery. */
         }
 
         /**
-         * Sets the {@code additionalConfig} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalConfig}: Additional MCP configuration, merged after the other sources.
          */
         public Builder additionalConfig(Object value) {
             this.additionalConfig = WireJson.trackNull(this.$explicitNulls, "additionalConfig", value);
@@ -686,10 +602,8 @@ Other clients must omit this field and use runtime folder-trust discovery. */
         }
 
         /**
-         * Sets the {@code includeWorkspaceSources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeWorkspaceSources}: Include workspace files only where the runtime confirms folder
+         * trust.
          */
         public Builder includeWorkspaceSources(Boolean value) {
             this.includeWorkspaceSources = value;
@@ -697,22 +611,15 @@ Other clients must omit this field and use runtime folder-trust discovery. */
         }
 
         /**
-         * Sets the {@code resolvedWorkspaceTrust} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resolvedWorkspaceTrust}: Folder-trust decision already resolved by an admitted in-process CLI
+         * host. Other clients must omit this field and use runtime folder-trust discovery.
          */
         public Builder resolvedWorkspaceTrust(Boolean value) {
             this.resolvedWorkspaceTrust = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigMergeSourcesParams build() {
             return new McpConfigMergeSourcesParams(WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(configDir, "configDir"), repoRoot, installedPlugins, builtinPlugins,
                     additionalConfig, includeWorkspaceSources, resolvedWorkspaceTrust, $explicitNulls);
@@ -755,16 +662,12 @@ record McpConfigReadParams(
     @JsonProperty("view") McpConfigReadView view
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -775,10 +678,8 @@ record McpConfigReadParams(
         private McpConfigReadView view;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Configuration root override. Omitted uses the host's root without changing its
+         * authentication owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configDir(String value) {
@@ -787,10 +688,8 @@ record McpConfigReadParams(
         }
 
         /**
-         * Sets the {@code subDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code subDir}: Configuration name beneath mcp-config. Omitted or empty selects mcp-config.json,
+         * with the existing extensionless fallback.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder subDir(String value) {
@@ -799,10 +698,8 @@ record McpConfigReadParams(
         }
 
         /**
-         * Sets the {@code view} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code view}: Result view. Omitted or document returns persisted JSON. Membership returns fresh raw
+         * user names without reading or clearing the validated cache.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder view(McpConfigReadView value) {
@@ -810,12 +707,7 @@ record McpConfigReadParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public McpConfigReadParams build() {
             return new McpConfigReadParams(configDir, subDir, view);
         }
@@ -837,15 +729,11 @@ record McpConfigReadResult(
     @JsonProperty("names") List<String> names
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -854,10 +742,8 @@ record McpConfigReadResult(
         private List<String> names;
 
         /**
-         * Sets the {@code configJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configJson}: Validated persisted JSON, including unknown document fields. Present only for
+         * the document view when the file exists. Installation-owned entries are visible only to the admitted host.
          */
         public Builder configJson(String value) {
             this.configJson = value;
@@ -865,22 +751,15 @@ record McpConfigReadResult(
         }
 
         /**
-         * Sets the {@code names} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code names}: Fresh raw user server names, including invalid entries and excluding
+         * installation-owned entries. Present only for the membership view.
          */
         public Builder names(List<String> value) {
             this.names = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public McpConfigReadResult build() {
             return new McpConfigReadResult(configJson, names);
         }
@@ -924,15 +803,11 @@ record McpConfigUserServerNamesForConfigDirParams(
     @JsonProperty("configDir") String configDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code configDir}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -940,22 +815,14 @@ record McpConfigUserServerNamesForConfigDirParams(
         private String configDir;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code configDir}: Configuration root containing the user MCP document.
          */
         public Builder configDir(String value) {
             this.configDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigUserServerNamesForConfigDirParams build() {
             return new McpConfigUserServerNamesForConfigDirParams(WireJson.required(configDir, "configDir"));
         }
@@ -978,16 +845,12 @@ record McpConfigUserServerNamesResult(
     @JsonProperty("names") List<String> names
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code names}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -996,10 +859,7 @@ record McpConfigUserServerNamesResult(
         private List<String> names;
 
         /**
-         * Sets the {@code names} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code names}: User-owned persisted server names, including entries that validation skips.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder names(List<String> value) {
@@ -1007,12 +867,7 @@ record McpConfigUserServerNamesResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigUserServerNamesResult build() {
             return new McpConfigUserServerNamesResult(WireJson.required(names, "names"));
         }
@@ -1038,15 +893,11 @@ record McpConfigWriteParams(
     @JsonProperty("configJson") String configJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code configJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1056,10 +907,8 @@ record McpConfigWriteParams(
         private String configJson;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Configuration root override. Omitted uses the host's root without changing its
+         * authentication owner.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -1067,10 +916,8 @@ record McpConfigWriteParams(
         }
 
         /**
-         * Sets the {@code subDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code subDir}: Configuration name beneath mcp-config. Omitted or empty selects mcp-config.json,
+         * with the existing extensionless fallback.
          */
         public Builder subDir(String value) {
             this.subDir = value;
@@ -1078,22 +925,15 @@ record McpConfigWriteParams(
         }
 
         /**
-         * Sets the {@code configJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code configJson}: Complete MCP configuration JSON document. Unknown top-level fields
+         * remain intact. Invalid server entries use the existing persistence validation rules.
          */
         public Builder configJson(String value) {
             this.configJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigWriteParams build() {
             return new McpConfigWriteParams(configDir, subDir, WireJson.required(configJson, "configJson"));
         }

@@ -83,13 +83,9 @@ func TestSessionLifecycleModeE2E(t *testing.T) {
 // sessionSummary) is asserted alongside hook invocation.
 func TestHooksExtendedE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should invoke userPromptSubmitted hook and modify prompt", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should invoke userPromptSubmitted hook and modify prompt", func(t *testing.T) {
 		var (
 			mu     sync.Mutex
 			inputs []copilot.UserPromptSubmittedHookInput
@@ -129,9 +125,7 @@ func TestHooksExtendedE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should invoke userPromptTransformed hook and modify transformed prompt", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should invoke userPromptTransformed hook and modify transformed prompt", func(t *testing.T) {
 		var (
 			mu     sync.Mutex
 			inputs []copilot.UserPromptTransformedHookInput
@@ -176,9 +170,7 @@ func TestHooksExtendedE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should invoke sessionStart hook", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should invoke sessionStart hook", func(t *testing.T) {
 		var (
 			mu     sync.Mutex
 			inputs []copilot.SessionStartHookInput
@@ -217,9 +209,7 @@ func TestHooksExtendedE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should invoke sessionEnd hook", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should invoke sessionEnd hook", func(t *testing.T) {
 		var (
 			mu          sync.Mutex
 			inputs      []copilot.SessionEndHookInput
@@ -264,9 +254,7 @@ func TestHooksExtendedE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should invoke agentStop hook and apply block response", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should invoke agentStop hook and apply block response", func(t *testing.T) {
 		var (
 			mu     sync.Mutex
 			inputs []copilot.AgentStopHookInput
@@ -318,9 +306,7 @@ func TestHooksExtendedE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should allow preToolUse to return modifiedArgs and suppressOutput", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should allow preToolUse to return modifiedArgs and suppressOutput", func(t *testing.T) {
 		type EchoParams struct {
 			Value string `json:"value" jsonschema:"Value to echo"`
 		}
@@ -379,9 +365,7 @@ func TestHooksExtendedE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should allow postToolUse to return modifiedResult", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should allow postToolUse to return modifiedResult", func(t *testing.T) {
 		var (
 			mu     sync.Mutex
 			inputs []copilot.PostToolUseHookInput

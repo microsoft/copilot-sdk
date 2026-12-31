@@ -143,16 +143,12 @@ record SessionEventLogPublishParams(
      */
     SessionEventLogPublishParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code eventId, eventType, dataJson, ephemeral}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -167,10 +163,7 @@ record SessionEventLogPublishParams(
         private String agentId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -179,10 +172,7 @@ record SessionEventLogPublishParams(
         }
 
         /**
-         * Sets the {@code eventId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code eventId}: Controller-assigned UUID returned to its synchronous UI caller.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder eventId(String value) {
@@ -191,10 +181,7 @@ record SessionEventLogPublishParams(
         }
 
         /**
-         * Sets the {@code eventType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code eventType}: Existing session event type.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder eventType(String value) {
@@ -203,10 +190,7 @@ record SessionEventLogPublishParams(
         }
 
         /**
-         * Sets the {@code dataJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code dataJson}: Serialized event payload.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder dataJson(String value) {
@@ -215,10 +199,7 @@ record SessionEventLogPublishParams(
         }
 
         /**
-         * Sets the {@code ephemeral} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ephemeral}: Whether this event belongs only to the live event stream.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ephemeral(Boolean value) {
@@ -227,10 +208,7 @@ record SessionEventLogPublishParams(
         }
 
         /**
-         * Sets the {@code agentId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code agentId}: Optional agent attribution.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder agentId(String value) {
@@ -238,12 +216,7 @@ record SessionEventLogPublishParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionEventLogPublishParams build() {
             return new SessionEventLogPublishParams(sessionId, WireJson.required(eventId, "eventId"), WireJson.required(eventType, "eventType"), WireJson.required(dataJson, "dataJson"),
                     WireJson.required(ephemeral, "ephemeral"), agentId, $explicitNulls);
@@ -280,15 +253,11 @@ record SessionEventPublishResult(
     @JsonProperty("eventId") String eventId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code eventId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -296,22 +265,14 @@ record SessionEventPublishResult(
         private String eventId;
 
         /**
-         * Sets the {@code eventId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code eventId}: The accepted event's identity.
          */
         public Builder eventId(String value) {
             this.eventId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionEventPublishResult build() {
             return new SessionEventPublishResult(WireJson.required(eventId, "eventId"));
         }

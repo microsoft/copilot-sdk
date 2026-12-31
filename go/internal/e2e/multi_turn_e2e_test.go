@@ -13,13 +13,9 @@ import (
 
 func TestMultiTurnE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should handle file creation then reading across turns", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should handle file creation then reading across turns", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
 		t.Cleanup(func() { _ = session.Disconnect() })

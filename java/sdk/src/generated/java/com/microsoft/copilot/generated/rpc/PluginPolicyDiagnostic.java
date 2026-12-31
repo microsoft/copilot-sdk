@@ -26,15 +26,11 @@ record PluginPolicyDiagnostic(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code level, message}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -43,10 +39,7 @@ record PluginPolicyDiagnostic(
         private String message;
 
         /**
-         * Sets the {@code level} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code level}: Diagnostic severity: debug, info, warning, or error.
          */
         public Builder level(String value) {
             this.level = value;
@@ -54,22 +47,14 @@ record PluginPolicyDiagnostic(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Diagnostic text for the host's private log.
          */
         public Builder message(String value) {
             this.message = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginPolicyDiagnostic build() {
             return new PluginPolicyDiagnostic(WireJson.required(level, "level"), WireJson.required(message, "message"));
         }

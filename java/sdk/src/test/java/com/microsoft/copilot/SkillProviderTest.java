@@ -23,7 +23,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -41,18 +41,12 @@ import com.microsoft.copilot.rpc.ResumeSessionOptions;
 @Tag("e2e")
 class SkillProviderTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @Test
@@ -65,9 +59,7 @@ class SkillProviderTest {
 
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession session = client
-                    .createSession(ctx.newSessionConfig()
-                            .setPermissions(
-                                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+                    .createSession(ctx.newApproveAllSessionConfig()
                             .setSkills(ctx.newSessionConfig().getSkills().setProvider(provider)))
                     .get(30, TimeUnit.SECONDS);
 
@@ -108,10 +100,9 @@ class SkillProviderTest {
                 "---\nname: provider-audit\nallowed-tools: view\n---\n\nThe provider audit verification word is COBALT_HERON_58.\n")));
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig()
-                    .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
-                    .setSkills(new SessionSkillOptions().setDirectories(List.of(skillsDir.toString()))
-                            .setProvider(provider)))
+            CopilotSession session = client
+                    .createSession(ctx.newApproveAllSessionConfig().setSkills(new SessionSkillOptions()
+                            .setDirectories(List.of(skillsDir.toString())).setProvider(provider)))
                     .get(30, TimeUnit.SECONDS);
 
             try {
@@ -150,9 +141,7 @@ class SkillProviderTest {
 
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession first = client
-                    .createSession(ctx.newSessionConfig()
-                            .setPermissions(
-                                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+                    .createSession(ctx.newApproveAllSessionConfig()
                             .setSkills(ctx.newSessionConfig().getSkills().setProvider(original)))
                     .get(30, TimeUnit.SECONDS);
             String sessionId = first.getSessionId();
@@ -203,9 +192,7 @@ class SkillProviderTest {
 
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession session = client
-                    .createSession(ctx.newSessionConfig()
-                            .setPermissions(
-                                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+                    .createSession(ctx.newApproveAllSessionConfig()
                             .setSkills(ctx.newSessionConfig().getSkills().setProvider(provider)))
                     .get(30, TimeUnit.SECONDS);
             session.on(events::add);
@@ -239,9 +226,7 @@ class SkillProviderTest {
 
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession session = client
-                    .createSession(ctx.newSessionConfig()
-                            .setPermissions(
-                                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+                    .createSession(ctx.newApproveAllSessionConfig()
                             .setSkills(ctx.newSessionConfig().getSkills().setProvider(provider)))
                     .get(30, TimeUnit.SECONDS);
             session.on(events::add);
@@ -274,9 +259,7 @@ class SkillProviderTest {
 
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession session = client
-                    .createSession(ctx.newSessionConfig()
-                            .setPermissions(
-                                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+                    .createSession(ctx.newApproveAllSessionConfig()
                             .setSkills(new SessionSkillOptions().setEnabled(false).setProvider(provider)))
                     .get(30, TimeUnit.SECONDS);
 
@@ -301,9 +284,7 @@ class SkillProviderTest {
 
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession first = client
-                    .createSession(ctx.newSessionConfig()
-                            .setPermissions(
-                                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+                    .createSession(ctx.newApproveAllSessionConfig()
                             .setSkills(ctx.newSessionConfig().getSkills().setProvider(provider)))
                     .get(30, TimeUnit.SECONDS);
             List<Skill> before = first.getRpc().skills.list().get(30, TimeUnit.SECONDS).skills();
@@ -351,9 +332,7 @@ class SkillProviderTest {
 
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession session = client
-                    .createSession(ctx.newSessionConfig()
-                            .setPermissions(
-                                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+                    .createSession(ctx.newApproveAllSessionConfig()
                             .setSkills(ctx.newSessionConfig().getSkills().setProvider(provider)))
                     .get(30, TimeUnit.SECONDS);
 

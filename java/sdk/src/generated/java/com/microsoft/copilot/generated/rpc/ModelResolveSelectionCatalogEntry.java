@@ -51,15 +51,11 @@ record ModelResolveSelectionCatalogEntry(
      */
     ModelResolveSelectionCatalogEntry { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code id}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -77,10 +73,7 @@ record ModelResolveSelectionCatalogEntry(
         private ModelDefaultResolutionCustomModel customModel;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: Model identifier.
          */
         public Builder id(String value) {
             this.id = value;
@@ -88,10 +81,7 @@ record ModelResolveSelectionCatalogEntry(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code name}: Display name for diagnostic messages.
          */
         public Builder name(String value) {
             this.name = value;
@@ -99,10 +89,7 @@ record ModelResolveSelectionCatalogEntry(
         }
 
         /**
-         * Sets the {@code modelProviderId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelProviderId}: Provider identity attached to this model.
          */
         public Builder modelProviderId(String value) {
             this.modelProviderId = value;
@@ -110,10 +97,7 @@ record ModelResolveSelectionCatalogEntry(
         }
 
         /**
-         * Sets the {@code provider} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code provider}: Provider metadata, including a fallback provider identity.
          */
         public Builder provider(Object value) {
             this.provider = WireJson.trackNull(this.$explicitNulls, "provider", value);
@@ -121,10 +105,7 @@ record ModelResolveSelectionCatalogEntry(
         }
 
         /**
-         * Sets the {@code preview} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code preview}: Preview state used for family aliases.
          */
         public Builder preview(Boolean value) {
             this.preview = value;
@@ -132,10 +113,7 @@ record ModelResolveSelectionCatalogEntry(
         }
 
         /**
-         * Sets the {@code billing} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code billing}: Billing facts used for default selection.
          */
         public Builder billing(ModelDefaultResolutionBilling value) {
             this.billing = value;
@@ -143,10 +121,7 @@ record ModelResolveSelectionCatalogEntry(
         }
 
         /**
-         * Sets the {@code policy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policy}: Catalog policy state.
          */
         public Builder policy(ModelDefaultResolutionPolicy value) {
             this.policy = value;
@@ -154,10 +129,7 @@ record ModelResolveSelectionCatalogEntry(
         }
 
         /**
-         * Sets the {@code issues} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code issues}: Availability and limitation advisories.
          */
         public Builder issues(List<ModelDefaultResolutionIssue> value) {
             this.issues = value;
@@ -165,10 +137,7 @@ record ModelResolveSelectionCatalogEntry(
         }
 
         /**
-         * Sets the {@code model_picker_enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code model_picker_enabled}: Whether this model is eligible for picker fallback.
          */
         public Builder modelPickerEnabled(Boolean value) {
             this.modelPickerEnabled = value;
@@ -176,22 +145,14 @@ record ModelResolveSelectionCatalogEntry(
         }
 
         /**
-         * Sets the {@code custom_model} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code custom_model}: Presence identifies a custom model.
          */
         public Builder customModel(ModelDefaultResolutionCustomModel value) {
             this.customModel = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelResolveSelectionCatalogEntry build() {
             return new ModelResolveSelectionCatalogEntry(WireJson.required(id, "id"), name, modelProviderId, provider, preview, billing, policy, issues, modelPickerEnabled, customModel,
                     $explicitNulls);

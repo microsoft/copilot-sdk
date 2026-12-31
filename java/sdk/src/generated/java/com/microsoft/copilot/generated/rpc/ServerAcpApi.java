@@ -106,14 +106,13 @@ record AcpServeParams(
     AcpServeParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code serverId, stdio, agentVersion, loginCommand, loginArgs,
+     * telemetry}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -131,10 +130,7 @@ record AcpServeParams(
         private Boolean telemetry;
 
         /**
-         * Sets the {@code serverId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverId}: The SDK engine that owns the calling connection.
          */
         public Builder serverId(Long value) {
             this.serverId = value;
@@ -142,10 +138,7 @@ record AcpServeParams(
         }
 
         /**
-         * Sets the {@code stdio} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code stdio}: Whether to serve the process's standard input and output.
          */
         public Builder stdio(Boolean value) {
             this.stdio = value;
@@ -153,10 +146,7 @@ record AcpServeParams(
         }
 
         /**
-         * Sets the {@code port} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code port}: The TCP port, required unless stdio is selected.
          */
         public Builder port(Long value) {
             this.port = value;
@@ -164,10 +154,7 @@ record AcpServeParams(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code host}: The TCP interface, or absent for loopback.
          */
         public Builder host(String value) {
             this.host = value;
@@ -175,10 +162,7 @@ record AcpServeParams(
         }
 
         /**
-         * Sets the {@code bootOptions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code bootOptions}: The session options resolved by the embedding host.
          */
         public Builder bootOptions(Object value) {
             this.bootOptions = WireJson.trackNull(this.$explicitNulls, "bootOptions", value);
@@ -186,10 +170,7 @@ record AcpServeParams(
         }
 
         /**
-         * Sets the {@code agentVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code agentVersion}: The host application version.
          */
         public Builder agentVersion(String value) {
             this.agentVersion = value;
@@ -197,10 +178,7 @@ record AcpServeParams(
         }
 
         /**
-         * Sets the {@code loginCommand} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code loginCommand}: The executable an editor can use to authenticate.
          */
         public Builder loginCommand(String value) {
             this.loginCommand = value;
@@ -208,10 +186,7 @@ record AcpServeParams(
         }
 
         /**
-         * Sets the {@code loginArgs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code loginArgs}: The authentication command arguments.
          */
         public Builder loginArgs(List<String> value) {
             this.loginArgs = value;
@@ -219,10 +194,7 @@ record AcpServeParams(
         }
 
         /**
-         * Sets the {@code tempDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code tempDir}: An absolute attachment directory, or absent for the platform default.
          */
         public Builder tempDir(String value) {
             this.tempDir = value;
@@ -230,22 +202,14 @@ record AcpServeParams(
         }
 
         /**
-         * Sets the {@code telemetry} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code telemetry}: Whether the SDK client supplies the ACP telemetry callback.
          */
         public Builder telemetry(Boolean value) {
             this.telemetry = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AcpServeParams build() {
             return new AcpServeParams(WireJson.required(serverId, "serverId"), WireJson.required(stdio, "stdio"), port, host, bootOptions, WireJson.required(agentVersion, "agentVersion"),
                     WireJson.required(loginCommand, "loginCommand"), WireJson.required(loginArgs, "loginArgs"), tempDir, WireJson.required(telemetry, "telemetry"), $explicitNulls);

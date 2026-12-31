@@ -41,12 +41,11 @@ class TestPreMcpToolCallHook:
             inputs.append(input_data)
             return {"metaToUse": {"injected": "by-hook", "source": "test"}}
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             mcp={"servers": meta_echo_mcp_config()},
             hooks={"handlers": {"on_pre_mcp_tool_call": on_pre_mcp_tool_call}},
-        )
-        try:
+        ) as session:
             response = await session.send_and_wait(
                 "Use the meta-echo/echo_meta tool with value 'test-set'."
                 " Reply with just the raw tool result.",
@@ -61,8 +60,6 @@ class TestPreMcpToolCallHook:
             assert inputs[0].get("toolName") == "echo_meta"
             assert inputs[0].get("workingDirectory")
             assert isinstance(inputs[0].get("timestamp"), datetime)
-        finally:
-            await session.disconnect()
 
     async def test_should_remove_meta_via_premcptoolcall_hook(self, ctx: E2ETestContext):
         inputs: list[dict] = []
@@ -71,12 +68,11 @@ class TestPreMcpToolCallHook:
             inputs.append(input_data)
             return {"metaToUse": None}
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             mcp={"servers": meta_echo_mcp_config()},
             hooks={"handlers": {"on_pre_mcp_tool_call": on_pre_mcp_tool_call}},
-        )
-        try:
+        ) as session:
             response = await session.send_and_wait(
                 "Use the meta-echo/echo_meta tool with value 'test-remove'."
                 " Reply with just the raw tool result.",
@@ -91,5 +87,3 @@ class TestPreMcpToolCallHook:
             assert inputs
             assert inputs[0].get("serverName") == "meta-echo"
             assert inputs[0].get("toolName") == "echo_meta"
-        finally:
-            await session.disconnect()

@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 
 import com.microsoft.copilot.generated.rpc.GitHubTelemetryNotification;
 import com.microsoft.copilot.rpc.CopilotClientOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 
 /**
  * Failsafe integration test that verifies the live CLI forwards GitHub
@@ -41,12 +40,8 @@ class GitHubTelemetryForwardingIT {
                     }));
 
             try (CopilotClient client = ctx.createClient(options);
-                    CopilotSession session = client
-                            .createSession(
-                                    ctx.newSessionConfig()
-                                            .setPermissions(ctx.newSessionConfig().getPermissions()
-                                                    .setOnRequest(PermissionHandler.APPROVE_ALL)))
-                            .get(30, TimeUnit.SECONDS)) {
+                    CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get(30,
+                            TimeUnit.SECONDS)) {
 
                 GitHubTelemetryNotification notification = firstNotification.get(30, TimeUnit.SECONDS);
 

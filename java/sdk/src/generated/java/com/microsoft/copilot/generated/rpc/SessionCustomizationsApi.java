@@ -78,15 +78,14 @@ record CustomizationPolicy(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code lockedSurfaces, allowManagedMcpServersOnly,
+     * allowManagedHooksOnly, managedForceEnabledPluginKeys}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -98,10 +97,8 @@ record CustomizationPolicy(
         private List<String> managedForceEnabledPluginKeys;
 
         /**
-         * Sets the {@code lockedSurfaces} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code lockedSurfaces}: Surfaces whose user and workspace customizations are blocked:
+         * skills, agents, hooks, mcp, or extensions.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder lockedSurfaces(List<String> value) {
@@ -110,10 +107,7 @@ record CustomizationPolicy(
         }
 
         /**
-         * Sets the {@code allowManagedMcpServersOnly} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allowManagedMcpServersOnly}: Whether only managed MCP servers are eligible.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowManagedMcpServersOnly(Boolean value) {
@@ -122,10 +116,7 @@ record CustomizationPolicy(
         }
 
         /**
-         * Sets the {@code allowManagedHooksOnly} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allowManagedHooksOnly}: Whether only managed and managed-plugin hooks are eligible.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowManagedHooksOnly(Boolean value) {
@@ -134,10 +125,9 @@ record CustomizationPolicy(
         }
 
         /**
-         * Sets the {@code managedForceEnabledPluginKeys} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code managedForceEnabledPluginKeys}: Plugin keys forced on by managed policy. Only a
+         * full plugin-name@marketplace-name identity authorizes a plugin under managed-only restrictions; bare names do
+         * not.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder managedForceEnabledPluginKeys(List<String> value) {
@@ -145,12 +135,7 @@ record CustomizationPolicy(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CustomizationPolicy build() {
             return new CustomizationPolicy(WireJson.required(lockedSurfaces, "lockedSurfaces"), WireJson.required(allowManagedMcpServersOnly, "allowManagedMcpServersOnly"),
                     WireJson.required(allowManagedHooksOnly, "allowManagedHooksOnly"), WireJson.required(managedForceEnabledPluginKeys, "managedForceEnabledPluginKeys"));

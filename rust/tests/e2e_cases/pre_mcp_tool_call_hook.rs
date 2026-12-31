@@ -50,52 +50,42 @@ impl SessionHooks for SetMetaHooks {
 
 #[tokio::test]
 async fn should_set_meta_via_premcptoolcall_hook() {
-    super::support::with_shared_e2e_context(&E2E,
-        "pre_mcp_tool_call_hook",
-        "should_set_meta_via_premcptoolcall_hook",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let (tx, mut rx) = mpsc::unbounded_channel();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        ctx.approve_all_session_config()
-                            .with_mcp(|group| group.with_servers(meta_echo_mcp_servers(ctx.repo_root())))
-                            .with_hooks(|group| group.with_handlers(Arc::new(SetMetaHooks { tx }))),
-                    )
-                    .await
-                    .expect("create session");
+    E2E.run("should_set_meta_via_premcptoolcall_hook", async |ctx, client| {
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        let session = client
+            .create_session(
+                ctx.approve_all_session_config()
+                    .with_mcp(|group| group.with_servers(meta_echo_mcp_servers(ctx.repo_root())))
+                    .with_hooks(|group| group.with_handlers(Arc::new(SetMetaHooks { tx }))),
+            )
+            .await
+            .expect("create session");
 
-                let answer = session
-                    .send_and_wait(
-                        "Use the meta-echo/echo_meta tool with value 'test-set'. Reply with just the raw tool result.",
-                    )
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                let content = assistant_message_content(&answer);
-                assert!(
-                    content.contains("injected"),
-                    "Expected 'injected' in response, got: {content}"
-                );
-                assert!(
-                    content.contains("by-hook"),
-                    "Expected 'by-hook' in response, got: {content}"
-                );
+        let answer = session
+            .send_and_wait(
+                "Use the meta-echo/echo_meta tool with value 'test-set'. Reply with just the raw tool result.",
+            )
+            .await
+            .expect("send")
+            .expect("assistant message");
+        let content = assistant_message_content(&answer);
+        assert!(
+            content.contains("injected"),
+            "Expected 'injected' in response, got: {content}"
+        );
+        assert!(
+            content.contains("by-hook"),
+            "Expected 'by-hook' in response, got: {content}"
+        );
 
-                let input = recv_with_timeout(&mut rx, "preMcpToolCall hook").await;
-                assert_eq!(input.server_name, "meta-echo");
-                assert_eq!(input.tool_name, "echo_meta");
-                assert!(!input.working_directory.as_os_str().is_empty());
-                assert!(input.timestamp > 0.0);
+        let input = recv_with_timeout(&mut rx, "preMcpToolCall hook").await;
+        assert_eq!(input.server_name, "meta-echo");
+        assert_eq!(input.tool_name, "echo_meta");
+        assert!(!input.working_directory.as_os_str().is_empty());
+        assert!(input.timestamp > 0.0);
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
-        },
-    )
-    .await;
+        session.disconnect().await.expect("disconnect session");
+    }).await;
 }
 
 static E2E: super::support::SharedE2eGroup =

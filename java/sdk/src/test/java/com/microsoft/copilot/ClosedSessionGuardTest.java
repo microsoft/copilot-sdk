@@ -13,14 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
 import com.microsoft.copilot.generated.AssistantMessageEvent;
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 
 /**
  * Tests for closed-session guard functionality in CopilotSession.
@@ -34,6 +33,7 @@ import com.microsoft.copilot.rpc.PermissionHandler;
 @Tag("e2e")
 public class ClosedSessionGuardTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
@@ -41,19 +41,11 @@ public class ClosedSessionGuardTest {
         ctx = E2ETestContext.create();
     }
 
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
-    }
-
     @Test
     void closedSessionRejectsOperationsAndKeepsIdentity() throws Exception {
         ctx.configureForTest("session", "should_receive_session_events");
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
             String sessionIdBeforeClose = session.getSessionId();
             String pathBeforeClose = session.getWorkspacePath();
 

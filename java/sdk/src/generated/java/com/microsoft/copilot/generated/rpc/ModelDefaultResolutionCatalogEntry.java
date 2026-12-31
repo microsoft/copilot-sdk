@@ -42,15 +42,11 @@ record ModelDefaultResolutionCatalogEntry(
     @JsonProperty("custom_model") ModelDefaultResolutionCustomModel customModel
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code id, name}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -66,10 +62,7 @@ record ModelDefaultResolutionCatalogEntry(
         private ModelDefaultResolutionCustomModel customModel;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: Model identifier.
          */
         public Builder id(String value) {
             this.id = value;
@@ -77,10 +70,7 @@ record ModelDefaultResolutionCatalogEntry(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Display name used in limitation warnings.
          */
         public Builder name(String value) {
             this.name = value;
@@ -88,10 +78,7 @@ record ModelDefaultResolutionCatalogEntry(
         }
 
         /**
-         * Sets the {@code modelProviderId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelProviderId}: Provider identity used to validate saved provider/model pairs.
          */
         public Builder modelProviderId(String value) {
             this.modelProviderId = value;
@@ -99,10 +86,7 @@ record ModelDefaultResolutionCatalogEntry(
         }
 
         /**
-         * Sets the {@code preview} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code preview}: Preview models cannot satisfy a saved family alias.
          */
         public Builder preview(Boolean value) {
             this.preview = value;
@@ -110,10 +94,7 @@ record ModelDefaultResolutionCatalogEntry(
         }
 
         /**
-         * Sets the {@code billing} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code billing}: Billing facts used to select an eligible default.
          */
         public Builder billing(ModelDefaultResolutionBilling value) {
             this.billing = value;
@@ -121,10 +102,7 @@ record ModelDefaultResolutionCatalogEntry(
         }
 
         /**
-         * Sets the {@code policy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policy}: Catalog policy state.
          */
         public Builder policy(ModelDefaultResolutionPolicy value) {
             this.policy = value;
@@ -132,10 +110,7 @@ record ModelDefaultResolutionCatalogEntry(
         }
 
         /**
-         * Sets the {@code issues} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code issues}: Issues used for availability, family aliases, and limitation warnings.
          */
         public Builder issues(List<ModelDefaultResolutionIssue> value) {
             this.issues = value;
@@ -143,10 +118,7 @@ record ModelDefaultResolutionCatalogEntry(
         }
 
         /**
-         * Sets the {@code model_picker_enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code model_picker_enabled}: False excludes a provider model from default fallback.
          */
         public Builder modelPickerEnabled(Boolean value) {
             this.modelPickerEnabled = value;
@@ -154,22 +126,14 @@ record ModelDefaultResolutionCatalogEntry(
         }
 
         /**
-         * Sets the {@code custom_model} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code custom_model}: Presence allows warn-only issues on a custom model.
          */
         public Builder customModel(ModelDefaultResolutionCustomModel value) {
             this.customModel = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelDefaultResolutionCatalogEntry build() {
             return new ModelDefaultResolutionCatalogEntry(WireJson.required(id, "id"), WireJson.required(name, "name"), modelProviderId, preview, billing, policy, issues, modelPickerEnabled,
                     customModel);

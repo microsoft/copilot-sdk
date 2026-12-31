@@ -2,6 +2,9 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod duplex_client;
+mod reverse_rpc;
+
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -11,41 +14,18 @@ use copilot_sdk::session_management::{
     SessionManagementCreateHostRequest, SessionManagementCreateResult,
 };
 use copilot_sdk::{Client, CreateSessionOptions, Error, ErrorKind, SessionCreationHandler};
+use reverse_rpc::write_frame;
 use serde_json::{Value, json};
-use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream, duplex};
+use tokio::io::DuplexStream;
 use tokio::sync::Notify;
 use tokio::time::timeout;
 
 const TIMEOUT: Duration = Duration::from_secs(2);
 
-async fn write_frame(writer: &mut DuplexStream, message: Value) {
-    let body = serde_json::to_vec(&message).unwrap();
-    writer
-        .write_all(format!("Content-Length: {}\r\n\r\n", body.len()).as_bytes())
-        .await
-        .unwrap();
-    writer.write_all(&body).await.unwrap();
-}
-
 async fn read_frame(reader: &mut DuplexStream) -> Value {
-    timeout(TIMEOUT, async {
-        let mut header = Vec::new();
-        while !header.ends_with(b"\r\n\r\n") {
-            header.push(reader.read_u8().await.unwrap());
-        }
-        let length = String::from_utf8(header)
-            .unwrap()
-            .trim()
-            .strip_prefix("Content-Length: ")
-            .unwrap()
-            .parse()
-            .unwrap();
-        let mut body = vec![0; length];
-        reader.read_exact(&mut body).await.unwrap();
-        serde_json::from_slice(&body).unwrap()
-    })
-    .await
-    .expect("SDK must respond to the reverse request")
+    timeout(TIMEOUT, reverse_rpc::read_frame(reader))
+        .await
+        .expect("SDK must respond to the reverse request")
 }
 
 struct Fixture {
@@ -57,15 +37,8 @@ struct Fixture {
 
 impl Fixture {
     async fn new() -> Self {
-        let (client_write, mut reader) = duplex(8192);
-        let (mut writer, client_read) = duplex(8192);
-        let client = Client::from_streams(
-            copilot_sdk::ClientMode::CodingAgent,
-            client_read,
-            client_write,
-            std::env::temp_dir(),
-        )
-        .unwrap();
+        let (client, mut reader, mut writer) =
+            duplex_client::coding_agent(8192, std::env::temp_dir());
         let create = tokio::spawn({
             let client = client.clone();
             async move {

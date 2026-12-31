@@ -58,16 +58,12 @@ record TelemetrySetHostEditorAttributionParams(
     @JsonProperty("editorVersion") String editorVersion
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -77,10 +73,7 @@ record TelemetrySetHostEditorAttributionParams(
         private String editorVersion;
 
         /**
-         * Sets the {@code editorName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code editorName}: Editor name from negotiated protocol metadata. Omission clears attribution.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder editorName(String value) {
@@ -89,10 +82,7 @@ record TelemetrySetHostEditorAttributionParams(
         }
 
         /**
-         * Sets the {@code editorVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code editorVersion}: Editor version from negotiated protocol metadata.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder editorVersion(String value) {
@@ -100,12 +90,7 @@ record TelemetrySetHostEditorAttributionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public TelemetrySetHostEditorAttributionParams build() {
             return new TelemetrySetHostEditorAttributionParams(editorName, editorVersion);
         }

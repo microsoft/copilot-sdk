@@ -32,16 +32,12 @@ record UtilityPromptResult(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -52,10 +48,7 @@ record UtilityPromptResult(
         private String message;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Whether generation produced a value.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder kind(UtilityPromptResultKind value) {
@@ -64,10 +57,7 @@ record UtilityPromptResult(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: Generated value, or absent when the utility model is unavailable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder value(String value) {
@@ -76,10 +66,7 @@ record UtilityPromptResult(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code message}: User-facing explanation, when the requested operation needs one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder message(String value) {
@@ -87,12 +74,7 @@ record UtilityPromptResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UtilityPromptResult build() {
             return new UtilityPromptResult(WireJson.required(kind, "kind"), value, message);
         }

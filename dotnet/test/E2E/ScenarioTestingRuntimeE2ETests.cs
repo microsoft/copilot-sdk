@@ -4,7 +4,6 @@
 
 using System.Diagnostics;
 using System.Globalization;
-using System.Text.Json;
 using Microsoft.Copilot.Rpc;
 using Microsoft.Copilot.Test.Harness;
 using Microsoft.Extensions.Logging;
@@ -72,8 +71,9 @@ public class ScenarioTestingRuntimeE2ETests(E2ETestFixture fixture, ITestOutputH
         Assert.Equal(ExtensionSource.Project, launchRequest.Source);
         Assert.Equal(Path.GetFullPath(Path.Join(Ctx.WorkDir, "extension.mjs")), launchRequest.ModulePath);
 
-        using var capture = await WaitForCaptureAsync(
+        using var capture = await ScenarioTestingTestCli.WaitForCaptureAsync(
             capturePath,
+            TestTimeout,
             root => root.GetProperty("clientResponses").GetArrayLength() == 1);
         var root = capture.RootElement;
         var args = root.GetProperty("args").EnumerateArray().Select(item => item.GetString()).ToArray();
@@ -120,20 +120,15 @@ public class ScenarioTestingRuntimeE2ETests(E2ETestFixture fixture, ITestOutputH
     public async Task Should_Cancel_Externally_When_Startup_Handshake_Hangs()
     {
         var (cliPath, capturePath, pidPath) = await CreateFakeRuntimeAsync("hang-connect");
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--pid-file", pidPath, "--behavior", "hang-connect"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--pid-file", pidPath, "--behavior", "hang-connect");
         using var cancellation = new CancellationTokenSource();
         var start = client.StartAsync(cancellation.Token);
         try
         {
-            using var capture = await WaitForCaptureAsync(
+            using var capture = await ScenarioTestingTestCli.WaitForCaptureAsync(
                 capturePath,
+                TestTimeout,
                 root => root.GetProperty("requests").EnumerateArray()
                     .Any(request => request.GetProperty("method").GetString() == "connect"));
             using var process = Process.GetProcessById(
@@ -155,14 +150,8 @@ public class ScenarioTestingRuntimeE2ETests(E2ETestFixture fixture, ITestOutputH
     public async Task Should_Bound_Graceful_Stop_Then_Force_Stop()
     {
         var (cliPath, capturePath, pidPath) = await CreateFakeRuntimeAsync("hang-detach");
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--pid-file", pidPath, "--behavior", "hang-detach"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--pid-file", pidPath, "--behavior", "hang-detach");
         await using var session = await Ctx.CreateSessionAsync(client);
         using var process = Process.GetProcessById(
             int.Parse(await File.ReadAllTextAsync(pidPath), CultureInfo.InvariantCulture));
@@ -170,8 +159,9 @@ public class ScenarioTestingRuntimeE2ETests(E2ETestFixture fixture, ITestOutputH
 
         var stopTask = client.StopAsync();
         // The fake runtime records session.detach and never answers it, so graceful stop must still be pending.
-        using var detachRequested = await WaitForCaptureAsync(
+        using var detachRequested = await ScenarioTestingTestCli.WaitForCaptureAsync(
             capturePath,
+            TestTimeout,
             root => root.GetProperty("requests").EnumerateArray()
                 .Any(request => request.GetProperty("method").GetString() == "session.detach"));
         Assert.False(stopTask.IsCompleted);
@@ -186,14 +176,8 @@ public class ScenarioTestingRuntimeE2ETests(E2ETestFixture fixture, ITestOutputH
     public async Task Should_Fail_Fast_After_Transport_Failure()
     {
         var (cliPath, capturePath, pidPath) = await CreateFakeRuntimeAsync("normal");
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--pid-file", pidPath, "--behavior", "normal"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--pid-file", pidPath, "--behavior", "normal");
         await using var session = await Ctx.CreateSessionAsync(client);
 
         var pid = int.Parse(await File.ReadAllTextAsync(pidPath), CultureInfo.InvariantCulture);
@@ -229,44 +213,6 @@ public class ScenarioTestingRuntimeE2ETests(E2ETestFixture fixture, ITestOutputH
         var pidPath = Path.Join(Ctx.WorkDir, $"scenario-client-runtime-{behavior}-{Guid.NewGuid():N}.pid");
         await File.WriteAllTextAsync(cliPath, FakeRuntimeScript);
         return (cliPath, capturePath, pidPath);
-    }
-
-    private static async Task<JsonDocument> WaitForCaptureAsync(
-        string path,
-        Func<JsonElement, bool> predicate)
-    {
-        JsonDocument? result = null;
-        await TestHelper.WaitForConditionAsync(
-            async () =>
-            {
-                try
-                {
-                    using var stream = new FileStream(
-                        path,
-                        FileMode.Open,
-                        FileAccess.Read,
-                        FileShare.ReadWrite | FileShare.Delete);
-                    using var reader = new StreamReader(stream);
-                    var json = await reader.ReadToEndAsync();
-                    var document = JsonDocument.Parse(json);
-                    if (!predicate(document.RootElement))
-                    {
-                        document.Dispose();
-                        return false;
-                    }
-
-                    result = document;
-                    return true;
-                }
-                catch (Exception ex) when (ex is IOException or JsonException)
-                {
-                    return false;
-                }
-            },
-            timeout: TestTimeout,
-            pollInterval: TimeSpan.FromMilliseconds(50),
-            timeoutMessage: $"Timed out waiting for fake runtime capture at {path}.");
-        return result!;
     }
 
     private static void AssertArgumentValue(string?[] args, string name, string expectedValue)
@@ -417,29 +363,7 @@ public class ScenarioTestingRuntimeE2ETests(E2ETestFixture fixture, ITestOutputH
 
           respond(message.id, {});
         }
-
-        process.stdin.on("data", chunk => {
-          buffer = Buffer.concat([buffer, chunk]);
-          while (true) {
-            const headerEnd = buffer.indexOf("\r\n\r\n");
-            if (headerEnd < 0) return;
-            const header = buffer.subarray(0, headerEnd).toString("utf8");
-            const match = /Content-Length:\s*(\d+)/i.exec(header);
-            if (!match) throw new Error("Missing Content-Length");
-            const length = Number(match[1]);
-            const bodyStart = headerEnd + 4;
-            const bodyEnd = bodyStart + length;
-            if (buffer.length < bodyEnd) return;
-            const body = buffer.subarray(bodyStart, bodyEnd).toString("utf8");
-            buffer = buffer.subarray(bodyEnd);
-            handle(JSON.parse(body));
-          }
-        });
-
-        process.stdin.resume();
-        saveCapture();
-        setInterval(() => {}, 1000);
-        """;
+        """ + "\n\n" + ScenarioTestingTestCli.CaptureLoop;
 }
 
 #pragma warning restore MCPSDK001

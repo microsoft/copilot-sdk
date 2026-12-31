@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -1434,6 +1435,17 @@ func (s *Session) registerHooks(hooks *SessionHooks) {
 	s.hooks = hooks
 }
 
+func invokeHook[Input, Output any](handler func(Input, HookInvocation) (*Output, error), rawInput json.RawMessage, invocation HookInvocation) (any, error) {
+	if handler == nil {
+		return nil, nil
+	}
+	var input Input
+	if err := json.Unmarshal(rawInput, &input); err != nil {
+		return nil, fmt.Errorf("invalid hook input: %w", err)
+	}
+	return handler(input, invocation)
+}
+
 // handleHooksInvoke handles a hook invocation from the Copilot CLI.
 // This is an internal method called by the SDK when the CLI invokes a hook.
 func (s *Session) handleHooksInvoke(hookType string, rawInput json.RawMessage) (any, error) {
@@ -1457,25 +1469,9 @@ func (s *Session) handleHooksInvoke(hookType string, rawInput json.RawMessage) (
 
 	switch hookType {
 	case "preToolUse":
-		if hooks.OnPreToolUse == nil {
-			return nil, nil
-		}
-		var input PreToolUseHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnPreToolUse(input, invocation)
-
+		return invokeHook(hooks.OnPreToolUse, rawInput, invocation)
 	case "preMcpToolCall":
-		if hooks.OnPreMCPToolCall == nil {
-			return nil, nil
-		}
-		var input PreMCPToolCallHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnPreMCPToolCall(input, invocation)
-
+		return invokeHook(hooks.OnPreMCPToolCall, rawInput, invocation)
 	case "postToolUse":
 		if hooks.OnPostToolUse == nil {
 			return nil, nil
@@ -1491,97 +1487,24 @@ func (s *Session) handleHooksInvoke(hookType string, rawInput json.RawMessage) (
 		withDefault := *output
 		withDefault.ModifiedResult = postToolUseModifiedResult(output.ModifiedResult, input.ToolResult)
 		return &withDefault, nil
-
 	case "postToolUseFailure":
-		if hooks.OnPostToolUseFailure == nil {
-			return nil, nil
-		}
-		var input PostToolUseFailureHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnPostToolUseFailure(input, invocation)
-
+		return invokeHook(hooks.OnPostToolUseFailure, rawInput, invocation)
 	case "userPromptSubmitted":
-		if hooks.OnUserPromptSubmitted == nil {
-			return nil, nil
-		}
-		var input UserPromptSubmittedHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnUserPromptSubmitted(input, invocation)
-
+		return invokeHook(hooks.OnUserPromptSubmitted, rawInput, invocation)
 	case "userPromptTransformed":
-		if hooks.OnUserPromptTransformed == nil {
-			return nil, nil
-		}
-		var input UserPromptTransformedHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnUserPromptTransformed(input, invocation)
-
+		return invokeHook(hooks.OnUserPromptTransformed, rawInput, invocation)
 	case "sessionStart":
-		if hooks.OnSessionStart == nil {
-			return nil, nil
-		}
-		var input SessionStartHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnSessionStart(input, invocation)
-
+		return invokeHook(hooks.OnSessionStart, rawInput, invocation)
 	case "sessionEnd":
-		if hooks.OnSessionEnd == nil {
-			return nil, nil
-		}
-		var input SessionEndHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnSessionEnd(input, invocation)
-
+		return invokeHook(hooks.OnSessionEnd, rawInput, invocation)
 	case "errorOccurred":
-		if hooks.OnErrorOccurred == nil {
-			return nil, nil
-		}
-		var input ErrorOccurredHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnErrorOccurred(input, invocation)
-
+		return invokeHook(hooks.OnErrorOccurred, rawInput, invocation)
 	case "agentStop":
-		if hooks.OnAgentStop == nil {
-			return nil, nil
-		}
-		var input AgentStopHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnAgentStop(input, invocation)
-
+		return invokeHook(hooks.OnAgentStop, rawInput, invocation)
 	case "subagentStart":
-		if hooks.OnSubagentStart == nil {
-			return nil, nil
-		}
-		var input SubagentStartHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnSubagentStart(input, invocation)
-
+		return invokeHook(hooks.OnSubagentStart, rawInput, invocation)
 	case "subagentStop":
-		if hooks.OnSubagentStop == nil {
-			return nil, nil
-		}
-		var input SubagentStopHookInput
-		if err := json.Unmarshal(rawInput, &input); err != nil {
-			return nil, fmt.Errorf("invalid hook input: %w", err)
-		}
-		return hooks.OnSubagentStop(input, invocation)
-
+		return invokeHook(hooks.OnSubagentStop, rawInput, invocation)
 	default:
 		return nil, nil
 	}
@@ -2919,26 +2842,22 @@ func (s *Session) executePermissionAndRespond(
 		})
 		return
 	}
-	if decision == nil {
-		// Handler returned (nil, nil); treat as user-not-available rather
-		// than sending null on the wire.
+	// Unwrap attribution before handling the underlying decision. Forward
+	// decisionContext beside result only when the handler returned a decision.
+	decision, decisionContext := splitAttribution(decision)
+	switch decision.(type) {
+	case *rpc.PermissionDecisionNoResult, rpc.PermissionDecisionNoResult:
+		return
+	}
+	value := reflect.ValueOf(decision)
+	if decision == nil || (value.Kind() == reflect.Pointer && value.IsNil()) {
+		// A missing decision is user-not-available, not null on the wire.
 		s.RPC.Permissions.HandlePendingPermissionRequest(context.Background(), &rpc.PermissionDecisionRequest{
 			RequestID: requestID,
 			Result:    &rpc.PermissionDecisionUserNotAvailable{},
 		})
 		return
 	}
-	// Unwrap any attribution so decisionContext travels as a sibling of result,
-	// not nested inside it. The suppression and send logic below operates on the
-	// underlying decision.
-	decision, decisionContext := splitAttribution(decision)
-	if _, ok := decision.(*rpc.PermissionDecisionNoResult); ok {
-		return
-	}
-	if _, ok := decision.(rpc.PermissionDecisionNoResult); ok {
-		return
-	}
-
 	s.RPC.Permissions.HandlePendingPermissionRequest(context.Background(), &rpc.PermissionDecisionRequest{
 		RequestID:       requestID,
 		Result:          decision,

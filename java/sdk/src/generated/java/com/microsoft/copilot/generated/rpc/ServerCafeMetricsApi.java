@@ -176,16 +176,12 @@ record CafeMetricsRecordCliReadyParams(
     @JsonProperty("launchScenario") CafeMetricsLaunchScenario launchScenario
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code launchScenario}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -195,10 +191,8 @@ record CafeMetricsRecordCliReadyParams(
         private CafeMetricsLaunchScenario launchScenario;
 
         /**
-         * Sets the {@code durationMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code durationMs}: Existing startup_duration_ms, without rounding or a new clock. Absent when
+         * unavailable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder durationMs(Double value) {
@@ -207,10 +201,7 @@ record CafeMetricsRecordCliReadyParams(
         }
 
         /**
-         * Sets the {@code launchScenario} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code launchScenario}: Intent captured before the first interactive mount.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder launchScenario(CafeMetricsLaunchScenario value) {
@@ -218,12 +209,7 @@ record CafeMetricsRecordCliReadyParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CafeMetricsRecordCliReadyParams build() {
             return new CafeMetricsRecordCliReadyParams(durationMs, WireJson.required(launchScenario, "launchScenario"));
         }
@@ -251,16 +237,12 @@ record CafeMetricsRecordResumeResultParams(
     @JsonProperty("recovered") Boolean recovered
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code stage, outcome, reason, recovered}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -272,10 +254,7 @@ record CafeMetricsRecordResumeResultParams(
         private Boolean recovered;
 
         /**
-         * Sets the {@code stage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code stage}: Last phase reached.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder stage(CafeMetricsResumeStage value) {
@@ -284,10 +263,7 @@ record CafeMetricsRecordResumeResultParams(
         }
 
         /**
-         * Sets the {@code outcome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code outcome}: Terminal outcome.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder outcome(CafeMetricsResumeOutcome value) {
@@ -296,10 +272,7 @@ record CafeMetricsRecordResumeResultParams(
         }
 
         /**
-         * Sets the {@code reason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code reason}: Bounded result classification.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder reason(CafeMetricsResumeReason value) {
@@ -308,10 +281,7 @@ record CafeMetricsRecordResumeResultParams(
         }
 
         /**
-         * Sets the {@code recovered} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code recovered}: Whether an event-log recovery projection was used.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder recovered(Boolean value) {
@@ -319,12 +289,7 @@ record CafeMetricsRecordResumeResultParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CafeMetricsRecordResumeResultParams build() {
             return new CafeMetricsRecordResumeResultParams(WireJson.required(stage, "stage"), WireJson.required(outcome, "outcome"), WireJson.required(reason, "reason"),
                     WireJson.required(recovered, "recovered"));
@@ -352,16 +317,12 @@ record CafeMetricsRelease(
     @JsonProperty("draft") Boolean draft
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code tagName, prerelease}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -372,10 +333,7 @@ record CafeMetricsRelease(
         private Boolean draft;
 
         /**
-         * Sets the {@code tagName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code tagName}: Raw release tag.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder tagName(String value) {
@@ -384,10 +342,7 @@ record CafeMetricsRelease(
         }
 
         /**
-         * Sets the {@code prerelease} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prerelease}: Whether this is a prerelease.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prerelease(Boolean value) {
@@ -396,10 +351,7 @@ record CafeMetricsRelease(
         }
 
         /**
-         * Sets the {@code draft} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code draft}: Whether this is a draft.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder draft(Boolean value) {
@@ -407,12 +359,7 @@ record CafeMetricsRelease(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CafeMetricsRelease build() {
             return new CafeMetricsRelease(WireJson.required(tagName, "tagName"), WireJson.required(prerelease, "prerelease"), draft);
         }
@@ -925,16 +872,12 @@ record CafeMetricsShutdownParams(
     @JsonProperty("flushOnly") Boolean flushOnly
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -943,10 +886,7 @@ record CafeMetricsShutdownParams(
         private Boolean flushOnly;
 
         /**
-         * Sets the {@code flushOnly} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code flushOnly}: Send at most one batch without stopping recording. Omission means disposal.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder flushOnly(Boolean value) {
@@ -954,12 +894,7 @@ record CafeMetricsShutdownParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public CafeMetricsShutdownParams build() {
             return new CafeMetricsShutdownParams(flushOnly);
         }
@@ -987,16 +922,12 @@ record CafeMetricsStartParams(
     @JsonProperty("customProviderConfigured") Boolean customProviderConfigured
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code appVersion, buildVersion, customProviderConfigured}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1008,10 +939,7 @@ record CafeMetricsStartParams(
         private Boolean customProviderConfigured;
 
         /**
-         * Sets the {@code appVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code appVersion}: Effective comparison version and appVersion tag.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder appVersion(String value) {
@@ -1020,10 +948,7 @@ record CafeMetricsStartParams(
         }
 
         /**
-         * Sets the {@code buildVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code buildVersion}: Raw package build version.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder buildVersion(String value) {
@@ -1032,10 +957,8 @@ record CafeMetricsStartParams(
         }
 
         /**
-         * Sets the {@code embeddedPackageIdentity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code embeddedPackageIdentity}: Embedded package identity. Omission enables the unbundled
+         * development fallback.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder embeddedPackageIdentity(CafeMetricsEmbeddedPackageIdentity value) {
@@ -1044,10 +967,7 @@ record CafeMetricsStartParams(
         }
 
         /**
-         * Sets the {@code customProviderConfigured} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code customProviderConfigured}: Whether the host uses a custom model provider.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder customProviderConfigured(Boolean value) {
@@ -1055,12 +975,7 @@ record CafeMetricsStartParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CafeMetricsStartParams build() {
             return new CafeMetricsStartParams(WireJson.required(appVersion, "appVersion"), WireJson.required(buildVersion, "buildVersion"), embeddedPackageIdentity,
                     WireJson.required(customProviderConfigured, "customProviderConfigured"));
@@ -1113,16 +1028,12 @@ record CafeMetricsStartResult(
     @JsonProperty("reason") CafeMetricsStartRefusal reason
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code started}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1132,10 +1043,7 @@ record CafeMetricsStartResult(
         private CafeMetricsStartRefusal reason;
 
         /**
-         * Sets the {@code started} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code started}: Whether this call started CAFE.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder started(Boolean value) {
@@ -1144,10 +1052,7 @@ record CafeMetricsStartResult(
         }
 
         /**
-         * Sets the {@code reason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reason}: Refusal reason, absent on success.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder reason(CafeMetricsStartRefusal value) {
@@ -1155,12 +1060,7 @@ record CafeMetricsStartResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CafeMetricsStartResult build() {
             return new CafeMetricsStartResult(WireJson.required(started, "started"), reason);
         }

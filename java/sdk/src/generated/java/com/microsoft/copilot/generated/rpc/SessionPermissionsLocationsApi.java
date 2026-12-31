@@ -105,16 +105,12 @@ record SessionPermissionsLocationsCheckSamplingApprovalParams(
     @JsonProperty("serverName") String serverName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code serverName}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -124,10 +120,7 @@ record SessionPermissionsLocationsCheckSamplingApprovalParams(
         private String serverName;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -136,10 +129,7 @@ record SessionPermissionsLocationsCheckSamplingApprovalParams(
         }
 
         /**
-         * Sets the {@code serverName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverName}: Name of the MCP server that sent the sampling request
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder serverName(String value) {
@@ -147,12 +137,7 @@ record SessionPermissionsLocationsCheckSamplingApprovalParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionPermissionsLocationsCheckSamplingApprovalParams build() {
             return new SessionPermissionsLocationsCheckSamplingApprovalParams(sessionId, WireJson.required(serverName, "serverName"));
         }

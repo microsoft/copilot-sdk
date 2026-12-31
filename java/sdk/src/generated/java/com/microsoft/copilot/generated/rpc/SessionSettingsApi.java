@@ -72,15 +72,11 @@ record SessionSettingsBuiltInToolAvailabilitySnapshot(
     @JsonProperty("createPullRequest") Boolean createPullRequest
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -89,10 +85,7 @@ record SessionSettingsBuiltInToolAvailabilitySnapshot(
         private Boolean createPullRequest;
 
         /**
-         * Sets the {@code reportProgress} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reportProgress}: Whether the report-progress tool is available.
          */
         public Builder reportProgress(Boolean value) {
             this.reportProgress = value;
@@ -100,22 +93,14 @@ record SessionSettingsBuiltInToolAvailabilitySnapshot(
         }
 
         /**
-         * Sets the {@code createPullRequest} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code createPullRequest}: Whether the create-pull-request tool is available.
          */
         public Builder createPullRequest(Boolean value) {
             this.createPullRequest = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionSettingsBuiltInToolAvailabilitySnapshot build() {
             return new SessionSettingsBuiltInToolAvailabilitySnapshot(reportProgress, createPullRequest);
         }
@@ -141,16 +126,12 @@ record SessionSettingsEvaluatePredicateParams(
     @JsonProperty("toolName") String toolName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -161,10 +142,7 @@ record SessionSettingsEvaluatePredicateParams(
         private String toolName;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -173,10 +151,8 @@ record SessionSettingsEvaluatePredicateParams(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Predicate name. The runtime owns the raw feature-flag names and composition
+         * logic.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder name(SessionSettingsPredicateName value) {
@@ -185,10 +161,7 @@ record SessionSettingsEvaluatePredicateParams(
         }
 
         /**
-         * Sets the {@code toolName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code toolName}: Tool name for tool-scoped predicates such as trivial-change handling.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder toolName(String value) {
@@ -196,12 +169,7 @@ record SessionSettingsEvaluatePredicateParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSettingsEvaluatePredicateParams build() {
             return new SessionSettingsEvaluatePredicateParams(sessionId, WireJson.required(name, "name"), toolName);
         }
@@ -221,15 +189,11 @@ record SessionSettingsEvaluatePredicateResult(
     @JsonProperty("enabled") Boolean enabled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code enabled}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -237,22 +201,14 @@ record SessionSettingsEvaluatePredicateResult(
         private Boolean enabled;
 
         /**
-         * Sets the {@code enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enabled}: Whether the named settings predicate evaluated to enabled.
          */
         public Builder enabled(Boolean value) {
             this.enabled = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSettingsEvaluatePredicateResult build() {
             return new SessionSettingsEvaluatePredicateResult(WireJson.required(enabled, "enabled"));
         }
@@ -276,15 +232,11 @@ record SessionSettingsJobSnapshot(
     @JsonProperty("builtInToolAvailability") SessionSettingsBuiltInToolAvailabilitySnapshot builtInToolAvailability
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -294,10 +246,7 @@ record SessionSettingsJobSnapshot(
         private SessionSettingsBuiltInToolAvailabilitySnapshot builtInToolAvailability;
 
         /**
-         * Sets the {@code eventType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code eventType}: GitHub Actions event type for the job.
          */
         public Builder eventType(String value) {
             this.eventType = value;
@@ -305,10 +254,7 @@ record SessionSettingsJobSnapshot(
         }
 
         /**
-         * Sets the {@code isTriggerJob} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isTriggerJob}: Whether this is the workflow's trigger job.
          */
         public Builder isTriggerJob(Boolean value) {
             this.isTriggerJob = value;
@@ -316,22 +262,14 @@ record SessionSettingsJobSnapshot(
         }
 
         /**
-         * Sets the {@code builtInToolAvailability} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code builtInToolAvailability}: Availability of job-specific built-in tools.
          */
         public Builder builtInToolAvailability(SessionSettingsBuiltInToolAvailabilitySnapshot value) {
             this.builtInToolAvailability = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionSettingsJobSnapshot build() {
             return new SessionSettingsJobSnapshot(eventType, isTriggerJob, builtInToolAvailability);
         }
@@ -357,15 +295,11 @@ record SessionSettingsModelSnapshot(
     @JsonProperty("callbackUrl") String callbackUrl
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -376,10 +310,7 @@ record SessionSettingsModelSnapshot(
         private String callbackUrl;
 
         /**
-         * Sets the {@code model} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code model}: Selected model identifier.
          */
         public Builder model(String value) {
             this.model = value;
@@ -387,10 +318,7 @@ record SessionSettingsModelSnapshot(
         }
 
         /**
-         * Sets the {@code defaultReasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code defaultReasoningEffort}: Default reasoning effort for the selected model.
          */
         public Builder defaultReasoningEffort(String value) {
             this.defaultReasoningEffort = value;
@@ -398,10 +326,7 @@ record SessionSettingsModelSnapshot(
         }
 
         /**
-         * Sets the {@code instanceId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code instanceId}: Agent job identifier for the session.
          */
         public Builder instanceId(String value) {
             this.instanceId = value;
@@ -409,22 +334,14 @@ record SessionSettingsModelSnapshot(
         }
 
         /**
-         * Sets the {@code callbackUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code callbackUrl}: Agent service callback URL for job and progress updates.
          */
         public Builder callbackUrl(String value) {
             this.callbackUrl = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionSettingsModelSnapshot build() {
             return new SessionSettingsModelSnapshot(model, defaultReasoningEffort, instanceId, callbackUrl);
         }
@@ -446,15 +363,11 @@ record SessionSettingsOnlineEvaluationSnapshot(
     @JsonProperty("enableOnlineEvaluationOutputFile") Boolean enableOnlineEvaluationOutputFile
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -463,10 +376,7 @@ record SessionSettingsOnlineEvaluationSnapshot(
         private Boolean enableOnlineEvaluationOutputFile;
 
         /**
-         * Sets the {@code disableOnlineEvaluation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code disableOnlineEvaluation}: Whether online evaluation is disabled.
          */
         public Builder disableOnlineEvaluation(Boolean value) {
             this.disableOnlineEvaluation = value;
@@ -474,22 +384,15 @@ record SessionSettingsOnlineEvaluationSnapshot(
         }
 
         /**
-         * Sets the {@code enableOnlineEvaluationOutputFile} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableOnlineEvaluationOutputFile}: Whether online-evaluation output-file generation is
+         * enabled.
          */
         public Builder enableOnlineEvaluationOutputFile(Boolean value) {
             this.enableOnlineEvaluationOutputFile = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionSettingsOnlineEvaluationSnapshot build() {
             return new SessionSettingsOnlineEvaluationSnapshot(disableOnlineEvaluation, enableOnlineEvaluationOutputFile);
         }
@@ -589,15 +492,11 @@ record SessionSettingsRepoSnapshot(
     @JsonProperty("prCommitCount") Double prCommitCount
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -616,10 +515,7 @@ record SessionSettingsRepoSnapshot(
         private Double prCommitCount;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code name}: Repository name.
          */
         public Builder name(String value) {
             this.name = value;
@@ -627,10 +523,7 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code id}: GitHub repository database ID.
          */
         public Builder id(Double value) {
             this.id = value;
@@ -638,10 +531,7 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code branch}: Checked-out repository branch.
          */
         public Builder branch(String value) {
             this.branch = value;
@@ -649,10 +539,7 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code commit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code commit}: Checked-out commit SHA.
          */
         public Builder commit(String value) {
             this.commit = value;
@@ -660,10 +547,7 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code readWrite} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code readWrite}: Whether the repository is writable.
          */
         public Builder readWrite(Boolean value) {
             this.readWrite = value;
@@ -671,10 +555,7 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code ownerName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code ownerName}: Repository owner login.
          */
         public Builder ownerName(String value) {
             this.ownerName = value;
@@ -682,10 +563,7 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code ownerId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code ownerId}: GitHub repository owner database ID.
          */
         public Builder ownerId(Double value) {
             this.ownerId = value;
@@ -693,10 +571,7 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code serverUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverUrl}: GitHub server base URL.
          */
         public Builder serverUrl(String value) {
             this.serverUrl = value;
@@ -704,10 +579,7 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code host}: GitHub server host name.
          */
         public Builder host(String value) {
             this.host = value;
@@ -715,10 +587,7 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code hostProtocol} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hostProtocol}: Protocol used to access the GitHub host.
          */
         public Builder hostProtocol(String value) {
             this.hostProtocol = value;
@@ -726,10 +595,7 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code secretScanningUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code secretScanningUrl}: GitHub secret-scanning service URL.
          */
         public Builder secretScanningUrl(String value) {
             this.secretScanningUrl = value;
@@ -737,22 +603,14 @@ record SessionSettingsRepoSnapshot(
         }
 
         /**
-         * Sets the {@code prCommitCount} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code prCommitCount}: Number of commits in the pull request.
          */
         public Builder prCommitCount(Double value) {
             this.prCommitCount = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionSettingsRepoSnapshot build() {
             return new SessionSettingsRepoSnapshot(name, id, branch, commit, readWrite, ownerName, ownerId, serverUrl, host, hostProtocol, secretScanningUrl, prCommitCount);
         }
@@ -792,15 +650,11 @@ record SessionSettingsSnapshot(
     @JsonProperty("eventsLogIncludesSubagents") Boolean eventsLogIncludesSubagents
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repo, model, validation, job, onlineEvaluation}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -818,10 +672,8 @@ record SessionSettingsSnapshot(
         private Boolean eventsLogIncludesSubagents;
 
         /**
-         * Sets the {@code version} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code version}: Agent runtime version selector copied from the session settings, such as `latest`
+         * or a runtime release identifier.
          */
         public Builder version(String value) {
             this.version = value;
@@ -829,10 +681,7 @@ record SessionSettingsSnapshot(
         }
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientName}: Name of the SDK client that created the session.
          */
         public Builder clientName(String value) {
             this.clientName = value;
@@ -840,10 +689,7 @@ record SessionSettingsSnapshot(
         }
 
         /**
-         * Sets the {@code timeoutMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code timeoutMs}: Session timeout in milliseconds.
          */
         public Builder timeoutMs(Double value) {
             this.timeoutMs = value;
@@ -851,10 +697,7 @@ record SessionSettingsSnapshot(
         }
 
         /**
-         * Sets the {@code startTimeMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code startTimeMs}: Session start time as Unix epoch milliseconds.
          */
         public Builder startTimeMs(Double value) {
             this.startTimeMs = value;
@@ -862,10 +705,7 @@ record SessionSettingsSnapshot(
         }
 
         /**
-         * Sets the {@code repo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repo}: Redacted repository and host settings.
          */
         public Builder repo(SessionSettingsRepoSnapshot value) {
             this.repo = value;
@@ -873,10 +713,7 @@ record SessionSettingsSnapshot(
         }
 
         /**
-         * Sets the {@code model} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code model}: Redacted model routing settings.
          */
         public Builder model(SessionSettingsModelSnapshot value) {
             this.model = value;
@@ -884,10 +721,7 @@ record SessionSettingsSnapshot(
         }
 
         /**
-         * Sets the {@code validation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code validation}: Redacted validation and memory-tool settings.
          */
         public Builder validation(SessionSettingsValidationSnapshot value) {
             this.validation = value;
@@ -895,10 +729,7 @@ record SessionSettingsSnapshot(
         }
 
         /**
-         * Sets the {@code job} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code job}: Redacted job settings.
          */
         public Builder job(SessionSettingsJobSnapshot value) {
             this.job = value;
@@ -906,10 +737,7 @@ record SessionSettingsSnapshot(
         }
 
         /**
-         * Sets the {@code onlineEvaluation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code onlineEvaluation}: Online-evaluation settings safe for SDK consumers.
          */
         public Builder onlineEvaluation(SessionSettingsOnlineEvaluationSnapshot value) {
             this.onlineEvaluation = value;
@@ -917,10 +745,8 @@ record SessionSettingsSnapshot(
         }
 
         /**
-         * Sets the {@code copilotUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code copilotUrl}: Copilot API endpoint URL the session is pinned to, when one is set. Userinfo,
+         * query and fragment are removed because they can carry secrets.
          */
         public Builder copilotUrl(String value) {
             this.copilotUrl = value;
@@ -928,22 +754,15 @@ record SessionSettingsSnapshot(
         }
 
         /**
-         * Sets the {@code eventsLogIncludesSubagents} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code eventsLogIncludesSubagents}: Whether the session's events log also records events from its
+         * subagents.
          */
         public Builder eventsLogIncludesSubagents(Boolean value) {
             this.eventsLogIncludesSubagents = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSettingsSnapshot build() {
             return new SessionSettingsSnapshot(version, clientName, timeoutMs, startTimeMs, WireJson.required(repo, "repo"), WireJson.required(model, "model"),
                     WireJson.required(validation, "validation"), WireJson.required(job, "job"), WireJson.required(onlineEvaluation, "onlineEvaluation"), copilotUrl, eventsLogIncludesSubagents);
@@ -980,15 +799,11 @@ record SessionSettingsValidationSnapshot(
     @JsonProperty("memoryVoteEnabled") Boolean memoryVoteEnabled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1004,10 +819,7 @@ record SessionSettingsValidationSnapshot(
         private Boolean memoryVoteEnabled;
 
         /**
-         * Sets the {@code timeout} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code timeout}: General validation timeout budget in seconds.
          */
         public Builder timeout(Double value) {
             this.timeout = value;
@@ -1015,10 +827,7 @@ record SessionSettingsValidationSnapshot(
         }
 
         /**
-         * Sets the {@code dependabotTimeout} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code dependabotTimeout}: Dependabot validation timeout budget in seconds.
          */
         public Builder dependabotTimeout(Double value) {
             this.dependabotTimeout = value;
@@ -1026,10 +835,7 @@ record SessionSettingsValidationSnapshot(
         }
 
         /**
-         * Sets the {@code codeqlEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code codeqlEnabled}: Whether CodeQL validation is enabled.
          */
         public Builder codeqlEnabled(Boolean value) {
             this.codeqlEnabled = value;
@@ -1037,10 +843,7 @@ record SessionSettingsValidationSnapshot(
         }
 
         /**
-         * Sets the {@code codeReviewEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code codeReviewEnabled}: Whether code-review validation is enabled.
          */
         public Builder codeReviewEnabled(Boolean value) {
             this.codeReviewEnabled = value;
@@ -1048,10 +851,7 @@ record SessionSettingsValidationSnapshot(
         }
 
         /**
-         * Sets the {@code codeReviewModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code codeReviewModel}: Model used for code-review validation.
          */
         public Builder codeReviewModel(String value) {
             this.codeReviewModel = value;
@@ -1059,10 +859,7 @@ record SessionSettingsValidationSnapshot(
         }
 
         /**
-         * Sets the {@code advisoryEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code advisoryEnabled}: Whether advisory validation is enabled.
          */
         public Builder advisoryEnabled(Boolean value) {
             this.advisoryEnabled = value;
@@ -1070,10 +867,7 @@ record SessionSettingsValidationSnapshot(
         }
 
         /**
-         * Sets the {@code secretScanningEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code secretScanningEnabled}: Whether secret-scanning validation is enabled.
          */
         public Builder secretScanningEnabled(Boolean value) {
             this.secretScanningEnabled = value;
@@ -1081,10 +875,7 @@ record SessionSettingsValidationSnapshot(
         }
 
         /**
-         * Sets the {@code memoryStoreEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code memoryStoreEnabled}: Whether the memory-store tool is enabled.
          */
         public Builder memoryStoreEnabled(Boolean value) {
             this.memoryStoreEnabled = value;
@@ -1092,22 +883,14 @@ record SessionSettingsValidationSnapshot(
         }
 
         /**
-         * Sets the {@code memoryVoteEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code memoryVoteEnabled}: Whether the memory-vote tool is enabled.
          */
         public Builder memoryVoteEnabled(Boolean value) {
             this.memoryVoteEnabled = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionSettingsValidationSnapshot build() {
             return new SessionSettingsValidationSnapshot(timeout, dependabotTimeout, codeqlEnabled, codeReviewEnabled, codeReviewModel, advisoryEnabled, secretScanningEnabled, memoryStoreEnabled,
                     memoryVoteEnabled);

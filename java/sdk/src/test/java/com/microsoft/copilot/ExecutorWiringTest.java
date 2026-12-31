@@ -20,7 +20,7 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -52,18 +52,12 @@ import com.microsoft.copilot.rpc.UserInputResponse;
 @Tag("e2e")
 public class ExecutorWiringTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /**
@@ -245,8 +239,7 @@ public class ExecutorWiringTest {
 
         TrackingExecutor trackingExecutor = new TrackingExecutor(ForkJoinPool.commonPool());
 
-        var config = ctx.newSessionConfig()
-                .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+        var config = ctx.newApproveAllSessionConfig()
                 .setInteraction(ctx.newSessionConfig().getInteraction().setOnUserInputRequest((request, invocation) -> {
                     String answer = (request.getChoices() != null && !request.getChoices().isEmpty())
                             ? request.getChoices().get(0)
@@ -291,8 +284,7 @@ public class ExecutorWiringTest {
 
         TrackingExecutor trackingExecutor = new TrackingExecutor(ForkJoinPool.commonPool());
 
-        var config = ctx.newSessionConfig()
-                .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+        var config = ctx.newApproveAllSessionConfig()
                 .setHooks(ctx.newSessionConfig().getHooks().setHandlers(new SessionHooks().setOnPreToolUse(
                         (input, invocation) -> CompletableFuture.completedFuture(PreToolUseHookOutput.allow()))));
 

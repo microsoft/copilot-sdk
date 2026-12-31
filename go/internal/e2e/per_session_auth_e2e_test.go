@@ -33,9 +33,7 @@ func TestPerSessionAuthE2E(t *testing.T) {
 		t.Fatalf("Failed to set copilot user for bob: %v", err)
 	}
 
-	t.Run("should isolate auth between sessions", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should isolate auth between sessions", func(t *testing.T) {
 		sessionA, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, GitHub: copilot.SessionGitHubOptions{Token: "token-alice"}})
 		requireNoError(t, err, "Failed to create session A")
 
@@ -59,9 +57,7 @@ func TestPerSessionAuthE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should be unauthenticated without token", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should be unauthenticated without token", func(t *testing.T) {
 		noTokenClient := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, GitHub: copilot.ClientGitHubOptions{UseLoggedInUser: copilot.Bool(false)}, Runtime: copilot.SpawnedStdioConnection{Path: ctx.CLIPath, WorkingDirectory: ctx.WorkDir, Env: withoutAuthEnv(append(ctx.Env(), "COPILOT_DEBUG_GITHUB_API_URL="+ctx.ProxyURL))}})
 		t.Cleanup(func() { noTokenClient.ForceStop() })
 

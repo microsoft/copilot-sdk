@@ -13,6 +13,7 @@ import pytest
 
 from copilot.rpc import PendingPermissionRequest
 from copilot.session_events import (
+    AssistantFusionPhaseCompletedData,
     AssistantMessageDeltaData,
     AssistantTurnStartData,
     AssistantUsageData,
@@ -23,6 +24,11 @@ from copilot.session_events import (
     ElicitationCompletedAction,
     ElicitationRequestedMode,
     ElicitationRequestedSchema,
+    FusionConversationScope,
+    FusionPattern,
+    FusionPhaseKind,
+    FusionPhaseStatus,
+    FusionPhaseUsage,
     IdeConnectionChangedData,
     IdeSelection,
     IdeSelectionChangedData,
@@ -54,6 +60,7 @@ from copilot.session_events import (
     SessionCompactionCompleteData,
     SessionEvent,
     SessionEventType,
+    SessionFusionCompletedData,
     SessionIdleData,
     SessionInfoData,
     SessionManagedSettingsResolvedData,
@@ -77,6 +84,58 @@ from copilot.session_events import (
 
 class TestEventForwardCompatibility:
     """Test forward compatibility for unknown event types."""
+
+    def test_fusion_halt_does_not_shift_existing_positional_event_arguments(self):
+        phase = AssistantFusionPhaseCompletedData(
+            "answer",
+            FusionConversationScope.ROOT,
+            1.0,
+            "fusion",
+            "model",
+            "phase",
+            FusionPhaseKind.PRIMARY,
+            "solver",
+            FusionPhaseStatus.SUCCEEDED,
+            FusionPhaseUsage(0, 1, 1, 1, 0.0),
+            None,
+            False,
+            None,
+            None,
+            None,
+            "high",
+        )
+        turn = SessionFusionCompletedData(
+            0,
+            "commit",
+            None,
+            1.0,
+            "model",
+            None,
+            "model",
+            "fusion",
+            1,
+            "completed",
+            1,
+            FusionPattern.SINGLE,
+            0,
+            1,
+            "fusion-model",
+            0.0,
+            "turn",
+            False,
+            None,
+            None,
+            None,
+            "high",
+        )
+
+        for event in (phase, turn):
+            payload = event.to_dict()
+            assert payload["reasoningEffort"] == "high"
+            assert "haltedByUser" not in payload
+            halted = type(event).from_dict({**payload, "haltedByUser": True})
+            assert halted.to_dict()["haltedByUser"] is True
+            assert halted.reasoning_effort == "high"
 
     @pytest.mark.parametrize(
         ("event_type", "data", "data_type"),

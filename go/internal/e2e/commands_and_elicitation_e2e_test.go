@@ -11,23 +11,9 @@ import (
 
 func TestCommandsE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client1 := ctx.NewClient(func(opts *copilot.ClientOptions) {
-		useTCP(opts, 0, sharedTCPToken)
-	})
-	t.Cleanup(func() { client1.ForceStop() })
+	ctx, client1, runtimePort := startMultiClientRuntime(t)
 
-	// Start client1 with an init session to get the port
-	initSession, err := client1.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
-	requireNoError(t, err, "Failed to create init session")
-	initSession.Disconnect()
-
-	runtimePort := client1.RuntimePort()
-	if runtimePort == 0 {
-		t.Fatalf("Expected non-zero port from TCP mode client")
-	}
-
-	client2 := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: copilot.TCPConnection{Host: "127.0.0.1", Port: runtimePort, ConnectionToken: sharedTCPToken}})
+	client2 := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: sharedTCPConnection(runtimePort)})
 	t.Cleanup(func() { client2.ForceStop() })
 
 	t.Run("session commands list returns builtins and respects client command filter", func(t *testing.T) {
@@ -139,9 +125,7 @@ func TestCommandsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("commands.changed event when another client joins with commands", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "commands.changed event when another client joins with commands", func(t *testing.T) {
 		// Client1 creates a session without commands
 		session1, err := client1.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
@@ -228,13 +212,9 @@ func firstKnownBuiltinCommand(commands []rpc.SlashCommandInfo) string {
 
 func TestUIElicitationE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("elicitation methods error in headless mode", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "elicitation methods error in headless mode", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
 
@@ -272,13 +252,9 @@ func TestUIElicitationE2E(t *testing.T) {
 
 func TestUIElicitationCallbackE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("confirm returns true when handler accepts", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "confirm returns true when handler accepts", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Interaction: copilot.SessionInteractionOptions{OnElicitationRequest: func(ec copilot.ElicitationContext) (copilot.ElicitationResult, error) {
 			if ec.Message != "Confirm?" {
 				t.Errorf("Expected Message='Confirm?', got %q", ec.Message)
@@ -301,9 +277,7 @@ func TestUIElicitationCallbackE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("confirm returns false when handler declines", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "confirm returns false when handler declines", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Interaction: copilot.SessionInteractionOptions{OnElicitationRequest: func(ec copilot.ElicitationContext) (copilot.ElicitationResult, error) {
 			return copilot.ElicitationResult{Action: copilot.ElicitationActionDecline}, nil
 		}},
@@ -317,9 +291,7 @@ func TestUIElicitationCallbackE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("select returns selected option", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "select returns selected option", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Interaction: copilot.SessionInteractionOptions{OnElicitationRequest: func(ec copilot.ElicitationContext) (copilot.ElicitationResult, error) {
 			if ec.Message != "Choose" {
 				t.Errorf("Expected Message='Choose', got %q", ec.Message)
@@ -345,9 +317,7 @@ func TestUIElicitationCallbackE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("input returns freeform value", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "input returns freeform value", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Interaction: copilot.SessionInteractionOptions{OnElicitationRequest: func(ec copilot.ElicitationContext) (copilot.ElicitationResult, error) {
 			if ec.Message != "Enter value" {
 				t.Errorf("Expected Message='Enter value', got %q", ec.Message)
@@ -381,9 +351,7 @@ func TestUIElicitationCallbackE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("elicitation returns all action shapes", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "elicitation returns all action shapes", func(t *testing.T) {
 		responses := []copilot.ElicitationResult{
 			{Action: copilot.ElicitationActionAccept, Content: map[string]any{"name": "Mona"}},
 			{Action: copilot.ElicitationActionDecline},
@@ -447,25 +415,9 @@ func schemaHasProperty(schema *copilot.ElicitationSchema, name string) bool {
 
 func TestUIElicitationMultiClientE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client1 := ctx.NewClient(func(opts *copilot.ClientOptions) {
-		useTCP(opts, 0, sharedTCPToken)
-	})
-	t.Cleanup(func() { client1.ForceStop() })
+	ctx, client1, runtimePort := startMultiClientRuntime(t)
 
-	// Start client1 with an init session to get the port
-	initSession, err := client1.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
-	requireNoError(t, err, "Failed to create init session")
-	initSession.Disconnect()
-
-	runtimePort := client1.RuntimePort()
-	if runtimePort == 0 {
-		t.Fatalf("Expected non-zero port from TCP mode client")
-	}
-
-	t.Run("capabilities.changed fires when elicitation provider disconnects", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "capabilities.changed fires when elicitation provider disconnects", func(t *testing.T) {
 		// Client1 creates a session without elicitation handler
 		session1, err := client1.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
@@ -488,7 +440,7 @@ func TestUIElicitationMultiClientE2E(t *testing.T) {
 		})
 
 		// Client3 (dedicated for this test) joins with elicitation handler
-		client3 := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: copilot.TCPConnection{Host: "127.0.0.1", Port: runtimePort, ConnectionToken: sharedTCPToken}})
+		client3 := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: sharedTCPConnection(runtimePort)})
 		_, err = client3.ResumeSession(t.Context(), session1.SessionID, &copilot.ResumeSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, SuppressResumeEvent: true, Interaction: copilot.SessionInteractionOptions{OnElicitationRequest: func(ctx copilot.ElicitationContext) (copilot.ElicitationResult, error) {
 			return copilot.ElicitationResult{Action: copilot.ElicitationActionAccept, Content: map[string]any{}}, nil
 		}},

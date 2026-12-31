@@ -88,15 +88,11 @@ record AhpConnectionLogRequest(
     @JsonProperty("logId") String logId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code logId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -104,22 +100,14 @@ record AhpConnectionLogRequest(
         private String logId;
 
         /**
-         * Sets the {@code logId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code logId}: Opaque identifier returned by ahp.connectionLogs.open.
          */
         public Builder logId(String value) {
             this.logId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionLogRequest build() {
             return new AhpConnectionLogRequest(WireJson.required(logId, "logId"));
         }
@@ -141,15 +129,11 @@ record AhpConnectionLogsCloseParams(
     @JsonProperty("logId") String logId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code logId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -157,22 +141,14 @@ record AhpConnectionLogsCloseParams(
         private String logId;
 
         /**
-         * Sets the {@code logId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code logId}: Opaque identifier returned by ahp.connectionLogs.open.
          */
         public Builder logId(String value) {
             this.logId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionLogsCloseParams build() {
             return new AhpConnectionLogsCloseParams(WireJson.required(logId, "logId"));
         }
@@ -194,15 +170,11 @@ record AhpConnectionLogsFlushParams(
     @JsonProperty("logId") String logId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code logId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -210,22 +182,14 @@ record AhpConnectionLogsFlushParams(
         private String logId;
 
         /**
-         * Sets the {@code logId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code logId}: Opaque identifier returned by ahp.connectionLogs.open.
          */
         public Builder logId(String value) {
             this.logId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionLogsFlushParams build() {
             return new AhpConnectionLogsFlushParams(WireJson.required(logId, "logId"));
         }
@@ -251,15 +215,11 @@ record AhpConnectionLogsOpenParams(
     @JsonProperty("secretValues") List<String> secretValues
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path, environmentJson, secretValues}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -269,10 +229,7 @@ record AhpConnectionLogsOpenParams(
         private List<String> secretValues;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Absolute destination for the connection log.
          */
         public Builder path(String value) {
             this.path = value;
@@ -280,10 +237,7 @@ record AhpConnectionLogsOpenParams(
         }
 
         /**
-         * Sets the {@code environmentJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code environmentJson}: Serialized environment metadata for the log header.
          */
         public Builder environmentJson(String value) {
             this.environmentJson = value;
@@ -291,22 +245,15 @@ record AhpConnectionLogsOpenParams(
         }
 
         /**
-         * Sets the {@code secretValues} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code secretValues}: Initial values to redact, in addition to the runtime's live secret
+         * filter.
          */
         public Builder secretValues(List<String> value) {
             this.secretValues = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionLogsOpenParams build() {
             return new AhpConnectionLogsOpenParams(WireJson.required(path, "path"), WireJson.required(environmentJson, "environmentJson"), WireJson.required(secretValues, "secretValues"));
         }
@@ -330,15 +277,11 @@ record AhpConnectionLogsWriteParams(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code logId, message}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -347,10 +290,7 @@ record AhpConnectionLogsWriteParams(
         private String message;
 
         /**
-         * Sets the {@code logId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code logId}: Opaque connection-owned log identifier.
          */
         public Builder logId(String value) {
             this.logId = value;
@@ -358,22 +298,14 @@ record AhpConnectionLogsWriteParams(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Diagnostic text to redact and append.
          */
         public Builder message(String value) {
             this.message = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionLogsWriteParams build() {
             return new AhpConnectionLogsWriteParams(WireJson.required(logId, "logId"), WireJson.required(message, "message"));
         }

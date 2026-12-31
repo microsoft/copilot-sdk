@@ -77,10 +77,7 @@ func (r AccountAuthenticateBeginRequestEntra) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountAuthenticateBeginRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountAuthenticateBeginRequestEntraEmu) MarshalJSON() ([]byte, error) {
@@ -88,10 +85,7 @@ func (r AccountAuthenticateBeginRequestEntraEmu) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountAuthenticateBeginRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountAuthenticateBeginRequestGitHub) MarshalJSON() ([]byte, error) {
@@ -99,10 +93,7 @@ func (r AccountAuthenticateBeginRequestGitHub) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountAuthenticateBeginRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountAuthenticateBeginRequestGitHubEnterpriseCloud) MarshalJSON() ([]byte, error) {
@@ -110,10 +101,7 @@ func (r AccountAuthenticateBeginRequestGitHubEnterpriseCloud) MarshalJSON() ([]b
 	return json.Marshal(struct {
 		Kind AccountAuthenticateBeginRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountAuthenticateBeginRequestMicrosoft365Copilot) MarshalJSON() ([]byte, error) {
@@ -121,10 +109,7 @@ func (r AccountAuthenticateBeginRequestMicrosoft365Copilot) MarshalJSON() ([]byt
 	return json.Marshal(struct {
 		Kind AccountAuthenticateBeginRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalAccountAuthenticateStep(data []byte) (AccountAuthenticateStep, error) {
@@ -161,10 +146,7 @@ func (r AccountAuthenticateStepCompleted) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountAuthenticateStepKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountAuthenticateStepDeviceCode) MarshalJSON() ([]byte, error) {
@@ -172,10 +154,7 @@ func (r AccountAuthenticateStepDeviceCode) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountAuthenticateStepKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountAuthenticateStepFailed) MarshalJSON() ([]byte, error) {
@@ -183,10 +162,7 @@ func (r AccountAuthenticateStepFailed) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountAuthenticateStepKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountAuthenticateStepOpenURL) MarshalJSON() ([]byte, error) {
@@ -194,16 +170,15 @@ func (r AccountAuthenticateStepOpenURL) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountAuthenticateStepKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountAuthenticateStepPlaintextConsentRequired) MarshalJSON() ([]byte, error) {
+	type alias AccountAuthenticateStepPlaintextConsentRequired
 	return json.Marshal(struct {
 		Kind AccountAuthenticateStepKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalQuotaDetails(data []byte) (QuotaDetails, error) {
@@ -234,10 +209,7 @@ func (r QuotaDetailsCopilot) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Provider QuotaDetailsProvider `json:"provider"`
 		alias
-	}{
-		Provider: r.Provider(),
-		alias:    alias(r),
-	})
+	}{r.Provider(), alias(r)})
 }
 
 func (r QuotaDetailsM365) MarshalJSON() ([]byte, error) {
@@ -245,10 +217,7 @@ func (r QuotaDetailsM365) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Provider QuotaDetailsProvider `json:"provider"`
 		alias
-	}{
-		Provider: r.Provider(),
-		alias:    alias(r),
-	})
+	}{r.Provider(), alias(r)})
 }
 
 func decodeRpcUnionField[T any](raw json.RawMessage, decode func([]byte) (T, error), destination func() *T) error {
@@ -327,10 +296,7 @@ func (r AccountLoginProcessRequestCancelFlow) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AccountLoginProcessRequestClose) MarshalJSON() ([]byte, error) {
@@ -338,10 +304,7 @@ func (r AccountLoginProcessRequestClose) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AccountLoginProcessRequestComplete) MarshalJSON() ([]byte, error) {
@@ -349,10 +312,7 @@ func (r AccountLoginProcessRequestComplete) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AccountLoginProcessRequestContinue) MarshalJSON() ([]byte, error) {
@@ -360,10 +320,7 @@ func (r AccountLoginProcessRequestContinue) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AccountLoginProcessRequestDiscard) MarshalJSON() ([]byte, error) {
@@ -371,10 +328,7 @@ func (r AccountLoginProcessRequestDiscard) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AccountLoginProcessRequestOpen) MarshalJSON() ([]byte, error) {
@@ -382,10 +336,7 @@ func (r AccountLoginProcessRequestOpen) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AccountLoginProcessRequestOpenBrowser) MarshalJSON() ([]byte, error) {
@@ -393,10 +344,7 @@ func (r AccountLoginProcessRequestOpenBrowser) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AccountLoginProcessRequestPolicy) MarshalJSON() ([]byte, error) {
@@ -404,10 +352,7 @@ func (r AccountLoginProcessRequestPolicy) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AccountLoginProcessRequestStartDevice) MarshalJSON() ([]byte, error) {
@@ -415,10 +360,7 @@ func (r AccountLoginProcessRequestStartDevice) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AccountLoginProcessRequestStartWeb) MarshalJSON() ([]byte, error) {
@@ -426,10 +368,7 @@ func (r AccountLoginProcessRequestStartWeb) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AccountLoginProcessRequestToken) MarshalJSON() ([]byte, error) {
@@ -437,10 +376,7 @@ func (r AccountLoginProcessRequestToken) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AccountLoginProcessRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func unmarshalAccountLoginProcessResult(data []byte) (AccountLoginProcessResult, error) {
@@ -481,10 +417,7 @@ func (r AccountLoginProcessResultDeviceCode) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountLoginProcessResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountLoginProcessResultDiscarded) MarshalJSON() ([]byte, error) {
@@ -492,16 +425,15 @@ func (r AccountLoginProcessResultDiscarded) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountLoginProcessResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountLoginProcessResultDone) MarshalJSON() ([]byte, error) {
+	type alias AccountLoginProcessResultDone
 	return json.Marshal(struct {
 		Kind AccountLoginProcessResultKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountLoginProcessResultOpened) MarshalJSON() ([]byte, error) {
@@ -509,10 +441,7 @@ func (r AccountLoginProcessResultOpened) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountLoginProcessResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountLoginProcessResultPersistence) MarshalJSON() ([]byte, error) {
@@ -520,10 +449,7 @@ func (r AccountLoginProcessResultPersistence) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountLoginProcessResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountLoginProcessResultPolicy) MarshalJSON() ([]byte, error) {
@@ -531,10 +457,7 @@ func (r AccountLoginProcessResultPolicy) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountLoginProcessResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AccountLoginProcessResultWeb) MarshalJSON() ([]byte, error) {
@@ -542,10 +465,7 @@ func (r AccountLoginProcessResultWeb) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AccountLoginProcessResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalAgentMetadataGenerationResult(data []byte) (agentMetadataGenerationResult, error) {
@@ -576,10 +496,7 @@ func (r agentMetadataGenerationResultError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind agentMetadataGenerationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r agentMetadataGenerationResultSuccess) MarshalJSON() ([]byte, error) {
@@ -587,10 +504,7 @@ func (r agentMetadataGenerationResultSuccess) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind agentMetadataGenerationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalAgentRegistrySpawnResult(data []byte) (AgentRegistrySpawnResult, error) {
@@ -625,10 +539,7 @@ func (r AgentRegistrySpawnError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AgentRegistrySpawnResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AgentRegistrySpawnRegistryTimeout) MarshalJSON() ([]byte, error) {
@@ -636,10 +547,7 @@ func (r AgentRegistrySpawnRegistryTimeout) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AgentRegistrySpawnResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AgentRegistrySpawnSpawned) MarshalJSON() ([]byte, error) {
@@ -647,10 +555,7 @@ func (r AgentRegistrySpawnSpawned) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AgentRegistrySpawnResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AgentRegistrySpawnValidationError) MarshalJSON() ([]byte, error) {
@@ -658,10 +563,7 @@ func (r AgentRegistrySpawnValidationError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AgentRegistrySpawnResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalAgentsCreateFileResult(data []byte) (AgentsCreateFileResult, error) {
@@ -692,10 +594,7 @@ func (r AgentsCreateFileResultError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AgentsCreateFileResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AgentsCreateFileResultSuccess) MarshalJSON() ([]byte, error) {
@@ -703,10 +602,7 @@ func (r AgentsCreateFileResultSuccess) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AgentsCreateFileResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalAgentsParseMarkdownResult(data []byte) (AgentsParseMarkdownResult, error) {
@@ -737,17 +633,18 @@ func (r AgentsParseMarkdownResultError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AgentsParseMarkdownResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
+}
+
+func decodeRPCNumbers(data []byte, target any) error {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	return decoder.Decode(target)
 }
 
 func (r *ParsedAgentMarkdown) UnmarshalJSON(data []byte) error {
 	type wire ParsedAgentMarkdown
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	return decoder.Decode((*wire)(r))
+	return decodeRPCNumbers(data, (*wire)(r))
 }
 
 func (r AgentsParseMarkdownResultSuccess) MarshalJSON() ([]byte, error) {
@@ -755,10 +652,7 @@ func (r AgentsParseMarkdownResultSuccess) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AgentsParseMarkdownResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalAhpConnectionTransport(data []byte) (AhpConnectionTransport, error) {
@@ -789,10 +683,7 @@ func (r AhpConnectionTransportDirect) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AhpConnectionTransportKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AhpConnectionTransportMissionControl) MarshalJSON() ([]byte, error) {
@@ -800,10 +691,7 @@ func (r AhpConnectionTransportMissionControl) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AhpConnectionTransportKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *AhpConnectionCreateRequest) UnmarshalJSON(data []byte) error {
@@ -851,10 +739,7 @@ func (r AhpConnectionEventProjected) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AhpConnectionEventKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AhpConnectionEventState) MarshalJSON() ([]byte, error) {
@@ -862,10 +747,7 @@ func (r AhpConnectionEventState) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AhpConnectionEventKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func decodeRpcUnionSlice[T any](raw []json.RawMessage, decode func([]byte) (T, error), destination func() *[]T) error {
@@ -934,10 +816,7 @@ func (r AhpSessionLeasePhaseRelease) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AhpSessionLeasePhaseOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r AhpSessionLeasePhaseRestore) MarshalJSON() ([]byte, error) {
@@ -945,10 +824,7 @@ func (r AhpSessionLeasePhaseRestore) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation AhpSessionLeasePhaseOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r *AhpSessionLeaseRequest) UnmarshalJSON(data []byte) error {
@@ -1018,10 +894,7 @@ func (r AttachmentBlob) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentDirectory) MarshalJSON() ([]byte, error) {
@@ -1029,10 +902,7 @@ func (r AttachmentDirectory) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentExtensionContext) MarshalJSON() ([]byte, error) {
@@ -1040,10 +910,7 @@ func (r AttachmentExtensionContext) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentFile) MarshalJSON() ([]byte, error) {
@@ -1051,10 +918,7 @@ func (r AttachmentFile) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentGitHubActionsJob) MarshalJSON() ([]byte, error) {
@@ -1062,10 +926,7 @@ func (r AttachmentGitHubActionsJob) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentGitHubCommit) MarshalJSON() ([]byte, error) {
@@ -1073,10 +934,7 @@ func (r AttachmentGitHubCommit) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentGitHubFile) MarshalJSON() ([]byte, error) {
@@ -1084,10 +942,7 @@ func (r AttachmentGitHubFile) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentGitHubFileDiff) MarshalJSON() ([]byte, error) {
@@ -1095,10 +950,7 @@ func (r AttachmentGitHubFileDiff) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentGitHubReference) MarshalJSON() ([]byte, error) {
@@ -1106,10 +958,7 @@ func (r AttachmentGitHubReference) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentGitHubRelease) MarshalJSON() ([]byte, error) {
@@ -1117,10 +966,7 @@ func (r AttachmentGitHubRelease) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentGitHubRepository) MarshalJSON() ([]byte, error) {
@@ -1128,10 +974,7 @@ func (r AttachmentGitHubRepository) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentGitHubSnippet) MarshalJSON() ([]byte, error) {
@@ -1139,10 +982,7 @@ func (r AttachmentGitHubSnippet) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentGitHubTreeComparison) MarshalJSON() ([]byte, error) {
@@ -1150,10 +990,7 @@ func (r AttachmentGitHubTreeComparison) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentGitHubURL) MarshalJSON() ([]byte, error) {
@@ -1161,10 +998,7 @@ func (r AttachmentGitHubURL) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentSelection) MarshalJSON() ([]byte, error) {
@@ -1172,10 +1006,7 @@ func (r AttachmentSelection) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r AttachmentSessionReference) MarshalJSON() ([]byte, error) {
@@ -1183,10 +1014,7 @@ func (r AttachmentSessionReference) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func unmarshalAuthInfo(data []byte) (AuthInfo, error) {
@@ -1231,10 +1059,7 @@ func (r AccountAuthInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AuthInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r APIKeyAuthInfo) MarshalJSON() ([]byte, error) {
@@ -1242,10 +1067,7 @@ func (r APIKeyAuthInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AuthInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r CopilotAPITokenAuthInfo) MarshalJSON() ([]byte, error) {
@@ -1253,10 +1075,7 @@ func (r CopilotAPITokenAuthInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AuthInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r EnvAuthInfo) MarshalJSON() ([]byte, error) {
@@ -1264,10 +1083,7 @@ func (r EnvAuthInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AuthInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r GhCLIAuthInfo) MarshalJSON() ([]byte, error) {
@@ -1275,10 +1091,7 @@ func (r GhCLIAuthInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AuthInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r HMACAuthInfo) MarshalJSON() ([]byte, error) {
@@ -1286,10 +1099,7 @@ func (r HMACAuthInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AuthInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r TokenAuthInfo) MarshalJSON() ([]byte, error) {
@@ -1297,10 +1107,7 @@ func (r TokenAuthInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AuthInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r TokenProviderAuthInfo) MarshalJSON() ([]byte, error) {
@@ -1308,10 +1115,7 @@ func (r TokenProviderAuthInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AuthInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r UserAuthInfo) MarshalJSON() ([]byte, error) {
@@ -1319,10 +1123,7 @@ func (r UserAuthInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type AuthInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func unmarshalAuthLoginStep(data []byte) (AuthLoginStep, error) {
@@ -1359,9 +1160,11 @@ func (r RawAuthLoginStepData) MarshalJSON() ([]byte, error) {
 }
 
 func (r AuthLoginStepAwaiting) MarshalJSON() ([]byte, error) {
+	type alias AuthLoginStepAwaiting
 	return json.Marshal(struct {
 		Kind AuthLoginStepKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r AuthLoginStepCompleted) MarshalJSON() ([]byte, error) {
@@ -1369,10 +1172,7 @@ func (r AuthLoginStepCompleted) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AuthLoginStepKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AuthLoginStepDeviceCode) MarshalJSON() ([]byte, error) {
@@ -1380,10 +1180,7 @@ func (r AuthLoginStepDeviceCode) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AuthLoginStepKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AuthLoginStepError) MarshalJSON() ([]byte, error) {
@@ -1391,10 +1188,7 @@ func (r AuthLoginStepError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AuthLoginStepKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AuthLoginStepInputRequired) MarshalJSON() ([]byte, error) {
@@ -1402,16 +1196,15 @@ func (r AuthLoginStepInputRequired) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AuthLoginStepKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r AuthLoginStepNeedsInteraction) MarshalJSON() ([]byte, error) {
+	type alias AuthLoginStepNeedsInteraction
 	return json.Marshal(struct {
 		Kind AuthLoginStepKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r AuthLoginStepOpenURL) MarshalJSON() ([]byte, error) {
@@ -1419,10 +1212,7 @@ func (r AuthLoginStepOpenURL) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind AuthLoginStepKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *AuthLoginBegun) UnmarshalJSON(data []byte) error {
@@ -1462,9 +1252,11 @@ func (r RawGrantEffectData) MarshalJSON() ([]byte, error) {
 }
 
 func (r GrantEffectAllow) MarshalJSON() ([]byte, error) {
+	type alias GrantEffectAllow
 	return json.Marshal(struct {
 		Kind GrantEffectKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r GrantEffectAttest) MarshalJSON() ([]byte, error) {
@@ -1472,10 +1264,7 @@ func (r GrantEffectAttest) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GrantEffectKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalGrantMatcher(data []byte) (GrantMatcher, error) {
@@ -1512,10 +1301,7 @@ func (r GrantMatcherBoundTarget) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GrantMatcherKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r GrantMatcherOpenCanvas) MarshalJSON() ([]byte, error) {
@@ -1523,10 +1309,7 @@ func (r GrantMatcherOpenCanvas) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GrantMatcherKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r GrantMatcherResourceHandle) MarshalJSON() ([]byte, error) {
@@ -1534,10 +1317,7 @@ func (r GrantMatcherResourceHandle) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GrantMatcherKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r GrantMatcherShellPrograms) MarshalJSON() ([]byte, error) {
@@ -1545,10 +1325,7 @@ func (r GrantMatcherShellPrograms) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GrantMatcherKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalExactArgValue(data []byte) (ExactArgValue, error) {
@@ -1581,10 +1358,7 @@ func (r ExactArgValueBool) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind ExactArgValueKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r ExactArgValueInteger) MarshalJSON() ([]byte, error) {
@@ -1592,10 +1366,7 @@ func (r ExactArgValueInteger) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind ExactArgValueKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r ExactArgValueString) MarshalJSON() ([]byte, error) {
@@ -1603,10 +1374,7 @@ func (r ExactArgValueString) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind ExactArgValueKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func decodeRpcUnionMap[T any](raw map[string]json.RawMessage, decode func([]byte) (T, error), destination func() *map[string]T) error {
@@ -1646,10 +1414,7 @@ func (r GrantMatcherToolArgs) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GrantMatcherKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *AuthorityGrant) UnmarshalJSON(data []byte) error {
@@ -1695,15 +1460,19 @@ func (r RawProtocolMarkerSectionOverrideData) MarshalJSON() ([]byte, error) {
 }
 
 func (r ProtocolMarkerSectionOverridePreserve) MarshalJSON() ([]byte, error) {
+	type alias ProtocolMarkerSectionOverridePreserve
 	return json.Marshal(struct {
 		Action ProtocolMarkerSectionOverrideAction `json:"action"`
-	}{r.Action()})
+		alias
+	}{r.Action(), alias(r)})
 }
 
 func (r ProtocolMarkerSectionOverrideTransform) MarshalJSON() ([]byte, error) {
+	type alias ProtocolMarkerSectionOverrideTransform
 	return json.Marshal(struct {
 		Action ProtocolMarkerSectionOverrideAction `json:"action"`
-	}{r.Action()})
+		alias
+	}{r.Action(), alias(r)})
 }
 
 func matchesRpcUnionString(raw json.RawMessage, choices ...string) bool {
@@ -1777,19 +1546,15 @@ func (r *ProtocolSectionOverride) UnmarshalJSON(data []byte) error {
 
 func (r *ProviderModelConfig) UnmarshalJSON(data []byte) error {
 	type wire ProviderModelConfig
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	for key, value := range r.Metadata {
-		r.Metadata[key] = compatibleMetadataNumbers(value)
-	}
+	compatibleRPCNumbers(r.Metadata, nil)
 	return nil
 }
 
 // Keep existing float64 access unless encoding it would change the saved number.
-func compatibleMetadataNumbers(value any) any {
+func compatibleRPCNumbers(value any, changesInteger func([]byte, float64) bool) any {
 	switch v := value.(type) {
 	case json.Number:
 		number, err := v.Float64()
@@ -1803,15 +1568,19 @@ func compatibleMetadataNumbers(value any) any {
 		original, originalOK := new(big.Rat).SetString(string(v))
 		roundTrip, roundTripOK := new(big.Rat).SetString(string(encoded))
 		if originalOK && roundTripOK && original.Cmp(roundTrip) == 0 {
+			// Settings also need to preserve integers the runtime parses without rounding.
+			if changesInteger != nil && changesInteger(encoded, number) {
+				return v
+			}
 			return number
 		}
 	case map[string]any:
 		for key, item := range v {
-			v[key] = compatibleMetadataNumbers(item)
+			v[key] = compatibleRPCNumbers(item, changesInteger)
 		}
 	case []any:
 		for index, item := range v {
-			v[index] = compatibleMetadataNumbers(item)
+			v[index] = compatibleRPCNumbers(item, changesInteger)
 		}
 	}
 	return value
@@ -1896,10 +1665,7 @@ func (r CafeMetricsResolveAdmissionRequestFailed) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Kind CafeMetricsResolveAdmissionRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r CafeMetricsResolveAdmissionRequestSuccess) MarshalJSON() ([]byte, error) {
@@ -1907,10 +1673,7 @@ func (r CafeMetricsResolveAdmissionRequestSuccess) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Kind CafeMetricsResolveAdmissionRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalCafeMetricsResolveAdmissionResult(data []byte) (CafeMetricsResolveAdmissionResult, error) {
@@ -1941,27 +1704,35 @@ func (r RawCafeMetricsResolveAdmissionResultData) MarshalJSON() ([]byte, error) 
 }
 
 func (r CafeMetricsResolveAdmissionResultAlreadyResolved) MarshalJSON() ([]byte, error) {
+	type alias CafeMetricsResolveAdmissionResultAlreadyResolved
 	return json.Marshal(struct {
 		Kind CafeMetricsResolveAdmissionResultKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r CafeMetricsResolveAdmissionResultApplied) MarshalJSON() ([]byte, error) {
+	type alias CafeMetricsResolveAdmissionResultApplied
 	return json.Marshal(struct {
 		Kind CafeMetricsResolveAdmissionResultKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r CafeMetricsResolveAdmissionResultNotStarted) MarshalJSON() ([]byte, error) {
+	type alias CafeMetricsResolveAdmissionResultNotStarted
 	return json.Marshal(struct {
 		Kind CafeMetricsResolveAdmissionResultKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r CafeMetricsResolveAdmissionResultShutdown) MarshalJSON() ([]byte, error) {
+	type alias CafeMetricsResolveAdmissionResultShutdown
 	return json.Marshal(struct {
 		Kind CafeMetricsResolveAdmissionResultKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalCatalogAgentPluginInstallSource(data []byte) (CatalogAgentPluginInstallSource, error) {
@@ -1994,16 +1765,15 @@ func (r CatalogAgentPluginMarketplaceSource) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogAgentPluginInstallSourceKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r CatalogAgentPluginMaterializationSource) MarshalJSON() ([]byte, error) {
+	type alias CatalogAgentPluginMaterializationSource
 	return json.Marshal(struct {
 		Kind CatalogAgentPluginInstallSourceKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r CatalogAgentPluginRepositorySource) MarshalJSON() ([]byte, error) {
@@ -2011,10 +1781,7 @@ func (r CatalogAgentPluginRepositorySource) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogAgentPluginInstallSourceKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *CatalogAgentPluginInstallPlan) UnmarshalJSON(data []byte) error {
@@ -2203,10 +1970,7 @@ func (r CatalogTrustSnapshotAbsent) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		SchemaVersion CatalogTrustSnapshotSchemaVersion `json:"schemaVersion"`
 		alias
-	}{
-		SchemaVersion: r.SchemaVersion(),
-		alias:         alias(r),
-	})
+	}{r.SchemaVersion(), alias(r)})
 }
 
 func (r CatalogTrustSnapshotCurrent) MarshalJSON() ([]byte, error) {
@@ -2214,10 +1978,7 @@ func (r CatalogTrustSnapshotCurrent) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		SchemaVersion CatalogTrustSnapshotSchemaVersion `json:"schemaVersion"`
 		alias
-	}{
-		SchemaVersion: r.SchemaVersion(),
-		alias:         alias(r),
-	})
+	}{r.SchemaVersion(), alias(r)})
 }
 
 func (r CatalogTrustSnapshotDowngraded) MarshalJSON() ([]byte, error) {
@@ -2225,10 +1986,7 @@ func (r CatalogTrustSnapshotDowngraded) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		SchemaVersion CatalogTrustSnapshotSchemaVersion `json:"schemaVersion"`
 		alias
-	}{
-		SchemaVersion: r.SchemaVersion(),
-		alias:         alias(r),
-	})
+	}{r.SchemaVersion(), alias(r)})
 }
 
 func (r CatalogTrustSnapshotMalformed) MarshalJSON() ([]byte, error) {
@@ -2236,10 +1994,7 @@ func (r CatalogTrustSnapshotMalformed) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		SchemaVersion CatalogTrustSnapshotSchemaVersion `json:"schemaVersion"`
 		alias
-	}{
-		SchemaVersion: r.SchemaVersion(),
-		alias:         alias(r),
-	})
+	}{r.SchemaVersion(), alias(r)})
 }
 
 func (r CatalogTrustSnapshotRevoked) MarshalJSON() ([]byte, error) {
@@ -2247,10 +2002,7 @@ func (r CatalogTrustSnapshotRevoked) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		SchemaVersion CatalogTrustSnapshotSchemaVersion `json:"schemaVersion"`
 		alias
-	}{
-		SchemaVersion: r.SchemaVersion(),
-		alias:         alias(r),
-	})
+	}{r.SchemaVersion(), alias(r)})
 }
 
 func (r CatalogTrustSnapshotStale) MarshalJSON() ([]byte, error) {
@@ -2258,10 +2010,7 @@ func (r CatalogTrustSnapshotStale) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		SchemaVersion CatalogTrustSnapshotSchemaVersion `json:"schemaVersion"`
 		alias
-	}{
-		SchemaVersion: r.SchemaVersion(),
-		alias:         alias(r),
-	})
+	}{r.SchemaVersion(), alias(r)})
 }
 
 func (r CatalogTrustSnapshotUnsupported) MarshalJSON() ([]byte, error) {
@@ -2269,10 +2018,7 @@ func (r CatalogTrustSnapshotUnsupported) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		SchemaVersion CatalogTrustSnapshotSchemaVersion `json:"schemaVersion"`
 		alias
-	}{
-		SchemaVersion: r.SchemaVersion(),
-		alias:         alias(r),
-	})
+	}{r.SchemaVersion(), alias(r)})
 }
 
 func (r *CatalogAgentPluginCandidate) UnmarshalJSON(data []byte) error {
@@ -2328,10 +2074,7 @@ func (r CatalogAgentPluginCandidate) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogCandidateKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalCatalogCandidateSource(data []byte) (CatalogCandidateSource, error) {
@@ -2358,9 +2101,11 @@ func (r RawCatalogCandidateSourceData) MarshalJSON() ([]byte, error) {
 }
 
 func (r CatalogCandidateSourceEmbedded) MarshalJSON() ([]byte, error) {
+	type alias CatalogCandidateSourceEmbedded
 	return json.Marshal(struct {
 		Kind CatalogCandidateSourceKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r CatalogCandidateSourceURL) MarshalJSON() ([]byte, error) {
@@ -2368,10 +2113,7 @@ func (r CatalogCandidateSourceURL) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogCandidateSourceKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *CatalogAiSkillCandidate) UnmarshalJSON(data []byte) error {
@@ -2418,10 +2160,7 @@ func (r CatalogAiSkillCandidate) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogCandidateKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *CatalogMCPServerCandidate) UnmarshalJSON(data []byte) error {
@@ -2468,10 +2207,7 @@ func (r CatalogMCPServerCandidate) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogCandidateKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalCatalogFeedEntry(data []byte) (CatalogFeedEntry, error) {
@@ -2520,10 +2256,7 @@ func (r CatalogFeedAvailableEntry) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status CatalogFeedEntryStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r CatalogFeedFilteredEntry) MarshalJSON() ([]byte, error) {
@@ -2531,10 +2264,7 @@ func (r CatalogFeedFilteredEntry) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status CatalogFeedEntryStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r CatalogFeedUnavailableEntry) MarshalJSON() ([]byte, error) {
@@ -2542,10 +2272,7 @@ func (r CatalogFeedUnavailableEntry) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status CatalogFeedEntryStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func unmarshalCatalogReferenceInstallationOutcome(data []byte) (CatalogReferenceInstallationOutcome, error) {
@@ -2630,10 +2357,7 @@ func (r MCPPlanRequiredValueEnum) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPPlanRequiredValueKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPPlanRequiredValueScalar) MarshalJSON() ([]byte, error) {
@@ -2641,10 +2365,7 @@ func (r MCPPlanRequiredValueScalar) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPPlanRequiredValueKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *MCPPlanTransportChoicePackage) UnmarshalJSON(data []byte) error {
@@ -2676,10 +2397,7 @@ func (r MCPPlanTransportChoicePackage) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Transport MCPPlanTransportChoiceTransport `json:"transport"`
 		alias
-	}{
-		Transport: r.Transport(),
-		alias:     alias(r),
-	})
+	}{r.Transport(), alias(r)})
 }
 
 func (r *MCPPlanTransportChoiceRemote) UnmarshalJSON(data []byte) error {
@@ -2711,10 +2429,7 @@ func (r MCPPlanTransportChoiceRemote) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Transport MCPPlanTransportChoiceTransport `json:"transport"`
 		alias
-	}{
-		Transport: r.Transport(),
-		alias:     alias(r),
-	})
+	}{r.Transport(), alias(r)})
 }
 
 func (r *MCPInstallPlan) UnmarshalJSON(data []byte) error {
@@ -2776,10 +2491,7 @@ func (r MCPServerCardEmbedded) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPServerCardReferenceKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPServerCardURL) MarshalJSON() ([]byte, error) {
@@ -2787,10 +2499,7 @@ func (r MCPServerCardURL) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPServerCardReferenceKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *CatalogReferenceInstallationOutcomeMCPInstallPlanned) UnmarshalJSON(data []byte) error {
@@ -2811,10 +2520,7 @@ func (r CatalogReferenceInstallationOutcomeMCPInstallPlanned) MarshalJSON() ([]b
 	return json.Marshal(struct {
 		Kind CatalogReferenceInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *InstallationCatalogueIdentity) UnmarshalJSON(data []byte) error {
@@ -2852,10 +2558,7 @@ func (r CatalogReferenceInstallationOutcomePluginInstallPlanned) MarshalJSON() (
 	return json.Marshal(struct {
 		Kind CatalogReferenceInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r CatalogReferenceInstallationOutcomeRefused) MarshalJSON() ([]byte, error) {
@@ -2863,10 +2566,7 @@ func (r CatalogReferenceInstallationOutcomeRefused) MarshalJSON() ([]byte, error
 	return json.Marshal(struct {
 		Kind CatalogReferenceInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalSkillInstallationReview(data []byte) (SkillInstallationReview, error) {
@@ -2897,10 +2597,7 @@ func (r SkillInstallationReviewInstall) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Action SkillInstallationReviewAction `json:"action"`
 		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
+	}{r.Action(), alias(r)})
 }
 
 func (r SkillInstallationReviewUninstall) MarshalJSON() ([]byte, error) {
@@ -2908,10 +2605,7 @@ func (r SkillInstallationReviewUninstall) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Action SkillInstallationReviewAction `json:"action"`
 		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
+	}{r.Action(), alias(r)})
 }
 
 func (r *SkillInstallPlan) UnmarshalJSON(data []byte) error {
@@ -2936,10 +2630,7 @@ func (r CatalogReferenceInstallationOutcomeSkillInstallPlanned) MarshalJSON() ([
 	return json.Marshal(struct {
 		Kind CatalogReferenceInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalCatalogReferenceInstallationResult(data []byte) (CatalogReferenceInstallationResult, error) {
@@ -2974,10 +2665,7 @@ func (r CatalogInvalidRequestError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogReferenceInstallationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r CatalogNegotiationRefusedError) MarshalJSON() ([]byte, error) {
@@ -2985,10 +2673,7 @@ func (r CatalogNegotiationRefusedError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogReferenceInstallationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r CatalogNetworkFailureError) MarshalJSON() ([]byte, error) {
@@ -2996,10 +2681,7 @@ func (r CatalogNetworkFailureError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogReferenceInstallationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *CatalogReferenceInstallationResultOutcome) UnmarshalJSON(data []byte) error {
@@ -3020,10 +2702,7 @@ func (r CatalogReferenceInstallationResultOutcome) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Kind CatalogReferenceInstallationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r CatalogReleasableHandle) String() string {
@@ -3076,10 +2755,7 @@ func (r CatalogAuthenticationRequiredError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogResourceGeneratedFeedResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogResourceGeneratedFeedResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogResourceGeneratedFeedResultKind(), alias(r)})
 }
 
 func (r *CatalogGetGeneratedFeedSucceeded) UnmarshalJSON(data []byte) error {
@@ -3107,10 +2783,7 @@ func (r CatalogGetGeneratedFeedSucceeded) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogResourceGeneratedFeedResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogResourceGeneratedFeedResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogResourceGeneratedFeedResultKind(), alias(r)})
 }
 
 func (r CatalogMalformedCardError) MarshalJSON() ([]byte, error) {
@@ -3118,10 +2791,7 @@ func (r CatalogMalformedCardError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogResourceGeneratedFeedResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogResourceGeneratedFeedResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogResourceGeneratedFeedResultKind(), alias(r)})
 }
 
 func (r CatalogPolicyRejectedError) MarshalJSON() ([]byte, error) {
@@ -3129,10 +2799,7 @@ func (r CatalogPolicyRejectedError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogResourceGeneratedFeedResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogResourceGeneratedFeedResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogResourceGeneratedFeedResultKind(), alias(r)})
 }
 
 func (r CatalogUnavailableError) MarshalJSON() ([]byte, error) {
@@ -3140,10 +2807,7 @@ func (r CatalogUnavailableError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogResourceGeneratedFeedResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogResourceGeneratedFeedResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogResourceGeneratedFeedResultKind(), alias(r)})
 }
 
 func (r CatalogUnsafeRetrievalError) MarshalJSON() ([]byte, error) {
@@ -3151,10 +2815,7 @@ func (r CatalogUnsafeRetrievalError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogResourceGeneratedFeedResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogResourceGeneratedFeedResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogResourceGeneratedFeedResultKind(), alias(r)})
 }
 
 func unmarshalCatalogResourceSavedFeedResult(data []byte) (CatalogResourceSavedFeedResult, error) {
@@ -3219,10 +2880,7 @@ func (r CatalogGetSavedFeedSucceeded) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogResourceSavedFeedResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogResourceSavedFeedResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogResourceSavedFeedResultKind(), alias(r)})
 }
 
 func unmarshalCatalogSearchResult(data []byte) (CatalogSearchResult, error) {
@@ -3271,10 +2929,7 @@ func (r CatalogContractViolationError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSearchResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSearchResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSearchResultKind(), alias(r)})
 }
 
 func (r *CatalogSearchSucceeded) UnmarshalJSON(data []byte) error {
@@ -3304,10 +2959,7 @@ func (r CatalogSearchSucceeded) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSearchResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSearchResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSearchResultKind(), alias(r)})
 }
 
 func (r CatalogUnsupportedKindError) MarshalJSON() ([]byte, error) {
@@ -3315,10 +2967,7 @@ func (r CatalogUnsupportedKindError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSearchResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSearchResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSearchResultKind(), alias(r)})
 }
 
 func unmarshalCatalogSelectionResult(data []byte) (CatalogSelectionResult, error) {
@@ -3369,10 +3018,7 @@ func (r CatalogSelectionCancelled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSelectionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSelectionResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSelectionResultKind(), alias(r)})
 }
 
 func (r CatalogSelectionDeclined) MarshalJSON() ([]byte, error) {
@@ -3380,10 +3026,7 @@ func (r CatalogSelectionDeclined) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSelectionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSelectionResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSelectionResultKind(), alias(r)})
 }
 
 func (r CatalogSelectionForeign) MarshalJSON() ([]byte, error) {
@@ -3391,10 +3034,7 @@ func (r CatalogSelectionForeign) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSelectionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSelectionResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSelectionResultKind(), alias(r)})
 }
 
 func (r CatalogSelectionInvalid) MarshalJSON() ([]byte, error) {
@@ -3402,10 +3042,7 @@ func (r CatalogSelectionInvalid) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSelectionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSelectionResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSelectionResultKind(), alias(r)})
 }
 
 func (r CatalogSelectionReplayed) MarshalJSON() ([]byte, error) {
@@ -3413,10 +3050,7 @@ func (r CatalogSelectionReplayed) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSelectionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSelectionResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSelectionResultKind(), alias(r)})
 }
 
 func (r CatalogSelectionSelected) MarshalJSON() ([]byte, error) {
@@ -3424,10 +3058,7 @@ func (r CatalogSelectionSelected) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSelectionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSelectionResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSelectionResultKind(), alias(r)})
 }
 
 func (r CatalogSelectionStale) MarshalJSON() ([]byte, error) {
@@ -3435,10 +3066,7 @@ func (r CatalogSelectionStale) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSelectionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSelectionResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSelectionResultKind(), alias(r)})
 }
 
 func (r CatalogSelectionTimedOut) MarshalJSON() ([]byte, error) {
@@ -3446,10 +3074,7 @@ func (r CatalogSelectionTimedOut) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSelectionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSelectionResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSelectionResultKind(), alias(r)})
 }
 
 func (r CatalogSelectionWrongKind) MarshalJSON() ([]byte, error) {
@@ -3457,10 +3082,7 @@ func (r CatalogSelectionWrongKind) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind CatalogSelectionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.catalogSelectionResultKind(),
-		alias: alias(r),
-	})
+	}{r.catalogSelectionResultKind(), alias(r)})
 }
 
 func unmarshalQueuedCommandResult(data []byte) (QueuedCommandResult, error) {
@@ -3489,10 +3111,7 @@ func (r QueuedCommandHandled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Handled bool `json:"handled"`
 		alias
-	}{
-		Handled: r.Handled(),
-		alias:   alias(r),
-	})
+	}{r.Handled(), alias(r)})
 }
 
 func (r QueuedCommandNotHandled) MarshalJSON() ([]byte, error) {
@@ -3500,10 +3119,7 @@ func (r QueuedCommandNotHandled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Handled bool `json:"handled"`
 		alias
-	}{
-		Handled: r.Handled(),
-		alias:   alias(r),
-	})
+	}{r.Handled(), alias(r)})
 }
 
 func (r *CommandsRespondToQueuedCommandRequest) UnmarshalJSON(data []byte) error {
@@ -3547,10 +3163,7 @@ func (r ConnectorEndpointsRegional) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind ConnectorEndpointsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r ConnectorEndpointsSingle) MarshalJSON() ([]byte, error) {
@@ -3558,10 +3171,7 @@ func (r ConnectorEndpointsSingle) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind ConnectorEndpointsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *ConnectorCatalogEntry) UnmarshalJSON(data []byte) error {
@@ -3626,10 +3236,7 @@ func (r ConnectorConnectResultConnected) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind ConnectorConnectResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r ConnectorConnectResultConsentRequired) MarshalJSON() ([]byte, error) {
@@ -3637,10 +3244,7 @@ func (r ConnectorConnectResultConsentRequired) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind ConnectorConnectResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r ConnectorConnectResultPending) MarshalJSON() ([]byte, error) {
@@ -3648,10 +3252,7 @@ func (r ConnectorConnectResultPending) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind ConnectorConnectResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *ConnectorDiscoveryCatalogEntry) UnmarshalJSON(data []byte) error {
@@ -3694,9 +3295,7 @@ func (r ConnectRequest) GoString() string {
 
 func (r *ContentExclusionValidatePoliciesResult) UnmarshalJSON(data []byte) error {
 	type wire ContentExclusionValidatePoliciesResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	return decoder.Decode((*wire)(r))
+	return decodeRPCNumbers(data, (*wire)(r))
 }
 
 func unmarshalDebugCollectLogsDestination(data []byte) (DebugCollectLogsDestination, error) {
@@ -3727,10 +3326,7 @@ func (r DebugCollectLogsDestinationArchive) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DebugCollectLogsDestinationKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r DebugCollectLogsDestinationDirectory) MarshalJSON() ([]byte, error) {
@@ -3738,10 +3334,7 @@ func (r DebugCollectLogsDestinationDirectory) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DebugCollectLogsDestinationKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *DebugCollectLogsRequest) UnmarshalJSON(data []byte) error {
@@ -3794,10 +3387,7 @@ func (r DecisionAnswerBoolean) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DecisionAnswerKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r DecisionAnswerChoice) MarshalJSON() ([]byte, error) {
@@ -3805,10 +3395,7 @@ func (r DecisionAnswerChoice) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DecisionAnswerKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r DecisionAnswerRefused) MarshalJSON() ([]byte, error) {
@@ -3816,10 +3403,7 @@ func (r DecisionAnswerRefused) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DecisionAnswerKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r DecisionAnswerScore) MarshalJSON() ([]byte, error) {
@@ -3827,10 +3411,7 @@ func (r DecisionAnswerScore) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DecisionAnswerKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalDecisionContext(data []byte) (DecisionContext, error) {
@@ -3861,10 +3442,7 @@ func (r DecisionContextJSON) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DecisionContextKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r DecisionContextText) MarshalJSON() ([]byte, error) {
@@ -3872,10 +3450,7 @@ func (r DecisionContextText) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DecisionContextKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalDecisionQuestion(data []byte) (DecisionQuestion, error) {
@@ -3908,10 +3483,7 @@ func (r DecisionQuestionBoolean) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DecisionQuestionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r DecisionQuestionChoice) MarshalJSON() ([]byte, error) {
@@ -3919,10 +3491,7 @@ func (r DecisionQuestionChoice) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DecisionQuestionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r DecisionQuestionScore) MarshalJSON() ([]byte, error) {
@@ -3930,10 +3499,7 @@ func (r DecisionQuestionScore) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind DecisionQuestionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *DecisionsAskRequest) UnmarshalJSON(data []byte) error {
@@ -4404,10 +3970,7 @@ func (r EmbedderAgentRegistrySpawnResultMessage) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind EmbedderAgentRegistrySpawnResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r EmbedderAgentRegistrySpawnResultResponse) MarshalJSON() ([]byte, error) {
@@ -4415,10 +3978,7 @@ func (r EmbedderAgentRegistrySpawnResultResponse) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Kind EmbedderAgentRegistrySpawnResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *EmbedderAgentRegistrySpawnResultResult) UnmarshalJSON(data []byte) error {
@@ -4437,16 +3997,15 @@ func (r EmbedderAgentRegistrySpawnResultResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind EmbedderAgentRegistrySpawnResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r EmbedderAgentRegistrySpawnResultUnexpected) MarshalJSON() ([]byte, error) {
+	type alias EmbedderAgentRegistrySpawnResultUnexpected
 	return json.Marshal(struct {
 		Kind EmbedderAgentRegistrySpawnResultKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalEnqueueCommandResult(data []byte) (EnqueueCommandResult, error) {
@@ -4475,10 +4034,7 @@ func (r AcceptedEnqueueCommandResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Queued bool `json:"queued"`
 		alias
-	}{
-		Queued: r.Queued(),
-		alias:  alias(r),
-	})
+	}{r.Queued(), alias(r)})
 }
 
 func (r UnsupportedEnqueueCommandResult) MarshalJSON() ([]byte, error) {
@@ -4486,10 +4042,7 @@ func (r UnsupportedEnqueueCommandResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Queued bool `json:"queued"`
 		alias
-	}{
-		Queued: r.Queued(),
-		alias:  alias(r),
-	})
+	}{r.Queued(), alias(r)})
 }
 
 func unmarshalEntraTokenAcquireRequest(data []byte) (EntraTokenAcquireRequest, error) {
@@ -4520,10 +4073,7 @@ func (r EntraTokenAcquireRequestIdentity) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind EntraTokenAcquireRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r EntraTokenAcquireRequestToken) MarshalJSON() ([]byte, error) {
@@ -4531,10 +4081,7 @@ func (r EntraTokenAcquireRequestToken) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind EntraTokenAcquireRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalEntraTokenAcquireResult(data []byte) (EntraTokenAcquireResult, error) {
@@ -4565,9 +4112,11 @@ func (r RawEntraTokenAcquireResultData) MarshalJSON() ([]byte, error) {
 }
 
 func (r EntraTokenAcquireResultCancelled) MarshalJSON() ([]byte, error) {
+	type alias EntraTokenAcquireResultCancelled
 	return json.Marshal(struct {
 		Kind EntraTokenAcquireResultKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r EntraTokenAcquireResultIdentity) MarshalJSON() ([]byte, error) {
@@ -4575,10 +4124,7 @@ func (r EntraTokenAcquireResultIdentity) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind EntraTokenAcquireResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r EntraTokenAcquireResultToken) MarshalJSON() ([]byte, error) {
@@ -4586,16 +4132,15 @@ func (r EntraTokenAcquireResultToken) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind EntraTokenAcquireResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r EntraTokenAcquireResultUnavailable) MarshalJSON() ([]byte, error) {
+	type alias EntraTokenAcquireResultUnavailable
 	return json.Marshal(struct {
 		Kind EntraTokenAcquireResultKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r *EntraTokenGetTokenRequest) UnmarshalJSON(data []byte) error {
@@ -4690,10 +4235,7 @@ func (r ExternalToolTextResultForLlmContentAudio) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Type ExternalToolTextResultForLlmContentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r ExternalToolTextResultForLlmContentImage) MarshalJSON() ([]byte, error) {
@@ -4701,10 +4243,7 @@ func (r ExternalToolTextResultForLlmContentImage) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Type ExternalToolTextResultForLlmContentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func matchesExternalToolTextResultForLlmContentResourceDetailsEmbeddedBlobResourceContents(data []byte) bool {
@@ -4767,10 +4306,7 @@ func (r ExternalToolTextResultForLlmContentResource) MarshalJSON() ([]byte, erro
 	return json.Marshal(struct {
 		Type ExternalToolTextResultForLlmContentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r ExternalToolTextResultForLlmContentResourceLink) MarshalJSON() ([]byte, error) {
@@ -4778,10 +4314,7 @@ func (r ExternalToolTextResultForLlmContentResourceLink) MarshalJSON() ([]byte, 
 	return json.Marshal(struct {
 		Type ExternalToolTextResultForLlmContentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r ExternalToolTextResultForLlmContentShellExit) MarshalJSON() ([]byte, error) {
@@ -4789,10 +4322,7 @@ func (r ExternalToolTextResultForLlmContentShellExit) MarshalJSON() ([]byte, err
 	return json.Marshal(struct {
 		Type ExternalToolTextResultForLlmContentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r ExternalToolTextResultForLlmContentTerminal) MarshalJSON() ([]byte, error) {
@@ -4800,10 +4330,7 @@ func (r ExternalToolTextResultForLlmContentTerminal) MarshalJSON() ([]byte, erro
 	return json.Marshal(struct {
 		Type ExternalToolTextResultForLlmContentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r ExternalToolTextResultForLlmContentText) MarshalJSON() ([]byte, error) {
@@ -4811,10 +4338,7 @@ func (r ExternalToolTextResultForLlmContentText) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type ExternalToolTextResultForLlmContentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r *ExternalToolTextResultForLlm) UnmarshalJSON(data []byte) error {
@@ -4948,9 +4472,7 @@ func (r *FeatureFlagServiceSnapshot) UnmarshalJSON(data []byte) error {
 		ServiceID                       string                           `json:"serviceId"`
 	}
 	var raw rawFeatureFlagServiceSnapshot
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode(&raw); err != nil {
+	if err := decodeRPCNumbers(data, &raw); err != nil {
 		return err
 	}
 	r.Active = raw.Active
@@ -5001,10 +4523,7 @@ func (r FetchSendResultFile) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		ResponseMode FetchResponseMode `json:"responseMode"`
 		alias
-	}{
-		ResponseMode: r.ResponseMode(),
-		alias:        alias(r),
-	})
+	}{r.ResponseMode(), alias(r)})
 }
 
 func (r FetchSendResultStream) MarshalJSON() ([]byte, error) {
@@ -5012,10 +4531,7 @@ func (r FetchSendResultStream) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		ResponseMode FetchResponseMode `json:"responseMode"`
 		alias
-	}{
-		ResponseMode: r.ResponseMode(),
-		alias:        alias(r),
-	})
+	}{r.ResponseMode(), alias(r)})
 }
 
 func (r FetchSendResultText) MarshalJSON() ([]byte, error) {
@@ -5023,10 +4539,7 @@ func (r FetchSendResultText) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		ResponseMode FetchResponseMode `json:"responseMode"`
 		alias
-	}{
-		ResponseMode: r.ResponseMode(),
-		alias:        alias(r),
-	})
+	}{r.ResponseMode(), alias(r)})
 }
 
 func (r *FleetStartRequest) UnmarshalJSON(data []byte) error {
@@ -5081,10 +4594,7 @@ func (r GitHubFetchResultCircuitBreaker) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GitHubFetchResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r GitHubFetchResultFailed) MarshalJSON() ([]byte, error) {
@@ -5092,10 +4602,7 @@ func (r GitHubFetchResultFailed) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GitHubFetchResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r GitHubFetchResultProxyResponse) MarshalJSON() ([]byte, error) {
@@ -5103,10 +4610,7 @@ func (r GitHubFetchResultProxyResponse) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GitHubFetchResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r GitHubFetchResultResponse) MarshalJSON() ([]byte, error) {
@@ -5114,10 +4618,7 @@ func (r GitHubFetchResultResponse) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GitHubFetchResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalGitHubReleaseSnapshotResult(data []byte) (GitHubReleaseSnapshotResult, error) {
@@ -5148,10 +4649,7 @@ func (r GitHubReleaseSnapshotResultFailed) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Outcome GitHubReleaseSnapshotResultOutcome `json:"outcome"`
 		alias
-	}{
-		Outcome: r.Outcome(),
-		alias:   alias(r),
-	})
+	}{r.Outcome(), alias(r)})
 }
 
 func (r GitHubReleaseSnapshotResultSuccess) MarshalJSON() ([]byte, error) {
@@ -5159,10 +4657,7 @@ func (r GitHubReleaseSnapshotResultSuccess) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Outcome GitHubReleaseSnapshotResultOutcome `json:"outcome"`
 		alias
-	}{
-		Outcome: r.Outcome(),
-		alias:   alias(r),
-	})
+	}{r.Outcome(), alias(r)})
 }
 
 func unmarshalGitHubTokenAcquireResult(data []byte) (GitHubTokenAcquireResult, error) {
@@ -5189,9 +4684,11 @@ func (r RawGitHubTokenAcquireResultData) MarshalJSON() ([]byte, error) {
 }
 
 func (r GitHubTokenAcquireResultCancelled) MarshalJSON() ([]byte, error) {
+	type alias GitHubTokenAcquireResultCancelled
 	return json.Marshal(struct {
 		Kind GitHubTokenAcquireResultKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r GitHubTokenAcquireResultToken) MarshalJSON() ([]byte, error) {
@@ -5199,10 +4696,7 @@ func (r GitHubTokenAcquireResultToken) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind GitHubTokenAcquireResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r InstalledPluginSource) MarshalJSON() ([]byte, error) {
@@ -5304,10 +4798,7 @@ func (r HistoryImportConversationEventAssistantMessage) MarshalJSON() ([]byte, e
 	return json.Marshal(struct {
 		Type HistoryImportConversationEventType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r HistoryImportConversationEventToolExecutionComplete) MarshalJSON() ([]byte, error) {
@@ -5315,10 +4806,7 @@ func (r HistoryImportConversationEventToolExecutionComplete) MarshalJSON() ([]by
 	return json.Marshal(struct {
 		Type HistoryImportConversationEventType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r HistoryImportConversationEventToolExecutionStart) MarshalJSON() ([]byte, error) {
@@ -5326,10 +4814,7 @@ func (r HistoryImportConversationEventToolExecutionStart) MarshalJSON() ([]byte,
 	return json.Marshal(struct {
 		Type HistoryImportConversationEventType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r HistoryImportConversationEventUserMessage) MarshalJSON() ([]byte, error) {
@@ -5337,10 +4822,7 @@ func (r HistoryImportConversationEventUserMessage) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Type HistoryImportConversationEventType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r *HistoryImportConversationRequest) UnmarshalJSON(data []byte) error {
@@ -5378,9 +4860,11 @@ func (r RawHostAgentRegistryPrepareSpawnResultData) MarshalJSON() ([]byte, error
 }
 
 func (r HostAgentRegistrySpawnPrepared) MarshalJSON() ([]byte, error) {
+	type alias HostAgentRegistrySpawnPrepared
 	return json.Marshal(struct {
 		Kind HostAgentRegistryPrepareSpawnResultKind `json:"kind"`
-	}{r.hostAgentRegistryPrepareSpawnResultKind()})
+		alias
+	}{r.hostAgentRegistryPrepareSpawnResultKind(), alias(r)})
 }
 
 func unmarshalHostAuthentication(data []byte) (HostAuthentication, error) {
@@ -5413,22 +4897,23 @@ func (r HostAuthenticationCustom) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Mode HostAuthenticationMode `json:"mode"`
 		alias
-	}{
-		Mode:  r.Mode(),
-		alias: alias(r),
-	})
+	}{r.Mode(), alias(r)})
 }
 
 func (r HostAuthenticationGitHub) MarshalJSON() ([]byte, error) {
+	type alias HostAuthenticationGitHub
 	return json.Marshal(struct {
 		Mode HostAuthenticationMode `json:"mode"`
-	}{r.Mode()})
+		alias
+	}{r.Mode(), alias(r)})
 }
 
 func (r HostAuthenticationNone) MarshalJSON() ([]byte, error) {
+	type alias HostAuthenticationNone
 	return json.Marshal(struct {
 		Mode HostAuthenticationMode `json:"mode"`
-	}{r.Mode()})
+		alias
+	}{r.Mode(), alias(r)})
 }
 
 func (r *HostConfiguration) UnmarshalJSON(data []byte) error {
@@ -5509,10 +4994,7 @@ func (r HostSessionAuthenticationCustom) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Mode HostSessionAuthenticationMode `json:"mode"`
 		alias
-	}{
-		Mode:  r.Mode(),
-		alias: alias(r),
-	})
+	}{r.Mode(), alias(r)})
 }
 
 func (r HostSessionAuthenticationGitHub) MarshalJSON() ([]byte, error) {
@@ -5520,16 +5002,15 @@ func (r HostSessionAuthenticationGitHub) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Mode HostSessionAuthenticationMode `json:"mode"`
 		alias
-	}{
-		Mode:  r.Mode(),
-		alias: alias(r),
-	})
+	}{r.Mode(), alias(r)})
 }
 
 func (r HostSessionAuthenticationNone) MarshalJSON() ([]byte, error) {
+	type alias HostSessionAuthenticationNone
 	return json.Marshal(struct {
 		Mode HostSessionAuthenticationMode `json:"mode"`
-	}{r.Mode()})
+		alias
+	}{r.Mode(), alias(r)})
 }
 
 func unmarshalHostSessionCleanupError(data []byte) (HostSessionCleanupError, error) {
@@ -5560,10 +5041,7 @@ func (r HostSessionCleanupErrorRendered) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind HostSessionCleanupErrorKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r HostSessionCleanupErrorRenderingFailure) MarshalJSON() ([]byte, error) {
@@ -5571,10 +5049,7 @@ func (r HostSessionCleanupErrorRenderingFailure) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind HostSessionCleanupErrorKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *HostSessionCleanupFailure) UnmarshalJSON(data []byte) error {
@@ -5766,10 +5241,7 @@ func (r MCPInstallationReviewInstall) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Action MCPInstallationReviewAction `json:"action"`
 		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
+	}{r.Action(), alias(r)})
 }
 
 func (r MCPInstallationReviewUninstall) MarshalJSON() ([]byte, error) {
@@ -5777,10 +5249,7 @@ func (r MCPInstallationReviewUninstall) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Action MCPInstallationReviewAction `json:"action"`
 		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
+	}{r.Action(), alias(r)})
 }
 
 func (r *InstallationReviewMCP) UnmarshalJSON(data []byte) error {
@@ -5799,10 +5268,7 @@ func (r InstallationReviewMCP) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Resource InstallationReviewResource `json:"resource"`
 		alias
-	}{
-		Resource: r.Resource(),
-		alias:    alias(r),
-	})
+	}{r.Resource(), alias(r)})
 }
 
 func (r InstallationReviewPlugin) MarshalJSON() ([]byte, error) {
@@ -5810,10 +5276,7 @@ func (r InstallationReviewPlugin) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Resource InstallationReviewResource `json:"resource"`
 		alias
-	}{
-		Resource: r.Resource(),
-		alias:    alias(r),
-	})
+	}{r.Resource(), alias(r)})
 }
 
 func (r *InstallationReviewSkill) UnmarshalJSON(data []byte) error {
@@ -5832,10 +5295,7 @@ func (r InstallationReviewSkill) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Resource InstallationReviewResource `json:"resource"`
 		alias
-	}{
-		Resource: r.Resource(),
-		alias:    alias(r),
-	})
+	}{r.Resource(), alias(r)})
 }
 
 func (r *InstallationConfirmationRequest) UnmarshalJSON(data []byte) error {
@@ -6011,10 +5471,7 @@ func (r LocalModelDiskRequirementInsufficient) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind LocalModelDiskRequirementKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r LocalModelDiskRequirementOk) MarshalJSON() ([]byte, error) {
@@ -6022,16 +5479,15 @@ func (r LocalModelDiskRequirementOk) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind LocalModelDiskRequirementKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r LocalModelDiskRequirementUnknown) MarshalJSON() ([]byte, error) {
+	type alias LocalModelDiskRequirementUnknown
 	return json.Marshal(struct {
 		Kind LocalModelDiskRequirementKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalLocalModelGpuRequirement(data []byte) (LocalModelGpuRequirement, error) {
@@ -6066,10 +5522,7 @@ func (r LocalModelGpuRequirementInsufficient) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind LocalModelGpuRequirementKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r LocalModelGpuRequirementOk) MarshalJSON() ([]byte, error) {
@@ -6077,22 +5530,23 @@ func (r LocalModelGpuRequirementOk) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind LocalModelGpuRequirementKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r LocalModelGpuRequirementUnknown) MarshalJSON() ([]byte, error) {
+	type alias LocalModelGpuRequirementUnknown
 	return json.Marshal(struct {
 		Kind LocalModelGpuRequirementKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r LocalModelGpuRequirementUnspecified) MarshalJSON() ([]byte, error) {
+	type alias LocalModelGpuRequirementUnspecified
 	return json.Marshal(struct {
 		Kind LocalModelGpuRequirementKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalLocalModelStatus(data []byte) (LocalModelStatus, error) {
@@ -6125,10 +5579,7 @@ func (r LocalModelStatusDownloaded) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind LocalModelStatusKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r LocalModelStatusDownloading) MarshalJSON() ([]byte, error) {
@@ -6136,16 +5587,15 @@ func (r LocalModelStatusDownloading) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind LocalModelStatusKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r LocalModelStatusNotDownloaded) MarshalJSON() ([]byte, error) {
+	type alias LocalModelStatusNotDownloaded
 	return json.Marshal(struct {
 		Kind LocalModelStatusKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r *LocalModelMachineRow) UnmarshalJSON(data []byte) error {
@@ -6207,10 +5657,7 @@ func (r MCPAdditionalConfigSourceFile) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPAdditionalConfigSourceKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPAdditionalConfigSourceJSON) MarshalJSON() ([]byte, error) {
@@ -6218,10 +5665,7 @@ func (r MCPAdditionalConfigSourceJSON) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPAdditionalConfigSourceKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func matchesMCPSerializableServerConfigMCPServerConfigHTTP(data []byte) bool {
@@ -6435,10 +5879,7 @@ func (r MCPExternalClientRequestCompleteMemory) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestConfigure) MarshalJSON() ([]byte, error) {
@@ -6446,10 +5887,7 @@ func (r MCPExternalClientRequestConfigure) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestConfigureMemory) MarshalJSON() ([]byte, error) {
@@ -6457,10 +5895,7 @@ func (r MCPExternalClientRequestConfigureMemory) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestNext) MarshalJSON() ([]byte, error) {
@@ -6468,10 +5903,7 @@ func (r MCPExternalClientRequestNext) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestNotifyListChanged) MarshalJSON() ([]byte, error) {
@@ -6479,10 +5911,7 @@ func (r MCPExternalClientRequestNotifyListChanged) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestOpenMemory) MarshalJSON() ([]byte, error) {
@@ -6490,10 +5919,7 @@ func (r MCPExternalClientRequestOpenMemory) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestRefresh) MarshalJSON() ([]byte, error) {
@@ -6501,10 +5927,7 @@ func (r MCPExternalClientRequestRefresh) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestRemove) MarshalJSON() ([]byte, error) {
@@ -6512,10 +5935,7 @@ func (r MCPExternalClientRequestRemove) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestRespond) MarshalJSON() ([]byte, error) {
@@ -6523,10 +5943,7 @@ func (r MCPExternalClientRequestRespond) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestSendMemoryFrame) MarshalJSON() ([]byte, error) {
@@ -6534,10 +5951,7 @@ func (r MCPExternalClientRequestSendMemoryFrame) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestSendNotification) MarshalJSON() ([]byte, error) {
@@ -6545,10 +5959,7 @@ func (r MCPExternalClientRequestSendNotification) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r MCPExternalClientRequestSendRequest) MarshalJSON() ([]byte, error) {
@@ -6556,10 +5967,7 @@ func (r MCPExternalClientRequestSendRequest) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Operation MCPExternalClientRequestOperation `json:"operation"`
 		alias
-	}{
-		Operation: r.Operation(),
-		alias:     alias(r),
-	})
+	}{r.Operation(), alias(r)})
 }
 
 func (r *MCPExternalClientExchangeRequest) UnmarshalJSON(data []byte) error {
@@ -6603,10 +6011,7 @@ func (r MCPHeadersHandlePendingHeadersRefreshRequestError) MarshalJSON() ([]byte
 	return json.Marshal(struct {
 		Kind MCPHeadersHandlePendingHeadersRefreshRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPHeadersHandlePendingHeadersRefreshRequestHeaders) MarshalJSON() ([]byte, error) {
@@ -6614,16 +6019,15 @@ func (r MCPHeadersHandlePendingHeadersRefreshRequestHeaders) MarshalJSON() ([]by
 	return json.Marshal(struct {
 		Kind MCPHeadersHandlePendingHeadersRefreshRequestKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPHeadersHandlePendingHeadersRefreshRequestNone) MarshalJSON() ([]byte, error) {
+	type alias MCPHeadersHandlePendingHeadersRefreshRequestNone
 	return json.Marshal(struct {
 		Kind MCPHeadersHandlePendingHeadersRefreshRequestKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r *MCPHeadersHandlePendingHeadersRefreshRequestRequest) UnmarshalJSON(data []byte) error {
@@ -6675,10 +6079,7 @@ func (r MCPIdeClientOperationListChanged) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Action MCPIdeClientOperationAction `json:"action"`
 		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
+	}{r.Action(), alias(r)})
 }
 
 func (r MCPIdeClientOperationNotification) MarshalJSON() ([]byte, error) {
@@ -6686,10 +6087,7 @@ func (r MCPIdeClientOperationNotification) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Action MCPIdeClientOperationAction `json:"action"`
 		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
+	}{r.Action(), alias(r)})
 }
 
 func (r MCPIdeClientOperationProgress) MarshalJSON() ([]byte, error) {
@@ -6697,10 +6095,7 @@ func (r MCPIdeClientOperationProgress) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Action MCPIdeClientOperationAction `json:"action"`
 		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
+	}{r.Action(), alias(r)})
 }
 
 func (r MCPIdeClientOperationRefresh) MarshalJSON() ([]byte, error) {
@@ -6708,10 +6103,7 @@ func (r MCPIdeClientOperationRefresh) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Action MCPIdeClientOperationAction `json:"action"`
 		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
+	}{r.Action(), alias(r)})
 }
 
 func (r MCPIdeClientOperationRegister) MarshalJSON() ([]byte, error) {
@@ -6719,10 +6111,7 @@ func (r MCPIdeClientOperationRegister) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Action MCPIdeClientOperationAction `json:"action"`
 		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
+	}{r.Action(), alias(r)})
 }
 
 func (r MCPIdeClientOperationRemove) MarshalJSON() ([]byte, error) {
@@ -6730,10 +6119,7 @@ func (r MCPIdeClientOperationRemove) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Action MCPIdeClientOperationAction `json:"action"`
 		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
+	}{r.Action(), alias(r)})
 }
 
 func (r *MCPIdeClientRequest) UnmarshalJSON(data []byte) error {
@@ -6785,10 +6171,7 @@ func (r MCPInstallationManagementOutcomeInstallPrepared) MarshalJSON() ([]byte, 
 	return json.Marshal(struct {
 		Kind MCPInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationManagementOutcomeListed) MarshalJSON() ([]byte, error) {
@@ -6796,10 +6179,7 @@ func (r MCPInstallationManagementOutcomeListed) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalMCPInstallationOperationStatus(data []byte) (MCPInstallationOperationStatus, error) {
@@ -6838,10 +6218,7 @@ func (r MCPInstallationOperationStatusApplying) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Phase MCPInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func (r MCPInstallationOperationStatusAwaitingConfirmation) MarshalJSON() ([]byte, error) {
@@ -6849,10 +6226,7 @@ func (r MCPInstallationOperationStatusAwaitingConfirmation) MarshalJSON() ([]byt
 	return json.Marshal(struct {
 		Phase MCPInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func unmarshalMCPInstallationOutcome(data []byte) (MCPInstallationOutcome, error) {
@@ -6893,10 +6267,7 @@ func (r MCPInstallationOutcomeCancelled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationOutcomeDeclined) MarshalJSON() ([]byte, error) {
@@ -6904,10 +6275,7 @@ func (r MCPInstallationOutcomeDeclined) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationOutcomeInstalled) MarshalJSON() ([]byte, error) {
@@ -6915,10 +6283,7 @@ func (r MCPInstallationOutcomeInstalled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationOutcomeRecoveryRequired) MarshalJSON() ([]byte, error) {
@@ -6926,10 +6291,7 @@ func (r MCPInstallationOutcomeRecoveryRequired) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationOutcomeRefused) MarshalJSON() ([]byte, error) {
@@ -6937,10 +6299,7 @@ func (r MCPInstallationOutcomeRefused) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationOutcomeRolledBack) MarshalJSON() ([]byte, error) {
@@ -6948,10 +6307,7 @@ func (r MCPInstallationOutcomeRolledBack) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationOutcomeUninstalled) MarshalJSON() ([]byte, error) {
@@ -6959,10 +6315,7 @@ func (r MCPInstallationOutcomeUninstalled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *MCPInstallationOperationStatusCompleted) UnmarshalJSON(data []byte) error {
@@ -6985,10 +6338,7 @@ func (r MCPInstallationOperationStatusCompleted) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Phase MCPInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func (r MCPInstallationOperationStatusPrepared) MarshalJSON() ([]byte, error) {
@@ -6996,10 +6346,7 @@ func (r MCPInstallationOperationStatusPrepared) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Phase MCPInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func (r MCPInstallationOperationStatusPreparing) MarshalJSON() ([]byte, error) {
@@ -7007,10 +6354,7 @@ func (r MCPInstallationOperationStatusPreparing) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Phase MCPInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func (r MCPInstallationOperationStatusRevalidating) MarshalJSON() ([]byte, error) {
@@ -7018,10 +6362,7 @@ func (r MCPInstallationOperationStatusRevalidating) MarshalJSON() ([]byte, error
 	return json.Marshal(struct {
 		Phase MCPInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func (r *MCPInstallationManagementOutcomeOperation) UnmarshalJSON(data []byte) error {
@@ -7040,10 +6381,7 @@ func (r MCPInstallationManagementOutcomeOperation) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Kind MCPInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationManagementOutcomeRecovered) MarshalJSON() ([]byte, error) {
@@ -7051,16 +6389,15 @@ func (r MCPInstallationManagementOutcomeRecovered) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Kind MCPInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationManagementOutcomeRecoveryRequired) MarshalJSON() ([]byte, error) {
+	type alias MCPInstallationManagementOutcomeRecoveryRequired
 	return json.Marshal(struct {
 		Kind MCPInstallationManagementOutcomeKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationManagementOutcomeRefused) MarshalJSON() ([]byte, error) {
@@ -7068,10 +6405,7 @@ func (r MCPInstallationManagementOutcomeRefused) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPInstallationManagementOutcomeUninstallPlanned) MarshalJSON() ([]byte, error) {
@@ -7079,10 +6413,7 @@ func (r MCPInstallationManagementOutcomeUninstallPlanned) MarshalJSON() ([]byte,
 	return json.Marshal(struct {
 		Kind MCPInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalMCPInstallationManagementResult(data []byte) (MCPInstallationManagementResult, error) {
@@ -7128,10 +6459,7 @@ func (r MCPInstallationManagementResultOutcome) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationManagementResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.mcpInstallationManagementResultKind(),
-		alias: alias(r),
-	})
+	}{r.mcpInstallationManagementResultKind(), alias(r)})
 }
 
 func unmarshalMCPInstallationResult(data []byte) (MCPInstallationResult, error) {
@@ -7177,17 +6505,12 @@ func (r MCPInstallationResultOutcome) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPInstallationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.mcpInstallationResultKind(),
-		alias: alias(r),
-	})
+	}{r.mcpInstallationResultKind(), alias(r)})
 }
 
 func (r *MCPTools) UnmarshalJSON(data []byte) error {
 	type wire MCPTools
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	return decoder.Decode((*wire)(r))
+	return decodeRPCNumbers(data, (*wire)(r))
 }
 
 func unmarshalMCPOauthFlowStore(data []byte) (MCPOauthFlowStore, error) {
@@ -7222,10 +6545,7 @@ func (r MCPOauthFlowStoreCallback) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPOauthFlowStoreKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPOauthFlowStoreMemory) MarshalJSON() ([]byte, error) {
@@ -7233,10 +6553,7 @@ func (r MCPOauthFlowStoreMemory) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPOauthFlowStoreKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPOauthFlowStorePersistent) MarshalJSON() ([]byte, error) {
@@ -7244,16 +6561,15 @@ func (r MCPOauthFlowStorePersistent) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPOauthFlowStoreKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPOauthFlowStoreSession) MarshalJSON() ([]byte, error) {
+	type alias MCPOauthFlowStoreSession
 	return json.Marshal(struct {
 		Kind MCPOauthFlowStoreKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r *MCPOauthAuthenticateRequest) UnmarshalJSON(data []byte) error {
@@ -7344,15 +6660,19 @@ func (r RawMCPOauthPendingRequestResponseData) MarshalJSON() ([]byte, error) {
 }
 
 func (r MCPOauthPendingRequestResponseCancelled) MarshalJSON() ([]byte, error) {
+	type alias MCPOauthPendingRequestResponseCancelled
 	return json.Marshal(struct {
 		Kind MCPOauthPendingRequestResponseKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPOauthPendingRequestResponseRuntimeRefresh) MarshalJSON() ([]byte, error) {
+	type alias MCPOauthPendingRequestResponseRuntimeRefresh
 	return json.Marshal(struct {
 		Kind MCPOauthPendingRequestResponseKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r MCPOauthPendingRequestResponseToken) MarshalJSON() ([]byte, error) {
@@ -7360,10 +6680,7 @@ func (r MCPOauthPendingRequestResponseToken) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPOauthPendingRequestResponseKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *MCPOauthHandlePendingRequest) UnmarshalJSON(data []byte) error {
@@ -7411,10 +6728,7 @@ func (r MCPOauthProbeResultAuthenticated) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status MCPOauthProbeResultStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r MCPOauthProbeResultFailed) MarshalJSON() ([]byte, error) {
@@ -7422,10 +6736,7 @@ func (r MCPOauthProbeResultFailed) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status MCPOauthProbeResultStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r MCPOauthProbeResultNeedsAuth) MarshalJSON() ([]byte, error) {
@@ -7433,10 +6744,7 @@ func (r MCPOauthProbeResultNeedsAuth) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status MCPOauthProbeResultStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r MCPOauthProbeResultNoAuthRequired) MarshalJSON() ([]byte, error) {
@@ -7444,10 +6752,7 @@ func (r MCPOauthProbeResultNoAuthRequired) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status MCPOauthProbeResultStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r *MCPOauthSaveStaticClientSecretRequest) UnmarshalJSON(data []byte) error {
@@ -7691,9 +6996,11 @@ func (r RawMCPOauthTestConnectionResultData) MarshalJSON() ([]byte, error) {
 }
 
 func (r MCPOauthTestConnectionResultConnected) MarshalJSON() ([]byte, error) {
+	type alias MCPOauthTestConnectionResultConnected
 	return json.Marshal(struct {
 		Status MCPOauthTestConnectionResultStatus `json:"status"`
-	}{r.Status()})
+		alias
+	}{r.Status(), alias(r)})
 }
 
 func (r MCPOauthTestConnectionResultFailed) MarshalJSON() ([]byte, error) {
@@ -7701,10 +7008,7 @@ func (r MCPOauthTestConnectionResultFailed) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status MCPOauthTestConnectionResultStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r MCPOauthTestConnectionResultNeedsAuth) MarshalJSON() ([]byte, error) {
@@ -7712,10 +7016,7 @@ func (r MCPOauthTestConnectionResultNeedsAuth) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status MCPOauthTestConnectionResultStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func unmarshalMCPPlanInstallSource(data []byte) (MCPPlanInstallSource, error) {
@@ -7746,10 +7047,7 @@ func (r MCPPlanInstallSourceCandidate) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPPlanInstallSourceKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *MCPPlanInstallSourceCard) UnmarshalJSON(data []byte) error {
@@ -7768,10 +7066,7 @@ func (r MCPPlanInstallSourceCard) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPPlanInstallSourceKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *MCPPlanInstallRequest) UnmarshalJSON(data []byte) error {
@@ -7841,10 +7136,7 @@ func (r CatalogHandleRejectedError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPPlanInstallResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.mcpPlanInstallResultKind(),
-		alias: alias(r),
-	})
+	}{r.mcpPlanInstallResultKind(), alias(r)})
 }
 
 func (r CatalogNotInstallableError) MarshalJSON() ([]byte, error) {
@@ -7852,10 +7144,7 @@ func (r CatalogNotInstallableError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPPlanInstallResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.mcpPlanInstallResultKind(),
-		alias: alias(r),
-	})
+	}{r.mcpPlanInstallResultKind(), alias(r)})
 }
 
 func (r CatalogUnavailableTransportError) MarshalJSON() ([]byte, error) {
@@ -7863,10 +7152,7 @@ func (r CatalogUnavailableTransportError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPPlanInstallResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.mcpPlanInstallResultKind(),
-		alias: alias(r),
-	})
+	}{r.mcpPlanInstallResultKind(), alias(r)})
 }
 
 func (r MCPPlanInstallPlanned) MarshalJSON() ([]byte, error) {
@@ -7874,10 +7160,7 @@ func (r MCPPlanInstallPlanned) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind MCPPlanInstallResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.mcpPlanInstallResultKind(),
-		alias: alias(r),
-	})
+	}{r.mcpPlanInstallResultKind(), alias(r)})
 }
 
 func (r *MCPPrepareInstallRequest) UnmarshalJSON(data []byte) error {
@@ -8187,9 +7470,7 @@ func (r *MCPStartServerRequest) UnmarshalJSON(data []byte) error {
 
 func (r *MCPToolResult) UnmarshalJSON(data []byte) error {
 	type wire MCPToolResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	return decoder.Decode((*wire)(r))
+	return decodeRPCNumbers(data, (*wire)(r))
 }
 
 func (r NetworkAuthenticateBasicResult) String() string {
@@ -8290,10 +7571,7 @@ func (r PermissionDecisionApproved) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalUserToolSessionApproval(data []byte) (UserToolSessionApproval, error) {
@@ -8340,10 +7618,7 @@ func (r UserToolSessionApprovalCommands) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind UserToolSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r UserToolSessionApprovalCustomTool) MarshalJSON() ([]byte, error) {
@@ -8351,10 +7626,7 @@ func (r UserToolSessionApprovalCustomTool) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind UserToolSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r UserToolSessionApprovalExtensionEnvAccess) MarshalJSON() ([]byte, error) {
@@ -8362,10 +7634,7 @@ func (r UserToolSessionApprovalExtensionEnvAccess) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Kind UserToolSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r UserToolSessionApprovalExtensionLaunch) MarshalJSON() ([]byte, error) {
@@ -8373,10 +7642,7 @@ func (r UserToolSessionApprovalExtensionLaunch) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind UserToolSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r UserToolSessionApprovalExtensionManagement) MarshalJSON() ([]byte, error) {
@@ -8384,10 +7650,7 @@ func (r UserToolSessionApprovalExtensionManagement) MarshalJSON() ([]byte, error
 	return json.Marshal(struct {
 		Kind UserToolSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r UserToolSessionApprovalMCP) MarshalJSON() ([]byte, error) {
@@ -8395,22 +7658,23 @@ func (r UserToolSessionApprovalMCP) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind UserToolSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r UserToolSessionApprovalMemory) MarshalJSON() ([]byte, error) {
+	type alias UserToolSessionApprovalMemory
 	return json.Marshal(struct {
 		Kind UserToolSessionApprovalKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r UserToolSessionApprovalRead) MarshalJSON() ([]byte, error) {
+	type alias UserToolSessionApprovalRead
 	return json.Marshal(struct {
 		Kind UserToolSessionApprovalKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r UserToolSessionApprovalWorkflow) MarshalJSON() ([]byte, error) {
@@ -8418,16 +7682,15 @@ func (r UserToolSessionApprovalWorkflow) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind UserToolSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r UserToolSessionApprovalWrite) MarshalJSON() ([]byte, error) {
+	type alias UserToolSessionApprovalWrite
 	return json.Marshal(struct {
 		Kind UserToolSessionApprovalKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r *PermissionDecisionApprovedForLocation) UnmarshalJSON(data []byte) error {
@@ -8451,10 +7714,7 @@ func (r PermissionDecisionApprovedForLocation) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *PermissionDecisionApprovedForSession) UnmarshalJSON(data []byte) error {
@@ -8473,10 +7733,7 @@ func (r PermissionDecisionApprovedForSession) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalPermissionDecisionApproveForLocationApproval(data []byte) (PermissionDecisionApproveForLocationApproval, error) {
@@ -8525,10 +7782,7 @@ func (r PermissionDecisionApproveForLocationApprovalCommands) MarshalJSON() ([]b
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForLocationApprovalCustomTool) MarshalJSON() ([]byte, error) {
@@ -8536,10 +7790,7 @@ func (r PermissionDecisionApproveForLocationApprovalCustomTool) MarshalJSON() ([
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForLocationApprovalExtensionEnvAccess) MarshalJSON() ([]byte, error) {
@@ -8547,10 +7798,7 @@ func (r PermissionDecisionApproveForLocationApprovalExtensionEnvAccess) MarshalJ
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForLocationApprovalExtensionLaunch) MarshalJSON() ([]byte, error) {
@@ -8558,10 +7806,7 @@ func (r PermissionDecisionApproveForLocationApprovalExtensionLaunch) MarshalJSON
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForLocationApprovalExtensionManagement) MarshalJSON() ([]byte, error) {
@@ -8569,10 +7814,7 @@ func (r PermissionDecisionApproveForLocationApprovalExtensionManagement) Marshal
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForLocationApprovalMCP) MarshalJSON() ([]byte, error) {
@@ -8580,10 +7822,7 @@ func (r PermissionDecisionApproveForLocationApprovalMCP) MarshalJSON() ([]byte, 
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForLocationApprovalMCPSampling) MarshalJSON() ([]byte, error) {
@@ -8591,22 +7830,23 @@ func (r PermissionDecisionApproveForLocationApprovalMCPSampling) MarshalJSON() (
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForLocationApprovalMemory) MarshalJSON() ([]byte, error) {
+	type alias PermissionDecisionApproveForLocationApprovalMemory
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForLocationApprovalRead) MarshalJSON() ([]byte, error) {
+	type alias PermissionDecisionApproveForLocationApprovalRead
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForLocationApprovalWorkflow) MarshalJSON() ([]byte, error) {
@@ -8614,16 +7854,15 @@ func (r PermissionDecisionApproveForLocationApprovalWorkflow) MarshalJSON() ([]b
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForLocationApprovalWrite) MarshalJSON() ([]byte, error) {
+	type alias PermissionDecisionApproveForLocationApprovalWrite
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForLocationApprovalKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r *PermissionDecisionApproveForLocation) UnmarshalJSON(data []byte) error {
@@ -8647,10 +7886,7 @@ func (r PermissionDecisionApproveForLocation) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalPermissionDecisionApproveForSessionApproval(data []byte) (PermissionDecisionApproveForSessionApproval, error) {
@@ -8699,10 +7935,7 @@ func (r PermissionDecisionApproveForSessionApprovalCommands) MarshalJSON() ([]by
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForSessionApprovalCustomTool) MarshalJSON() ([]byte, error) {
@@ -8710,10 +7943,7 @@ func (r PermissionDecisionApproveForSessionApprovalCustomTool) MarshalJSON() ([]
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForSessionApprovalExtensionEnvAccess) MarshalJSON() ([]byte, error) {
@@ -8721,10 +7951,7 @@ func (r PermissionDecisionApproveForSessionApprovalExtensionEnvAccess) MarshalJS
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForSessionApprovalExtensionLaunch) MarshalJSON() ([]byte, error) {
@@ -8732,10 +7959,7 @@ func (r PermissionDecisionApproveForSessionApprovalExtensionLaunch) MarshalJSON(
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForSessionApprovalExtensionManagement) MarshalJSON() ([]byte, error) {
@@ -8743,10 +7967,7 @@ func (r PermissionDecisionApproveForSessionApprovalExtensionManagement) MarshalJ
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForSessionApprovalMCP) MarshalJSON() ([]byte, error) {
@@ -8754,10 +7975,7 @@ func (r PermissionDecisionApproveForSessionApprovalMCP) MarshalJSON() ([]byte, e
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForSessionApprovalMCPSampling) MarshalJSON() ([]byte, error) {
@@ -8765,22 +7983,23 @@ func (r PermissionDecisionApproveForSessionApprovalMCPSampling) MarshalJSON() ([
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForSessionApprovalMemory) MarshalJSON() ([]byte, error) {
+	type alias PermissionDecisionApproveForSessionApprovalMemory
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForSessionApprovalRead) MarshalJSON() ([]byte, error) {
+	type alias PermissionDecisionApproveForSessionApprovalRead
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForSessionApprovalWorkflow) MarshalJSON() ([]byte, error) {
@@ -8788,16 +8007,15 @@ func (r PermissionDecisionApproveForSessionApprovalWorkflow) MarshalJSON() ([]by
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveForSessionApprovalWrite) MarshalJSON() ([]byte, error) {
+	type alias PermissionDecisionApproveForSessionApprovalWrite
 	return json.Marshal(struct {
 		Kind PermissionDecisionApproveForSessionApprovalKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r *PermissionDecisionApproveForSession) UnmarshalJSON(data []byte) error {
@@ -8823,10 +8041,7 @@ func (r PermissionDecisionApproveForSession) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveOnce) MarshalJSON() ([]byte, error) {
@@ -8834,10 +8049,7 @@ func (r PermissionDecisionApproveOnce) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApprovePermanently) MarshalJSON() ([]byte, error) {
@@ -8845,10 +8057,7 @@ func (r PermissionDecisionApprovePermanently) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionApproveReadOnlyForSession) MarshalJSON() ([]byte, error) {
@@ -8856,10 +8065,7 @@ func (r PermissionDecisionApproveReadOnlyForSession) MarshalJSON() ([]byte, erro
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionCancelled) MarshalJSON() ([]byte, error) {
@@ -8867,10 +8073,7 @@ func (r PermissionDecisionCancelled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionDeniedByContentExclusionPolicy) MarshalJSON() ([]byte, error) {
@@ -8878,10 +8081,7 @@ func (r PermissionDecisionDeniedByContentExclusionPolicy) MarshalJSON() ([]byte,
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionDeniedByPermissionRequestHook) MarshalJSON() ([]byte, error) {
@@ -8889,10 +8089,7 @@ func (r PermissionDecisionDeniedByPermissionRequestHook) MarshalJSON() ([]byte, 
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionDeniedByRules) MarshalJSON() ([]byte, error) {
@@ -8900,10 +8097,7 @@ func (r PermissionDecisionDeniedByRules) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionDeniedInteractivelyByUser) MarshalJSON() ([]byte, error) {
@@ -8911,16 +8105,15 @@ func (r PermissionDecisionDeniedInteractivelyByUser) MarshalJSON() ([]byte, erro
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionDeniedNoApprovalRuleAndCouldNotRequestFromUser) MarshalJSON() ([]byte, error) {
+	type alias PermissionDecisionDeniedNoApprovalRuleAndCouldNotRequestFromUser
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionReject) MarshalJSON() ([]byte, error) {
@@ -8928,10 +8121,7 @@ func (r PermissionDecisionReject) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionDecisionUserNotAvailable) MarshalJSON() ([]byte, error) {
@@ -8939,10 +8129,7 @@ func (r PermissionDecisionUserNotAvailable) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PermissionDecisionKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *PermissionDecisionRequest) UnmarshalJSON(data []byte) error {
@@ -9006,10 +8193,7 @@ func (r PermissionsLocationsAddToolApprovalDetailsCommands) MarshalJSON() ([]byt
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionsLocationsAddToolApprovalDetailsCustomTool) MarshalJSON() ([]byte, error) {
@@ -9017,10 +8201,7 @@ func (r PermissionsLocationsAddToolApprovalDetailsCustomTool) MarshalJSON() ([]b
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionsLocationsAddToolApprovalDetailsExtensionEnvAccess) MarshalJSON() ([]byte, error) {
@@ -9028,10 +8209,7 @@ func (r PermissionsLocationsAddToolApprovalDetailsExtensionEnvAccess) MarshalJSO
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionsLocationsAddToolApprovalDetailsExtensionLaunch) MarshalJSON() ([]byte, error) {
@@ -9039,10 +8217,7 @@ func (r PermissionsLocationsAddToolApprovalDetailsExtensionLaunch) MarshalJSON()
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionsLocationsAddToolApprovalDetailsExtensionManagement) MarshalJSON() ([]byte, error) {
@@ -9050,10 +8225,7 @@ func (r PermissionsLocationsAddToolApprovalDetailsExtensionManagement) MarshalJS
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionsLocationsAddToolApprovalDetailsMCP) MarshalJSON() ([]byte, error) {
@@ -9061,10 +8233,7 @@ func (r PermissionsLocationsAddToolApprovalDetailsMCP) MarshalJSON() ([]byte, er
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionsLocationsAddToolApprovalDetailsMCPSampling) MarshalJSON() ([]byte, error) {
@@ -9072,22 +8241,23 @@ func (r PermissionsLocationsAddToolApprovalDetailsMCPSampling) MarshalJSON() ([]
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionsLocationsAddToolApprovalDetailsMemory) MarshalJSON() ([]byte, error) {
+	type alias PermissionsLocationsAddToolApprovalDetailsMemory
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionsLocationsAddToolApprovalDetailsRead) MarshalJSON() ([]byte, error) {
+	type alias PermissionsLocationsAddToolApprovalDetailsRead
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionsLocationsAddToolApprovalDetailsWorkflow) MarshalJSON() ([]byte, error) {
@@ -9095,16 +8265,15 @@ func (r PermissionsLocationsAddToolApprovalDetailsWorkflow) MarshalJSON() ([]byt
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PermissionsLocationsAddToolApprovalDetailsWrite) MarshalJSON() ([]byte, error) {
+	type alias PermissionsLocationsAddToolApprovalDetailsWrite
 	return json.Marshal(struct {
 		Kind PermissionsLocationsAddToolApprovalDetailsKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r *PermissionLocationAddToolApprovalParams) UnmarshalJSON(data []byte) error {
@@ -9162,10 +8331,7 @@ func (r PluginInstallationManagementOutcomeInstallPlanned) MarshalJSON() ([]byte
 	return json.Marshal(struct {
 		Kind PluginInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PluginInstallationManagementOutcomeRefused) MarshalJSON() ([]byte, error) {
@@ -9173,10 +8339,7 @@ func (r PluginInstallationManagementOutcomeRefused) MarshalJSON() ([]byte, error
 	return json.Marshal(struct {
 		Kind PluginInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalPluginInstallationManagementResult(data []byte) (PluginInstallationManagementResult, error) {
@@ -9224,10 +8387,7 @@ func (r PluginInstallationManagementResultOutcome) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Kind PluginInstallationManagementResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.pluginInstallationManagementResultKind(),
-		alias: alias(r),
-	})
+	}{r.pluginInstallationManagementResultKind(), alias(r)})
 }
 
 func unmarshalPluginInstallationOutcome(data []byte) (PluginInstallationOutcome, error) {
@@ -9262,10 +8422,7 @@ func (r PluginInstallationOutcomeCancelled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PluginInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PluginInstallationOutcomeDeclined) MarshalJSON() ([]byte, error) {
@@ -9273,10 +8430,7 @@ func (r PluginInstallationOutcomeDeclined) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PluginInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PluginInstallationOutcomeInstalled) MarshalJSON() ([]byte, error) {
@@ -9284,10 +8438,7 @@ func (r PluginInstallationOutcomeInstalled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PluginInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r PluginInstallationOutcomeRefused) MarshalJSON() ([]byte, error) {
@@ -9295,10 +8446,7 @@ func (r PluginInstallationOutcomeRefused) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PluginInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalPluginInstallationResult(data []byte) (PluginInstallationResult, error) {
@@ -9346,10 +8494,7 @@ func (r PluginInstallationResultOutcome) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind PluginInstallationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.pluginInstallationResultKind(),
-		alias: alias(r),
-	})
+	}{r.pluginInstallationResultKind(), alias(r)})
 }
 
 func (r PluginsScanDirectoriesRequest) MarshalJSON() ([]byte, error) {
@@ -9414,10 +8559,7 @@ func (r ExtensionContextPushInput) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentBlob) MarshalJSON() ([]byte, error) {
@@ -9425,10 +8567,7 @@ func (r PushAttachmentBlob) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentDirectory) MarshalJSON() ([]byte, error) {
@@ -9436,10 +8575,7 @@ func (r PushAttachmentDirectory) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentFile) MarshalJSON() ([]byte, error) {
@@ -9447,10 +8583,7 @@ func (r PushAttachmentFile) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentGitHubActionsJob) MarshalJSON() ([]byte, error) {
@@ -9458,10 +8591,7 @@ func (r PushAttachmentGitHubActionsJob) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentGitHubCommit) MarshalJSON() ([]byte, error) {
@@ -9469,10 +8599,7 @@ func (r PushAttachmentGitHubCommit) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentGitHubFile) MarshalJSON() ([]byte, error) {
@@ -9480,10 +8607,7 @@ func (r PushAttachmentGitHubFile) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentGitHubFileDiff) MarshalJSON() ([]byte, error) {
@@ -9491,10 +8615,7 @@ func (r PushAttachmentGitHubFileDiff) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentGitHubReference) MarshalJSON() ([]byte, error) {
@@ -9502,10 +8623,7 @@ func (r PushAttachmentGitHubReference) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentGitHubRelease) MarshalJSON() ([]byte, error) {
@@ -9513,10 +8631,7 @@ func (r PushAttachmentGitHubRelease) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentGitHubRepository) MarshalJSON() ([]byte, error) {
@@ -9524,10 +8639,7 @@ func (r PushAttachmentGitHubRepository) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentGitHubSnippet) MarshalJSON() ([]byte, error) {
@@ -9535,10 +8647,7 @@ func (r PushAttachmentGitHubSnippet) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentGitHubTreeComparison) MarshalJSON() ([]byte, error) {
@@ -9546,10 +8655,7 @@ func (r PushAttachmentGitHubTreeComparison) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentGitHubURL) MarshalJSON() ([]byte, error) {
@@ -9557,10 +8663,7 @@ func (r PushAttachmentGitHubURL) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r PushAttachmentSelection) MarshalJSON() ([]byte, error) {
@@ -9568,10 +8671,7 @@ func (r PushAttachmentSelection) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type PushAttachmentType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r *QueueAppendSteeringRequest) UnmarshalJSON(data []byte) error {
@@ -9682,10 +8782,7 @@ func (r RemoteControlStatusActive) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		State RemoteControlStatusState `json:"state"`
 		alias
-	}{
-		State: r.State(),
-		alias: alias(r),
-	})
+	}{r.State(), alias(r)})
 }
 
 func (r RemoteControlStatusConnecting) MarshalJSON() ([]byte, error) {
@@ -9693,10 +8790,7 @@ func (r RemoteControlStatusConnecting) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		State RemoteControlStatusState `json:"state"`
 		alias
-	}{
-		State: r.State(),
-		alias: alias(r),
-	})
+	}{r.State(), alias(r)})
 }
 
 func (r RemoteControlStatusError) MarshalJSON() ([]byte, error) {
@@ -9704,16 +8798,15 @@ func (r RemoteControlStatusError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		State RemoteControlStatusState `json:"state"`
 		alias
-	}{
-		State: r.State(),
-		alias: alias(r),
-	})
+	}{r.State(), alias(r)})
 }
 
 func (r RemoteControlStatusOff) MarshalJSON() ([]byte, error) {
+	type alias RemoteControlStatusOff
 	return json.Marshal(struct {
 		State RemoteControlStatusState `json:"state"`
-	}{r.State()})
+		alias
+	}{r.State(), alias(r)})
 }
 
 func (r *RemoteControlStatusResult) UnmarshalJSON(data []byte) error {
@@ -9851,10 +8944,7 @@ func (r RemoteHostCommandAnnounceActiveClient) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandAuthorizeMCPResource) MarshalJSON() ([]byte, error) {
@@ -9862,10 +8952,7 @@ func (r RemoteHostCommandAuthorizeMCPResource) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandBindUserRequestedShell) MarshalJSON() ([]byte, error) {
@@ -9873,10 +8960,7 @@ func (r RemoteHostCommandBindUserRequestedShell) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandCancelTurn) MarshalJSON() ([]byte, error) {
@@ -9884,16 +8968,15 @@ func (r RemoteHostCommandCancelTurn) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandClientID) MarshalJSON() ([]byte, error) {
+	type alias RemoteHostCommandClientID
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
-	}{r.Type()})
+		alias
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandCompleteExitPlanInput) MarshalJSON() ([]byte, error) {
@@ -9901,10 +8984,7 @@ func (r RemoteHostCommandCompleteExitPlanInput) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandCompleteToolCall) MarshalJSON() ([]byte, error) {
@@ -9912,10 +8992,7 @@ func (r RemoteHostCommandCompleteToolCall) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandCompleteUserInput) MarshalJSON() ([]byte, error) {
@@ -9923,10 +9000,7 @@ func (r RemoteHostCommandCompleteUserInput) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandCompletions) MarshalJSON() ([]byte, error) {
@@ -9934,10 +9008,7 @@ func (r RemoteHostCommandCompletions) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandConfirmToolCall) MarshalJSON() ([]byte, error) {
@@ -9945,10 +9016,7 @@ func (r RemoteHostCommandConfirmToolCall) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandConfirmToolResult) MarshalJSON() ([]byte, error) {
@@ -9956,10 +9024,7 @@ func (r RemoteHostCommandConfirmToolResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandDisableSandboxForSession) MarshalJSON() ([]byte, error) {
@@ -9967,22 +9032,23 @@ func (r RemoteHostCommandDisableSandboxForSession) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandGetAutopilotObjectiveState) MarshalJSON() ([]byte, error) {
+	type alias RemoteHostCommandGetAutopilotObjectiveState
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
-	}{r.Type()})
+		alias
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandGetPlan) MarshalJSON() ([]byte, error) {
+	type alias RemoteHostCommandGetPlan
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
-	}{r.Type()})
+		alias
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandGetSessionModels) MarshalJSON() ([]byte, error) {
@@ -9990,22 +9056,23 @@ func (r RemoteHostCommandGetSessionModels) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandListCheckpoints) MarshalJSON() ([]byte, error) {
+	type alias RemoteHostCommandListCheckpoints
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
-	}{r.Type()})
+		alias
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandListWorkspaceFiles) MarshalJSON() ([]byte, error) {
+	type alias RemoteHostCommandListWorkspaceFiles
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
-	}{r.Type()})
+		alias
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandPrepareAttachments) MarshalJSON() ([]byte, error) {
@@ -10013,10 +9080,7 @@ func (r RemoteHostCommandPrepareAttachments) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandPublishViewState) MarshalJSON() ([]byte, error) {
@@ -10024,10 +9088,7 @@ func (r RemoteHostCommandPublishViewState) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandReadCheckpoint) MarshalJSON() ([]byte, error) {
@@ -10035,16 +9096,15 @@ func (r RemoteHostCommandReadCheckpoint) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandRemoveActiveClient) MarshalJSON() ([]byte, error) {
+	type alias RemoteHostCommandRemoveActiveClient
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
-	}{r.Type()})
+		alias
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandRemovePendingMessage) MarshalJSON() ([]byte, error) {
@@ -10052,10 +9112,7 @@ func (r RemoteHostCommandRemovePendingMessage) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSelectAgent) MarshalJSON() ([]byte, error) {
@@ -10063,10 +9120,7 @@ func (r RemoteHostCommandSelectAgent) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSelectSession) MarshalJSON() ([]byte, error) {
@@ -10074,10 +9128,7 @@ func (r RemoteHostCommandSelectSession) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSessionDiff) MarshalJSON() ([]byte, error) {
@@ -10085,10 +9136,7 @@ func (r RemoteHostCommandSessionDiff) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSetAllowedModels) MarshalJSON() ([]byte, error) {
@@ -10096,10 +9144,7 @@ func (r RemoteHostCommandSetAllowedModels) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSetApprovalMode) MarshalJSON() ([]byte, error) {
@@ -10107,10 +9152,7 @@ func (r RemoteHostCommandSetApprovalMode) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSetDraftText) MarshalJSON() ([]byte, error) {
@@ -10118,10 +9160,7 @@ func (r RemoteHostCommandSetDraftText) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSetMode) MarshalJSON() ([]byte, error) {
@@ -10129,10 +9168,7 @@ func (r RemoteHostCommandSetMode) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSetModel) MarshalJSON() ([]byte, error) {
@@ -10140,10 +9176,7 @@ func (r RemoteHostCommandSetModel) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSetPendingMessage) MarshalJSON() ([]byte, error) {
@@ -10151,10 +9184,7 @@ func (r RemoteHostCommandSetPendingMessage) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSetSessionApproveAll) MarshalJSON() ([]byte, error) {
@@ -10162,10 +9192,7 @@ func (r RemoteHostCommandSetSessionApproveAll) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandSetTitle) MarshalJSON() ([]byte, error) {
@@ -10173,10 +9200,7 @@ func (r RemoteHostCommandSetTitle) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r RemoteHostCommandStartTurn) MarshalJSON() ([]byte, error) {
@@ -10184,10 +9208,7 @@ func (r RemoteHostCommandStartTurn) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type RemoteHostCommandType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r *RemoteHostCommandRequest) UnmarshalJSON(data []byte) error {
@@ -10236,10 +9257,7 @@ func (r RemoteHostTransportDirect) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind RemoteHostTransportKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r RemoteHostTransportMissionControl) MarshalJSON() ([]byte, error) {
@@ -10247,10 +9265,7 @@ func (r RemoteHostTransportMissionControl) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind RemoteHostTransportKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *RemoteHostCreateRequest) UnmarshalJSON(data []byte) error {
@@ -10304,28 +9319,31 @@ func (r SandboxOwnedOperationDisableForSession) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Method SandboxOwnedOperationMethod `json:"method"`
 		alias
-	}{
-		Method: r.Method(),
-		alias:  alias(r),
-	})
+	}{r.Method(), alias(r)})
 }
 
 func (r SandboxOwnedOperationGetCredentialSuggestions) MarshalJSON() ([]byte, error) {
+	type alias SandboxOwnedOperationGetCredentialSuggestions
 	return json.Marshal(struct {
 		Method SandboxOwnedOperationMethod `json:"method"`
-	}{r.Method()})
+		alias
+	}{r.Method(), alias(r)})
 }
 
 func (r SandboxOwnedOperationGetEnforcementStatus) MarshalJSON() ([]byte, error) {
+	type alias SandboxOwnedOperationGetEnforcementStatus
 	return json.Marshal(struct {
 		Method SandboxOwnedOperationMethod `json:"method"`
-	}{r.Method()})
+		alias
+	}{r.Method(), alias(r)})
 }
 
 func (r SandboxOwnedOperationGetState) MarshalJSON() ([]byte, error) {
+	type alias SandboxOwnedOperationGetState
 	return json.Marshal(struct {
 		Method SandboxOwnedOperationMethod `json:"method"`
-	}{r.Method()})
+		alias
+	}{r.Method(), alias(r)})
 }
 
 func (r SandboxOwnedOperationGrantPathForRequest) MarshalJSON() ([]byte, error) {
@@ -10333,10 +9351,7 @@ func (r SandboxOwnedOperationGrantPathForRequest) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Method SandboxOwnedOperationMethod `json:"method"`
 		alias
-	}{
-		Method: r.Method(),
-		alias:  alias(r),
-	})
+	}{r.Method(), alias(r)})
 }
 
 func unmarshalSandboxTransportOwner(data []byte) (SandboxTransportOwner, error) {
@@ -10367,10 +9382,7 @@ func (r SandboxTransportOwnerAhp) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SandboxTransportOwnerKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SandboxTransportOwnerLocalRPC) MarshalJSON() ([]byte, error) {
@@ -10378,10 +9390,7 @@ func (r SandboxTransportOwnerLocalRPC) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SandboxTransportOwnerKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *SandboxInvokeOwnedRequest) UnmarshalJSON(data []byte) error {
@@ -10585,9 +9594,7 @@ func (r *SessionFeatureFlagsConfigureResult) UnmarshalJSON(data []byte) error {
 		ServiceID                       string                           `json:"serviceId"`
 	}
 	var raw rawSessionFeatureFlagsConfigureResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode(&raw); err != nil {
+	if err := decodeRPCNumbers(data, &raw); err != nil {
 		return err
 	}
 	r.Active = raw.Active
@@ -10625,9 +9632,7 @@ func (r *SessionFeatureFlagsUpdateResult) UnmarshalJSON(data []byte) error {
 		ServiceID                       string                           `json:"serviceId"`
 	}
 	var raw rawSessionFeatureFlagsUpdateResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode(&raw); err != nil {
+	if err := decodeRPCNumbers(data, &raw); err != nil {
 		return err
 	}
 	r.Active = raw.Active
@@ -10690,9 +9695,11 @@ func (r RawSessionGitHubAuthRefreshCopilotUserResultData) MarshalJSON() ([]byte,
 }
 
 func (r SessionGitHubAuthRefreshCopilotUserResultAuthenticationRequired) MarshalJSON() ([]byte, error) {
+	type alias SessionGitHubAuthRefreshCopilotUserResultAuthenticationRequired
 	return json.Marshal(struct {
 		Status SessionGitHubAuthRefreshCopilotUserResultStatus `json:"status"`
-	}{r.Status()})
+		alias
+	}{r.Status(), alias(r)})
 }
 
 func (r SessionGitHubAuthRefreshCopilotUserResultRefreshed) MarshalJSON() ([]byte, error) {
@@ -10700,16 +9707,15 @@ func (r SessionGitHubAuthRefreshCopilotUserResultRefreshed) MarshalJSON() ([]byt
 	return json.Marshal(struct {
 		Status SessionGitHubAuthRefreshCopilotUserResultStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r SessionGitHubAuthRefreshCopilotUserResultUnavailable) MarshalJSON() ([]byte, error) {
+	type alias SessionGitHubAuthRefreshCopilotUserResultUnavailable
 	return json.Marshal(struct {
 		Status SessionGitHubAuthRefreshCopilotUserResultStatus `json:"status"`
-	}{r.Status()})
+		alias
+	}{r.Status(), alias(r)})
 }
 
 func (r *SessionHistoryImportConversationRequest) UnmarshalJSON(data []byte) error {
@@ -10803,10 +9809,7 @@ func (r SessionLimitPredictionResultAvailable) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SessionLimitPredictionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SessionLimitPredictionResultUnavailable) MarshalJSON() ([]byte, error) {
@@ -10814,10 +9817,7 @@ func (r SessionLimitPredictionResultUnavailable) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SessionLimitPredictionResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalSessionListEntry(data []byte) (SessionListEntry, error) {
@@ -10846,10 +9846,7 @@ func (r LocalSessionMetadataValue) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		IsRemote bool `json:"isRemote"`
 		alias
-	}{
-		IsRemote: r.sessionListEntryIsRemote(),
-		alias:    alias(r),
-	})
+	}{r.sessionListEntryIsRemote(), alias(r)})
 }
 
 func (r RemoteSessionMetadataValue) MarshalJSON() ([]byte, error) {
@@ -10857,10 +9854,7 @@ func (r RemoteSessionMetadataValue) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		IsRemote bool `json:"isRemote"`
 		alias
-	}{
-		IsRemote: r.sessionListEntryIsRemote(),
-		alias:    alias(r),
-	})
+	}{r.sessionListEntryIsRemote(), alias(r)})
 }
 
 func (r *SessionList) UnmarshalJSON(data []byte) error {
@@ -11080,9 +10074,11 @@ func (r RawSessionMCPOauthTestConnectionResultData) MarshalJSON() ([]byte, error
 }
 
 func (r SessionMCPOauthTestConnectionResultConnected) MarshalJSON() ([]byte, error) {
+	type alias SessionMCPOauthTestConnectionResultConnected
 	return json.Marshal(struct {
 		Status SessionMCPOauthTestConnectionResultStatus `json:"status"`
-	}{r.Status()})
+		alias
+	}{r.Status(), alias(r)})
 }
 
 func (r SessionMCPOauthTestConnectionResultFailed) MarshalJSON() ([]byte, error) {
@@ -11090,10 +10086,7 @@ func (r SessionMCPOauthTestConnectionResultFailed) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Status SessionMCPOauthTestConnectionResultStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r SessionMCPOauthTestConnectionResultNeedsAuth) MarshalJSON() ([]byte, error) {
@@ -11101,10 +10094,7 @@ func (r SessionMCPOauthTestConnectionResultNeedsAuth) MarshalJSON() ([]byte, err
 	return json.Marshal(struct {
 		Status SessionMCPOauthTestConnectionResultStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r *SessionMCPOauthTryRefreshTokensRequest) UnmarshalJSON(data []byte) error {
@@ -11242,10 +10232,7 @@ func (r SessionsOpenAttach) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SessionOpenParamsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SessionsOpenCloud) MarshalJSON() ([]byte, error) {
@@ -11253,10 +10240,7 @@ func (r SessionsOpenCloud) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SessionOpenParamsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SessionsOpenCreate) MarshalJSON() ([]byte, error) {
@@ -11264,10 +10248,7 @@ func (r SessionsOpenCreate) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SessionOpenParamsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SessionsOpenHandoff) MarshalJSON() ([]byte, error) {
@@ -11275,10 +10256,7 @@ func (r SessionsOpenHandoff) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SessionOpenParamsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SessionsOpenRemote) MarshalJSON() ([]byte, error) {
@@ -11286,10 +10264,7 @@ func (r SessionsOpenRemote) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SessionOpenParamsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SessionsOpenResume) MarshalJSON() ([]byte, error) {
@@ -11297,10 +10272,7 @@ func (r SessionsOpenResume) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SessionOpenParamsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SessionsOpenResumeLast) MarshalJSON() ([]byte, error) {
@@ -11308,10 +10280,7 @@ func (r SessionsOpenResumeLast) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SessionOpenParamsKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *SessionPermissionsEvaluateManagedDenialResult) UnmarshalJSON(data []byte) error {
@@ -11385,10 +10354,7 @@ func (r SessionsClientMetadataEntryCorrupt) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status SessionsClientMetadataEntryStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r SessionsClientMetadataEntryNotFound) MarshalJSON() ([]byte, error) {
@@ -11396,10 +10362,7 @@ func (r SessionsClientMetadataEntryNotFound) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status SessionsClientMetadataEntryStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r SessionsClientMetadataEntryOk) MarshalJSON() ([]byte, error) {
@@ -11407,10 +10370,7 @@ func (r SessionsClientMetadataEntryOk) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status SessionsClientMetadataEntryStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r SessionsClientMetadataEntryUnavailable) MarshalJSON() ([]byte, error) {
@@ -11418,10 +10378,7 @@ func (r SessionsClientMetadataEntryUnavailable) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Status SessionsClientMetadataEntryStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func (r SessionsClientMetadataEntryUnsupportedVersion) MarshalJSON() ([]byte, error) {
@@ -11429,10 +10386,7 @@ func (r SessionsClientMetadataEntryUnsupportedVersion) MarshalJSON() ([]byte, er
 	return json.Marshal(struct {
 		Status SessionsClientMetadataEntryStatus `json:"status"`
 		alias
-	}{
-		Status: r.Status(),
-		alias:  alias(r),
-	})
+	}{r.Status(), alias(r)})
 }
 
 func unmarshalSettableAuthInfo(data []byte) (SettableAuthInfo, error) {
@@ -11475,10 +10429,7 @@ func (r SettableTokenAuthInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type SettableAuthInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.settableAuthInfoType(),
-		alias: alias(r),
-	})
+	}{r.settableAuthInfoType(), alias(r)})
 }
 
 func (r *SessionSetCredentialsParams) UnmarshalJSON(data []byte) error {
@@ -11669,46 +10620,11 @@ func (r SettingsRedactValueForDisplayRequest) MarshalJSON() ([]byte, error) {
 
 func (r *SettingsRedactValueForDisplayResult) UnmarshalJSON(data []byte) error {
 	type wire SettingsRedactValueForDisplayResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	r.Value = compatibleSettingsNumbers(r.Value)
+	r.Value = compatibleRPCNumbers(r.Value, settingsFloatChangesInteger)
 	return nil
-}
-
-// Keep existing float64 access unless encoding it would change the saved number.
-func compatibleSettingsNumbers(value any) any {
-	switch v := value.(type) {
-	case json.Number:
-		number, err := v.Float64()
-		if err != nil {
-			return v
-		}
-		encoded, err := json.Marshal(number)
-		if err != nil {
-			return v
-		}
-		original, originalOK := new(big.Rat).SetString(string(v))
-		roundTrip, roundTripOK := new(big.Rat).SetString(string(encoded))
-		if originalOK && roundTripOK && original.Cmp(roundTrip) == 0 {
-			// The runtime parses 64-bit integer tokens without floating-point rounding.
-			if settingsFloatChangesInteger(encoded, number) {
-				return v
-			}
-			return number
-		}
-	case map[string]any:
-		for key, item := range v {
-			v[key] = compatibleSettingsNumbers(item)
-		}
-	case []any:
-		for index, item := range v {
-			v[index] = compatibleSettingsNumbers(item)
-		}
-	}
-	return value
 }
 
 func (r ShellBuildInteractiveEnvironmentRequest) String() string {
@@ -11769,10 +10685,7 @@ func (r SkillInstallationManagementOutcomeEnabledChanged) MarshalJSON() ([]byte,
 	return json.Marshal(struct {
 		Kind SkillInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationManagementOutcomeInstallPlanned) MarshalJSON() ([]byte, error) {
@@ -11780,10 +10693,7 @@ func (r SkillInstallationManagementOutcomeInstallPlanned) MarshalJSON() ([]byte,
 	return json.Marshal(struct {
 		Kind SkillInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationManagementOutcomeListed) MarshalJSON() ([]byte, error) {
@@ -11791,10 +10701,7 @@ func (r SkillInstallationManagementOutcomeListed) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Kind SkillInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalSkillInstallationOperationStatus(data []byte) (SkillInstallationOperationStatus, error) {
@@ -11833,10 +10740,7 @@ func (r SkillInstallationOperationStatusApplying) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Phase SkillInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func (r SkillInstallationOperationStatusAwaitingConfirmation) MarshalJSON() ([]byte, error) {
@@ -11844,10 +10748,7 @@ func (r SkillInstallationOperationStatusAwaitingConfirmation) MarshalJSON() ([]b
 	return json.Marshal(struct {
 		Phase SkillInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func unmarshalSkillInstallationOutcome(data []byte) (SkillInstallationOutcome, error) {
@@ -11888,10 +10789,7 @@ func (r SkillInstallationOutcomeCancelled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SkillInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationOutcomeDeclined) MarshalJSON() ([]byte, error) {
@@ -11899,10 +10797,7 @@ func (r SkillInstallationOutcomeDeclined) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SkillInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationOutcomeInstalled) MarshalJSON() ([]byte, error) {
@@ -11910,10 +10805,7 @@ func (r SkillInstallationOutcomeInstalled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SkillInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationOutcomeRecoveryRequired) MarshalJSON() ([]byte, error) {
@@ -11921,10 +10813,7 @@ func (r SkillInstallationOutcomeRecoveryRequired) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Kind SkillInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationOutcomeRefused) MarshalJSON() ([]byte, error) {
@@ -11932,10 +10821,7 @@ func (r SkillInstallationOutcomeRefused) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SkillInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationOutcomeRolledBack) MarshalJSON() ([]byte, error) {
@@ -11943,10 +10829,7 @@ func (r SkillInstallationOutcomeRolledBack) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SkillInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationOutcomeUninstalled) MarshalJSON() ([]byte, error) {
@@ -11954,10 +10837,7 @@ func (r SkillInstallationOutcomeUninstalled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SkillInstallationOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *SkillInstallationOperationStatusCompleted) UnmarshalJSON(data []byte) error {
@@ -11980,10 +10860,7 @@ func (r SkillInstallationOperationStatusCompleted) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Phase SkillInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func (r SkillInstallationOperationStatusPrepared) MarshalJSON() ([]byte, error) {
@@ -11991,10 +10868,7 @@ func (r SkillInstallationOperationStatusPrepared) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Phase SkillInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func (r SkillInstallationOperationStatusPreparing) MarshalJSON() ([]byte, error) {
@@ -12002,10 +10876,7 @@ func (r SkillInstallationOperationStatusPreparing) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Phase SkillInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func (r SkillInstallationOperationStatusRevalidating) MarshalJSON() ([]byte, error) {
@@ -12013,10 +10884,7 @@ func (r SkillInstallationOperationStatusRevalidating) MarshalJSON() ([]byte, err
 	return json.Marshal(struct {
 		Phase SkillInstallationOperationStatusPhase `json:"phase"`
 		alias
-	}{
-		Phase: r.Phase(),
-		alias: alias(r),
-	})
+	}{r.Phase(), alias(r)})
 }
 
 func (r *SkillInstallationManagementOutcomeOperation) UnmarshalJSON(data []byte) error {
@@ -12035,10 +10903,7 @@ func (r SkillInstallationManagementOutcomeOperation) MarshalJSON() ([]byte, erro
 	return json.Marshal(struct {
 		Kind SkillInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationManagementOutcomeRecovered) MarshalJSON() ([]byte, error) {
@@ -12046,16 +10911,15 @@ func (r SkillInstallationManagementOutcomeRecovered) MarshalJSON() ([]byte, erro
 	return json.Marshal(struct {
 		Kind SkillInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationManagementOutcomeRecoveryRequired) MarshalJSON() ([]byte, error) {
+	type alias SkillInstallationManagementOutcomeRecoveryRequired
 	return json.Marshal(struct {
 		Kind SkillInstallationManagementOutcomeKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationManagementOutcomeRefused) MarshalJSON() ([]byte, error) {
@@ -12063,10 +10927,7 @@ func (r SkillInstallationManagementOutcomeRefused) MarshalJSON() ([]byte, error)
 	return json.Marshal(struct {
 		Kind SkillInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillInstallationManagementOutcomeRolledBack) MarshalJSON() ([]byte, error) {
@@ -12074,10 +10935,7 @@ func (r SkillInstallationManagementOutcomeRolledBack) MarshalJSON() ([]byte, err
 	return json.Marshal(struct {
 		Kind SkillInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r *SkillUninstallPlan) UnmarshalJSON(data []byte) error {
@@ -12104,10 +10962,7 @@ func (r SkillInstallationManagementOutcomeUninstallPlanned) MarshalJSON() ([]byt
 	return json.Marshal(struct {
 		Kind SkillInstallationManagementOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalSkillInstallationManagementResult(data []byte) (SkillInstallationManagementResult, error) {
@@ -12155,10 +11010,7 @@ func (r SkillInstallationManagementResultOutcome) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Kind SkillInstallationManagementResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.skillInstallationManagementResultKind(),
-		alias: alias(r),
-	})
+	}{r.skillInstallationManagementResultKind(), alias(r)})
 }
 
 func unmarshalSkillInstallationResult(data []byte) (SkillInstallationResult, error) {
@@ -12206,10 +11058,7 @@ func (r SkillInstallationResultOutcome) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SkillInstallationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.skillInstallationResultKind(),
-		alias: alias(r),
-	})
+	}{r.skillInstallationResultKind(), alias(r)})
 }
 
 func (r SkillScanInputs) MarshalJSON() ([]byte, error) {
@@ -12269,9 +11118,11 @@ func (r RawSkillsRemoveSourceOutcomeData) MarshalJSON() ([]byte, error) {
 }
 
 func (r SkillsRemoveSourceOutcomeNeedsInventory) MarshalJSON() ([]byte, error) {
+	type alias SkillsRemoveSourceOutcomeNeedsInventory
 	return json.Marshal(struct {
 		Kind SkillsRemoveSourceOutcomeKind `json:"kind"`
-	}{r.Kind()})
+		alias
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillsRemoveSourceOutcomeRemoved) MarshalJSON() ([]byte, error) {
@@ -12279,10 +11130,7 @@ func (r SkillsRemoveSourceOutcomeRemoved) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SkillsRemoveSourceOutcomeKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SkillsRemoveSourceRequest) MarshalJSON() ([]byte, error) {
@@ -12333,10 +11181,7 @@ func (r SlashCommandAddTimelineEntryResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SlashCommandInvocationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SlashCommandAgentPromptResult) MarshalJSON() ([]byte, error) {
@@ -12344,10 +11189,7 @@ func (r SlashCommandAgentPromptResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SlashCommandInvocationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SlashCommandCompletedResult) MarshalJSON() ([]byte, error) {
@@ -12355,10 +11197,7 @@ func (r SlashCommandCompletedResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SlashCommandInvocationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SlashCommandSelectSubcommandResult) MarshalJSON() ([]byte, error) {
@@ -12366,10 +11205,7 @@ func (r SlashCommandSelectSubcommandResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SlashCommandInvocationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SlashCommandSetModelResult) MarshalJSON() ([]byte, error) {
@@ -12377,10 +11213,7 @@ func (r SlashCommandSetModelResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SlashCommandInvocationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SlashCommandSetPlanModelResult) MarshalJSON() ([]byte, error) {
@@ -12388,10 +11221,7 @@ func (r SlashCommandSetPlanModelResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SlashCommandInvocationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SlashCommandShowDialogResult) MarshalJSON() ([]byte, error) {
@@ -12399,10 +11229,7 @@ func (r SlashCommandShowDialogResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SlashCommandInvocationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r SlashCommandTextResult) MarshalJSON() ([]byte, error) {
@@ -12410,10 +11237,7 @@ func (r SlashCommandTextResult) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind SlashCommandInvocationResultKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalTaskClientUpdate(data []byte) (TaskClientUpdate, error) {
@@ -12448,10 +11272,7 @@ func (r TaskClientUpdateCancelled) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind TaskClientUpdateKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r TaskClientUpdateCompleted) MarshalJSON() ([]byte, error) {
@@ -12459,10 +11280,7 @@ func (r TaskClientUpdateCompleted) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind TaskClientUpdateKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r TaskClientUpdateFailed) MarshalJSON() ([]byte, error) {
@@ -12470,10 +11288,7 @@ func (r TaskClientUpdateFailed) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind TaskClientUpdateKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func (r TaskClientUpdateProgress) MarshalJSON() ([]byte, error) {
@@ -12481,10 +11296,7 @@ func (r TaskClientUpdateProgress) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Kind TaskClientUpdateKind `json:"kind"`
 		alias
-	}{
-		Kind:  r.Kind(),
-		alias: alias(r),
-	})
+	}{r.Kind(), alias(r)})
 }
 
 func unmarshalTaskInfo(data []byte) (TaskInfo, error) {
@@ -12517,10 +11329,7 @@ func (r TaskAgentInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type TaskInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r TaskClientInfo) MarshalJSON() ([]byte, error) {
@@ -12528,10 +11337,7 @@ func (r TaskClientInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type TaskInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r TaskShellInfo) MarshalJSON() ([]byte, error) {
@@ -12539,10 +11345,7 @@ func (r TaskShellInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type TaskInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r *TaskList) UnmarshalJSON(data []byte) error {
@@ -12586,10 +11389,7 @@ func (r TaskAgentProgress) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type TaskProgressType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r TaskClientProgress) MarshalJSON() ([]byte, error) {
@@ -12597,10 +11397,7 @@ func (r TaskClientProgress) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type TaskProgressType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r TaskShellProgress) MarshalJSON() ([]byte, error) {
@@ -12608,10 +11405,7 @@ func (r TaskShellProgress) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type TaskProgressType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r *TasksGetCurrentPromotableResult) UnmarshalJSON(data []byte) error {
@@ -12935,10 +11729,7 @@ func (r UIElicitationArrayAnyOfField) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type UIElicitationSchemaPropertyType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r UIElicitationArrayEnumField) MarshalJSON() ([]byte, error) {
@@ -12946,10 +11737,7 @@ func (r UIElicitationArrayEnumField) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type UIElicitationSchemaPropertyType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r UIElicitationSchemaPropertyBoolean) MarshalJSON() ([]byte, error) {
@@ -12957,10 +11745,7 @@ func (r UIElicitationSchemaPropertyBoolean) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type UIElicitationSchemaPropertyType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r UIElicitationSchemaPropertyNumber) MarshalJSON() ([]byte, error) {
@@ -12968,10 +11753,7 @@ func (r UIElicitationSchemaPropertyNumber) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type UIElicitationSchemaPropertyType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r UIElicitationSchemaPropertyString) MarshalJSON() ([]byte, error) {
@@ -12979,10 +11761,7 @@ func (r UIElicitationSchemaPropertyString) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type UIElicitationSchemaPropertyType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r UIElicitationStringEnumField) MarshalJSON() ([]byte, error) {
@@ -12990,10 +11769,7 @@ func (r UIElicitationStringEnumField) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type UIElicitationSchemaPropertyType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r UIElicitationStringOneOfField) MarshalJSON() ([]byte, error) {
@@ -13001,10 +11777,7 @@ func (r UIElicitationStringOneOfField) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type UIElicitationSchemaPropertyType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r *UIElicitationSnapshotSchema) UnmarshalJSON(data []byte) error {
@@ -13030,10 +11803,7 @@ func (r UIFormElicitationPrompt) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Mode UIElicitationPromptMode `json:"mode"`
 		alias
-	}{
-		Mode:  r.Mode(),
-		alias: alias(r),
-	})
+	}{r.Mode(), alias(r)})
 }
 
 func (r UIURLElicitationPrompt) MarshalJSON() ([]byte, error) {
@@ -13041,10 +11811,7 @@ func (r UIURLElicitationPrompt) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Mode UIElicitationPromptMode `json:"mode"`
 		alias
-	}{
-		Mode:  r.Mode(),
-		alias: alias(r),
-	})
+	}{r.Mode(), alias(r)})
 }
 
 func (r *UIElicitationSchema) UnmarshalJSON(data []byte) error {
@@ -13105,13 +11872,11 @@ func (r *UIPendingElicitation) UnmarshalJSON(data []byte) error {
 
 func (r *UserSettingMetadata) UnmarshalJSON(data []byte) error {
 	type wire UserSettingMetadata
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	r.Default = compatibleSettingsNumbers(r.Default)
-	r.Value = compatibleSettingsNumbers(r.Value)
+	r.Default = compatibleRPCNumbers(r.Default, settingsFloatChangesInteger)
+	r.Value = compatibleRPCNumbers(r.Value, settingsFloatChangesInteger)
 	return nil
 }
 
@@ -13127,14 +11892,10 @@ func (r UserSettingsBuildRuntimeRequest) MarshalJSON() ([]byte, error) {
 
 func (r *UserSettingsBuildRuntimeResult) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsBuildRuntimeResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	for key, value := range *r {
-		(*r)[key] = compatibleSettingsNumbers(value)
-	}
+	compatibleRPCNumbers(map[string]any(*r), settingsFloatChangesInteger)
 	return nil
 }
 
@@ -13150,77 +11911,55 @@ func (r UserSettingsLoadAndMergeRepoRequest) MarshalJSON() ([]byte, error) {
 
 func (r *UserSettingsLoadAndMergeRepoResult) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsLoadAndMergeRepoResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	for key, value := range r.Settings {
-		r.Settings[key] = compatibleSettingsNumbers(value)
-	}
+	compatibleRPCNumbers(r.Settings, settingsFloatChangesInteger)
 	return nil
 }
 
 func (r *UserSettingsLoadForConfigDirResult) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsLoadForConfigDirResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	for key, value := range *r {
-		(*r)[key] = compatibleSettingsNumbers(value)
-	}
+	compatibleRPCNumbers(map[string]any(*r), settingsFloatChangesInteger)
 	return nil
 }
 
 func (r *UserSettingsLoadForEditResult) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsLoadForEditResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	r.Settings = compatibleSettingsNumbers(r.Settings)
+	r.Settings = compatibleRPCNumbers(r.Settings, settingsFloatChangesInteger)
 	return nil
 }
 
 func (r *UserSettingsLoadRepoResult) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsLoadRepoResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	for key, value := range r.Settings {
-		r.Settings[key] = compatibleSettingsNumbers(value)
-	}
+	compatibleRPCNumbers(r.Settings, settingsFloatChangesInteger)
 	return nil
 }
 
 func (r *UserSettingsLoadRepoResultDetails) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsLoadRepoResultDetails
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	for key, value := range r.Settings {
-		r.Settings[key] = compatibleSettingsNumbers(value)
-	}
+	compatibleRPCNumbers(r.Settings, settingsFloatChangesInteger)
 	return nil
 }
 
 func (r *UserSettingsLoadWithWarningResult) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsLoadWithWarningResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	for key, value := range r.Settings {
-		r.Settings[key] = compatibleSettingsNumbers(value)
-	}
+	compatibleRPCNumbers(r.Settings, settingsFloatChangesInteger)
 	return nil
 }
 
@@ -13231,12 +11970,10 @@ func (r UserSettingsMergeManagedAndUserParams) MarshalJSON() ([]byte, error) {
 
 func (r *UserSettingsMergeManagedAndUserResult) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsMergeManagedAndUserResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	r.SettingsJSON = compatibleSettingsNumbers(r.SettingsJSON)
+	r.SettingsJSON = compatibleRPCNumbers(r.SettingsJSON, settingsFloatChangesInteger)
 	return nil
 }
 
@@ -13247,12 +11984,10 @@ func (r UserSettingsMergeRepoValueParams) MarshalJSON() ([]byte, error) {
 
 func (r *UserSettingsMergeRepoValueResult) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsMergeRepoValueResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	r.SettingsJSON = compatibleSettingsNumbers(r.SettingsJSON)
+	r.SettingsJSON = compatibleRPCNumbers(r.SettingsJSON, settingsFloatChangesInteger)
 	return nil
 }
 
@@ -13263,12 +11998,10 @@ func (r UserSettingsNormalizeRequest) MarshalJSON() ([]byte, error) {
 
 func (r *UserSettingsNormalizeResult) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsNormalizeResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	r.Settings = compatibleSettingsNumbers(r.Settings)
+	r.Settings = compatibleRPCNumbers(r.Settings, settingsFloatChangesInteger)
 	return nil
 }
 
@@ -13294,12 +12027,10 @@ func (r UserSettingsUpdateRequest) MarshalJSON() ([]byte, error) {
 
 func (r *UserSettingsUpdateResult) UnmarshalJSON(data []byte) error {
 	type wire UserSettingsUpdateResult
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
+	if err := decodeRPCNumbers(data, (*wire)(r)); err != nil {
 		return err
 	}
-	r.Value = compatibleSettingsNumbers(r.Value)
+	r.Value = compatibleRPCNumbers(r.Value, settingsFloatChangesInteger)
 	return nil
 }
 
@@ -13362,10 +12093,7 @@ func (r WorkflowRunFailureWorkflowAccountingIncomplete) MarshalJSON() ([]byte, e
 	return json.Marshal(struct {
 		Type WorkflowRunFailureType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r WorkflowRunFailureWorkflowDurableFailure) MarshalJSON() ([]byte, error) {
@@ -13373,10 +12101,7 @@ func (r WorkflowRunFailureWorkflowDurableFailure) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Type WorkflowRunFailureType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r WorkflowRunFailureWorkflowLimitReached) MarshalJSON() ([]byte, error) {
@@ -13384,10 +12109,7 @@ func (r WorkflowRunFailureWorkflowLimitReached) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type WorkflowRunFailureType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r WorkflowRunFailureWorkflowProviderDisconnected) MarshalJSON() ([]byte, error) {
@@ -13395,10 +12117,7 @@ func (r WorkflowRunFailureWorkflowProviderDisconnected) MarshalJSON() ([]byte, e
 	return json.Marshal(struct {
 		Type WorkflowRunFailureType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r WorkflowRunFailureWorkflowResumeDeclined) MarshalJSON() ([]byte, error) {
@@ -13406,10 +12125,7 @@ func (r WorkflowRunFailureWorkflowResumeDeclined) MarshalJSON() ([]byte, error) 
 	return json.Marshal(struct {
 		Type WorkflowRunFailureType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func unmarshalWorkflowPauseInfo(data []byte) (WorkflowPauseInfo, error) {
@@ -13440,16 +12156,15 @@ func (r WorkflowPauseInfoCheckpoint) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Type WorkflowPauseInfoType `json:"type"`
 		alias
-	}{
-		Type:  r.Type(),
-		alias: alias(r),
-	})
+	}{r.Type(), alias(r)})
 }
 
 func (r WorkflowPauseInfoUser) MarshalJSON() ([]byte, error) {
+	type alias WorkflowPauseInfoUser
 	return json.Marshal(struct {
 		Type WorkflowPauseInfoType `json:"type"`
-	}{r.Type()})
+		alias
+	}{r.Type(), alias(r)})
 }
 
 func (r *WorkflowRunTerminal) UnmarshalJSON(data []byte) error {

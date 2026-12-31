@@ -1939,6 +1939,27 @@ def test_plugin_display_name_preserves_legacy_positional_metadata(
     assert dto.from_dict(wire).to_dict() == wire
 
 
+async def test_models_list_fills_missing_capabilities_without_replacing_reported_limits():
+    models = [
+        {"id": "embedding", "name": "Embedding"},
+        {"id": "chat", "name": "Chat", "capabilities": {"limits": {"max_output_tokens": 90}}},
+    ]
+    client = Mock(request=AsyncMock(return_value={"models": models}))
+
+    result = await ServerRpc(client).models.list(ModelsListRequest(streamer_mode=False))
+
+    client.request.assert_awaited_once_with("models.list", {"streamerMode": False})
+    embedding, chat = result.models
+    assert embedding.capabilities.to_dict() == {
+        "limits": {"max_context_window_tokens": 0},
+        "supports": {},
+    }
+    assert chat.capabilities.to_dict() == {
+        "limits": {"max_context_window_tokens": 0, "max_output_tokens": 90},
+        "supports": {},
+    }
+
+
 def test_model_list_round_trips_metadata_without_remapping_existing_fields():
     payload = {
         "list": [{"id": "fixture-model"}],

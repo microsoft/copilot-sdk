@@ -24,12 +24,10 @@ class TestToolResults:
                 error="API timeout",
             )
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             tools={"definitions": [check_status]},
-        )
-
-        try:
+        ) as session:
             answer = await session.send_and_wait(
                 "Check the status of the service using check_status."
                 " If it fails, say 'service is down'.",
@@ -37,8 +35,6 @@ class TestToolResults:
             )
             assert answer is not None
             assert "service is down" in answer.data.content.lower()
-        finally:
-            await session.disconnect()
 
     async def test_should_preserve_tooltelemetry_and_not_stringify_structured_results_for_llm(
         self, ctx: E2ETestContext
@@ -57,12 +53,10 @@ class TestToolResults:
                 },
             )
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             tools={"definitions": [analyze_code]},
-        )
-
-        try:
+        ) as session:
             assistant_message = await session.send_and_wait(
                 "Analyze the file main.ts for issues.", timeout=float("inf")
             )
@@ -78,8 +72,6 @@ class TestToolResults:
             assert len(tool_results) == 1
             assert "toolTelemetry" not in tool_results[0]["content"]
             assert "resultType" not in tool_results[0]["content"]
-        finally:
-            await session.disconnect()
 
     async def test_should_handle_tool_result_with_rejected_resulttype(self, ctx: E2ETestContext):
         tool_handler_called = False

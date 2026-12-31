@@ -30,15 +30,11 @@ record SemanticImportDiagnostic(
     @JsonProperty("externalId") String externalId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code line, code, message}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -49,10 +45,7 @@ record SemanticImportDiagnostic(
         private String externalId;
 
         /**
-         * Sets the {@code line} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code line}: One-based input line.
          */
         public Builder line(Long value) {
             this.line = value;
@@ -60,10 +53,7 @@ record SemanticImportDiagnostic(
         }
 
         /**
-         * Sets the {@code code} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code code}: Stable diagnostic code.
          */
         public Builder code(String value) {
             this.code = value;
@@ -71,10 +61,7 @@ record SemanticImportDiagnostic(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Explanation of the invalid input or failed operation.
          */
         public Builder message(String value) {
             this.message = value;
@@ -82,22 +69,14 @@ record SemanticImportDiagnostic(
         }
 
         /**
-         * Sets the {@code externalId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code externalId}: External record identifier, when present.
          */
         public Builder externalId(String value) {
             this.externalId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SemanticImportDiagnostic build() {
             return new SemanticImportDiagnostic(WireJson.required(line, "line"), WireJson.required(code, "code"), WireJson.required(message, "message"), externalId);
         }

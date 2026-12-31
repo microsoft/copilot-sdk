@@ -25,9 +25,7 @@ const reauthMCPOAuthToken = expectedMCPOAuthToken + "-reauth"
 
 func TestMCPOAuthE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	_, client := testharness.NewTestContextWithClient(t)
 
 	t.Run("uses CIMD URL instead of dynamic registration", func(t *testing.T) {
 		baseURL := startOAuthMCPServer(t, true)

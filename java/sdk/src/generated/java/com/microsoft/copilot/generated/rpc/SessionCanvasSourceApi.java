@@ -73,16 +73,12 @@ record SessionCanvasSourceCloseParams(
      */
     SessionCanvasSourceCloseParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code instanceId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -94,10 +90,7 @@ record SessionCanvasSourceCloseParams(
         private Long attachId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -106,10 +99,7 @@ record SessionCanvasSourceCloseParams(
         }
 
         /**
-         * Sets the {@code instanceId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code instanceId}: Open canvas instance identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder instanceId(String value) {
@@ -118,10 +108,8 @@ record SessionCanvasSourceCloseParams(
         }
 
         /**
-         * Sets the {@code attachId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code attachId}: Exact authenticated local attachment identifier. Omit for the SDK connection's
+         * owned session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder attachId(Long value) {
@@ -129,12 +117,7 @@ record SessionCanvasSourceCloseParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionCanvasSourceCloseParams build() {
             return new SessionCanvasSourceCloseParams(sessionId, WireJson.required(instanceId, "instanceId"), attachId, $explicitNulls);
         }

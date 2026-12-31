@@ -159,3 +159,106 @@ async fn handoff_installs_callbacks_before_the_single_open_and_retains_its_resul
     .await
     .expect("prepared handoff must dispatch callbacks before its open response");
 }
+
+async fn assert_terminal_resume_drop_restores_resident(attachment_ids: &[&str]) {
+    use crate::handler::{PermissionHandler, PermissionResult};
+    use crate::jsonrpc::JsonRpcClient;
+    use crate::types::{PermissionRequestData, RequestId, SessionId};
+    use async_trait::async_trait;
+    use tokio::sync::{Notify, mpsc};
+
+    struct ResidentPermission(Arc<Notify>);
+
+    #[async_trait]
+    impl PermissionHandler for ResidentPermission {
+        async fn handle(
+            &self,
+            _session_id: SessionId,
+            _request_id: RequestId,
+            _request: PermissionRequestData,
+        ) -> PermissionResult {
+            self.0.notify_one();
+            PermissionResult::no_result()
+        }
+    }
+
+    let (transport, peer) = tokio::io::duplex(8192);
+    let (read, write) = tokio::io::split(transport);
+    let client = Client::from_streams(
+        crate::ClientMode::CodingAgent,
+        read,
+        write,
+        std::path::PathBuf::from("."),
+    )
+    .unwrap();
+    let (read, write) = tokio::io::split(peer);
+    let (notifications, _notifications) = mpsc::unbounded_channel();
+    let (requests, _requests) = mpsc::unbounded_channel();
+    let peer = JsonRpcClient::new(write, read, notifications, requests);
+    peer.register_request_handler(
+        "session.resume",
+        Arc::new(|params| Box::pin(async move { Ok(json!({"sessionId": params["sessionId"]})) })),
+    )
+    .unwrap();
+    peer.register_request_handler(
+        "session.skills.reload",
+        Arc::new(|_| Box::pin(async { Ok(json!({})) })),
+    )
+    .unwrap();
+
+    let session_id = SessionId::new("terminal-resume-rollback");
+    let called = Arc::new(Notify::new());
+    tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        let _resident = client
+            .resume_session(
+                ResumeSessionOptions::new(session_id.clone()).with_permissions(|group| {
+                    group.with_on_request(Arc::new(ResidentPermission(called.clone())))
+                }),
+            )
+            .await
+            .unwrap();
+        let mut attempts = Vec::new();
+        for attachment_id in attachment_ids {
+            let attempt = prepare_resume_open(
+                &client,
+                json!({"__cliAttachmentId": attachment_id}),
+                ResumeSessionOptions::new(session_id.clone()),
+                true,
+                false,
+            )
+            .unwrap()
+            .start()
+            .await
+            .unwrap();
+            attempts.push(attempt);
+        }
+        for attempt in attempts {
+            drop(attempt);
+        }
+
+        peer.write(&json!({
+            "jsonrpc": "2.0",
+            "method": "session.event",
+            "params": {"sessionId": session_id, "event": {
+                "id": "after-terminal-drop", "timestamp": "2026-01-01T00:00:00Z",
+                "type": "permission.requested",
+                "data": {"requestId": "after-terminal-drop", "kind": "read"},
+            }},
+        }))
+        .await
+        .unwrap();
+        called.notified().await;
+    })
+    .await
+    .expect("resident permission callback must run after dropping speculative attachments");
+}
+
+#[tokio::test(start_paused = true)]
+async fn terminal_resume_drop_single_restores_resident() {
+    assert_terminal_resume_drop_restores_resident(&["first"]).await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn terminal_resume_drop_overlap_restores_resident() {
+    assert_terminal_resume_drop_restores_resident(&["first", "second"]).await;
+}

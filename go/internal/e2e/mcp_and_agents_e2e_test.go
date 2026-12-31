@@ -12,13 +12,9 @@ import (
 
 func TestMCPServersE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("accept MCP server config on resume", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "accept MCP server config on resume", func(t *testing.T) {
 		// Create a session first
 		session1, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
@@ -38,9 +34,7 @@ func TestMCPServersE2E(t *testing.T) {
 		session2.Disconnect()
 	})
 
-	t.Run("should pass literal env values to MCP server subprocess", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should pass literal env values to MCP server subprocess", func(t *testing.T) {
 		mcpServerPath := testharness.RepoPath("test", "harness", "test-mcp-server.mjs")
 		mcpServerDir := filepath.Dir(mcpServerPath)
 

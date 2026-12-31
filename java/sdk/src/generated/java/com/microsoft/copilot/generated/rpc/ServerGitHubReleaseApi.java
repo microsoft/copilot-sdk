@@ -125,16 +125,12 @@ record GitHubReleaseAbandonRequestParams(
     @JsonProperty("requestId") Long requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -143,10 +139,7 @@ record GitHubReleaseAbandonRequestParams(
         private Long requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: The unused request id owned by this connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -154,12 +147,7 @@ record GitHubReleaseAbandonRequestParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseAbandonRequestParams build() {
             return new GitHubReleaseAbandonRequestParams(WireJson.required(requestId, "requestId"));
         }
@@ -182,16 +170,12 @@ record GitHubReleaseAbandonRequestResult(
     @JsonProperty("abandoned") Boolean abandoned
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code abandoned}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -200,10 +184,9 @@ record GitHubReleaseAbandonRequestResult(
         private Boolean abandoned;
 
         /**
-         * Sets the {@code abandoned} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code abandoned}: True only when this connection owned an unclaimed allocation with no
+         * active guard. False for active, foreign, unknown or previously retired ids. A successful abandonment prevents
+         * any later use of that id.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder abandoned(Boolean value) {
@@ -211,12 +194,7 @@ record GitHubReleaseAbandonRequestResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseAbandonRequestResult build() {
             return new GitHubReleaseAbandonRequestResult(WireJson.required(abandoned, "abandoned"));
         }
@@ -238,16 +216,12 @@ record GitHubReleaseCancelParams(
     @JsonProperty("requestId") Long requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -256,10 +230,7 @@ record GitHubReleaseCancelParams(
         private Long requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request id the lookup or download was started with.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -267,12 +238,7 @@ record GitHubReleaseCancelParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseCancelParams build() {
             return new GitHubReleaseCancelParams(WireJson.required(requestId, "requestId"));
         }
@@ -295,16 +261,12 @@ record GitHubReleaseCancelResult(
     @JsonProperty("canceled") Boolean canceled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code canceled}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -313,10 +275,9 @@ record GitHubReleaseCancelResult(
         private Boolean canceled;
 
         /**
-         * Sets the {@code canceled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code canceled}: True when the cancel reached a registered lookup or download; that
+         * call's own result still says how it ended. False when the id names none, which is the normal answer for work
+         * that already finished.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder canceled(Boolean value) {
@@ -324,12 +285,7 @@ record GitHubReleaseCancelResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseCancelResult build() {
             return new GitHubReleaseCancelResult(WireJson.required(canceled, "canceled"));
         }
@@ -369,16 +325,12 @@ record GitHubReleaseDownloadAssetParams(
      */
     GitHubReleaseDownloadAssetParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, assetUrl}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -393,10 +345,8 @@ record GitHubReleaseDownloadAssetParams(
         private Boolean connectionAccount;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request id from `gitHubRelease.allocateRequestId`. An id that was never
+         * registered, or one already used, is refused rather than silently running uncancellable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -405,10 +355,8 @@ record GitHubReleaseDownloadAssetParams(
         }
 
         /**
-         * Sets the {@code assetUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code assetUrl}: The asset's `browser_download_url` from the release JSON: an HTTPS
+         * release download URL of a repository that `gitHubRelease.lookup` serves.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder assetUrl(String value) {
@@ -417,10 +365,10 @@ record GitHubReleaseDownloadAssetParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: The credential the download runs under, carried opaquely because its shape is the
+         * host's own and the runtime only resolves a token from it. No credential travels: this selects one the runtime
+         * already holds. Omitted when the caller has no credential, which still succeeds against the public release
+         * repository at a lower rate limit.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -429,10 +377,9 @@ record GitHubReleaseDownloadAssetParams(
         }
 
         /**
-         * Sets the {@code expectedSha256} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expectedSha256}: Expected SHA-256 of the asset: 64 hex digits in either case, or the release
+         * asset's `digest` value as is (`sha256:` and the hex digits). When given and the downloaded bytes differ, the
+         * file is removed and the result is `digest-mismatch`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder expectedSha256(String value) {
@@ -441,10 +388,10 @@ record GitHubReleaseDownloadAssetParams(
         }
 
         /**
-         * Sets the {@code snapshotRequestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code snapshotRequestId}: Snapshot request id from this connection. The download retains that
+         * snapshot's original credential source instead of authInfo. Missing, foreign, canceled, or revoked references
+         * fail without fallback. Omission preserves ordinary downloads. The download still uses its own requestId for
+         * progress and cancellation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder snapshotRequestId(Long value) {
@@ -453,10 +400,10 @@ record GitHubReleaseDownloadAssetParams(
         }
 
         /**
-         * Sets the {@code connectionAccount} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code connectionAccount}: True runs the download under this connection's selected account, as
+         * `gitHubRelease.getSnapshot` does, instead of authInfo. It excludes authInfo and snapshotRequestId. If the
+         * account cannot be captured, for example after a rejected login or revocation, the download continues
+         * anonymously. Omission preserves ordinary downloads.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder connectionAccount(Boolean value) {
@@ -464,12 +411,7 @@ record GitHubReleaseDownloadAssetParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseDownloadAssetParams build() {
             return new GitHubReleaseDownloadAssetParams(WireJson.required(requestId, "requestId"), WireJson.required(assetUrl, "assetUrl"), authInfo, expectedSha256, snapshotRequestId,
                     connectionAccount, $explicitNulls);
@@ -521,16 +463,12 @@ record GitHubReleaseDownloadAssetResult(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -545,10 +483,7 @@ record GitHubReleaseDownloadAssetResult(
         private String message;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: How the download ended.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder kind(GitHubReleaseDownloadKind value) {
@@ -557,10 +492,8 @@ record GitHubReleaseDownloadAssetResult(
         }
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code path}: Absolute path of the downloaded file, for `downloaded`. The file is alone in a fresh
+         * directory that the caller deletes once it has used the file.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder path(String value) {
@@ -569,10 +502,7 @@ record GitHubReleaseDownloadAssetResult(
         }
 
         /**
-         * Sets the {@code sizeBytes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sizeBytes}: Size of the downloaded file in bytes, for `downloaded`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sizeBytes(Long value) {
@@ -581,10 +511,8 @@ record GitHubReleaseDownloadAssetResult(
         }
 
         /**
-         * Sets the {@code sha256} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sha256}: SHA-256 of the downloaded bytes as lowercase hex, for `downloaded` and
+         * `digest-mismatch`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sha256(String value) {
@@ -593,10 +521,7 @@ record GitHubReleaseDownloadAssetResult(
         }
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code status}: HTTP status of the final response, for `http-error`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder status(Long value) {
@@ -605,10 +530,7 @@ record GitHubReleaseDownloadAssetResult(
         }
 
         /**
-         * Sets the {@code statusText} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code statusText}: HTTP status text of the final response, for `http-error`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder statusText(String value) {
@@ -617,10 +539,8 @@ record GitHubReleaseDownloadAssetResult(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code message}: Why the download produced no file, phrased for a user, for `digest-mismatch` and
+         * `failed`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder message(String value) {
@@ -628,12 +548,7 @@ record GitHubReleaseDownloadAssetResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseDownloadAssetResult build() {
             return new GitHubReleaseDownloadAssetResult(WireJson.required(kind, "kind"), path, sizeBytes, sha256, status, statusText, message);
         }
@@ -689,16 +604,12 @@ record GitHubReleaseDownloadProgressResult(
     @JsonProperty("totalBytes") Long totalBytes
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code receivedBytes}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -708,10 +619,7 @@ record GitHubReleaseDownloadProgressResult(
         private Long totalBytes;
 
         /**
-         * Sets the {@code receivedBytes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code receivedBytes}: Bytes written so far.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder receivedBytes(Long value) {
@@ -720,10 +628,7 @@ record GitHubReleaseDownloadProgressResult(
         }
 
         /**
-         * Sets the {@code totalBytes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code totalBytes}: Size the server announced for the body. Omitted when it announced none.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder totalBytes(Long value) {
@@ -731,12 +636,7 @@ record GitHubReleaseDownloadProgressResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseDownloadProgressResult build() {
             return new GitHubReleaseDownloadProgressResult(WireJson.required(receivedBytes, "receivedBytes"), totalBytes);
         }
@@ -758,16 +658,12 @@ record GitHubReleaseGetDownloadProgressParams(
     @JsonProperty("requestId") Long requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -776,10 +672,7 @@ record GitHubReleaseGetDownloadProgressParams(
         private Long requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request id the download was started with.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -787,12 +680,7 @@ record GitHubReleaseGetDownloadProgressParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseGetDownloadProgressParams build() {
             return new GitHubReleaseGetDownloadProgressParams(WireJson.required(requestId, "requestId"));
         }
@@ -822,16 +710,12 @@ record GitHubReleaseGetSnapshotParams(
     @JsonProperty("packageIdentity") GitHubReleasePackageIdentity packageIdentity
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, updateChannel, buildVersion}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -844,10 +728,8 @@ record GitHubReleaseGetSnapshotParams(
         private GitHubReleasePackageIdentity packageIdentity;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: An unused id from gitHubRelease.allocateRequestId. Reuse the same id
+         * and options to read the same snapshot.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -856,10 +738,7 @@ record GitHubReleaseGetSnapshotParams(
         }
 
         /**
-         * Sets the {@code updateChannel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code updateChannel}: The release channel used for update selection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder updateChannel(GitHubReleaseUpdateChannel value) {
@@ -868,10 +747,7 @@ record GitHubReleaseGetSnapshotParams(
         }
 
         /**
-         * Sets the {@code buildVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code buildVersion}: The version embedded in the caller's build.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder buildVersion(String value) {
@@ -880,10 +756,8 @@ record GitHubReleaseGetSnapshotParams(
         }
 
         /**
-         * Sets the {@code cliVersionOverride} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliVersionOverride}: Optional runtime version override. Invalid or noncanonical values do not
+         * replace buildVersion.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliVersionOverride(String value) {
@@ -892,10 +766,8 @@ record GitHubReleaseGetSnapshotParams(
         }
 
         /**
-         * Sets the {@code packageIdentity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code packageIdentity}: The embedded package identity. Omission uses the existing
+         * development-version fallback rule.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder packageIdentity(GitHubReleasePackageIdentity value) {
@@ -903,12 +775,7 @@ record GitHubReleaseGetSnapshotParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseGetSnapshotParams build() {
             return new GitHubReleaseGetSnapshotParams(WireJson.required(requestId, "requestId"), WireJson.required(updateChannel, "updateChannel"), WireJson.required(buildVersion, "buildVersion"),
                     cliVersionOverride, packageIdentity);
@@ -978,16 +845,12 @@ record GitHubReleaseLookupParams(
      */
     GitHubReleaseLookupParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, query}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1001,10 +864,8 @@ record GitHubReleaseLookupParams(
         private Boolean connectionAccount;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request id from `gitHubRelease.allocateRequestId`. An id that was never
+         * registered, or one already used, is refused rather than silently running uncancellable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -1013,10 +874,7 @@ record GitHubReleaseLookupParams(
         }
 
         /**
-         * Sets the {@code query} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code query}: Which release to look up.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder query(GitHubReleaseQuery value) {
@@ -1025,10 +883,10 @@ record GitHubReleaseLookupParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: The credential the lookup runs under, carried opaquely because its shape is the
+         * host's own and the runtime only resolves a token and a GitHub host from it. No credential travels: this
+         * selects one the runtime already holds. Omitted when the caller has no credential, which still succeeds
+         * against the public release repository at a lower rate limit.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -1037,10 +895,7 @@ record GitHubReleaseLookupParams(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: The tag to look up. Required by the `tag` query and ignored by the others.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder value(String value) {
@@ -1049,10 +904,10 @@ record GitHubReleaseLookupParams(
         }
 
         /**
-         * Sets the {@code connectionAccount} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code connectionAccount}: True runs the lookup under this connection's selected account, as
+         * `gitHubRelease.getSnapshot` does, instead of authInfo. It excludes authInfo. If the account cannot be
+         * captured, for example after a rejected login or revocation, the lookup uses the standard environment token,
+         * else no credential. Omission preserves ordinary lookups.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder connectionAccount(Boolean value) {
@@ -1060,12 +915,7 @@ record GitHubReleaseLookupParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseLookupParams build() {
             return new GitHubReleaseLookupParams(WireJson.required(requestId, "requestId"), WireJson.required(query, "query"), authInfo, value, connectionAccount, $explicitNulls);
         }
@@ -1108,16 +958,12 @@ record GitHubReleaseLookupResult(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1128,10 +974,7 @@ record GitHubReleaseLookupResult(
         private String message;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: How the lookup ended.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder kind(GitHubReleaseLookupKind value) {
@@ -1140,10 +983,9 @@ record GitHubReleaseLookupResult(
         }
 
         /**
-         * Sets the {@code releaseJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code releaseJson}: The release as GitHub's own JSON, verbatim. Carried as text rather than a
+         * modelled type so the contract does not have to track every field of GitHub's release payload, and so a caller
+         * reads the same shape the REST API documents.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder releaseJson(String value) {
@@ -1152,10 +994,7 @@ record GitHubReleaseLookupResult(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code message}: Why the lookup produced no release, phrased for a user.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder message(String value) {
@@ -1163,12 +1002,7 @@ record GitHubReleaseLookupResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseLookupResult build() {
             return new GitHubReleaseLookupResult(WireJson.required(kind, "kind"), releaseJson, message);
         }
@@ -1247,16 +1081,12 @@ record GitHubReleaseRequestIdResult(
     @JsonProperty("requestId") Long requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1265,10 +1095,8 @@ record GitHubReleaseRequestIdResult(
         private Long requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request id to pass to `gitHubRelease.lookup` or
+         * `gitHubRelease.downloadAsset` and, to abandon the work, `gitHubRelease.cancel`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -1276,12 +1104,7 @@ record GitHubReleaseRequestIdResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseRequestIdResult build() {
             return new GitHubReleaseRequestIdResult(WireJson.required(requestId, "requestId"));
         }
@@ -1306,16 +1129,12 @@ record GitHubReleaseSnapshotAsset(
     @JsonProperty("browser_download_url") String browserDownloadUrl
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name, browserDownloadUrl}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1325,10 +1144,7 @@ record GitHubReleaseSnapshotAsset(
         private String browserDownloadUrl;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: The published asset filename.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder name(String value) {
@@ -1337,10 +1153,7 @@ record GitHubReleaseSnapshotAsset(
         }
 
         /**
-         * Sets the {@code browser_download_url} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code browser_download_url}: The published download URL.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder browserDownloadUrl(String value) {
@@ -1348,12 +1161,7 @@ record GitHubReleaseSnapshotAsset(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseSnapshotAsset build() {
             return new GitHubReleaseSnapshotAsset(WireJson.required(name, "name"), WireJson.required(browserDownloadUrl, "browser_download_url"));
         }
@@ -1382,16 +1190,12 @@ record GitHubReleaseSnapshotEntry(
     @JsonProperty("assets") List<GitHubReleaseSnapshotAsset> assets
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code tagName, prerelease, draft, assets}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1403,10 +1207,7 @@ record GitHubReleaseSnapshotEntry(
         private List<GitHubReleaseSnapshotAsset> assets;
 
         /**
-         * Sets the {@code tag_name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code tag_name}: The release tag.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder tagName(String value) {
@@ -1415,10 +1216,7 @@ record GitHubReleaseSnapshotEntry(
         }
 
         /**
-         * Sets the {@code prerelease} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prerelease}: Whether GitHub marks this release as a prerelease.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prerelease(Boolean value) {
@@ -1427,10 +1225,7 @@ record GitHubReleaseSnapshotEntry(
         }
 
         /**
-         * Sets the {@code draft} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code draft}: Whether GitHub marks this release as a draft.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder draft(Boolean value) {
@@ -1439,10 +1234,7 @@ record GitHubReleaseSnapshotEntry(
         }
 
         /**
-         * Sets the {@code assets} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code assets}: The published release assets.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder assets(List<GitHubReleaseSnapshotAsset> value) {
@@ -1450,12 +1242,7 @@ record GitHubReleaseSnapshotEntry(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubReleaseSnapshotEntry build() {
             return new GitHubReleaseSnapshotEntry(WireJson.required(tagName, "tag_name"), WireJson.required(prerelease, "prerelease"), WireJson.required(draft, "draft"),
                     WireJson.required(assets, "assets"));

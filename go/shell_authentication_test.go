@@ -499,13 +499,7 @@ func TestShellAuthenticationConnectionCloseAndRetirementCancelOpenPrompts(t *tes
 }
 
 func TestClient_RequestsShellAuthenticationOnlyWithAHandler(t *testing.T) {
-	rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-	t.Cleanup(server.Stop)
-	client := &Client{
-		client:   rpcClient,
-		RPC:      rpc.NewServerRPC(rpcClient),
-		sessions: make(map[string]*Session),
-	}
+	client, server := newTestRPCClient(t)
 	sent := make(chan json.RawMessage, 4)
 	for _, method := range []string{"session.create", "session.resume"} {
 		server.SetRequestHandler(method, func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {

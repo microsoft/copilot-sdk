@@ -532,15 +532,11 @@ record UserSettingsApplyTopKeyParams(
      */
     UserSettingsApplyTopKeyParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code canonicalPath, topKey}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -553,10 +549,8 @@ record UserSettingsApplyTopKeyParams(
         private Boolean completeStaffUpdateChannelMigration;
 
         /**
-         * Sets the {@code canonicalPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code canonicalPath}: Canonical path of the setting the caller is editing. Currently
+         * informational only.
          */
         public Builder canonicalPath(List<String> value) {
             this.canonicalPath = value;
@@ -564,10 +558,7 @@ record UserSettingsApplyTopKeyParams(
         }
 
         /**
-         * Sets the {@code topKey} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code topKey}: Top-level setting name to write.
          */
         public Builder topKey(String value) {
             this.topKey = value;
@@ -575,10 +566,8 @@ record UserSettingsApplyTopKeyParams(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: Value to write for the whole top-level key. Omitted when `delete` is true. Explicit
+         * null is preserved and validated as null.
          */
         public Builder value(Object value) {
             this.value = WireJson.trackNull(this.$explicitNulls, "value", value);
@@ -586,10 +575,7 @@ record UserSettingsApplyTopKeyParams(
         }
 
         /**
-         * Sets the {@code delete} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code delete}: True to remove the top-level key instead of writing it.
          */
         public Builder delete(Boolean value) {
             this.delete = value;
@@ -597,22 +583,16 @@ record UserSettingsApplyTopKeyParams(
         }
 
         /**
-         * Sets the {@code completeStaffUpdateChannelMigration} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code completeStaffUpdateChannelMigration}: Records that the user chose an update channel
+         * explicitly, so the one-time staff channel migration stops reapplying. Honored only for the
+         * `autoUpdatesChannel` key.
          */
         public Builder completeStaffUpdateChannelMigration(Boolean value) {
             this.completeStaffUpdateChannelMigration = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsApplyTopKeyParams build() {
             return new UserSettingsApplyTopKeyParams(WireJson.required(canonicalPath, "canonicalPath"), WireJson.required(topKey, "topKey"), value, delete, completeStaffUpdateChannelMigration,
                     $explicitNulls);
@@ -661,15 +641,11 @@ record UserSettingsApplyTopKeyResult(
      */
     UserSettingsApplyTopKeyResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -680,10 +656,8 @@ record UserSettingsApplyTopKeyResult(
         private String error;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: `ok` when the value was written, `validation-error` when it was rejected
+         * before any write, `write-error` when validation passed but the write failed.
          */
         public Builder status(String value) {
             this.status = value;
@@ -691,10 +665,7 @@ record UserSettingsApplyTopKeyResult(
         }
 
         /**
-         * Sets the {@code issues} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code issues}: Problems found, present only when `status` is `validation-error`.
          */
         public Builder issues(List<UserSettingsValidationIssue> value) {
             this.issues = value;
@@ -702,22 +673,14 @@ record UserSettingsApplyTopKeyResult(
         }
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: Why the write failed, present only when `status` is `write-error`.
          */
         public Builder error(String value) {
             this.error = WireJson.trackNull(this.$explicitNulls, "error", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsApplyTopKeyResult build() {
             return new UserSettingsApplyTopKeyResult(WireJson.required(status, "status"), issues, error, $explicitNulls);
         }
@@ -762,15 +725,11 @@ record UserSettingsBuildRuntimeParams(
     @JsonProperty("platform") String platform
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code workingDirectory, environment, platform}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -781,10 +740,10 @@ record UserSettingsBuildRuntimeParams(
         private String platform;
 
         /**
-         * Sets the {@code overrides} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code overrides}: Settings that take precedence over every document and environment layer, such as
+         * the values a host derived from its own command line. Keyed by setting name, with each value carried verbatim,
+         * so a host may pass keys this runtime does not recognize. Absent when the host contributes no overrides of its
+         * own.
          */
         public Builder overrides(Map<String, Object> value) {
             this.overrides = value;
@@ -792,10 +751,9 @@ record UserSettingsBuildRuntimeParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: The directory the settings are being resolved for. This selects
+         * the repository-scoped document, so a host resolving settings for a directory other than its own process
+         * working directory must pass that directory here.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -803,10 +761,9 @@ record UserSettingsBuildRuntimeParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code environment}: The environment to read settings-bearing variables from. Passed
+         * explicitly rather than read from the server process so a host can resolve settings for an environment it is
+         * about to create rather than the one it runs in.
          */
         public Builder environment(Map<String, String> value) {
             this.environment = value;
@@ -814,22 +771,15 @@ record UserSettingsBuildRuntimeParams(
         }
 
         /**
-         * Sets the {@code platform} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code platform}: The platform to apply platform-specific defaults for, in the same
+         * spelling the host's own runtime reports.
          */
         public Builder platform(String value) {
             this.platform = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsBuildRuntimeParams build() {
             return new UserSettingsBuildRuntimeParams(overrides, WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(environment, "environment"),
                     WireJson.required(platform, "platform"));
@@ -856,15 +806,11 @@ record UserSettingsDiagnoseProblemsParams(
     @JsonProperty("allowHttpAuthHooks") Boolean allowHttpAuthHooks
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -874,10 +820,7 @@ record UserSettingsDiagnoseProblemsParams(
         private Boolean allowHttpAuthHooks;
 
         /**
-         * Sets the {@code sources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sources}: Layers to diagnose, in the precedence order the caller applies them.
          */
         public Builder sources(List<UserSettingsProblemSource> value) {
             this.sources = value;
@@ -885,10 +828,9 @@ record UserSettingsDiagnoseProblemsParams(
         }
 
         /**
-         * Sets the {@code allowLocalhostHooks} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowLocalhostHooks}: Whether the caller's own settings loader allows localhost and
+         * plaintext-HTTP hooks. `false` reports those hooks as problems even when the server's environment allows them.
+         * `true` or absent leaves the server's environment in charge; it never allows a hook the server rejects.
          */
         public Builder allowLocalhostHooks(Boolean value) {
             this.allowLocalhostHooks = value;
@@ -896,22 +838,16 @@ record UserSettingsDiagnoseProblemsParams(
         }
 
         /**
-         * Sets the {@code allowHttpAuthHooks} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowHttpAuthHooks}: Whether the caller's own settings loader allows authorization-affecting
+         * HTTP hooks. `false` reports those hooks as problems even when the server's environment allows them. `true` or
+         * absent leaves the server's environment in charge; it never allows a hook the server rejects.
          */
         public Builder allowHttpAuthHooks(Boolean value) {
             this.allowHttpAuthHooks = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public UserSettingsDiagnoseProblemsParams build() {
             return new UserSettingsDiagnoseProblemsParams(sources, allowLocalhostHooks, allowHttpAuthHooks);
         }
@@ -947,16 +883,12 @@ record UserSettingsEditParams(
      */
     UserSettingsEditParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code canonicalPath, operation}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -969,10 +901,8 @@ record UserSettingsEditParams(
         private Object value;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Configuration directory to edit. Omitted or empty resolves the server's own home,
+         * as in `user.settings.loadForConfigDir`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configDir(String value) {
@@ -981,10 +911,8 @@ record UserSettingsEditParams(
         }
 
         /**
-         * Sets the {@code canonicalPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code canonicalPath}: Nonempty canonical path segments of the setting to edit, starting
+         * with its top-level key.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder canonicalPath(List<String> value) {
@@ -993,10 +921,8 @@ record UserSettingsEditParams(
         }
 
         /**
-         * Sets the {@code operation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code operation}: Set a scalar, add or remove a string list item, or remove the setting.
+         * The handler rejects a missing or incompatible value.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder operation(SettingsEditOperation value) {
@@ -1005,10 +931,8 @@ record UserSettingsEditParams(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: Required boolean, string or number for set, required string for add-item and
+         * remove-item, and forbidden for remove. The runtime rejects all other JSON values.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder value(Object value) {
@@ -1016,12 +940,7 @@ record UserSettingsEditParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsEditParams build() {
             return new UserSettingsEditParams(configDir, WireJson.required(canonicalPath, "canonicalPath"), WireJson.required(operation, "operation"), value, $explicitNulls);
         }
@@ -1190,15 +1109,11 @@ record UserSettingsGetOrCreateAhpEnvironmentComputeIdParams(
     @JsonProperty("context") UserSettingsHostContext context
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1206,22 +1121,14 @@ record UserSettingsGetOrCreateAhpEnvironmentComputeIdParams(
         private UserSettingsHostContext context;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: Host paths and environment used instead of the server process defaults.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsGetOrCreateAhpEnvironmentComputeIdParams build() {
             return new UserSettingsGetOrCreateAhpEnvironmentComputeIdParams(WireJson.required(context, "context"));
         }
@@ -1243,15 +1150,11 @@ record UserSettingsGetPathsParams(
     @JsonProperty("repoRoot") String repoRoot
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1259,22 +1162,15 @@ record UserSettingsGetPathsParams(
         private String repoRoot;
 
         /**
-         * Sets the {@code repoRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repoRoot}: Absolute path of a repository root. Supply it to also resolve that repository's
+         * two settings file paths; omit it to resolve only the user path.
          */
         public Builder repoRoot(String value) {
             this.repoRoot = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public UserSettingsGetPathsParams build() {
             return new UserSettingsGetPathsParams(repoRoot);
         }
@@ -1306,15 +1202,11 @@ record UserSettingsGetPathsResult(
      */
     UserSettingsGetPathsResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code userSettings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1325,10 +1217,9 @@ record UserSettingsGetPathsResult(
         private String repoLocalSettings;
 
         /**
-         * Sets the {@code userSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userSettings}: The user settings file: `settings.json` under the resolved Copilot
+         * home. This is the file `user.settings.get`, `user.settings.loadWithWarning`, and `user.settings.set` read and
+         * write.
          */
         public Builder userSettings(String value) {
             this.userSettings = value;
@@ -1336,10 +1227,8 @@ record UserSettingsGetPathsResult(
         }
 
         /**
-         * Sets the {@code repoSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repoSettings}: The repository's checked-in settings file, or null when no repository root was
+         * supplied.
          */
         public Builder repoSettings(String value) {
             this.repoSettings = WireJson.trackNull(this.$explicitNulls, "repoSettings", value);
@@ -1347,22 +1236,15 @@ record UserSettingsGetPathsResult(
         }
 
         /**
-         * Sets the {@code repoLocalSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repoLocalSettings}: The repository's local, untracked settings file, or null when no
+         * repository root was supplied.
          */
         public Builder repoLocalSettings(String value) {
             this.repoLocalSettings = WireJson.trackNull(this.$explicitNulls, "repoLocalSettings", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsGetPathsResult build() {
             return new UserSettingsGetPathsResult(WireJson.required(userSettings, "userSettings"), repoSettings, repoLocalSettings,
                     WireJson.explicitNulls($explicitNulls::contains, "repoSettings", "repoLocalSettings"));
@@ -1401,15 +1283,11 @@ record UserSettingsGetUnknownKeysWarningParams(
     @JsonProperty("context") UserSettingsHostContext context
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1417,22 +1295,16 @@ record UserSettingsGetUnknownKeysWarningParams(
         private UserSettingsHostContext context;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: The configuration directory, home directory and environment to resolve
+         * the settings document from. A host that scopes a session to its own Copilot home must pass that directory
+         * here, or the server's own home is inspected instead.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsGetUnknownKeysWarningParams build() {
             return new UserSettingsGetUnknownKeysWarningParams(WireJson.required(context, "context"));
         }
@@ -1456,15 +1328,11 @@ record UserSettingsGovernanceKeysResult(
     @JsonProperty("managed") List<String> managed
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repo, claudeRepo, managed}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1474,10 +1342,8 @@ record UserSettingsGovernanceKeysResult(
         private List<String> managed;
 
         /**
-         * Sets the {@code repo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repo}: Top-level keys a repository may override through
+         * `.github/copilot/settings.json` or `.github/copilot/settings.local.json`.
          */
         public Builder repo(List<String> value) {
             this.repo = value;
@@ -1485,10 +1351,8 @@ record UserSettingsGovernanceKeysResult(
         }
 
         /**
-         * Sets the {@code claudeRepo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code claudeRepo}: Top-level keys a repository may override through a Claude-compatible
+         * repository config.
          */
         public Builder claudeRepo(List<String> value) {
             this.claudeRepo = value;
@@ -1496,22 +1360,14 @@ record UserSettingsGovernanceKeysResult(
         }
 
         /**
-         * Sets the {@code managed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code managed}: Top-level keys an enterprise policy may fix through managed settings.
          */
         public Builder managed(List<String> value) {
             this.managed = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsGovernanceKeysResult build() {
             return new UserSettingsGovernanceKeysResult(WireJson.required(repo, "repo"), WireJson.required(claudeRepo, "claudeRepo"), WireJson.required(managed, "managed"));
         }
@@ -1536,15 +1392,11 @@ record UserSettingsLoadAndMergeRepoParams(
     @JsonProperty("userSettings") Map<String, Object> userSettings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repoRoot, userSettings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1553,10 +1405,9 @@ record UserSettingsLoadAndMergeRepoParams(
         private Map<String, Object> userSettings;
 
         /**
-         * Sets the {@code repoRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repoRoot}: Absolute path of the repository root whose settings to read. When this
+         * is the user's home directory, the Claude-compatible configuration is skipped, so a home-directory session
+         * does not inherit a personal config as if it were repository policy.
          */
         public Builder repoRoot(String value) {
             this.repoRoot = value;
@@ -1564,22 +1415,16 @@ record UserSettingsLoadAndMergeRepoParams(
         }
 
         /**
-         * Sets the {@code userSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userSettings}: The user's own settings, keyed by setting name. The repository layer
+         * is merged over this; a repository may only add to the collection settings it is allowed to influence, so a
+         * user setting it does not name survives unchanged.
          */
         public Builder userSettings(Map<String, Object> value) {
             this.userSettings = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsLoadAndMergeRepoParams build() {
             return new UserSettingsLoadAndMergeRepoParams(WireJson.required(repoRoot, "repoRoot"), WireJson.required(userSettings, "userSettings"));
         }
@@ -1610,15 +1455,11 @@ record UserSettingsLoadAndMergeRepoResult(
      */
     UserSettingsLoadAndMergeRepoResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1628,10 +1469,8 @@ record UserSettingsLoadAndMergeRepoResult(
         private String warning;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code settings}: The merged settings document, keyed by setting name. Equals the supplied
+         * user layer when the repository declares no settings.
          */
         public Builder settings(Map<String, Object> value) {
             this.settings = value;
@@ -1639,22 +1478,16 @@ record UserSettingsLoadAndMergeRepoResult(
         }
 
         /**
-         * Sets the {@code warning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code warning}: Why part of the repository document was ignored, as a single human-readable string
+         * joining every diagnostic with `; `. Null when it loaded cleanly. The settings that did load are still merged,
+         * so a consumer should surface this and continue rather than treat it as a failure.
          */
         public Builder warning(String value) {
             this.warning = WireJson.trackNull(this.$explicitNulls, "warning", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsLoadAndMergeRepoResult build() {
             return new UserSettingsLoadAndMergeRepoResult(WireJson.required(settings, "settings"), warning, $explicitNulls);
         }
@@ -1692,15 +1525,11 @@ record UserSettingsLoadForConfigDirJsonParams(
     @JsonProperty("context") UserSettingsHostContext context
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1708,22 +1537,14 @@ record UserSettingsLoadForConfigDirJsonParams(
         private UserSettingsHostContext context;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: Host paths and environment used instead of the server process defaults.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsLoadForConfigDirJsonParams build() {
             return new UserSettingsLoadForConfigDirJsonParams(WireJson.required(context, "context"));
         }
@@ -1745,15 +1566,11 @@ record UserSettingsLoadForConfigDirParams(
     @JsonProperty("configDir") String configDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1761,22 +1578,16 @@ record UserSettingsLoadForConfigDirParams(
         private String configDir;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Copilot configuration directory to read the settings document from, taking
+         * precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read
+         * the directory the server resolved for itself.
          */
         public Builder configDir(String value) {
             this.configDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public UserSettingsLoadForConfigDirParams build() {
             return new UserSettingsLoadForConfigDirParams(configDir);
         }
@@ -1798,15 +1609,11 @@ record UserSettingsLoadForEditParams(
     @JsonProperty("configDir") String configDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1814,22 +1621,16 @@ record UserSettingsLoadForEditParams(
         private String configDir;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Copilot configuration directory to read the settings document from, taking
+         * precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read
+         * the directory the server resolved for itself.
          */
         public Builder configDir(String value) {
             this.configDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public UserSettingsLoadForEditParams build() {
             return new UserSettingsLoadForEditParams(configDir);
         }
@@ -1859,15 +1660,11 @@ record UserSettingsLoadForEditResult(
      */
     UserSettingsLoadForEditResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1877,10 +1674,8 @@ record UserSettingsLoadForEditResult(
         private Object settings;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: `ok` when the file parsed, `missing` when there is no file yet, `invalid`
+         * when the file exists but will not parse.
          */
         public Builder status(String value) {
             this.status = value;
@@ -1888,22 +1683,14 @@ record UserSettingsLoadForEditResult(
         }
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: Parsed contents, present only when `status` is `ok`.
          */
         public Builder settings(Object value) {
             this.settings = WireJson.trackNull(this.$explicitNulls, "settings", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsLoadForEditResult build() {
             return new UserSettingsLoadForEditResult(WireJson.required(status, "status"), settings, $explicitNulls);
         }
@@ -1943,15 +1730,11 @@ record UserSettingsLoadForWorkingDirectoryParams(
     @JsonProperty("workingDirectory") String workingDirectory
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context, workingDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1960,10 +1743,7 @@ record UserSettingsLoadForWorkingDirectoryParams(
         private String workingDirectory;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: Host paths and environment that select the user document.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
@@ -1971,22 +1751,15 @@ record UserSettingsLoadForWorkingDirectoryParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Directory whose repository and persisted trust determine the
+         * overlay.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsLoadForWorkingDirectoryParams build() {
             return new UserSettingsLoadForWorkingDirectoryParams(WireJson.required(context, "context"), WireJson.required(workingDirectory, "workingDirectory"));
         }
@@ -2012,15 +1785,11 @@ record UserSettingsLoadRepoParams(
     @JsonProperty("hookSourcesOnly") Boolean hookSourcesOnly
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repoRoot}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2030,10 +1799,9 @@ record UserSettingsLoadRepoParams(
         private Boolean hookSourcesOnly;
 
         /**
-         * Sets the {@code repoRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repoRoot}: Absolute path of the repository root whose settings to read. When this
+         * is the user's home directory, the Claude-compatible configuration is skipped, so a home-directory session
+         * does not inherit a personal config as if it were repository policy.
          */
         public Builder repoRoot(String value) {
             this.repoRoot = value;
@@ -2041,10 +1809,8 @@ record UserSettingsLoadRepoParams(
         }
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code context}: Host home directory and hook environment to resolve the repository settings with.
+         * Omit it to use the server's home directory and startup environment.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
@@ -2052,22 +1818,17 @@ record UserSettingsLoadRepoParams(
         }
 
         /**
-         * Sets the {@code hookSourcesOnly} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hookSourcesOnly}: When true, report only where the repository's hooks would load from once
+         * the folder is trusted, in `hookSources`, and omit `settings` and `warning`. This probe reads the repository
+         * settings with bounded, non-blocking reads, so it is safe on an untrusted checkout whose settings file is a
+         * FIFO or another special file.
          */
         public Builder hookSourcesOnly(Boolean value) {
             this.hookSourcesOnly = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsLoadRepoParams build() {
             return new UserSettingsLoadRepoParams(WireJson.required(repoRoot, "repoRoot"), context, hookSourcesOnly);
         }
@@ -2099,15 +1860,11 @@ record UserSettingsLoadRepoResult(
      */
     UserSettingsLoadRepoResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2118,10 +1875,8 @@ record UserSettingsLoadRepoResult(
         private UserSettingsRepoHookSources hookSources;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: The repository's settings document, keyed by setting name, with each value carried
+         * verbatim. Null when the repository declares no settings.
          */
         public Builder settings(Map<String, Object> value) {
             this.settings = WireJson.trackNull(this.$explicitNulls, "settings", value);
@@ -2129,10 +1884,9 @@ record UserSettingsLoadRepoResult(
         }
 
         /**
-         * Sets the {@code warning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code warning}: Why part of the document was ignored, as a single human-readable string joining
+         * every diagnostic with `; `. Null when the document loaded cleanly. The settings that did load are still
+         * reported, so a consumer should surface this and continue rather than treat it as a failure.
          */
         public Builder warning(String value) {
             this.warning = WireJson.trackNull(this.$explicitNulls, "warning", value);
@@ -2140,22 +1894,15 @@ record UserSettingsLoadRepoResult(
         }
 
         /**
-         * Sets the {@code hookSources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hookSources}: Where the repository's hooks would load from once the folder is trusted.
+         * Present only when the request sets `hookSourcesOnly`.
          */
         public Builder hookSources(UserSettingsRepoHookSources value) {
             this.hookSources = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public UserSettingsLoadRepoResult build() {
             return new UserSettingsLoadRepoResult(settings, warning, hookSources, WireJson.explicitNulls($explicitNulls::contains, "settings", "warning"));
         }
@@ -2193,15 +1940,11 @@ record UserSettingsLoadWithWarningParams(
     @JsonProperty("context") UserSettingsHostContext context
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2209,22 +1952,14 @@ record UserSettingsLoadWithWarningParams(
         private UserSettingsHostContext context;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code context}: Optional host paths and hook environment. Omit to keep the server defaults.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public UserSettingsLoadWithWarningParams build() {
             return new UserSettingsLoadWithWarningParams(context);
         }
@@ -2255,15 +1990,11 @@ record UserSettingsLoadWithWarningResult(
      */
     UserSettingsLoadWithWarningResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2273,10 +2004,8 @@ record UserSettingsLoadWithWarningResult(
         private String warning;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code settings}: The stored user settings document, keyed by setting name, with each
+         * value carried verbatim. Empty when the file could not be read at all.
          */
         public Builder settings(Map<String, Object> value) {
             this.settings = value;
@@ -2284,22 +2013,16 @@ record UserSettingsLoadWithWarningResult(
         }
 
         /**
-         * Sets the {@code warning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code warning}: Why part of the document was ignored, phrased for display to the user. Null when
+         * the document loaded cleanly. The settings that did load are still reported, so a consumer may surface this
+         * and continue rather than treat it as a failure.
          */
         public Builder warning(String value) {
             this.warning = WireJson.trackNull(this.$explicitNulls, "warning", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsLoadWithWarningResult build() {
             return new UserSettingsLoadWithWarningResult(WireJson.required(settings, "settings"), warning, $explicitNulls);
         }
@@ -2347,15 +2070,11 @@ record UserSettingsMergeManagedAndUserParams(
      */
     UserSettingsMergeManagedAndUserParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2365,10 +2084,9 @@ record UserSettingsMergeManagedAndUserParams(
         private Object user;
 
         /**
-         * Sets the {@code managed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managed}: The managed layer. Its governance keys win, and the per-entry `enabledPlugins` and
+         * `extraKnownMarketplaces` control maps are stamped back from it after the union. Omitted when the host is
+         * unmanaged.
          */
         public Builder managed(Object value) {
             this.managed = WireJson.trackNull(this.$explicitNulls, "managed", value);
@@ -2376,22 +2094,15 @@ record UserSettingsMergeManagedAndUserParams(
         }
 
         /**
-         * Sets the {@code user} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code user}: The user's own settings layer. Wins on every key the managed layer does not govern.
+         * Omitted when the user has no settings yet.
          */
         public Builder user(Object value) {
             this.user = WireJson.trackNull(this.$explicitNulls, "user", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public UserSettingsMergeManagedAndUserParams build() {
             return new UserSettingsMergeManagedAndUserParams(managed, user, WireJson.explicitNulls($explicitNulls::contains, "managed", "user"));
         }
@@ -2428,15 +2139,11 @@ record UserSettingsMergeManagedAndUserResult(
     @JsonProperty("settingsJson") Object settingsJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settingsJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2445,10 +2152,8 @@ record UserSettingsMergeManagedAndUserResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code settingsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code settingsJson}, even if null: The merged settings. An empty object when
+         * neither layer was supplied, so an unmanaged host with no user settings governs nothing.
          */
         public Builder settingsJson(Object value) {
             this.settingsJson = value;
@@ -2456,12 +2161,7 @@ record UserSettingsMergeManagedAndUserResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public UserSettingsMergeManagedAndUserResult build() {
             return new UserSettingsMergeManagedAndUserResult(WireJson.required(settingsJson, "settingsJson", $presence0));
         }
@@ -2497,15 +2197,11 @@ record UserSettingsMergeRepoValueParams(
      */
     UserSettingsMergeRepoValueParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code userSettings, repoSettings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2518,10 +2214,8 @@ record UserSettingsMergeRepoValueParams(
         private String repoRoot;
 
         /**
-         * Sets the {@code userSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code userSettings}, even if null: The user's settings, already resolved against
+         * any managed layer.
          */
         public Builder userSettings(Object value) {
             this.userSettings = value;
@@ -2530,10 +2224,7 @@ record UserSettingsMergeRepoValueParams(
         }
 
         /**
-         * Sets the {@code repoSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code repoSettings}, even if null: The repository's checked-in settings layer.
          */
         public Builder repoSettings(Object value) {
             this.repoSettings = value;
@@ -2542,22 +2233,15 @@ record UserSettingsMergeRepoValueParams(
         }
 
         /**
-         * Sets the {@code repoRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repoRoot}: Root of the repository the layer was read from. When present, the repository's
+         * relative `directory` marketplaces are resolved against it before the merge.
          */
         public Builder repoRoot(String value) {
             this.repoRoot = WireJson.trackNull(this.$explicitNulls, "repoRoot", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public UserSettingsMergeRepoValueParams build() {
             return new UserSettingsMergeRepoValueParams(WireJson.required(userSettings, "userSettings", $presence0), WireJson.required(repoSettings, "repoSettings", $presence1), repoRoot,
                     $explicitNulls);
@@ -2595,15 +2279,11 @@ record UserSettingsMergeRepoValueResult(
     @JsonProperty("settingsJson") Object settingsJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settingsJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2612,10 +2292,8 @@ record UserSettingsMergeRepoValueResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code settingsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code settingsJson}, even if null: The merged settings, with the per-entry managed
+         * control maps re-stamped from the runtime's ambient managed policy.
          */
         public Builder settingsJson(Object value) {
             this.settingsJson = value;
@@ -2623,12 +2301,7 @@ record UserSettingsMergeRepoValueResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public UserSettingsMergeRepoValueResult build() {
             return new UserSettingsMergeRepoValueResult(WireJson.required(settingsJson, "settingsJson", $presence0));
         }
@@ -2650,15 +2323,11 @@ record UserSettingsMigrateObsoleteOnDiskParams(
     @JsonProperty("configDir") String configDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2666,22 +2335,18 @@ record UserSettingsMigrateObsoleteOnDiskParams(
         private String configDir;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: The configuration directory holding the settings document to clean. A host that
+         * scopes a session to its own Copilot home passes that directory here; omit it to clean the document under the
+         * home the server resolved for itself. The home directory and environment are deliberately not caller-supplied:
+         * they decide only the settings path root and the two hook-parsing flags, and those describe the process doing
+         * the reading rather than the caller.
          */
         public Builder configDir(String value) {
             this.configDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public UserSettingsMigrateObsoleteOnDiskParams build() {
             return new UserSettingsMigrateObsoleteOnDiskParams(configDir);
         }
@@ -2701,15 +2366,11 @@ record UserSettingsMigrateObsoleteOnDiskResult(
     @JsonProperty("status") UserSettingsMigrateObsoleteOnDiskStatus status
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2717,22 +2378,16 @@ record UserSettingsMigrateObsoleteOnDiskResult(
         private UserSettingsMigrateObsoleteOnDiskStatus status;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: What the cleanup did. Only `changed` rewrote the document. The cleaned
+         * settings are not returned here: the document is written before this replies, so
+         * `user.settings.loadWithWarning` reads it authoritatively.
          */
         public Builder status(UserSettingsMigrateObsoleteOnDiskStatus value) {
             this.status = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsMigrateObsoleteOnDiskResult build() {
             return new UserSettingsMigrateObsoleteOnDiskResult(WireJson.required(status, "status"));
         }
@@ -2782,15 +2437,11 @@ record UserSettingsMigrateStaffLogLevelOnceParams(
     @JsonProperty("cachedCompletedAt") String cachedCompletedAt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2799,10 +2450,9 @@ record UserSettingsMigrateStaffLogLevelOnceParams(
         private String cachedCompletedAt;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: The configuration directory, home directory and environment to resolve
+         * the settings and global-state documents from. A host that scopes a session to its own Copilot home must pass
+         * that directory here, or the migration is evaluated against the server's own home instead.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
@@ -2810,22 +2460,15 @@ record UserSettingsMigrateStaffLogLevelOnceParams(
         }
 
         /**
-         * Sets the {@code cachedCompletedAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cachedCompletedAt}: When the caller last recorded this migration, as an ISO-8601 timestamp.
+         * Supplying it lets the runtime answer `current` without re-running the evaluation.
          */
         public Builder cachedCompletedAt(String value) {
             this.cachedCompletedAt = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsMigrateStaffLogLevelOnceParams build() {
             return new UserSettingsMigrateStaffLogLevelOnceParams(WireJson.required(context, "context"), cachedCompletedAt);
         }
@@ -2849,15 +2492,11 @@ record UserSettingsMigrateStaffLogLevelOnceResult(
     @JsonProperty("settings") Map<String, Object> settings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2867,10 +2506,8 @@ record UserSettingsMigrateStaffLogLevelOnceResult(
         private Map<String, Object> settings;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: What the migration did. Only `refreshed` can have changed the persisted
+         * settings.
          */
         public Builder status(StaffLogLevelMigrationStatus value) {
             this.status = value;
@@ -2878,10 +2515,8 @@ record UserSettingsMigrateStaffLogLevelOnceResult(
         }
 
         /**
-         * Sets the {@code completedAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code completedAt}: When the migration was recorded as done, as an ISO-8601 timestamp. Absent only
+         * for `ineligible`, which records nothing.
          */
         public Builder completedAt(String value) {
             this.completedAt = value;
@@ -2889,22 +2524,15 @@ record UserSettingsMigrateStaffLogLevelOnceResult(
         }
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: The settings document as it stands after the migration, keyed by setting name.
+         * Present only for `refreshed`, and only when the document could be re-read cleanly.
          */
         public Builder settings(Map<String, Object> value) {
             this.settings = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsMigrateStaffLogLevelOnceResult build() {
             return new UserSettingsMigrateStaffLogLevelOnceResult(WireJson.required(status, "status"), completedAt, settings);
         }
@@ -2930,15 +2558,11 @@ record UserSettingsMigrateStaffUpdateChannelOnceParams(
     @JsonProperty("environment") Map<String, Object> environment
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code homeDirectory, environment}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2948,10 +2572,8 @@ record UserSettingsMigrateStaffUpdateChannelOnceParams(
         private Map<String, Object> environment;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: The Copilot configuration directory, when the host set one. Takes precedence over
+         * `COPILOT_HOME` and the home directory.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -2959,10 +2581,8 @@ record UserSettingsMigrateStaffUpdateChannelOnceParams(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: The user's home directory, used when neither a configuration
+         * directory nor `COPILOT_HOME` is set.
          */
         public Builder homeDirectory(String value) {
             this.homeDirectory = value;
@@ -2970,22 +2590,15 @@ record UserSettingsMigrateStaffUpdateChannelOnceParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code environment}: The host's environment variables. `COPILOT_HOME` is read from here,
+         * as are the variables a settings hook may expand.
          */
         public Builder environment(Map<String, Object> value) {
             this.environment = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsMigrateStaffUpdateChannelOnceParams build() {
             return new UserSettingsMigrateStaffUpdateChannelOnceParams(configDir, WireJson.required(homeDirectory, "homeDirectory"), WireJson.required(environment, "environment"));
         }
@@ -3007,15 +2620,11 @@ record UserSettingsMigrateStaffUpdateChannelOnceResult(
     @JsonProperty("completedAt") String completedAt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3024,10 +2633,8 @@ record UserSettingsMigrateStaffUpdateChannelOnceResult(
         private String completedAt;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: What the migration did. Only `migrated` means the persisted settings
+         * changed.
          */
         public Builder status(StaffUpdateChannelMigrationStatus value) {
             this.status = value;
@@ -3035,22 +2642,15 @@ record UserSettingsMigrateStaffUpdateChannelOnceResult(
         }
 
         /**
-         * Sets the {@code completedAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code completedAt}: When the migration was recorded as done, as an ISO-8601 timestamp. Absent only
+         * for `ineligible`, which records nothing.
          */
         public Builder completedAt(String value) {
             this.completedAt = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsMigrateStaffUpdateChannelOnceResult build() {
             return new UserSettingsMigrateStaffUpdateChannelOnceResult(WireJson.required(status, "status"), completedAt);
         }
@@ -3073,15 +2673,11 @@ record UserSettingsNormalizeParams(
     @JsonProperty("settings") Object settings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3090,10 +2686,8 @@ record UserSettingsNormalizeParams(
         private boolean $presence0;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code settings}, even if null: Free-form settings object, possibly using legacy or
+         * snake_case key names.
          */
         public Builder settings(Object value) {
             this.settings = value;
@@ -3101,12 +2695,7 @@ record UserSettingsNormalizeParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public UserSettingsNormalizeParams build() {
             return new UserSettingsNormalizeParams(WireJson.required(settings, "settings", $presence0));
         }
@@ -3127,15 +2716,11 @@ record UserSettingsNormalizeResult(
     @JsonProperty("settings") Object settings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3144,10 +2729,8 @@ record UserSettingsNormalizeResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code settings}, even if null: The same settings with every legacy or snake_case
+         * key renamed to its canonical spelling.
          */
         public Builder settings(Object value) {
             this.settings = value;
@@ -3155,12 +2738,7 @@ record UserSettingsNormalizeResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public UserSettingsNormalizeResult build() {
             return new UserSettingsNormalizeResult(WireJson.required(settings, "settings", $presence0));
         }
@@ -3180,15 +2758,11 @@ record UserSettingsPathResult(
     @JsonProperty("path") String path
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3196,22 +2770,16 @@ record UserSettingsPathResult(
         private String path;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Absolute path to the settings file this runtime reads and writes. Normally
+         * `settings.json` under the Copilot configuration directory; an extensionless legacy `settings` file is
+         * reported instead when it exists and `settings.json` does not.
          */
         public Builder path(String value) {
             this.path = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsPathResult build() {
             return new UserSettingsPathResult(WireJson.required(path, "path"));
         }
@@ -3241,15 +2809,11 @@ record UserSettingsProblem(
     @JsonProperty("explanation") String explanation
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code id, kind, category, source, explanation}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3262,10 +2826,8 @@ record UserSettingsProblem(
         private String explanation;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: Stable identifier for this problem within the reported set, so a caller can
+         * track a selection across refreshes.
          */
         public Builder id(String value) {
             this.id = value;
@@ -3273,10 +2835,8 @@ record UserSettingsProblem(
         }
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: What is wrong in machine-readable form, for a caller that wants to branch
+         * rather than display.
          */
         public Builder kind(String value) {
             this.kind = value;
@@ -3284,10 +2844,8 @@ record UserSettingsProblem(
         }
 
         /**
-         * Sets the {@code category} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code category}: Coarse grouping for the problem, for a caller that presents problems in
+         * sections.
          */
         public Builder category(String value) {
             this.category = value;
@@ -3295,10 +2853,7 @@ record UserSettingsProblem(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code source}: The settings layer the problem was found in.
          */
         public Builder source(UserSettingsProblemLocation value) {
             this.source = value;
@@ -3306,10 +2861,8 @@ record UserSettingsProblem(
         }
 
         /**
-         * Sets the {@code rawKey} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code rawKey}: The offending key as written in the file, when the problem is attributable to a
+         * single key. Absent when the whole file is at fault.
          */
         public Builder rawKey(String value) {
             this.rawKey = value;
@@ -3317,22 +2870,15 @@ record UserSettingsProblem(
         }
 
         /**
-         * Sets the {@code explanation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code explanation}: Why the setting will not take effect. Never contains the setting's
+         * value, which may be a token or another secret.
          */
         public Builder explanation(String value) {
             this.explanation = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsProblem build() {
             return new UserSettingsProblem(WireJson.required(id, "id"), WireJson.required(kind, "kind"), WireJson.required(category, "category"), WireJson.required(source, "source"), rawKey,
                     WireJson.required(explanation, "explanation"));
@@ -3357,15 +2903,11 @@ record UserSettingsProblemLocation(
     @JsonProperty("filePath") String filePath
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind, label, filePath}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3375,10 +2917,7 @@ record UserSettingsProblemLocation(
         private String filePath;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Which layer this is: `user`, `repo`, or `local`.
          */
         public Builder kind(String value) {
             this.kind = value;
@@ -3386,10 +2925,7 @@ record UserSettingsProblemLocation(
         }
 
         /**
-         * Sets the {@code label} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code label}: The caller-supplied display label for the layer.
          */
         public Builder label(String value) {
             this.label = value;
@@ -3397,22 +2933,14 @@ record UserSettingsProblemLocation(
         }
 
         /**
-         * Sets the {@code filePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code filePath}: Absolute path of the file backing this layer.
          */
         public Builder filePath(String value) {
             this.filePath = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsProblemLocation build() {
             return new UserSettingsProblemLocation(WireJson.required(kind, "kind"), WireJson.required(label, "label"), WireJson.required(filePath, "filePath"));
         }
@@ -3440,15 +2968,11 @@ record UserSettingsProblemSource(
     @JsonProperty("invalid") Boolean invalid
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind, label, filePath}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3460,10 +2984,7 @@ record UserSettingsProblemSource(
         private Boolean invalid;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Which layer this is: `user`, `repo`, or `local`.
          */
         public Builder kind(String value) {
             this.kind = value;
@@ -3471,10 +2992,8 @@ record UserSettingsProblemSource(
         }
 
         /**
-         * Sets the {@code label} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code label}: Caller-chosen display label for the layer, echoed back on each problem so a
+         * caller can group by layer without re-deriving its own naming.
          */
         public Builder label(String value) {
             this.label = value;
@@ -3482,10 +3001,7 @@ record UserSettingsProblemSource(
         }
 
         /**
-         * Sets the {@code filePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code filePath}: Absolute path of the file backing this layer.
          */
         public Builder filePath(String value) {
             this.filePath = value;
@@ -3493,10 +3009,8 @@ record UserSettingsProblemSource(
         }
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code config}: The layer's settings exactly as loaded, unnormalized. Empty when the file is missing
+         * or failed to parse.
          */
         public Builder config(Map<String, Object> value) {
             this.config = value;
@@ -3504,22 +3018,14 @@ record UserSettingsProblemSource(
         }
 
         /**
-         * Sets the {@code invalid} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code invalid}: True when the file itself failed to parse, so its keys could not be read at all.
          */
         public Builder invalid(Boolean value) {
             this.invalid = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsProblemSource build() {
             return new UserSettingsProblemSource(WireJson.required(kind, "kind"), WireJson.required(label, "label"), WireJson.required(filePath, "filePath"), config, invalid);
         }
@@ -3539,15 +3045,11 @@ record UserSettingsProblemsResult(
     @JsonProperty("problems") List<UserSettingsProblem> problems
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3555,22 +3057,15 @@ record UserSettingsProblemsResult(
         private List<UserSettingsProblem> problems;
 
         /**
-         * Sets the {@code problems} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code problems}: Each setting that will not take effect, and why. Empty when every layer is
+         * healthy.
          */
         public Builder problems(List<UserSettingsProblem> value) {
             this.problems = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public UserSettingsProblemsResult build() {
             return new UserSettingsProblemsResult(problems);
         }
@@ -3592,15 +3087,11 @@ record UserSettingsRepoHookSources(
     @JsonProperty("hasInlineHooks") Boolean hasInlineHooks
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code directories, hasInlineHooks}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3609,10 +3100,9 @@ record UserSettingsRepoHookSources(
         private Boolean hasInlineHooks;
 
         /**
-         * Sets the {@code directories} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code directories}: Absolute paths of the hook directories that hold at least one hook
+         * file: the conventional `.github/hooks` directory first, then each directory inside the repository that the
+         * repository settings list in `hookDirectories`. Empty when the repository settings set `disableAllHooks`.
          */
         public Builder directories(List<String> value) {
             this.directories = value;
@@ -3620,22 +3110,15 @@ record UserSettingsRepoHookSources(
         }
 
         /**
-         * Sets the {@code hasInlineHooks} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasInlineHooks}: Whether the repository settings declare hooks inline, in a
+         * non-empty `hooks` object. False when the repository settings set `disableAllHooks`.
          */
         public Builder hasInlineHooks(Boolean value) {
             this.hasInlineHooks = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsRepoHookSources build() {
             return new UserSettingsRepoHookSources(WireJson.required(directories, "directories"), WireJson.required(hasInlineHooks, "hasInlineHooks"));
         }
@@ -3661,15 +3144,11 @@ record UserSettingsRepositoryDisabledNamesParams(
     @JsonProperty("key") RepositoryDisabledKey key
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context, workingDirectory, key}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3679,10 +3158,7 @@ record UserSettingsRepositoryDisabledNamesParams(
         private RepositoryDisabledKey key;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: Host paths and environment that select the user document.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
@@ -3690,10 +3166,8 @@ record UserSettingsRepositoryDisabledNamesParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Directory whose repository and persisted trust determine the
+         * overlay.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -3701,22 +3175,14 @@ record UserSettingsRepositoryDisabledNamesParams(
         }
 
         /**
-         * Sets the {@code key} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code key}: Resource disable list to inspect.
          */
         public Builder key(RepositoryDisabledKey value) {
             this.key = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsRepositoryDisabledNamesParams build() {
             return new UserSettingsRepositoryDisabledNamesParams(WireJson.required(context, "context"), WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(key, "key"));
         }
@@ -3742,15 +3208,11 @@ record UserSettingsResetStaffModelSelectionOnceParams(
     @JsonProperty("staffModelResetAt") String staffModelResetAt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3760,10 +3222,9 @@ record UserSettingsResetStaffModelSelectionOnceParams(
         private String staffModelResetAt;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: The configuration directory, home directory and environment to resolve
+         * the settings and global-state documents from. A host that scopes a session to its own Copilot home must pass
+         * that directory here, or the reset is evaluated against the server's own home instead.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
@@ -3771,10 +3232,8 @@ record UserSettingsResetStaffModelSelectionOnceParams(
         }
 
         /**
-         * Sets the {@code staff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staff}: Whether the signed-in account is a staff account. The reset applies only to staff, so
+         * anything other than `true` returns `didReset: false` without touching the settings document.
          */
         public Builder staff(Boolean value) {
             this.staff = value;
@@ -3782,22 +3241,15 @@ record UserSettingsResetStaffModelSelectionOnceParams(
         }
 
         /**
-         * Sets the {@code staffModelResetAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staffModelResetAt}: When the caller last recorded this reset, as an ISO-8601 timestamp. A
+         * timestamp at or after the cutoff means the reset already ran and is returned unchanged.
          */
         public Builder staffModelResetAt(String value) {
             this.staffModelResetAt = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsResetStaffModelSelectionOnceParams build() {
             return new UserSettingsResetStaffModelSelectionOnceParams(WireJson.required(context, "context"), staff, staffModelResetAt);
         }
@@ -3823,15 +3275,11 @@ record UserSettingsResetStaffModelSelectionOnceResult(
     @JsonProperty("settings") Map<String, Object> settings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code didReset, cutoff}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3842,10 +3290,8 @@ record UserSettingsResetStaffModelSelectionOnceResult(
         private Map<String, Object> settings;
 
         /**
-         * Sets the {@code didReset} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code didReset}: Whether the persisted model selection was cleared. Only `true` means the
+         * settings document changed and the host should adopt the returned settings.
          */
         public Builder didReset(Boolean value) {
             this.didReset = value;
@@ -3853,10 +3299,8 @@ record UserSettingsResetStaffModelSelectionOnceResult(
         }
 
         /**
-         * Sets the {@code resetAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resetAt}: The timestamp the host should now record, as an ISO-8601 timestamp. Carries the
+         * caller's own value back unchanged when nothing was reset.
          */
         public Builder resetAt(String value) {
             this.resetAt = value;
@@ -3864,10 +3308,8 @@ record UserSettingsResetStaffModelSelectionOnceResult(
         }
 
         /**
-         * Sets the {@code cutoff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cutoff}: The cutoff this reset is gated on, as an ISO-8601 timestamp. A recorded
+         * timestamp at or after it means the reset is already done.
          */
         public Builder cutoff(String value) {
             this.cutoff = value;
@@ -3875,22 +3317,15 @@ record UserSettingsResetStaffModelSelectionOnceResult(
         }
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: The settings document as it stands after the reset, keyed by setting name. Present
+         * only when `didReset` is true.
          */
         public Builder settings(Map<String, Object> value) {
             this.settings = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsResetStaffModelSelectionOnceResult build() {
             return new UserSettingsResetStaffModelSelectionOnceResult(WireJson.required(didReset, "didReset"), resetAt, WireJson.required(cutoff, "cutoff"), settings);
         }
@@ -3916,16 +3351,12 @@ record UserSettingsSetHookDisabledParams(
     @JsonProperty("disabled") Boolean disabled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settingsPath, disableKey, disabled}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -3936,10 +3367,7 @@ record UserSettingsSetHookDisabledParams(
         private Boolean disabled;
 
         /**
-         * Sets the {@code settingsPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code settingsPath}: Path of the settings.json to rewrite.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder settingsPath(String value) {
@@ -3948,10 +3376,8 @@ record UserSettingsSetHookDisabledParams(
         }
 
         /**
-         * Sets the {@code disableKey} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disableKey}: Durable content-hash key of the hook, as `hooks.discover` reports it
+         * in `disableKey`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disableKey(String value) {
@@ -3960,10 +3386,7 @@ record UserSettingsSetHookDisabledParams(
         }
 
         /**
-         * Sets the {@code disabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disabled}: True adds the key to `disabledHooks`, false removes it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disabled(Boolean value) {
@@ -3971,12 +3394,7 @@ record UserSettingsSetHookDisabledParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsSetHookDisabledParams build() {
             return new UserSettingsSetHookDisabledParams(WireJson.required(settingsPath, "settingsPath"), WireJson.required(disableKey, "disableKey"), WireJson.required(disabled, "disabled"));
         }
@@ -4001,16 +3419,12 @@ record UserSettingsSetHookDisabledResult(
     @JsonProperty("errorMessage") String errorMessage
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -4020,10 +3434,8 @@ record UserSettingsSetHookDisabledResult(
         private String errorMessage;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: `ok` when the setting was written, `invalid` when settings.json could not
+         * be parsed and was left alone, `error` when the write itself failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder status(String value) {
@@ -4032,10 +3444,7 @@ record UserSettingsSetHookDisabledResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Why the write failed. Absent when the status is `ok`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -4043,12 +3452,7 @@ record UserSettingsSetHookDisabledResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsSetHookDisabledResult build() {
             return new UserSettingsSetHookDisabledResult(WireJson.required(status, "status"), errorMessage);
         }
@@ -4068,15 +3472,11 @@ record UserSettingsUnknownKeysWarningResult(
     @JsonProperty("warning") String warning
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4084,22 +3484,17 @@ record UserSettingsUnknownKeysWarningResult(
         private String warning;
 
         /**
-         * Sets the {@code warning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code warning}: The warning to show the user, naming the unrecognized keys and the file they were
+         * found in. Absent when every top-level key is recognized, and also when the document is missing or could not
+         * be read, because an unknown-key list taken from a document the runtime could not load would name keys that
+         * may not be there.
          */
         public Builder warning(String value) {
             this.warning = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public UserSettingsUnknownKeysWarningResult build() {
             return new UserSettingsUnknownKeysWarningResult(warning);
         }
@@ -4130,15 +3525,11 @@ record UserSettingsUpdateParams(
     @JsonProperty("subDir") String subDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code key, value}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4151,10 +3542,7 @@ record UserSettingsUpdateParams(
         private String subDir;
 
         /**
-         * Sets the {@code key} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code key}: Top-level user-setting key to merge into, such as `extensions`.
          */
         public Builder key(String value) {
             this.key = value;
@@ -4162,10 +3550,9 @@ record UserSettingsUpdateParams(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code value}, even if null: Value to store for `key`. When both the stored value
+         * and this value are objects, their fields are shallow-merged and fields this object does not name are
+         * preserved. Otherwise this value replaces the stored value.
          */
         public Builder value(Object value) {
             this.value = value;
@@ -4174,10 +3561,11 @@ record UserSettingsUpdateParams(
         }
 
         /**
-         * Sets the {@code ifFieldsMatch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code ifFieldsMatch}: Optional shallow field precondition checked against the stored object under
+         * the same cross-process transaction as the update. Missing fields compare as JSON null. Field values compare
+         * recursively; integer and floating-point representations of the same number compare equally without rounding
+         * integers to floating point. A mismatch leaves the file unchanged. Omit this object for an unconditional
+         * update.
          */
         public Builder ifFieldsMatch(Map<String, Object> value) {
             this.ifFieldsMatch = value;
@@ -4185,10 +3573,9 @@ record UserSettingsUpdateParams(
         }
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Copilot configuration directory to write the settings document in, taking
+         * precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to use
+         * the directory the server resolved for itself.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -4196,22 +3583,16 @@ record UserSettingsUpdateParams(
         }
 
         /**
-         * Sets the {@code subDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code subDir}: Single-component name for the settings document at
+         * `&lt;configDir>/settings/&lt;subDir>.json`; path separators, `.` and `..` are rejected. Omit it, or pass an
+         * empty string, to use the main settings document.
          */
         public Builder subDir(String value) {
             this.subDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsUpdateParams build() {
             return new UserSettingsUpdateParams(WireJson.required(key, "key"), WireJson.required(value, "value", $presence1), ifFieldsMatch, configDir, subDir);
         }
@@ -4234,15 +3615,11 @@ record UserSettingsUpdateResult(
     @JsonProperty("applied") Boolean applied
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code value}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4252,10 +3629,8 @@ record UserSettingsUpdateResult(
         private Boolean applied;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code value}, even if null: The key's stored value after the write: the merged
+         * object when both the stored value and the supplied value are objects, otherwise the supplied value.
          */
         public Builder value(Object value) {
             this.value = value;
@@ -4264,22 +3639,15 @@ record UserSettingsUpdateResult(
         }
 
         /**
-         * Sets the {@code applied} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code applied}: Whether a conditional update was applied. False means its precondition did not
+         * match and value contains the unchanged stored value. Omitted for an unconditional update.
          */
         public Builder applied(Boolean value) {
             this.applied = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public UserSettingsUpdateResult build() {
             return new UserSettingsUpdateResult(WireJson.required(value, "value", $presence0), applied);
         }
@@ -4313,15 +3681,11 @@ record UserSettingsValidateParams(
      */
     UserSettingsValidateParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code topKey}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4332,10 +3696,7 @@ record UserSettingsValidateParams(
         private Boolean delete;
 
         /**
-         * Sets the {@code topKey} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code topKey}: Top-level setting name to validate.
          */
         public Builder topKey(String value) {
             this.topKey = value;
@@ -4343,10 +3704,7 @@ record UserSettingsValidateParams(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: Value to validate. Omitted when `delete` is true.
          */
         public Builder value(Object value) {
             this.value = WireJson.trackNull(this.$explicitNulls, "value", value);
@@ -4354,22 +3712,14 @@ record UserSettingsValidateParams(
         }
 
         /**
-         * Sets the {@code delete} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code delete}: True to validate a removal of this key. The current settings file is not read.
          */
         public Builder delete(Boolean value) {
             this.delete = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsValidateParams build() {
             return new UserSettingsValidateParams(WireJson.required(topKey, "topKey"), value, delete, $explicitNulls);
         }
@@ -4523,15 +3873,11 @@ record UserSettingsValidateResult(
     @JsonProperty("issues") List<UserSettingsValidationIssue> issues
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code ok}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4540,10 +3886,7 @@ record UserSettingsValidateResult(
         private List<UserSettingsValidationIssue> issues;
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: True when the subtree is valid.
          */
         public Builder ok(Boolean value) {
             this.ok = value;
@@ -4551,22 +3894,14 @@ record UserSettingsValidateResult(
         }
 
         /**
-         * Sets the {@code issues} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code issues}: Problems found, empty when `ok` is true.
          */
         public Builder issues(List<UserSettingsValidationIssue> value) {
             this.issues = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsValidateResult build() {
             return new UserSettingsValidateResult(WireJson.required(ok, "ok"), issues);
         }
@@ -4588,15 +3923,11 @@ record UserSettingsValidationIssue(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path, message}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4605,10 +3936,8 @@ record UserSettingsValidationIssue(
         private String message;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Where in the settings tree the problem sits, as object keys and array
+         * indices. The first element is the top-level key; a whole-value problem is reported as that single key.
          */
         public Builder path(List<Object> value) {
             this.path = value;
@@ -4616,22 +3945,14 @@ record UserSettingsValidationIssue(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Human-readable description of the problem.
          */
         public Builder message(String value) {
             this.message = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsValidationIssue build() {
             return new UserSettingsValidationIssue(WireJson.required(path, "path"), WireJson.required(message, "message"));
         }
@@ -4658,15 +3979,11 @@ record UserSettingsWriteAllIfUnchangedParams(
     @JsonProperty("context") UserSettingsHostContext context
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settings, expectedFileText}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4677,10 +3994,8 @@ record UserSettingsWriteAllIfUnchangedParams(
         private UserSettingsHostContext context;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code settings}, even if null: Settings object that replaces the entire file when
+         * the precondition matches.
          */
         public Builder settings(Object value) {
             this.settings = value;
@@ -4689,10 +4004,8 @@ record UserSettingsWriteAllIfUnchangedParams(
         }
 
         /**
-         * Sets the {@code expectedFileText} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code expectedFileText}: Exact original file text, including whitespace and comments. A
+         * missing file compares as "{}\n".
          */
         public Builder expectedFileText(String value) {
             this.expectedFileText = value;
@@ -4700,22 +4013,15 @@ record UserSettingsWriteAllIfUnchangedParams(
         }
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code context}: Optional trusted-host context that selects the settings file. Omit it to use the
+         * configured host profile.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsWriteAllIfUnchangedParams build() {
             return new UserSettingsWriteAllIfUnchangedParams(WireJson.required(settings, "settings", $presence0), WireJson.required(expectedFileText, "expectedFileText"), context);
         }
@@ -4738,15 +4044,11 @@ record UserSettingsWriteAllParams(
     @JsonProperty("settings") Object settings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4755,10 +4057,8 @@ record UserSettingsWriteAllParams(
         private boolean $presence0;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code settings}, even if null: The settings object to store. It replaces the
+         * file's entire content, so a key absent here is removed.
          */
         public Builder settings(Object value) {
             this.settings = value;
@@ -4766,12 +4066,7 @@ record UserSettingsWriteAllParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public UserSettingsWriteAllParams build() {
             return new UserSettingsWriteAllParams(WireJson.required(settings, "settings", $presence0));
         }
@@ -4805,15 +4100,11 @@ Recoverable content can still be repaired when refuseOnReadFailure is false. */
     @JsonProperty("refuseOnUnrecoverableReadFailure") Boolean refuseOnUnrecoverableReadFailure
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code key, value}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4827,10 +4118,7 @@ Recoverable content can still be repaired when refuseOnReadFailure is false. */
         private Boolean refuseOnUnrecoverableReadFailure;
 
         /**
-         * Sets the {@code key} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code key}: The top-level setting to write without canonicalizing legacy siblings.
          */
         public Builder key(String value) {
             this.key = value;
@@ -4838,10 +4126,7 @@ Recoverable content can still be repaired when refuseOnReadFailure is false. */
         }
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code context}: Optional host paths and environment. Omit to use the server's settings home.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
@@ -4849,10 +4134,8 @@ Recoverable content can still be repaired when refuseOnReadFailure is false. */
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code value}, even if null: The value to store. Explicit null is retained. Pass
+         * null when deleting.
          */
         public Builder value(Object value) {
             this.value = value;
@@ -4861,10 +4144,7 @@ Recoverable content can still be repaired when refuseOnReadFailure is false. */
         }
 
         /**
-         * Sets the {@code delete} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code delete}: Remove the key instead of writing it. Defaults to false.
          */
         public Builder delete(Boolean value) {
             this.delete = value;
@@ -4872,10 +4152,7 @@ Recoverable content can still be repaired when refuseOnReadFailure is false. */
         }
 
         /**
-         * Sets the {@code refuseOnReadFailure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code refuseOnReadFailure}: Refuse to replace an unreadable or invalid file. Defaults to false.
          */
         public Builder refuseOnReadFailure(Boolean value) {
             this.refuseOnReadFailure = value;
@@ -4883,22 +4160,15 @@ Recoverable content can still be repaired when refuseOnReadFailure is false. */
         }
 
         /**
-         * Sets the {@code refuseOnUnrecoverableReadFailure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code refuseOnUnrecoverableReadFailure}: Refuse content no JSONC recovery pass reads as an object.
+         * Defaults to false. Recoverable content can still be repaired when refuseOnReadFailure is false.
          */
         public Builder refuseOnUnrecoverableReadFailure(Boolean value) {
             this.refuseOnUnrecoverableReadFailure = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsWriteKeyParams build() {
             return new UserSettingsWriteKeyParams(WireJson.required(key, "key"), context, WireJson.required(value, "value", $presence2), delete, refuseOnReadFailure, refuseOnUnrecoverableReadFailure);
         }
@@ -4925,15 +4195,11 @@ record UserSettingsWriteKeysParams(
     @JsonProperty("deleteKeys") List<String> deleteKeys
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context, settings, deleteKeys}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4943,10 +4209,7 @@ record UserSettingsWriteKeysParams(
         private List<String> deleteKeys;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: Host paths and environment that select the target document.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
@@ -4954,10 +4217,7 @@ record UserSettingsWriteKeysParams(
         }
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code settings}: Top-level values to write. Stored null remains a value, not deletion.
          */
         public Builder settings(Map<String, Object> value) {
             this.settings = value;
@@ -4965,22 +4225,14 @@ record UserSettingsWriteKeysParams(
         }
 
         /**
-         * Sets the {@code deleteKeys} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code deleteKeys}: Top-level keys to remove in the same transaction.
          */
         public Builder deleteKeys(List<String> value) {
             this.deleteKeys = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsWriteKeysParams build() {
             return new UserSettingsWriteKeysParams(WireJson.required(context, "context"), WireJson.required(settings, "settings"), WireJson.required(deleteKeys, "deleteKeys"));
         }
@@ -5000,15 +4252,11 @@ record UserSettingsWriteKeysResult(
     @JsonProperty("status") String status
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -5016,22 +4264,15 @@ record UserSettingsWriteKeysResult(
         private String status;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: Either ok, or invalid when no safe document could be read and nothing
+         * changed.
          */
         public Builder status(String value) {
             this.status = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public UserSettingsWriteKeysResult build() {
             return new UserSettingsWriteKeysResult(WireJson.required(status, "status"));
         }

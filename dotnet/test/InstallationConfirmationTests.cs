@@ -57,6 +57,9 @@ public class InstallationConfirmationTests
             var install = Assert.IsType<McpInstallationReviewInstall>(review.Review);
             Assert.Equal("https://example.test/mcp", install.EffectiveConfiguration?.Url);
             Assert.Equal("eu", install.EffectiveConfiguration?.Headers["X-Region"]);
+            var wireReview = CopilotClient.ToJsonElementForWire(received)!.Value.GetProperty("review");
+            Assert.Equal("mcp", wireReview.GetProperty("resource").GetString());
+            Assert.Equal("install", wireReview.GetProperty("review").GetProperty("action").GetString());
         }
         finally
         {

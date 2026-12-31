@@ -76,15 +76,14 @@ record ProviderContextResolveResult(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code configured, warnings, errors, isGhes,
+     * ghesCredentialsIgnoredOfflineOff}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -99,10 +98,7 @@ record ProviderContextResolveResult(
         private Boolean ghesCredentialsIgnoredOfflineOff;
 
         /**
-         * Sets the {@code contextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code contextId}: Opaque identifier of the configured provider context.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder contextId(String value) {
@@ -111,10 +107,7 @@ record ProviderContextResolveResult(
         }
 
         /**
-         * Sets the {@code configured} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code configured}: Whether a provider context was configured.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configured(Boolean value) {
@@ -123,10 +116,7 @@ record ProviderContextResolveResult(
         }
 
         /**
-         * Sets the {@code modelId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelId}: Selected model identifier, when present.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder modelId(String value) {
@@ -135,10 +125,7 @@ record ProviderContextResolveResult(
         }
 
         /**
-         * Sets the {@code warnings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code warnings}: Nonfatal diagnostics.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder warnings(List<String> value) {
@@ -147,10 +134,7 @@ record ProviderContextResolveResult(
         }
 
         /**
-         * Sets the {@code errors} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code errors}: Provider configuration errors.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errors(List<String> value) {
@@ -159,10 +143,7 @@ record ProviderContextResolveResult(
         }
 
         /**
-         * Sets the {@code isGhes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isGhes}: Whether the provider is a GHES provider.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isGhes(Boolean value) {
@@ -171,10 +152,8 @@ record ProviderContextResolveResult(
         }
 
         /**
-         * Sets the {@code ghesCredentialsIgnoredOfflineOff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ghesCredentialsIgnoredOfflineOff}: Whether GHES credentials were ignored because
+         * offline mode is disabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ghesCredentialsIgnoredOfflineOff(Boolean value) {
@@ -182,12 +161,7 @@ record ProviderContextResolveResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ProviderContextResolveResult build() {
             return new ProviderContextResolveResult(contextId, WireJson.required(configured, "configured"), modelId, WireJson.required(warnings, "warnings"), WireJson.required(errors, "errors"),
                     WireJson.required(isGhes, "isGhes"), WireJson.required(ghesCredentialsIgnoredOfflineOff, "ghesCredentialsIgnoredOfflineOff"));
@@ -216,16 +190,12 @@ record ProvidersResolveContextParams(
     @JsonProperty("environment") Map<String, String> environment
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code isExplicitSource}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -237,10 +207,8 @@ record ProvidersResolveContextParams(
         private Map<String, String> environment;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code path}: Path to the host's provider configuration file. Native wire requests can omit this
+         * path for environment-only resolution.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder path(String value) {
@@ -249,10 +217,7 @@ record ProvidersResolveContextParams(
         }
 
         /**
-         * Sets the {@code isExplicitSource} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isExplicitSource}: Whether the host selected the path explicitly.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isExplicitSource(Boolean value) {
@@ -261,10 +226,7 @@ record ProvidersResolveContextParams(
         }
 
         /**
-         * Sets the {@code cliModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliModel}: Model selected by the host, when present.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliModel(String value) {
@@ -273,10 +235,8 @@ record ProvidersResolveContextParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code environment}: Exact environment snapshot. Omit to read the process environment; an empty map
+         * disables ambient discovery.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder environment(Map<String, String> value) {
@@ -284,12 +244,7 @@ record ProvidersResolveContextParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ProvidersResolveContextParams build() {
             return new ProvidersResolveContextParams(path, WireJson.required(isExplicitSource, "isExplicitSource"), cliModel, environment);
         }

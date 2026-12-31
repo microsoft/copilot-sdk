@@ -14,44 +14,37 @@ use super::support::DEFAULT_TEST_TOKEN;
 
 #[tokio::test]
 async fn elicitation_throws_when_capability_is_missing() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "elicitation",
+    E2E.run(
         "elicitation_throws_when_capability_is_missing",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(ctx.approve_all_session_config())
+        async |ctx, client| {
+            let session = client
+                .create_session(ctx.approve_all_session_config())
+                .await
+                .expect("create session");
+
+            assert_ne!(
+                session.capabilities().ui.and_then(|ui| ui.elicitation),
+                Some(true)
+            );
+            assert!(session.ui().confirm("test").await.is_err());
+            assert!(session.ui().select("test", &["a", "b"]).await.is_err());
+            assert!(session.ui().input("test", None).await.is_err());
+            assert!(
+                session
+                    .ui()
+                    .elicitation(
+                        "Enter name",
+                        json!({
+                            "type": "object",
+                            "properties": { "name": { "type": "string" } },
+                            "required": ["name"]
+                        }),
+                    )
                     .await
-                    .expect("create session");
+                    .is_err()
+            );
 
-                assert_ne!(
-                    session.capabilities().ui.and_then(|ui| ui.elicitation),
-                    Some(true)
-                );
-                assert!(session.ui().confirm("test").await.is_err());
-                assert!(session.ui().select("test", &["a", "b"]).await.is_err());
-                assert!(session.ui().input("test", None).await.is_err());
-                assert!(
-                    session
-                        .ui()
-                        .elicitation(
-                            "Enter name",
-                            json!({
-                                "type": "object",
-                                "properties": { "name": { "type": "string" } },
-                                "required": ["name"]
-                            }),
-                        )
-                        .await
-                        .is_err()
-                );
-
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -59,64 +52,57 @@ async fn elicitation_throws_when_capability_is_missing() {
 
 #[tokio::test]
 async fn convenience_methods_map_handler_results() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "elicitation",
+    E2E.run(
         "convenience_methods_map_handler_results",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .pipe_handler(QueuedElicitationHandler::new([
-                                accept(json!({ "confirmed": true })),
-                                decline(),
-                                accept(json!({ "selection": "beta" })),
-                                accept(json!({ "value": "typed value" })),
-                            ])),
-                    )
+        async |_ctx, client| {
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .pipe_handler(QueuedElicitationHandler::new([
+                            accept(json!({ "confirmed": true })),
+                            decline(),
+                            accept(json!({ "selection": "beta" })),
+                            accept(json!({ "value": "typed value" })),
+                        ])),
+                )
+                .await
+                .expect("create session");
+
+            assert_eq!(
+                session.capabilities().ui.and_then(|ui| ui.elicitation),
+                Some(true)
+            );
+            assert!(session.ui().confirm("Confirm?").await.expect("confirm"));
+            assert!(!session.ui().confirm("Confirm?").await.expect("confirm"));
+            assert_eq!(
+                session
+                    .ui()
+                    .select("Choose", &["alpha", "beta"])
                     .await
-                    .expect("create session");
+                    .expect("select")
+                    .as_deref(),
+                Some("beta")
+            );
+            let options = UiInputOptions {
+                title: Some("Value"),
+                description: Some("A value to test"),
+                min_length: Some(1),
+                max_length: Some(20),
+                default: Some("default"),
+                ..UiInputOptions::default()
+            };
+            assert_eq!(
+                session
+                    .ui()
+                    .input("Enter value", Some(&options))
+                    .await
+                    .expect("input")
+                    .as_deref(),
+                Some("typed value")
+            );
 
-                assert_eq!(
-                    session.capabilities().ui.and_then(|ui| ui.elicitation),
-                    Some(true)
-                );
-                assert!(session.ui().confirm("Confirm?").await.expect("confirm"));
-                assert!(!session.ui().confirm("Confirm?").await.expect("confirm"));
-                assert_eq!(
-                    session
-                        .ui()
-                        .select("Choose", &["alpha", "beta"])
-                        .await
-                        .expect("select")
-                        .as_deref(),
-                    Some("beta")
-                );
-                let options = UiInputOptions {
-                    title: Some("Value"),
-                    description: Some("A value to test"),
-                    min_length: Some(1),
-                    max_length: Some(20),
-                    default: Some("default"),
-                    ..UiInputOptions::default()
-                };
-                assert_eq!(
-                    session
-                        .ui()
-                        .input("Enter value", Some(&options))
-                        .await
-                        .expect("input")
-                        .as_deref(),
-                    Some("typed value")
-                );
-
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -124,61 +110,54 @@ async fn convenience_methods_map_handler_results() {
 
 #[tokio::test]
 async fn elicitation_returns_all_action_shapes() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "elicitation",
+    E2E.run(
         "elicitation_returns_all_action_shapes",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .pipe_handler(QueuedElicitationHandler::new([
-                                accept(json!({ "name": "Mona" })),
-                                decline(),
-                                cancel(),
-                            ])),
-                    )
-                    .await
-                    .expect("create session");
-                let schema = json!({
-                    "type": "object",
-                    "properties": { "name": { "type": "string" } },
-                    "required": ["name"]
-                });
+        async |_ctx, client| {
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .pipe_handler(QueuedElicitationHandler::new([
+                            accept(json!({ "name": "Mona" })),
+                            decline(),
+                            cancel(),
+                        ])),
+                )
+                .await
+                .expect("create session");
+            let schema = json!({
+                "type": "object",
+                "properties": { "name": { "type": "string" } },
+                "required": ["name"]
+            });
 
-                let accepted = session
-                    .ui()
-                    .elicitation("Name?", schema.clone())
-                    .await
-                    .expect("accepted elicitation");
-                let declined = session
-                    .ui()
-                    .elicitation("Name?", schema.clone())
-                    .await
-                    .expect("declined elicitation");
-                let cancelled = session
-                    .ui()
-                    .elicitation("Name?", schema)
-                    .await
-                    .expect("cancelled elicitation");
+            let accepted = session
+                .ui()
+                .elicitation("Name?", schema.clone())
+                .await
+                .expect("accepted elicitation");
+            let declined = session
+                .ui()
+                .elicitation("Name?", schema.clone())
+                .await
+                .expect("declined elicitation");
+            let cancelled = session
+                .ui()
+                .elicitation("Name?", schema)
+                .await
+                .expect("cancelled elicitation");
 
-                assert_eq!(accepted.action, "accept");
-                assert_eq!(
-                    accepted
-                        .content
-                        .and_then(|content| content.get("name").cloned()),
-                    Some(json!("Mona"))
-                );
-                assert_eq!(declined.action, "decline");
-                assert_eq!(cancelled.action, "cancel");
+            assert_eq!(accepted.action, "accept");
+            assert_eq!(
+                accepted
+                    .content
+                    .and_then(|content| content.get("name").cloned()),
+                Some(json!("Mona"))
+            );
+            assert_eq!(declined.action, "decline");
+            assert_eq!(cancelled.action, "cancel");
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;

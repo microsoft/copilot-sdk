@@ -16,13 +16,9 @@ import (
 
 func TestSystemMessageTransformE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should_invoke_transform_callbacks_with_section_content", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should_invoke_transform_callbacks_with_section_content", func(t *testing.T) {
 		var identityContent string
 		var toneContent string
 		var mu sync.Mutex
@@ -81,9 +77,7 @@ func TestSystemMessageTransformE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should_apply_transform_modifications_to_section_content", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should_apply_transform_modifications_to_section_content", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, SystemMessage: &copilot.SystemMessageConfig{
 			Mode: "customize",
 			Sections: map[string]copilot.SectionOverride{

@@ -50,15 +50,14 @@ record RuntimeLifecycleProgressStateData(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code sessionId, incarnationId, kind, progressId, revision, phase,
+     * timing, blockers}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -77,10 +76,7 @@ record RuntimeLifecycleProgressStateData(
         private List<RuntimeLifecycleBlocker> blockers;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session whose lifecycle owns this progress.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -89,10 +85,7 @@ record RuntimeLifecycleProgressStateData(
         }
 
         /**
-         * Sets the {@code incarnationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code incarnationId}: Opaque identity for one session registry generation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder incarnationId(String value) {
@@ -101,10 +94,7 @@ record RuntimeLifecycleProgressStateData(
         }
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Progress-owner-defined kind.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder kind(String value) {
@@ -113,10 +103,7 @@ record RuntimeLifecycleProgressStateData(
         }
 
         /**
-         * Sets the {@code progressId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code progressId}: Opaque progress identifier, unique within the incarnation and kind.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder progressId(String value) {
@@ -125,10 +112,8 @@ record RuntimeLifecycleProgressStateData(
         }
 
         /**
-         * Sets the {@code agentId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code agentId}: Agent that owns this progress. Absent for the primary agent and progress without an
+         * agent owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder agentId(String value) {
@@ -137,10 +122,7 @@ record RuntimeLifecycleProgressStateData(
         }
 
         /**
-         * Sets the {@code revision} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code revision}: Orders changes to this progress record.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder revision(Long value) {
@@ -149,10 +131,7 @@ record RuntimeLifecycleProgressStateData(
         }
 
         /**
-         * Sets the {@code phase} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code phase}: Progress-owner-defined phase.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder phase(String value) {
@@ -161,10 +140,7 @@ record RuntimeLifecycleProgressStateData(
         }
 
         /**
-         * Sets the {@code disposition} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code disposition}: How the progress record ended. Absent while it remains active.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disposition(RuntimeLifecycleDisposition value) {
@@ -173,10 +149,7 @@ record RuntimeLifecycleProgressStateData(
         }
 
         /**
-         * Sets the {@code origin} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code origin}: Immutable causal origin, when another lifecycle progress record caused this one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder origin(RuntimeLifecycleProgressOrigin value) {
@@ -185,10 +158,7 @@ record RuntimeLifecycleProgressStateData(
         }
 
         /**
-         * Sets the {@code timing} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code timing}: Timestamps recorded by the lifecycle service for this progress revision.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder timing(RuntimeLifecycleProgressTiming value) {
@@ -197,10 +167,7 @@ record RuntimeLifecycleProgressStateData(
         }
 
         /**
-         * Sets the {@code blockers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code blockers}: Complete dependency blocker set after this progress change.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder blockers(List<RuntimeLifecycleBlocker> value) {
@@ -208,12 +175,7 @@ record RuntimeLifecycleProgressStateData(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RuntimeLifecycleProgressStateData build() {
             return new RuntimeLifecycleProgressStateData(WireJson.required(sessionId, "sessionId"), WireJson.required(incarnationId, "incarnationId"), WireJson.required(kind, "kind"),
                     WireJson.required(progressId, "progressId"), agentId, WireJson.required(revision, "revision"), WireJson.required(phase, "phase"), disposition, origin,
@@ -239,16 +201,12 @@ record RuntimeLifecycleProgressOrigin(
     @JsonProperty("progressId") String progressId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind, progressId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -258,10 +216,7 @@ record RuntimeLifecycleProgressOrigin(
         private String progressId;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Kind of the originating progress record.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder kind(String value) {
@@ -270,10 +225,7 @@ record RuntimeLifecycleProgressOrigin(
         }
 
         /**
-         * Sets the {@code progressId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code progressId}: Identifier of the originating progress record.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder progressId(String value) {
@@ -281,12 +233,7 @@ record RuntimeLifecycleProgressOrigin(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RuntimeLifecycleProgressOrigin build() {
             return new RuntimeLifecycleProgressOrigin(WireJson.required(kind, "kind"), WireJson.required(progressId, "progressId"));
         }
@@ -312,16 +259,12 @@ record RuntimeLifecycleProgressTiming(
     @JsonProperty("transitionedAt") OffsetDateTime transitionedAt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code startedAt, phaseStartedAt, transitionedAt}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -332,10 +275,7 @@ record RuntimeLifecycleProgressTiming(
         private OffsetDateTime transitionedAt;
 
         /**
-         * Sets the {@code startedAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code startedAt}: ISO 8601 timestamp when the progress record began.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder startedAt(OffsetDateTime value) {
@@ -344,10 +284,7 @@ record RuntimeLifecycleProgressTiming(
         }
 
         /**
-         * Sets the {@code phaseStartedAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code phaseStartedAt}: ISO 8601 timestamp when the current phase began.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder phaseStartedAt(OffsetDateTime value) {
@@ -356,10 +293,7 @@ record RuntimeLifecycleProgressTiming(
         }
 
         /**
-         * Sets the {@code transitionedAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code transitionedAt}: ISO 8601 timestamp when this progress revision was recorded.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder transitionedAt(OffsetDateTime value) {
@@ -367,12 +301,7 @@ record RuntimeLifecycleProgressTiming(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RuntimeLifecycleProgressTiming build() {
             return new RuntimeLifecycleProgressTiming(WireJson.required(startedAt, "startedAt"), WireJson.required(phaseStartedAt, "phaseStartedAt"),
                     WireJson.required(transitionedAt, "transitionedAt"));

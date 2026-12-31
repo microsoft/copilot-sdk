@@ -28,15 +28,11 @@ record SessionFeatureFlagConfiguration(
     @JsonProperty("settingsAreLive") Boolean settingsAreLive
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code initOptions, mode}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -49,10 +45,8 @@ record SessionFeatureFlagConfiguration(
         private Boolean settingsAreLive;
 
         /**
-         * Sets the {@code initOptions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code initOptions}, even if null: Host defaults applied during construction,
+         * before live flag reads.
          */
         public Builder initOptions(Object value) {
             this.initOptions = value;
@@ -61,10 +55,7 @@ record SessionFeatureFlagConfiguration(
         }
 
         /**
-         * Sets the {@code mode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code mode}: Assignment source owned by the session lifecycle.
          */
         public Builder mode(SessionFeatureFlagsMode value) {
             this.mode = value;
@@ -72,10 +63,7 @@ record SessionFeatureFlagConfiguration(
         }
 
         /**
-         * Sets the {@code streamerMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code streamerMode}: Whether experiment requests suppress account segmentation.
          */
         public Builder streamerMode(Boolean value) {
             this.streamerMode = value;
@@ -83,10 +71,7 @@ record SessionFeatureFlagConfiguration(
         }
 
         /**
-         * Sets the {@code firstLaunchAtMillis} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code firstLaunchAtMillis}: Installation first-launch time for experiment segmentation.
          */
         public Builder firstLaunchAtMillis(Double value) {
             this.firstLaunchAtMillis = value;
@@ -94,22 +79,14 @@ record SessionFeatureFlagConfiguration(
         }
 
         /**
-         * Sets the {@code settingsAreLive} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settingsAreLive}: Whether the defaults came from the live settings document.
          */
         public Builder settingsAreLive(Boolean value) {
             this.settingsAreLive = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionFeatureFlagConfiguration build() {
             return new SessionFeatureFlagConfiguration(WireJson.required(initOptions, "initOptions", $presence0), WireJson.required(mode, "mode"), streamerMode, firstLaunchAtMillis, settingsAreLive);
         }

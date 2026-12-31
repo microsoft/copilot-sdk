@@ -22,13 +22,9 @@ import (
 
 func TestSessionE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should create and disconnect sessions", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should create and disconnect sessions", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Model: "claude-sonnet-5"})
 		requireNoError(t, err, "Failed to create session")
 
@@ -72,9 +68,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should create a session with appended systemMessage config", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should create a session with appended systemMessage config", func(t *testing.T) {
 		systemMessageSuffix := "End each response with the phrase 'Have a nice day!'"
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, SystemMessage: &copilot.SystemMessageConfig{
 			Mode:    "append",
@@ -115,9 +109,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should create a session with replaced systemMessage config", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should create a session with replaced systemMessage config", func(t *testing.T) {
 		testSystemMessage := "You are an assistant called Testy McTestface. Reply succinctly."
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, SystemMessage: &copilot.SystemMessageConfig{
 			Mode:    "replace",
@@ -126,13 +118,7 @@ func TestSessionE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{Prompt: "What is your full name?"})
-		requireNoError(t, err, "Failed to send message")
-
-		assistantMessage, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		assistantMessage := sendForFinalAssistantMessage(t, session, "What is your full name?")
 
 		content := ""
 		if ad, ok := assistantMessage.Data.(*copilot.AssistantMessageData); ok {
@@ -158,9 +144,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should create a session with customized systemMessage config", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should create a session with customized systemMessage config", func(t *testing.T) {
 		customTone := "Respond in a warm, professional tone. Be thorough in explanations."
 		appendedContent := "Always mention quarterly earnings."
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, SystemMessage: &copilot.SystemMessageConfig{
@@ -192,9 +176,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should create a session with availableTools", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should create a session with availableTools", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Tools: copilot.SessionToolOptions{AvailableTools: []string{"view", "edit"}}})
 		requireNoError(t, err, "Failed to create session")
 		t.Cleanup(func() { _ = session.Disconnect() })
@@ -213,9 +195,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should create a session with excludedTools", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should create a session with excludedTools", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Tools: copilot.SessionToolOptions{ExcludedTools: []string{"view"}}})
 		requireNoError(t, err, "Failed to create session")
 		t.Cleanup(func() { _ = session.Disconnect() })
@@ -234,9 +214,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should create a session with defaultAgent excludedTools", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should create a session with defaultAgent excludedTools", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Tools: copilot.SessionToolOptions{Definitions: []copilot.Tool{
 			{
 				Name:        "secret_tool",
@@ -267,21 +245,13 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should resume a session using the same client", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should resume a session using the same client", func(t *testing.T) {
 		// Create initial session
 		session1, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
 		sessionID := session1.SessionID
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session1)
-		defer finalMessage.Close()
-		_, err = session1.Send(t.Context(), copilot.MessageOptions{Prompt: "What is 1+1?"})
-		requireNoError(t, err, "Failed to send message")
-
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session1, "What is 1+1?")
 
 		if ad, ok := answer.Data.(*copilot.AssistantMessageData); !ok || !strings.Contains(ad.Content, "2") {
 			t.Errorf("Expected answer to contain '2', got %v", answer.Data)
@@ -324,13 +294,7 @@ func TestSessionE2E(t *testing.T) {
 		requireNoError(t, err, "Failed to create session")
 		sessionID := session1.SessionID
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session1)
-		defer finalMessage.Close()
-		_, err = session1.Send(t.Context(), copilot.MessageOptions{Prompt: "What is 1+1?"})
-		requireNoError(t, err, "Failed to send message")
-
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session1, "What is 1+1?")
 
 		if ad, ok := answer.Data.(*copilot.AssistantMessageData); !ok || !strings.Contains(ad.Content, "2") {
 			t.Errorf("Expected answer to contain '2', got %v", answer.Data)
@@ -379,9 +343,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should recover marker after cold resume with explicit session id", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should recover marker after cold resume with explicit session id", func(t *testing.T) {
 		sessionID := "e2e-cold-resume-" + uuid.NewString()
 
 		client1 := ctx.NewClient()
@@ -420,9 +382,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should abort a session", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should abort a session", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
 
@@ -486,9 +446,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should receive session events", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should receive session events", func(t *testing.T) {
 		// Use OnEvent to capture events dispatched during session creation.
 		// session.start is emitted during the session.create RPC; with channel-based
 		// dispatch it may not have been delivered by the time CreateSession returns.
@@ -622,9 +580,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should list sessions", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should list sessions", func(t *testing.T) {
 		// Create a couple of sessions and send messages to persist them
 		session1, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session1")
@@ -684,9 +640,7 @@ func TestSessionE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should delete session", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should delete session", func(t *testing.T) {
 		// Create a session and send a message to persist it
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
@@ -731,9 +685,7 @@ func TestSessionE2E(t *testing.T) {
 			t.Error("Expected error when resuming deleted session")
 		}
 	})
-	t.Run("should get session metadata", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should get session metadata", func(t *testing.T) {
 		// Create a session and send a message to persist it
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
@@ -779,9 +731,7 @@ func TestSessionE2E(t *testing.T) {
 			t.Error("Expected nil metadata for non-existent session")
 		}
 	})
-	t.Run("should get last session id", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should get last session id", func(t *testing.T) {
 		// Create a session and send a message to persist it
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
@@ -867,9 +817,7 @@ func getToolNames(exchange testharness.ParsedHttpExchange) []string {
 
 func TestSessionLogE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	_, client := testharness.NewTestContextWithClient(t)
 
 	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
@@ -973,15 +921,11 @@ func getEventMessage(evt copilot.SessionEvent) string {
 // and verifies the resulting user.message event captured by GetEvents.
 func TestSessionAttachmentsE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
 	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
-	t.Run("should send with file attachment", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should send with file attachment", func(t *testing.T) {
 		filePath := filepath.Join(ctx.WorkDir, "attached-file.txt")
 		requireNoError(t, os.WriteFile(filePath, []byte("FILE_ATTACHMENT_SENTINEL"), 0644), "WriteFile failed")
 
@@ -1015,9 +959,7 @@ func TestSessionAttachmentsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should send with directory attachment", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should send with directory attachment", func(t *testing.T) {
 		directoryPath := filepath.Join(ctx.WorkDir, "attached-directory")
 		requireNoError(t, os.MkdirAll(directoryPath, 0755), "MkdirAll failed")
 		requireNoError(t, os.WriteFile(filepath.Join(directoryPath, "readme.txt"), []byte("DIRECTORY_ATTACHMENT_SENTINEL"), 0644), "WriteFile failed")
@@ -1048,9 +990,7 @@ func TestSessionAttachmentsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should send with selection attachment", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should send with selection attachment", func(t *testing.T) {
 		filePath := filepath.Join(ctx.WorkDir, "selected-file.cs")
 		requireNoError(t, os.WriteFile(filePath, []byte(`class C { string Value = "SELECTION_SENTINEL"; }`), 0644), "WriteFile failed")
 
@@ -1095,9 +1035,7 @@ func TestSessionAttachmentsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should send with github_reference attachment", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should send with github_reference attachment", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "CreateSession failed")
 
@@ -1165,15 +1103,11 @@ func lastUserAttachment(t *testing.T, session *copilot.Session) copilot.Attachme
 // TestSessionMessageOptions mirrors C# Should_Send_With_Mode_Property and Should_Send_With_Custom_RequestHeaders.
 func TestSessionMessageOptionsE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
 	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
-	t.Run("should send with mode property", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should send with mode property", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "CreateSession failed")
 
@@ -1223,9 +1157,7 @@ func exchangeHasHeader(exchange testharness.ParsedHttpExchange, name, expectedVa
 // needs the conversation compacted first.
 func TestSessionModelSwitchConfirmationE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
 	t.Run("should report a model switch confirmation and apply the decision", func(t *testing.T) {
 		// Replay the hand-written fixture without rewriting it: a re-recording

@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -68,18 +68,12 @@ import com.microsoft.copilot.rpc.ToolDefinition;
 @RequireInProcess
 class InProcessTransportIT {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @Test
@@ -109,10 +103,8 @@ class InProcessTransportIT {
         ctx.configureForTest("session", "should_receive_session_events");
 
         try (CopilotClient client = ctx.createClient();
-                CopilotSession session = client
-                        .createSession(ctx.newSessionConfig().setPermissions(
-                                ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL)))
-                        .get(30, TimeUnit.SECONDS)) {
+                CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get(30,
+                        TimeUnit.SECONDS)) {
             var idleReceived = new CompletableFuture<SessionIdleEvent>();
             session.on(SessionIdleEvent.class, idleReceived::complete);
 

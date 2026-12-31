@@ -35,6 +35,7 @@ from .testharness import (
     wait_for_condition,
     wait_for_event,
 )
+from .testharness.multi_client import SHARED_TCP_TOKEN, external_client
 
 pytestmark = pytest.mark.asyncio(loop_scope="module")
 
@@ -46,7 +47,7 @@ def _make_subprocess_client(ctx: E2ETestContext, *, use_stdio: bool = True) -> C
         connection = RuntimeConnection.for_spawned_stdio(path=ctx.cli_path)
     else:
         connection = RuntimeConnection.for_spawned_tcp(
-            path=ctx.cli_path, connection_token="py-tcp-shared-test-token"
+            path=ctx.cli_path, connection_token=SHARED_TCP_TOKEN
         )
     connection.working_directory = ctx.work_dir
     connection.env = ctx.get_env()
@@ -164,12 +165,7 @@ class TestPendingWorkResume:
             def original_tool_handler(args):
                 return f"ORIGINAL_SHOULD_NOT_RUN_{args.get('value', '')}"
 
-            suspended_client = CopilotClient(
-                mode="coding-agent",
-                runtime=RuntimeConnection.for_tcp(
-                    "127.0.0.1", actual_port, connection_token="py-tcp-shared-test-token"
-                ),
-            )
+            suspended_client = external_client(actual_port)
             session1 = await suspended_client.create_session(
                 permissions={"on_request": hold_permission},
                 tools={
@@ -196,12 +192,7 @@ class TestPendingWorkResume:
                 def resumed_tool_handler(args):
                     return f"PERMISSION_RESUMED_{args['value'].upper()}"
 
-                resumed_client = CopilotClient(
-                    mode="coding-agent",
-                    runtime=RuntimeConnection.for_tcp(
-                        "127.0.0.1", actual_port, connection_token="py-tcp-shared-test-token"
-                    ),
-                )
+                resumed_client = external_client(actual_port)
                 try:
                     session2 = await resumed_client.resume_session(
                         session_id,
@@ -262,12 +253,7 @@ class TestPendingWorkResume:
                     tool_b_started.set_result(args["value"])
                 return await release_b
 
-            suspended_client = CopilotClient(
-                mode="coding-agent",
-                runtime=RuntimeConnection.for_tcp(
-                    "127.0.0.1", actual_port, connection_token="py-tcp-shared-test-token"
-                ),
-            )
+            suspended_client = external_client(actual_port)
             session1 = await suspended_client.create_session(
                 permissions={"on_request": PermissionHandler.approve_all},
                 tools={
@@ -309,12 +295,7 @@ class TestPendingWorkResume:
 
                 await _force_stop_for_cold_resume(ctx, suspended_client, session_id)
 
-                resumed_client = CopilotClient(
-                    mode="coding-agent",
-                    runtime=RuntimeConnection.for_tcp(
-                        "127.0.0.1", actual_port, connection_token="py-tcp-shared-test-token"
-                    ),
-                )
+                resumed_client = external_client(actual_port)
                 try:
                     session2 = await resumed_client.resume_session(
                         session_id,
@@ -405,12 +386,7 @@ class TestPendingWorkResume:
             assert actual_port is not None, "Server should have a port after starting"
             lock_observer: CopilotClient | None = None
 
-            suspended_client = CopilotClient(
-                mode="coding-agent",
-                runtime=RuntimeConnection.for_tcp(
-                    "127.0.0.1", actual_port, connection_token="py-tcp-shared-test-token"
-                ),
-            )
+            suspended_client = external_client(actual_port)
             session1 = await suspended_client.create_session(
                 permissions={"on_request": PermissionHandler.approve_all},
                 tools={
@@ -464,12 +440,7 @@ class TestPendingWorkResume:
                     await _safe_force_stop(lock_observer)
                     lock_observer = None
 
-                resumed_client = CopilotClient(
-                    mode="coding-agent",
-                    runtime=RuntimeConnection.for_tcp(
-                        "127.0.0.1", actual_port, connection_token="py-tcp-shared-test-token"
-                    ),
-                )
+                resumed_client = external_client(actual_port)
                 try:
                     # In warm mode the original client still owns the tool registration;
                     # re-registering it from the resumed client would cause a name-clash.

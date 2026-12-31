@@ -26,15 +26,11 @@ record McpAllowedServer(
     @JsonProperty("redactedNote") String redactedNote
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -43,10 +39,7 @@ record McpAllowedServer(
         private String redactedNote;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Allowed server name
          */
         public Builder name(String value) {
             this.name = value;
@@ -54,22 +47,14 @@ record McpAllowedServer(
         }
 
         /**
-         * Sets the {@code redactedNote} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code redactedNote}: PII-free note explaining why the server was allowed
          */
         public Builder redactedNote(String value) {
             this.redactedNote = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpAllowedServer build() {
             return new McpAllowedServer(WireJson.required(name, "name"), redactedNote);
         }

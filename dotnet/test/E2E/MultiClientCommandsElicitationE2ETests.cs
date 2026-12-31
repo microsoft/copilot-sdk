@@ -12,30 +12,9 @@ namespace Microsoft.Copilot.Test.E2E;
 /// Custom fixture for multi-client commands/elicitation tests.
 /// Uses TCP mode so a second (and third) client can connect to the same CLI process.
 /// </summary>
-public class MultiClientCommandsElicitationFixture : IAsyncLifetime
+public class MultiClientCommandsElicitationFixture() : MultiClientFixture(MultiClientCommandsElicitationFixture.SharedToken)
 {
-    public E2ETestContext Ctx { get; private set; } = null!;
-    public CopilotClient Client1 { get; private set; } = null!;
-
     public const string SharedToken = "multi-client-cmd-shared-token";
-
-    public async Task InitializeAsync()
-    {
-        Ctx = await E2ETestContext.CreateAsync();
-        Client1 = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: SharedToken)
-        }, persistent: true);
-    }
-
-    public async Task DisposeAsync()
-    {
-        if (Ctx is not null)
-        {
-            await Ctx.DisposeAsync();
-        }
-    }
 }
 
 public class MultiClientCommandsElicitationE2ETests
@@ -59,22 +38,7 @@ public class MultiClientCommandsElicitationE2ETests
 
     public async Task InitializeAsync()
     {
-        await Ctx.CleanupAfterTestAsync();
-        await Ctx.ConfigureForTestAsync("multi_client", _testName);
-
-        // Trigger connection so we can read the port
-        var initSession = await Ctx.CreateSessionAsync(Client1, new CreateSessionOptions
-        { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
-        await initSession.DisposeAsync();
-
-        var port = Client1.RuntimePort
-            ?? throw new InvalidOperationException("Client1 is not using TCP mode; RuntimePort is null");
-
-        _client2 = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: MultiClientCommandsElicitationFixture.SharedToken)
-        });
+        _client2 = await _fixture.CreateSecondClientAsync(_testName);
     }
 
     public async Task DisposeAsync()
@@ -157,11 +121,7 @@ public class MultiClientCommandsElicitationE2ETests
         // Use a dedicated client (client3) so we can stop it without affecting client2
         var port = Client1.RuntimePort
             ?? throw new InvalidOperationException("Client1 RuntimePort is null");
-        _client3 = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: MultiClientCommandsElicitationFixture.SharedToken)
-        });
+        _client3 = _fixture.CreatePeer(port);
 
         // Client3 joins WITH elicitation handler
         await Ctx.ResumeSessionAsync(_client3, session1.SessionId, new ResumeSessionOptions

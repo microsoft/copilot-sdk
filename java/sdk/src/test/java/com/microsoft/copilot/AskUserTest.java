@@ -12,12 +12,11 @@ import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 import com.microsoft.copilot.rpc.UserInputRequest;
 import com.microsoft.copilot.rpc.UserInputResponse;
 
@@ -32,18 +31,12 @@ import com.microsoft.copilot.rpc.UserInputResponse;
 @Tag("e2e")
 public class AskUserTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /**
@@ -59,8 +52,7 @@ public class AskUserTest {
         var userInputRequests = new ArrayList<UserInputRequest>();
         final String[] sessionIdHolder = new String[1];
 
-        var config = ctx.newSessionConfig()
-                .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+        var config = ctx.newApproveAllSessionConfig()
                 .setInteraction(ctx.newSessionConfig().getInteraction().setOnUserInputRequest((request, invocation) -> {
                     userInputRequests.add(request);
                     assertEquals(sessionIdHolder[0], invocation.getSessionId());
@@ -103,8 +95,7 @@ public class AskUserTest {
 
         var userInputRequests = new ArrayList<UserInputRequest>();
 
-        var config = ctx.newSessionConfig()
-                .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+        var config = ctx.newApproveAllSessionConfig()
                 .setInteraction(ctx.newSessionConfig().getInteraction().setOnUserInputRequest((request, invocation) -> {
                     userInputRequests.add(request);
 
@@ -145,8 +136,7 @@ public class AskUserTest {
         final var userInputRequests = new ArrayList<UserInputRequest>();
         String freeformAnswer = "This is my custom freeform answer that was not in the choices";
 
-        var config = ctx.newSessionConfig()
-                .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+        var config = ctx.newApproveAllSessionConfig()
                 .setInteraction(ctx.newSessionConfig().getInteraction().setOnUserInputRequest((request, invocation) -> {
                     userInputRequests.add(request);
 

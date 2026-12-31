@@ -27,6 +27,125 @@ fn spawned_tcp_host_selects_the_last_explicit_bind_host() {
     }
 }
 
+#[cfg(feature = "local-runtime")]
+async fn assert_terminal_detach_restores_resident(begin: bool, fail: bool) {
+    let directory = tempfile::tempdir().unwrap();
+    let (client_stream, server_stream) = tokio::io::duplex(8192);
+    let (client_read, client_write) = tokio::io::split(client_stream);
+    let (server_read, server_write) = tokio::io::split(server_stream);
+    let client = Client::from_streams(
+        ClientMode::CodingAgent,
+        client_read,
+        client_write,
+        directory.path().to_owned(),
+    )
+    .unwrap();
+    let (notifications, _) = mpsc::unbounded_channel();
+    let (requests, _) = mpsc::unbounded_channel();
+    let server = jsonrpc::JsonRpcClient::new(server_write, server_read, notifications, requests);
+    server
+        .register_request_handler(
+            "session.detach",
+            Arc::new(move |_| {
+                Box::pin(async move {
+                    if fail {
+                        Err(Error::from_rpc(
+                            i64::from(jsonrpc::error_codes::INTERNAL_ERROR),
+                            "detach failed",
+                            None,
+                        ))
+                    } else {
+                        Ok(serde_json::json!({ "success": true }))
+                    }
+                })
+            }),
+        )
+        .unwrap();
+
+    let id = SessionId::new("terminal");
+    let router = &client.inner.router;
+    let mut resident = router.register(&id);
+    resident.state.mark_ready();
+    let (attempt, replaced) = router.replace(&id);
+    let attachment = "speculative";
+    attempt.state.mark_ready();
+    attempt
+        .state
+        .retain_terminal_attachment(attachment.into(), replaced);
+    let params = Some(serde_json::json!({ "sessionId": id, "attachmentId": attachment }));
+    let result = if begin {
+        client.begin_call("session.detach", params).unwrap().await
+    } else {
+        client.call("session.detach", params).await
+    };
+    if fail {
+        let error = result.unwrap_err();
+        assert_eq!(error.rpc_code(), Some(jsonrpc::error_codes::INTERNAL_ERROR));
+        assert_eq!(error.message(), Some("detach failed"));
+    } else {
+        assert_eq!(result.unwrap(), serde_json::json!({ "success": true }));
+    }
+
+    assert!(router.is_registered_owner(&id, resident.token));
+    router.event_sink().route(serde_json::json!({
+        "sessionId": id,
+        "event": {
+            "id": "after-detach",
+            "timestamp": "2026-01-01T00:00:00Z",
+            "type": "session.idle",
+            "data": {}
+        }
+    }));
+    let event = tokio::time::timeout(
+        Duration::from_secs(5),
+        resident.channels.notifications.recv(),
+    )
+    .await
+    .expect("dispatcher did not deliver the resident's event")
+    .expect("resident callback route closed");
+    assert_eq!(event.notification.event.id, "after-detach");
+}
+
+#[cfg(feature = "local-runtime")]
+#[tokio::test]
+async fn terminal_detach_rollback_after_begin_call_rpc_error() {
+    assert_terminal_detach_restores_resident(true, true).await;
+}
+
+#[cfg(feature = "local-runtime")]
+#[tokio::test]
+async fn terminal_detach_rollback_call_error_and_successful_controls() {
+    for (begin, fail) in [(false, true), (false, false), (true, false)] {
+        assert_terminal_detach_restores_resident(begin, fail).await;
+    }
+}
+
+#[cfg(feature = "local-runtime")]
+#[tokio::test]
+async fn terminal_detach_rollback_future_does_not_keep_the_client_alive() {
+    let directory = tempfile::tempdir().unwrap();
+    let (client_stream, _server_stream) = tokio::io::duplex(8192);
+    let (read, write) = tokio::io::split(client_stream);
+    let client = Client::from_streams(
+        ClientMode::CodingAgent,
+        read,
+        write,
+        directory.path().into(),
+    )
+    .unwrap();
+    let weak = Arc::downgrade(&client.inner);
+    let pending = client
+        .begin_call(
+            "session.detach",
+            Some(serde_json::json!({ "sessionId": "terminal", "attachmentId": "speculative" })),
+        )
+        .unwrap();
+
+    drop(client);
+    assert!(weak.upgrade().is_none());
+    drop(pending);
+}
+
 #[tokio::test]
 async fn foreground_callback_context_rejects_only_its_own_nested_selection() {
     let (_directory, client, server, mut unhandled) =

@@ -44,14 +44,7 @@ pub(super) async fn handle_session_creation_request(
     };
     match result {
         Ok(result) => {
-            let _ = client
-                .send_response(&JsonRpcResponse {
-                    jsonrpc: "2.0".to_owned(),
-                    id: request.id,
-                    result: Some(result),
-                    error: None,
-                })
-                .await;
+            let _ = send_result_response(client, request.id, result).await;
         }
         Err(_) => {
             let _ = send_error_response(

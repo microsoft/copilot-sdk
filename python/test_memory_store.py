@@ -3,6 +3,7 @@
 import asyncio
 import io
 import json
+from collections.abc import Awaitable, Callable
 from typing import Any
 from unittest.mock import AsyncMock, Mock
 
@@ -162,6 +163,24 @@ def _track_dispatch(rpc_client: JsonRpcClient) -> asyncio.Event:
     return dispatched
 
 
+def _memory_store_peer(
+    store: Callable[[StoredMemory], Awaitable[None]],
+) -> tuple[_WriteOnlyProcess, JsonRpcClient, asyncio.Event]:
+    client = CopilotClient(
+        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
+    )
+    process = _WriteOnlyProcess()
+    rpc_client = JsonRpcClient(process)
+    rpc_client._loop = asyncio.get_running_loop()
+    client._client = rpc_client
+    client._register_session_scoped_request_handlers()
+    session = CopilotSession("session-1", rpc_client)
+    session._register_memory_store(store)
+    client._sessions["session-1"] = session
+    dispatched = _track_dispatch(rpc_client)
+    return process, rpc_client, dispatched
+
+
 @pytest.mark.parametrize("trigger", ["cancel_request", "connection_close"])
 async def test_memory_store_callback_is_cancelled_by_runtime(trigger: str) -> None:
     entered = asyncio.Event()
@@ -175,18 +194,7 @@ async def test_memory_store_callback_is_cancelled_by_runtime(trigger: str) -> No
             cancelled.set()
             raise
 
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
-    process = _WriteOnlyProcess()
-    rpc_client = JsonRpcClient(process)
-    rpc_client._loop = asyncio.get_running_loop()
-    client._client = rpc_client
-    client._register_session_scoped_request_handlers()
-    session = CopilotSession("session-1", rpc_client)
-    session._register_memory_store(store)
-    client._sessions["session-1"] = session
-    dispatched = _track_dispatch(rpc_client)
+    process, rpc_client, dispatched = _memory_store_peer(store)
 
     rpc_client._handle_request(
         {"jsonrpc": "2.0", "id": 7, "method": "memoryStore.store", "params": _PARAMS}
@@ -217,18 +225,7 @@ async def test_memory_store_callback_is_skipped_when_cancelled_before_dispatch()
         nonlocal called
         called = True
 
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
-    process = _WriteOnlyProcess()
-    rpc_client = JsonRpcClient(process)
-    rpc_client._loop = asyncio.get_running_loop()
-    client._client = rpc_client
-    client._register_session_scoped_request_handlers()
-    session = CopilotSession("session-1", rpc_client)
-    session._register_memory_store(store)
-    client._sessions["session-1"] = session
-    dispatched = _track_dispatch(rpc_client)
+    process, rpc_client, dispatched = _memory_store_peer(store)
 
     rpc_client._handle_request(
         {"jsonrpc": "2.0", "id": 7, "method": "memoryStore.store", "params": _PARAMS}
@@ -251,18 +248,7 @@ async def test_memory_store_callback_self_cancellation_is_a_failure(cancel_style
         task.cancel()
         await asyncio.sleep(0)
 
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
-    process = _WriteOnlyProcess()
-    rpc_client = JsonRpcClient(process)
-    rpc_client._loop = asyncio.get_running_loop()
-    client._client = rpc_client
-    client._register_session_scoped_request_handlers()
-    session = CopilotSession("session-1", rpc_client)
-    session._register_memory_store(store)
-    client._sessions["session-1"] = session
-    dispatched = _track_dispatch(rpc_client)
+    process, rpc_client, dispatched = _memory_store_peer(store)
 
     rpc_client._handle_request(
         {"jsonrpc": "2.0", "id": 7, "method": "memoryStore.store", "params": _PARAMS}
@@ -282,18 +268,7 @@ async def test_memory_store_callback_raising_base_exception_is_a_failure() -> No
         # pytest's Failed is a BaseException that is not an Exception.
         pytest.fail("store assertion failed")
 
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
-    process = _WriteOnlyProcess()
-    rpc_client = JsonRpcClient(process)
-    rpc_client._loop = asyncio.get_running_loop()
-    client._client = rpc_client
-    client._register_session_scoped_request_handlers()
-    session = CopilotSession("session-1", rpc_client)
-    session._register_memory_store(store)
-    client._sessions["session-1"] = session
-    dispatched = _track_dispatch(rpc_client)
+    process, rpc_client, dispatched = _memory_store_peer(store)
 
     rpc_client._handle_request(
         {"jsonrpc": "2.0", "id": 7, "method": "memoryStore.store", "params": _PARAMS}

@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -71,18 +71,12 @@ public class McpOAuthE2ETest {
     private static final String CIMD_URL = "https://github.com/copilot/cli/client-metadata.json";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @Test
@@ -132,23 +126,21 @@ public class McpOAuthE2ETest {
             var statusObserver = new McpStatusObserver(serverName);
 
             try (var client = ctx.createClient();
-                    var session = client.createSession(ctx.newSessionConfig()
-                            .setPermissions(
-                                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
-                            .setEvents(ctx.newSessionConfig().getEvents().setOnEvent(statusObserver::onEvent))
-                            .setDiagnostics(DiagnosticsConfiguration.builder()
-                                    .sources(DiagnosticSourcesConfiguration.builder()
-                                            .mcp(McpDiagnosticSourceConfiguration.builder()
-                                                    .level(DiagnosticLogLevel.DEBUG).build())
-                                            .build())
-                                    .build())
-                            .setMcp(ctx.newSessionConfig()
-                                    .setPermissions(ctx.newSessionConfig().getPermissions()
-                                            .setOnRequest(PermissionHandler.APPROVE_ALL))
+                    var session = client
+                            .createSession(ctx.newApproveAllSessionConfig()
                                     .setEvents(ctx.newSessionConfig().getEvents().setOnEvent(statusObserver::onEvent))
-                                    .getMcp().setOnAuthRequest(authHandler)
-                                    .setServers(Map.of(serverName, new McpHttpServerConfig()
-                                            .setUrl(oauthServer.url() + "/mcp").setTools(List.of("*"))))))
+                                    .setDiagnostics(DiagnosticsConfiguration.builder()
+                                            .sources(DiagnosticSourcesConfiguration.builder()
+                                                    .mcp(McpDiagnosticSourceConfiguration.builder()
+                                                            .level(DiagnosticLogLevel.DEBUG).build())
+                                                    .build())
+                                            .build())
+                                    .setMcp(ctx.newApproveAllSessionConfig()
+                                            .setEvents(ctx.newSessionConfig().getEvents()
+                                                    .setOnEvent(statusObserver::onEvent))
+                                            .getMcp().setOnAuthRequest(authHandler)
+                                            .setServers(Map.of(serverName, new McpHttpServerConfig()
+                                                    .setUrl(oauthServer.url() + "/mcp").setTools(List.of("*"))))))
                             .get()) {
                 try {
                     waitForMcpServerStatus(session, serverName, McpServerStatus.CONNECTED, authHandler.observedRequest,
@@ -234,9 +226,7 @@ public class McpOAuthE2ETest {
 
             try (var client = ctx.createClient();
                     var session = client
-                            .createSession(ctx.newSessionConfig()
-                                    .setPermissions(ctx.newSessionConfig().getPermissions()
-                                            .setOnRequest(PermissionHandler.APPROVE_ALL))
+                            .createSession(ctx.newApproveAllSessionConfig()
                                     .setEvents(ctx.newSessionConfig().getEvents().setOnEvent(statusObserver::onEvent))
                                     .setMcp(ctx.newSessionConfig().getMcp().setOnAuthRequest(authHandler)
                                             .setServers(Map.of(serverName,
@@ -361,13 +351,9 @@ public class McpOAuthE2ETest {
             var statusObserver = new McpStatusObserver(serverName);
 
             try (var client = ctx.createClient();
-                    var session = client.createSession(ctx.newSessionConfig()
-                            .setPermissions(
-                                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+                    var session = client.createSession(ctx.newApproveAllSessionConfig()
                             .setEvents(ctx.newSessionConfig().getEvents().setOnEvent(statusObserver::onEvent))
-                            .setMcp(ctx.newSessionConfig()
-                                    .setPermissions(ctx.newSessionConfig().getPermissions()
-                                            .setOnRequest(PermissionHandler.APPROVE_ALL))
+                            .setMcp(ctx.newApproveAllSessionConfig()
                                     .setEvents(ctx.newSessionConfig().getEvents().setOnEvent(statusObserver::onEvent))
                                     .getMcp().setOnAuthRequest((request, invocation) -> {
                                         assertNotNull(invocation);

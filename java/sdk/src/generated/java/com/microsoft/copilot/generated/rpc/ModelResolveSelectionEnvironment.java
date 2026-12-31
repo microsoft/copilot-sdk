@@ -28,15 +28,11 @@ record ModelResolveSelectionEnvironment(
     @JsonProperty("model") String model
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code altProvidersEnabled}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -46,10 +42,7 @@ record ModelResolveSelectionEnvironment(
         private String model;
 
         /**
-         * Sets the {@code altProvidersEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code altProvidersEnabled}: Whether alternate providers are enabled.
          */
         public Builder altProvidersEnabled(Boolean value) {
             this.altProvidersEnabled = value;
@@ -57,10 +50,7 @@ record ModelResolveSelectionEnvironment(
         }
 
         /**
-         * Sets the {@code agentModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code agentModel}: Agent model from the environment.
          */
         public Builder agentModel(String value) {
             this.agentModel = value;
@@ -68,22 +58,14 @@ record ModelResolveSelectionEnvironment(
         }
 
         /**
-         * Sets the {@code model} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code model}: Model from the environment.
          */
         public Builder model(String value) {
             this.model = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelResolveSelectionEnvironment build() {
             return new ModelResolveSelectionEnvironment(WireJson.required(altProvidersEnabled, "altProvidersEnabled"), agentModel, model);
         }

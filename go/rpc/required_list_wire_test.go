@@ -5,6 +5,7 @@ package rpc
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net"
 	"testing"
 	"time"
@@ -14,26 +15,60 @@ import (
 
 type wireCall func(ctx context.Context, srv *serverAPI, ses *sessionAPI) error
 
-// startWireRecorder returns a cleanup function for the caller to defer.
-func startWireRecorder(capacity int, response json.RawMessage, methods ...string) (*jsonrpc2.Client, <-chan json.RawMessage, func()) {
+func newPipePeers(t *testing.T) (*jsonrpc2.Client, *jsonrpc2.Client) {
+	clientReader, clientWriter := io.Pipe()
+	serverReader, serverWriter := io.Pipe()
+	client := jsonrpc2.NewClient(clientWriter, serverReader)
+	server := jsonrpc2.NewClient(serverWriter, clientReader)
+	t.Cleanup(func() {
+		client.Stop()
+		server.Stop()
+		_ = clientWriter.Close()
+		_ = clientReader.Close()
+		_ = serverWriter.Close()
+		_ = serverReader.Close()
+	})
+	return client, server
+}
+
+func recordWireParams(requests chan<- map[string]any, response string) jsonrpc2.RequestHandler {
+	return func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
+		var request map[string]any
+		if err := json.Unmarshal(params, &request); err != nil {
+			return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
+		}
+		requests <- request
+		return json.RawMessage(response), nil
+	}
+}
+
+func startWirePeer(methods []string, handle func(string, json.RawMessage) (json.RawMessage, *jsonrpc2.Error)) (*jsonrpc2.Client, func()) {
 	clientConn, serverConn := net.Pipe()
 	client := jsonrpc2.NewClient(clientConn, clientConn)
 	server := jsonrpc2.NewClient(serverConn, serverConn)
-	requests := make(chan json.RawMessage, capacity)
 	for _, method := range methods {
 		server.SetRequestHandler(method, func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-			requests <- params
-			return response, nil
+			return handle(method, params)
 		})
 	}
 	client.Start()
 	server.Start()
-	return client, requests, func() {
+	return client, func() {
 		defer clientConn.Close()
 		defer serverConn.Close()
 		defer client.Stop()
 		server.Stop()
 	}
+}
+
+// startWireRecorder returns a cleanup function for the caller to defer.
+func startWireRecorder(capacity int, response json.RawMessage, methods ...string) (*jsonrpc2.Client, <-chan json.RawMessage, func()) {
+	requests := make(chan json.RawMessage, capacity)
+	client, stop := startWirePeer(methods, func(_ string, params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
+		requests <- params
+		return response, nil
+	})
+	return client, requests, stop
 }
 
 func receiveWireParams(t *testing.T, ctx context.Context, requests <-chan json.RawMessage) json.RawMessage {

@@ -125,16 +125,12 @@ record ForgeProposalBeginResult(
     @JsonProperty("proposal") ForgeProposalRecord proposal
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code proposal}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -143,10 +139,8 @@ record ForgeProposalBeginResult(
         private ForgeProposalRecord proposal;
 
         /**
-         * Sets the {@code proposal} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code proposal}: New proposal in the generating state, with its runtime-assigned
+         * identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder proposal(ForgeProposalRecord value) {
@@ -154,12 +148,7 @@ record ForgeProposalBeginResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ForgeProposalBeginResult build() {
             return new ForgeProposalBeginResult(WireJson.required(proposal, "proposal"));
         }
@@ -183,16 +172,12 @@ marks an exact capture. */
     @JsonProperty("contents") Map<String, String> contents
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -201,10 +186,8 @@ marks an exact capture. */
         private Map<String, String> contents;
 
         /**
-         * Sets the {@code contents} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code contents}: Path-to-base64 capture. Absent when the proposal has no exact capture; an empty
+         * map still marks an exact capture.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder contents(Map<String, String> value) {
@@ -212,12 +195,7 @@ marks an exact capture. */
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ForgeProposalBinaryBeforeResult build() {
             return new ForgeProposalBinaryBeforeResult(contents);
         }
@@ -263,15 +241,11 @@ record ForgeProposalFailStaleResult(
     @JsonProperty("count") Long count
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code count}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -279,22 +253,14 @@ record ForgeProposalFailStaleResult(
         private Long count;
 
         /**
-         * Sets the {@code count} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code count}: Number of changed proposal rows.
          */
         public Builder count(Long value) {
             this.count = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ForgeProposalFailStaleResult build() {
             return new ForgeProposalFailStaleResult(WireJson.required(count, "count"));
         }
@@ -317,16 +283,12 @@ record ForgeProposalListResult(
     @JsonProperty("proposals") List<ForgeProposalRecord> proposals
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code proposals}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -335,10 +297,7 @@ record ForgeProposalListResult(
         private List<ForgeProposalRecord> proposals;
 
         /**
-         * Sets the {@code proposals} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code proposals}: Matching proposals, most recently updated first.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder proposals(List<ForgeProposalRecord> value) {
@@ -346,12 +305,7 @@ record ForgeProposalListResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ForgeProposalListResult build() {
             return new ForgeProposalListResult(WireJson.required(proposals, "proposals"));
         }
@@ -389,15 +343,11 @@ record ForgeProposalManifestEntry(
      */
     ForgeProposalManifestEntry { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path, changeType}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -411,10 +361,7 @@ record ForgeProposalManifestEntry(
         private String beforeContent;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Path in the proposal's working tree.
          */
         public Builder path(String value) {
             this.path = value;
@@ -422,10 +369,7 @@ record ForgeProposalManifestEntry(
         }
 
         /**
-         * Sets the {@code old_path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code old_path}: Original path of a renamed file.
          */
         public Builder oldPath(String value) {
             this.oldPath = value;
@@ -433,10 +377,7 @@ record ForgeProposalManifestEntry(
         }
 
         /**
-         * Sets the {@code change_type} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code change_type}: File-change classification.
          */
         public Builder changeType(ForgeProposalChangeType value) {
             this.changeType = value;
@@ -444,10 +385,7 @@ record ForgeProposalManifestEntry(
         }
 
         /**
-         * Sets the {@code before_hash} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code before_hash}: Content hash before generation; null means that no file existed.
          */
         public Builder beforeHash(String value) {
             this.beforeHash = WireJson.trackNull(this.$explicitNulls, "before_hash", value);
@@ -455,10 +393,7 @@ record ForgeProposalManifestEntry(
         }
 
         /**
-         * Sets the {@code after_hash} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code after_hash}: Expected content hash after generation; null means deletion.
          */
         public Builder afterHash(String value) {
             this.afterHash = WireJson.trackNull(this.$explicitNulls, "after_hash", value);
@@ -466,22 +401,15 @@ record ForgeProposalManifestEntry(
         }
 
         /**
-         * Sets the {@code before_content} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code before_content}: Captured content before generation. Absence remains distinct from explicit
+         * null.
          */
         public Builder beforeContent(String value) {
             this.beforeContent = WireJson.trackNull(this.$explicitNulls, "before_content", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ForgeProposalManifestEntry build() {
             return new ForgeProposalManifestEntry(WireJson.required(path, "path"), oldPath, WireJson.required(changeType, "change_type"), beforeHash, afterHash, beforeContent,
                     WireJson.explicitNulls($explicitNulls::contains, "before_hash", "after_hash", "before_content"));
@@ -519,15 +447,11 @@ record ForgeProposalReconcileResult(
     @JsonProperty("proposal") ForgeProposalRecord proposal
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code proposal}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -536,10 +460,8 @@ record ForgeProposalReconcileResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code proposal} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code proposal}, even if null: Canonical proposal selected or completed by
+         * reconciliation.
          */
         public Builder proposal(ForgeProposalRecord value) {
             this.proposal = value;
@@ -547,12 +469,7 @@ record ForgeProposalReconcileResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public ForgeProposalReconcileResult build() {
             return new ForgeProposalReconcileResult(WireJson.required(proposal, "proposal", $presence0));
         }
@@ -599,14 +516,13 @@ record ForgeProposalRecord(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code id, gitRootPath, branchName, triggerMode, status, manifest,
+     * createdAt, updatedAt}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -627,10 +543,7 @@ record ForgeProposalRecord(
         private String updatedAt;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: Proposal identifier assigned at generation admission.
          */
         public Builder id(String value) {
             this.id = value;
@@ -638,10 +551,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code repo_owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repo_owner}: Repository owner when known.
          */
         public Builder repoOwner(String value) {
             this.repoOwner = value;
@@ -649,10 +559,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code repo_name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repo_name}: Repository name when known.
          */
         public Builder repoName(String value) {
             this.repoName = value;
@@ -660,10 +567,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code git_root_path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code git_root_path}: Working tree root in persisted path format.
          */
         public Builder gitRootPath(String value) {
             this.gitRootPath = value;
@@ -671,10 +575,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code branch_name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch_name}: Proposal branch.
          */
         public Builder branchName(String value) {
             this.branchName = value;
@@ -682,10 +583,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code trigger_mode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code trigger_mode}: Original generation trigger.
          */
         public Builder triggerMode(ForgeProposalTriggerMode value) {
             this.triggerMode = value;
@@ -693,10 +591,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: Existing persisted proposal state.
          */
         public Builder status(ForgeProposalStatus value) {
             this.status = value;
@@ -704,10 +599,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code fingerprint} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code fingerprint}: Content-addressed proposal identity.
          */
         public Builder fingerprint(String value) {
             this.fingerprint = value;
@@ -715,10 +607,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code manifest} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code manifest}: Ordered restoration metadata.
          */
         public Builder manifest(List<ForgeProposalManifestEntry> value) {
             this.manifest = value;
@@ -726,10 +615,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code summary} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code summary}: File-change counts when generation produced them.
          */
         public Builder summary(ForgeProposalSummary value) {
             this.summary = value;
@@ -737,10 +623,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code superseded_by} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code superseded_by}: Replacement proposal identifier.
          */
         public Builder supersededBy(String value) {
             this.supersededBy = value;
@@ -748,10 +631,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code failure_reason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code failure_reason}: Existing failure classification.
          */
         public Builder failureReason(String value) {
             this.failureReason = value;
@@ -759,10 +639,7 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code created_at} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code created_at}: Creation time in ISO 8601 format.
          */
         public Builder createdAt(String value) {
             this.createdAt = value;
@@ -770,22 +647,14 @@ record ForgeProposalRecord(
         }
 
         /**
-         * Sets the {@code updated_at} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code updated_at}: Last transition time in ISO 8601 format.
          */
         public Builder updatedAt(String value) {
             this.updatedAt = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ForgeProposalRecord build() {
             return new ForgeProposalRecord(WireJson.required(id, "id"), repoOwner, repoName, WireJson.required(gitRootPath, "git_root_path"), WireJson.required(branchName, "branch_name"),
                     WireJson.required(triggerMode, "trigger_mode"), WireJson.required(status, "status"), fingerprint, WireJson.required(manifest, "manifest"), summary, supersededBy, failureReason,
@@ -813,15 +682,11 @@ record ForgeProposalScope(
     @JsonProperty("branch_name") String branchName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRootPath, branchName}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -832,10 +697,7 @@ record ForgeProposalScope(
         private String branchName;
 
         /**
-         * Sets the {@code repo_owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repo_owner}: Repository owner, absent when the checkout has no known remote.
          */
         public Builder repoOwner(String value) {
             this.repoOwner = value;
@@ -843,10 +705,7 @@ record ForgeProposalScope(
         }
 
         /**
-         * Sets the {@code repo_name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repo_name}: Repository name, absent when the checkout has no known remote.
          */
         public Builder repoName(String value) {
             this.repoName = value;
@@ -854,10 +713,7 @@ record ForgeProposalScope(
         }
 
         /**
-         * Sets the {@code git_root_path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code git_root_path}: Working tree root, in the existing persisted path format.
          */
         public Builder gitRootPath(String value) {
             this.gitRootPath = value;
@@ -865,22 +721,14 @@ record ForgeProposalScope(
         }
 
         /**
-         * Sets the {@code branch_name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch_name}: Branch name, or the existing unknown sentinel.
          */
         public Builder branchName(String value) {
             this.branchName = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ForgeProposalScope build() {
             return new ForgeProposalScope(repoOwner, repoName, WireJson.required(gitRootPath, "git_root_path"), WireJson.required(branchName, "branch_name"));
         }
@@ -941,14 +789,13 @@ record ForgeProposalSummary(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code fileCount, addedCount, modifiedCount, deletedCount,
+     * renamedCount}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -960,10 +807,7 @@ record ForgeProposalSummary(
         private Long renamedCount;
 
         /**
-         * Sets the {@code file_count} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code file_count}: Total changed files.
          */
         public Builder fileCount(Long value) {
             this.fileCount = value;
@@ -971,10 +815,7 @@ record ForgeProposalSummary(
         }
 
         /**
-         * Sets the {@code added_count} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code added_count}: Added files.
          */
         public Builder addedCount(Long value) {
             this.addedCount = value;
@@ -982,10 +823,7 @@ record ForgeProposalSummary(
         }
 
         /**
-         * Sets the {@code modified_count} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code modified_count}: Modified files.
          */
         public Builder modifiedCount(Long value) {
             this.modifiedCount = value;
@@ -993,10 +831,7 @@ record ForgeProposalSummary(
         }
 
         /**
-         * Sets the {@code deleted_count} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code deleted_count}: Deleted files.
          */
         public Builder deletedCount(Long value) {
             this.deletedCount = value;
@@ -1004,22 +839,14 @@ record ForgeProposalSummary(
         }
 
         /**
-         * Sets the {@code renamed_count} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code renamed_count}: Renamed files.
          */
         public Builder renamedCount(Long value) {
             this.renamedCount = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ForgeProposalSummary build() {
             return new ForgeProposalSummary(WireJson.required(fileCount, "file_count"), WireJson.required(addedCount, "added_count"), WireJson.required(modifiedCount, "modified_count"),
                     WireJson.required(deletedCount, "deleted_count"), WireJson.required(renamedCount, "renamed_count"));
@@ -1043,16 +870,12 @@ record ForgeProposalTransitionResult(
     @JsonProperty("transitioned") Boolean transitioned
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code transitioned}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1061,10 +884,8 @@ record ForgeProposalTransitionResult(
         private Boolean transitioned;
 
         /**
-         * Sets the {@code transitioned} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code transitioned}: False when the proposal does not exist or its status was not
+         * expected.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder transitioned(Boolean value) {
@@ -1072,12 +893,7 @@ record ForgeProposalTransitionResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ForgeProposalTransitionResult build() {
             return new ForgeProposalTransitionResult(WireJson.required(transitioned, "transitioned"));
         }
@@ -1120,15 +936,11 @@ record ForgeProposalWorkspaceBeforeResult(
     @JsonProperty("contents") Map<String, String> contents
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code contents}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1137,10 +949,8 @@ record ForgeProposalWorkspaceBeforeResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code contents} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code contents}, even if null: Original path-to-content mapping; an empty map
+         * remains distinct from no capture.
          */
         public Builder contents(Map<String, String> value) {
             this.contents = value;
@@ -1148,12 +958,7 @@ record ForgeProposalWorkspaceBeforeResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public ForgeProposalWorkspaceBeforeResult build() {
             return new ForgeProposalWorkspaceBeforeResult(WireJson.required(contents, "contents", $presence0));
         }
@@ -1181,16 +986,12 @@ record SessionsForgeProposalsBeginParams(
     @JsonProperty("workspaceBinaryBeforeByPath") Map<String, String> workspaceBinaryBeforeByPath
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code scope, triggerMode}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1202,10 +1003,7 @@ record SessionsForgeProposalsBeginParams(
         private Map<String, String> workspaceBinaryBeforeByPath;
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code scope}: Repository and branch that own the new generation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder scope(ForgeProposalScope value) {
@@ -1214,10 +1012,7 @@ record SessionsForgeProposalsBeginParams(
         }
 
         /**
-         * Sets the {@code triggerMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code triggerMode}: Generation trigger.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder triggerMode(ForgeProposalTriggerMode value) {
@@ -1226,10 +1021,7 @@ record SessionsForgeProposalsBeginParams(
         }
 
         /**
-         * Sets the {@code workspaceBeforeByPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workspaceBeforeByPath}: Original path-to-content workspace capture.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workspaceBeforeByPath(Map<String, String> value) {
@@ -1238,10 +1030,8 @@ record SessionsForgeProposalsBeginParams(
         }
 
         /**
-         * Sets the {@code workspaceBinaryBeforeByPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workspaceBinaryBeforeByPath}: Exact path-to-base64 workspace capture. An empty map still
+         * marks an exact capture.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workspaceBinaryBeforeByPath(Map<String, String> value) {
@@ -1249,12 +1039,7 @@ record SessionsForgeProposalsBeginParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsForgeProposalsBeginParams build() {
             return new SessionsForgeProposalsBeginParams(WireJson.required(scope, "scope"), WireJson.required(triggerMode, "triggerMode"), workspaceBeforeByPath, workspaceBinaryBeforeByPath);
         }
@@ -1276,16 +1061,12 @@ record SessionsForgeProposalsBinaryBeforeParams(
     @JsonProperty("id") String id
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code id}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1294,10 +1075,7 @@ record SessionsForgeProposalsBinaryBeforeParams(
         private String id;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: Canonical proposal identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder id(String value) {
@@ -1305,12 +1083,7 @@ record SessionsForgeProposalsBinaryBeforeParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsForgeProposalsBinaryBeforeParams build() {
             return new SessionsForgeProposalsBinaryBeforeParams(WireJson.required(id, "id"));
         }
@@ -1334,15 +1107,11 @@ record SessionsForgeProposalsFailStaleParams(
     @JsonProperty("timeoutMs") Double timeoutMs
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code scope}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1351,10 +1120,7 @@ record SessionsForgeProposalsFailStaleParams(
         private Double timeoutMs;
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code scope}: Repository and branch to inspect.
          */
         public Builder scope(ForgeProposalScope value) {
             this.scope = value;
@@ -1362,22 +1128,14 @@ record SessionsForgeProposalsFailStaleParams(
         }
 
         /**
-         * Sets the {@code timeoutMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code timeoutMs}: Generation age in milliseconds. Defaults to fifteen minutes.
          */
         public Builder timeoutMs(Double value) {
             this.timeoutMs = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsForgeProposalsFailStaleParams build() {
             return new SessionsForgeProposalsFailStaleParams(WireJson.required(scope, "scope"), timeoutMs);
         }
@@ -1401,16 +1159,12 @@ record SessionsForgeProposalsListParams(
     @JsonProperty("statuses") List<ForgeProposalStatus> statuses
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code scope}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1420,10 +1174,7 @@ record SessionsForgeProposalsListParams(
         private List<ForgeProposalStatus> statuses;
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code scope}: Repository and branch to list.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder scope(ForgeProposalScope value) {
@@ -1432,10 +1183,7 @@ record SessionsForgeProposalsListParams(
         }
 
         /**
-         * Sets the {@code statuses} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code statuses}: Statuses to include. Absent or empty includes every status.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder statuses(List<ForgeProposalStatus> value) {
@@ -1443,12 +1191,7 @@ record SessionsForgeProposalsListParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsForgeProposalsListParams build() {
             return new SessionsForgeProposalsListParams(WireJson.required(scope, "scope"), statuses);
         }
@@ -1482,15 +1225,11 @@ record SessionsForgeProposalsReconcileParams(
     @JsonProperty("workspaceBeforeByPath") Map<String, String> workspaceBeforeByPath
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code scope, triggerMode, fingerprint, manifest, summary}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1504,10 +1243,7 @@ record SessionsForgeProposalsReconcileParams(
         private Map<String, String> workspaceBeforeByPath;
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code scope}: Repository and branch that own the proposal.
          */
         public Builder scope(ForgeProposalScope value) {
             this.scope = value;
@@ -1515,10 +1251,7 @@ record SessionsForgeProposalsReconcileParams(
         }
 
         /**
-         * Sets the {@code proposalId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code proposalId}: Existing generation identifier, when generation started earlier.
          */
         public Builder proposalId(String value) {
             this.proposalId = value;
@@ -1526,10 +1259,8 @@ record SessionsForgeProposalsReconcileParams(
         }
 
         /**
-         * Sets the {@code triggerMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code triggerMode}: Whether a new generation may start when no existing generation
+         * completes.
          */
         public Builder triggerMode(ForgeProposalTriggerMode value) {
             this.triggerMode = value;
@@ -1537,10 +1268,7 @@ record SessionsForgeProposalsReconcileParams(
         }
 
         /**
-         * Sets the {@code fingerprint} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code fingerprint}: Content-addressed artifact identity.
          */
         public Builder fingerprint(String value) {
             this.fingerprint = value;
@@ -1548,10 +1276,7 @@ record SessionsForgeProposalsReconcileParams(
         }
 
         /**
-         * Sets the {@code manifest} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code manifest}: Ordered restoration metadata.
          */
         public Builder manifest(List<ForgeProposalManifestEntry> value) {
             this.manifest = value;
@@ -1559,10 +1284,7 @@ record SessionsForgeProposalsReconcileParams(
         }
 
         /**
-         * Sets the {@code summary} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code summary}: File-change counts.
          */
         public Builder summary(ForgeProposalSummary value) {
             this.summary = value;
@@ -1570,22 +1292,14 @@ record SessionsForgeProposalsReconcileParams(
         }
 
         /**
-         * Sets the {@code workspaceBeforeByPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workspaceBeforeByPath}: Original workspace capture for an on-demand generation.
          */
         public Builder workspaceBeforeByPath(Map<String, String> value) {
             this.workspaceBeforeByPath = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsForgeProposalsReconcileParams build() {
             return new SessionsForgeProposalsReconcileParams(WireJson.required(scope, "scope"), proposalId, WireJson.required(triggerMode, "triggerMode"),
                     WireJson.required(fingerprint, "fingerprint"), WireJson.required(manifest, "manifest"), WireJson.required(summary, "summary"), workspaceBeforeByPath);
@@ -1614,16 +1328,12 @@ record SessionsForgeProposalsTransitionParams(
     @JsonProperty("failureReason") String failureReason
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code id, status}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1635,10 +1345,7 @@ record SessionsForgeProposalsTransitionParams(
         private String failureReason;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: Canonical proposal identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder id(String value) {
@@ -1647,10 +1354,7 @@ record SessionsForgeProposalsTransitionParams(
         }
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: New status.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder status(ForgeProposalStatus value) {
@@ -1659,10 +1363,8 @@ record SessionsForgeProposalsTransitionParams(
         }
 
         /**
-         * Sets the {@code expectedStatuses} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expectedStatuses}: Current statuses that permit the transition. Absent or empty permits any
+         * status.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder expectedStatuses(List<ForgeProposalStatus> value) {
@@ -1671,10 +1373,7 @@ record SessionsForgeProposalsTransitionParams(
         }
 
         /**
-         * Sets the {@code failureReason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code failureReason}: Failure classification to store with the new status.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder failureReason(String value) {
@@ -1682,12 +1381,7 @@ record SessionsForgeProposalsTransitionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsForgeProposalsTransitionParams build() {
             return new SessionsForgeProposalsTransitionParams(WireJson.required(id, "id"), WireJson.required(status, "status"), expectedStatuses, failureReason);
         }
@@ -1709,15 +1403,11 @@ record SessionsForgeProposalsWorkspaceBeforeParams(
     @JsonProperty("id") String id
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code id}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1725,22 +1415,14 @@ record SessionsForgeProposalsWorkspaceBeforeParams(
         private String id;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: Canonical proposal identifier.
          */
         public Builder id(String value) {
             this.id = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsForgeProposalsWorkspaceBeforeParams build() {
             return new SessionsForgeProposalsWorkspaceBeforeParams(WireJson.required(id, "id"));
         }

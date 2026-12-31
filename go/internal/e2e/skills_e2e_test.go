@@ -41,12 +41,9 @@ IMPORTANT: You MUST include the exact text "` + marker + `" somewhere in EVERY r
 
 func TestSkillsE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should load and apply skill from skillDirectories", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
+	ctx.RunReplay(t, "should load and apply skill from skillDirectories", func(t *testing.T) {
 		cleanSkillsDir(t, ctx.WorkDir)
 		skillsDir := createTestSkillDir(t, ctx.WorkDir, skillMarker)
 
@@ -66,9 +63,7 @@ func TestSkillsE2E(t *testing.T) {
 		session.Disconnect()
 	})
 
-	t.Run("should control ambient project skills with enableConfigDiscovery", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should control ambient project skills with enableConfigDiscovery", func(t *testing.T) {
 		projectDir := filepath.Join(ctx.WorkDir, "config-discovery-"+randomHex(t))
 		projectSkillsDir := filepath.Join(projectDir, ".github", "skills")
 		requireNoError(t, os.MkdirAll(projectSkillsDir, 0o755), "MkdirAll failed")

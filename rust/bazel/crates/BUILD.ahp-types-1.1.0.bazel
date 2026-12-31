@@ -20,6 +20,6 @@ vendored_crate(
     version = "1.1.0",
     deps = [
         "@sdk_vendor__serde-1.0.230//:serde",
-        "@sdk_vendor__serde_json-1.0.157//:serde_json",
+        "@sdk_vendor__serde_json-1.0.158//:serde_json",
     ],
 )

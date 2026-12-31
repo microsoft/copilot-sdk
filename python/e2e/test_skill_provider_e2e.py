@@ -100,12 +100,10 @@ class TestSkillProviders:
                 )
             ]
         )
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             skills={"directories": [skills_dir], "provider": provider},
-        )
-
-        try:
+        ) as session:
             skills = await session.rpc.skills.list()
             file_skill = next((s for s in skills.skills if s.name == "file-notes"), None)
             provider_skill = next((s for s in skills.skills if s.name == "provider-audit"), None)
@@ -129,8 +127,6 @@ class TestSkillProviders:
             assert "MAPLE_FALCON_27" in message.data.content
             # Validate the final assistant response arrived (guards against truncated captures)
             assert "COBALT_HERON_58" in message.data.content
-        finally:
-            await session.disconnect()
 
     async def test_should_rebind_skill_provider_on_resume(self, ctx: E2ETestContext):
         original = InMemorySkillProvider(
@@ -166,13 +162,11 @@ class TestSkillProviders:
         assert original.reads == []
         original_calls_before_resume = len(original.calls)
 
-        session = await ctx.client.resume_session(
+        async with await ctx.client.resume_session(
             session_id,
             permissions={"on_request": PermissionHandler.approve_all},
             skills={"provider": replacement},
-        )
-
-        try:
+        ) as session:
             message = await session.send_and_wait(
                 "Use the skill tool to load the rebind-check skill, "
                 "then reply with its verification word.",
@@ -185,8 +179,6 @@ class TestSkillProviders:
             # Validate the final assistant response arrived (guards against truncated captures)
             assert "BRONZE_BETA_22" in message.data.content
             assert "AMBER_ALPHA_11" not in message.data.content
-        finally:
-            await session.disconnect()
 
     async def test_should_report_provider_read_failure_without_leaking_details(
         self, ctx: E2ETestContext
@@ -208,13 +200,11 @@ class TestSkillProviders:
             ]
         )
         events: list[SessionEvent] = []
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             skills={"provider": provider},
             events={"on_event": events.append},
-        )
-
-        try:
+        ) as session:
             message = await session.send_and_wait(
                 "Use the skill tool to load the broken-lookup skill. "
                 "If loading fails, reply with exactly LOAD_FAILED.",
@@ -229,8 +219,6 @@ class TestSkillProviders:
             assert message is not None
             # Validate the final assistant response arrived (guards against truncated captures)
             assert "LOAD_FAILED" in message.data.content
-        finally:
-            await session.disconnect()
 
     async def test_should_report_missing_provider_skill_as_not_found(self, ctx: E2ETestContext):
         provider = InMemorySkillProvider(
@@ -245,13 +233,11 @@ class TestSkillProviders:
             ]
         )
         events: list[SessionEvent] = []
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             skills={"provider": provider},
             events={"on_event": events.append},
-        )
-
-        try:
+        ) as session:
             message = await session.send_and_wait(
                 "Use the skill tool to load the vanished-lookup skill. "
                 "If loading fails, reply with exactly LOAD_FAILED.",
@@ -268,26 +254,20 @@ class TestSkillProviders:
             assert message is not None
             # Validate the final assistant response arrived (guards against truncated captures)
             assert "LOAD_FAILED" in message.data.content
-        finally:
-            await session.disconnect()
 
     async def test_should_keep_provider_dormant_when_skills_disabled(self, ctx: E2ETestContext):
         provider = InMemorySkillProvider(
             [skill("dormant-lookup", "Never listed.", "Never read.\n")]
         )
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             skills={"enabled": False, "provider": provider},
-        )
-
-        try:
+        ) as session:
             await session.rpc.skills.ensure_loaded()
             skills = await session.rpc.skills.list()
 
             assert [s for s in skills.skills if s.source == SkillSource.SDK] == []
             assert provider.calls == []
-        finally:
-            await session.disconnect()
 
     async def test_should_unbind_provider_when_resumed_without_one(self, ctx: E2ETestContext):
         provider = InMemorySkillProvider(
@@ -300,11 +280,9 @@ class TestSkillProviders:
         assert any(s.name == "unbound-lookup" for s in before.skills)
 
         # Resume while the provider is still bound so the unbind is observable.
-        session = await ctx.client.resume_session(
+        async with await ctx.client.resume_session(
             first.session_id, permissions={"on_request": PermissionHandler.approve_all}
-        )
-
-        try:
+        ) as session:
             # Old-owner callbacks may still finish during the handoff. Observe the
             # completed reload instead of counting those callbacks.
             reloaded = await session.rpc.skills.reload()
@@ -312,8 +290,6 @@ class TestSkillProviders:
 
             assert reloaded.errors == []
             assert [s for s in skills.skills if s.source == SkillSource.SDK] == []
-        finally:
-            await session.disconnect()
 
     async def test_should_cancel_a_blocked_provider_call_when_the_session_disconnects(
         self, ctx: E2ETestContext

@@ -179,15 +179,11 @@ record AhpConnectionCreateSessionResult(
     @JsonProperty("stateJson") String stateJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code uri, stateJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -196,10 +192,7 @@ record AhpConnectionCreateSessionResult(
         private String stateJson;
 
         /**
-         * Sets the {@code uri} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code uri}: Remote AHP session URI.
          */
         public Builder uri(String value) {
             this.uri = value;
@@ -207,22 +200,14 @@ record AhpConnectionCreateSessionResult(
         }
 
         /**
-         * Sets the {@code stateJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code stateJson}: Connection state after the source refreshed its catalog.
          */
         public Builder stateJson(String value) {
             this.stateJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionCreateSessionResult build() {
             return new AhpConnectionCreateSessionResult(WireJson.required(uri, "uri"), WireJson.required(stateJson, "stateJson"));
         }
@@ -245,15 +230,11 @@ record AhpConnectionModelSelection(
     @JsonProperty("config") Map<String, Object> config
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code id}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -262,10 +243,7 @@ record AhpConnectionModelSelection(
         private Map<String, Object> config;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: Host-advertised model identifier.
          */
         public Builder id(String value) {
             this.id = value;
@@ -273,22 +251,14 @@ record AhpConnectionModelSelection(
         }
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code config}: Provider-defined model configuration.
          */
         public Builder config(Map<String, Object> value) {
             this.config = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionModelSelection build() {
             return new AhpConnectionModelSelection(WireJson.required(id, "id"), config);
         }
@@ -318,15 +288,11 @@ record AhpConnectionProjectOptions(
      */
     AhpConnectionProjectOptions { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cloneUrl}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -336,10 +302,7 @@ record AhpConnectionProjectOptions(
         private String baseBranch;
 
         /**
-         * Sets the {@code cloneUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cloneUrl}: Credential-free HTTPS clone URL.
          */
         public Builder cloneUrl(String value) {
             this.cloneUrl = value;
@@ -347,22 +310,14 @@ record AhpConnectionProjectOptions(
         }
 
         /**
-         * Sets the {@code baseBranch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseBranch}: Optional branch for the session worktree.
          */
         public Builder baseBranch(String value) {
             this.baseBranch = WireJson.trackNull(this.$explicitNulls, "baseBranch", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionProjectOptions build() {
             return new AhpConnectionProjectOptions(WireJson.required(cloneUrl, "cloneUrl"), baseBranch, $explicitNulls);
         }
@@ -398,15 +353,11 @@ record AhpConnectionReadEventsResult(
     @JsonProperty("events") List<Object> events
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code events}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -414,22 +365,14 @@ record AhpConnectionReadEventsResult(
         private List<Object> events;
 
         /**
-         * Sets the {@code events} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code events}: The next queued events. Empty only after disposal.
          */
         public Builder events(List<Object> value) {
             this.events = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionReadEventsResult build() {
             return new AhpConnectionReadEventsResult(WireJson.required(events, "events"));
         }
@@ -461,15 +404,11 @@ record AhpConnectionResourceAuthResult(
      */
     AhpConnectionResourceAuthResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code resource, ok}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -480,10 +419,7 @@ record AhpConnectionResourceAuthResult(
         private String error;
 
         /**
-         * Sets the {@code resource} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code resource}: Protected resource URI.
          */
         public Builder resource(String value) {
             this.resource = value;
@@ -491,10 +427,7 @@ record AhpConnectionResourceAuthResult(
         }
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether the host accepted the credential.
          */
         public Builder ok(Boolean value) {
             this.ok = value;
@@ -502,22 +435,14 @@ record AhpConnectionResourceAuthResult(
         }
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: Failure detail when the host rejected the credential.
          */
         public Builder error(String value) {
             this.error = WireJson.trackNull(this.$explicitNulls, "error", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionResourceAuthResult build() {
             return new AhpConnectionResourceAuthResult(WireJson.required(resource, "resource"), WireJson.required(ok, "ok"), error, $explicitNulls);
         }
@@ -554,15 +479,11 @@ record AhpConnectionSelectSessionResult(
     @JsonProperty("summaryJson") String summaryJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code summaryJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -571,10 +492,8 @@ record AhpConnectionSelectSessionResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code summaryJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code summaryJson}, even if null: Serialized AHP session summary, or null when no
+         * row matches.
          */
         public Builder summaryJson(String value) {
             this.summaryJson = value;
@@ -582,12 +501,7 @@ record AhpConnectionSelectSessionResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public AhpConnectionSelectSessionResult build() {
             return new AhpConnectionSelectSessionResult(WireJson.required(summaryJson, "summaryJson", $presence0));
         }
@@ -627,15 +541,11 @@ task passes its allocated root session ID, which other participants' clients bin
      */
     AhpConnectionSessionOptions { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -649,10 +559,7 @@ task passes its allocated root session ID, which other participants' clients bin
         private String sessionId;
 
         /**
-         * Sets the {@code provider} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code provider}: Host-advertised agent provider.
          */
         public Builder provider(String value) {
             this.provider = WireJson.trackNull(this.$explicitNulls, "provider", value);
@@ -660,10 +567,7 @@ task passes its allocated root session ID, which other participants' clients bin
         }
 
         /**
-         * Sets the {@code model} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code model}: Initial model selection.
          */
         public Builder model(AhpConnectionModelSelection value) {
             this.model = WireJson.trackNull(this.$explicitNulls, "model", value);
@@ -671,10 +575,7 @@ task passes its allocated root session ID, which other participants' clients bin
         }
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code config}: Agent-specific initial configuration.
          */
         public Builder config(Map<String, Object> value) {
             this.config = value;
@@ -682,10 +583,7 @@ task passes its allocated root session ID, which other participants' clients bin
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workingDirectory}: Directory on the remote host. Omission uses its default.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = WireJson.trackNull(this.$explicitNulls, "workingDirectory", value);
@@ -693,10 +591,7 @@ task passes its allocated root session ID, which other participants' clients bin
         }
 
         /**
-         * Sets the {@code project} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code project}: Optional project to provision before session creation.
          */
         public Builder project(AhpConnectionProjectOptions value) {
             this.project = WireJson.trackNull(this.$explicitNulls, "project", value);
@@ -704,22 +599,15 @@ task passes its allocated root session ID, which other participants' clients bin
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: UUID for the created session. Omission picks a fresh one. A Mission Control
+         * multiplayer task passes its allocated root session ID, which other participants' clients bind to.
          */
         public Builder sessionId(String value) {
             this.sessionId = WireJson.trackNull(this.$explicitNulls, "sessionId", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public AhpConnectionSessionOptions build() {
             return new AhpConnectionSessionOptions(provider, model, config, workingDirectory, project, sessionId,
                     WireJson.explicitNulls($explicitNulls::contains, "provider", "model", "workingDirectory", "project", "sessionId"));
@@ -761,15 +649,11 @@ record AhpConnectionStateResult(
     @JsonProperty("clientId") String clientId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId, stateJson, clientId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -779,10 +663,8 @@ record AhpConnectionStateResult(
         private String clientId;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Opaque connection identifier scoped to the originating SDK
+         * connection.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
@@ -790,10 +672,7 @@ record AhpConnectionStateResult(
         }
 
         /**
-         * Sets the {@code stateJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code stateJson}: Serialized AHP relay state, including its monotonic revision.
          */
         public Builder stateJson(String value) {
             this.stateJson = value;
@@ -801,22 +680,14 @@ record AhpConnectionStateResult(
         }
 
         /**
-         * Sets the {@code clientId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code clientId}: Effective client identity, including any Mission Control assignment.
          */
         public Builder clientId(String value) {
             this.clientId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionStateResult build() {
             return new AhpConnectionStateResult(WireJson.required(connectionId, "connectionId"), WireJson.required(stateJson, "stateJson"), WireJson.required(clientId, "clientId"));
         }
@@ -847,14 +718,13 @@ record AhpConnectionsAttachSessionParams(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code connectionId, sessionUri, optionsJson, processWorkingDirectory,
+     * featureFlagServiceJson}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -866,10 +736,7 @@ record AhpConnectionsAttachSessionParams(
         private String featureFlagServiceJson;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Connection returned by ahp.connections.create, owned by this caller.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
@@ -877,10 +744,7 @@ record AhpConnectionsAttachSessionParams(
         }
 
         /**
-         * Sets the {@code sessionUri} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionUri}: Session URI advertised by that connection's host.
          */
         public Builder sessionUri(String value) {
             this.sessionUri = value;
@@ -888,10 +752,8 @@ record AhpConnectionsAttachSessionParams(
         }
 
         /**
-         * Sets the {@code optionsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code optionsJson}: Serialized session options. The runtime retains its existing auth
+         * owner.
          */
         public Builder optionsJson(String value) {
             this.optionsJson = value;
@@ -899,10 +761,8 @@ record AhpConnectionsAttachSessionParams(
         }
 
         /**
-         * Sets the {@code processWorkingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code processWorkingDirectory}: Controller working directory used only by local UI
+         * services.
          */
         public Builder processWorkingDirectory(String value) {
             this.processWorkingDirectory = value;
@@ -910,22 +770,15 @@ record AhpConnectionsAttachSessionParams(
         }
 
         /**
-         * Sets the {@code featureFlagServiceJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code featureFlagServiceJson}: Controller feature service configuration, without live
+         * native handles.
          */
         public Builder featureFlagServiceJson(String value) {
             this.featureFlagServiceJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsAttachSessionParams build() {
             return new AhpConnectionsAttachSessionParams(WireJson.required(connectionId, "connectionId"), WireJson.required(sessionUri, "sessionUri"), WireJson.required(optionsJson, "optionsJson"),
                     WireJson.required(processWorkingDirectory, "processWorkingDirectory"), WireJson.required(featureFlagServiceJson, "featureFlagServiceJson"));
@@ -950,15 +803,11 @@ record AhpConnectionsAuthenticateParams(
     @JsonProperty("extraResources") List<String> extraResources
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -967,10 +816,7 @@ record AhpConnectionsAuthenticateParams(
         private List<String> extraResources;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Opaque connection identifier.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
@@ -978,22 +824,14 @@ record AhpConnectionsAuthenticateParams(
         }
 
         /**
-         * Sets the {@code extraResources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code extraResources}: Additional resources to authenticate. An omitted list is empty.
          */
         public Builder extraResources(List<String> value) {
             this.extraResources = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsAuthenticateParams build() {
             return new AhpConnectionsAuthenticateParams(WireJson.required(connectionId, "connectionId"), extraResources);
         }
@@ -1015,15 +853,11 @@ record AhpConnectionsConnectParams(
     @JsonProperty("connectionId") String connectionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1031,22 +865,14 @@ record AhpConnectionsConnectParams(
         private String connectionId;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Opaque identifier returned by ahp.connections.create.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsConnectParams build() {
             return new AhpConnectionsConnectParams(WireJson.required(connectionId, "connectionId"));
         }
@@ -1082,15 +908,11 @@ record AhpConnectionsCreateParams(
      */
     AhpConnectionsCreateParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code transport}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1102,10 +924,7 @@ record AhpConnectionsCreateParams(
         private String sessionId;
 
         /**
-         * Sets the {@code transport} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code transport}: The one transport this connection uses.
          */
         public Builder transport(Object value) {
             this.transport = value;
@@ -1113,10 +932,8 @@ record AhpConnectionsCreateParams(
         }
 
         /**
-         * Sets the {@code clientId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientId}: Optional stable client identity. Omission uses Mission Control's assigned identity
+         * or the engine default.
          */
         public Builder clientId(String value) {
             this.clientId = WireJson.trackNull(this.$explicitNulls, "clientId", value);
@@ -1124,10 +941,7 @@ record AhpConnectionsCreateParams(
         }
 
         /**
-         * Sets the {@code logId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code logId}: Optional connection-owned diagnostic log created before authentication.
          */
         public Builder logId(String value) {
             this.logId = WireJson.trackNull(this.$explicitNulls, "logId", value);
@@ -1135,22 +949,15 @@ record AhpConnectionsCreateParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: A session this SDK connection owns. Its account supplies the GitHub credential.
+         * Omission selects the original owner or server auth context.
          */
         public Builder sessionId(String value) {
             this.sessionId = WireJson.trackNull(this.$explicitNulls, "sessionId", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsCreateParams build() {
             return new AhpConnectionsCreateParams(WireJson.required(transport, "transport"), clientId, logId, sessionId,
                     WireJson.explicitNulls($explicitNulls::contains, "clientId", "logId", "sessionId"));
@@ -1201,15 +1008,11 @@ record AhpConnectionsCreateSessionParams(
      */
     AhpConnectionsCreateSessionParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1220,10 +1023,7 @@ record AhpConnectionsCreateSessionParams(
         private AhpConnectionSessionOptions options;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Owned outgoing connection identifier.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
@@ -1231,10 +1031,7 @@ record AhpConnectionsCreateSessionParams(
         }
 
         /**
-         * Sets the {@code text} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code text}: Optional initial turn text.
          */
         public Builder text(String value) {
             this.text = WireJson.trackNull(this.$explicitNulls, "text", value);
@@ -1242,22 +1039,14 @@ record AhpConnectionsCreateSessionParams(
         }
 
         /**
-         * Sets the {@code options} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code options}: Source-side creation options.
          */
         public Builder options(AhpConnectionSessionOptions value) {
             this.options = WireJson.trackNull(this.$explicitNulls, "options", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsCreateSessionParams build() {
             return new AhpConnectionsCreateSessionParams(WireJson.required(connectionId, "connectionId"), text, options, WireJson.explicitNulls($explicitNulls::contains, "text", "options"));
         }
@@ -1297,15 +1086,11 @@ record AhpConnectionsDetachSessionParams(
     @JsonProperty("attachmentId") String attachmentId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId, attachmentId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1314,10 +1099,7 @@ record AhpConnectionsDetachSessionParams(
         private String attachmentId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Runtime session identity returned by ahp.connections.attachSession.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1325,22 +1107,14 @@ record AhpConnectionsDetachSessionParams(
         }
 
         /**
-         * Sets the {@code attachmentId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code attachmentId}: Lease returned to this facade by attachSession.
          */
         public Builder attachmentId(String value) {
             this.attachmentId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsDetachSessionParams build() {
             return new AhpConnectionsDetachSessionParams(WireJson.required(sessionId, "sessionId"), WireJson.required(attachmentId, "attachmentId"));
         }
@@ -1362,15 +1136,11 @@ record AhpConnectionsDisposeParams(
     @JsonProperty("connectionId") String connectionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1378,22 +1148,14 @@ record AhpConnectionsDisposeParams(
         private String connectionId;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Opaque identifier returned by ahp.connections.create.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsDisposeParams build() {
             return new AhpConnectionsDisposeParams(WireJson.required(connectionId, "connectionId"));
         }
@@ -1417,15 +1179,11 @@ record AhpConnectionsDisposeSessionParams(
     @JsonProperty("sessionUri") String sessionUri
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId, sessionUri}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1434,10 +1192,7 @@ record AhpConnectionsDisposeSessionParams(
         private String sessionUri;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Owned outgoing connection identifier.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
@@ -1445,22 +1200,14 @@ record AhpConnectionsDisposeSessionParams(
         }
 
         /**
-         * Sets the {@code sessionUri} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionUri}: Remote AHP session URI.
          */
         public Builder sessionUri(String value) {
             this.sessionUri = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsDisposeSessionParams build() {
             return new AhpConnectionsDisposeSessionParams(WireJson.required(connectionId, "connectionId"), WireJson.required(sessionUri, "sessionUri"));
         }
@@ -1482,15 +1229,11 @@ record AhpConnectionsReadEventsParams(
     @JsonProperty("connectionId") String connectionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1498,22 +1241,14 @@ record AhpConnectionsReadEventsParams(
         private String connectionId;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Opaque identifier returned by ahp.connections.create.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsReadEventsParams build() {
             return new AhpConnectionsReadEventsParams(WireJson.required(connectionId, "connectionId"));
         }
@@ -1535,15 +1270,11 @@ record AhpConnectionsReconnectParams(
     @JsonProperty("connectionId") String connectionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1551,22 +1282,14 @@ record AhpConnectionsReconnectParams(
         private String connectionId;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Opaque identifier returned by ahp.connections.create.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsReconnectParams build() {
             return new AhpConnectionsReconnectParams(WireJson.required(connectionId, "connectionId"));
         }
@@ -1588,15 +1311,11 @@ record AhpConnectionsRefreshParams(
     @JsonProperty("connectionId") String connectionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1604,22 +1323,14 @@ record AhpConnectionsRefreshParams(
         private String connectionId;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Opaque identifier returned by ahp.connections.create.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsRefreshParams build() {
             return new AhpConnectionsRefreshParams(WireJson.required(connectionId, "connectionId"));
         }
@@ -1651,15 +1362,11 @@ record AhpConnectionsSelectSessionParams(
      */
     AhpConnectionsSelectSessionParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1669,10 +1376,7 @@ record AhpConnectionsSelectSessionParams(
         private String sessionId;
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Owned outgoing connection identifier.
          */
         public Builder connectionId(String value) {
             this.connectionId = value;
@@ -1680,22 +1384,14 @@ record AhpConnectionsSelectSessionParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Optional session identifier. Omission selects the host's default session.
          */
         public Builder sessionId(String value) {
             this.sessionId = WireJson.trackNull(this.$explicitNulls, "sessionId", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpConnectionsSelectSessionParams build() {
             return new AhpConnectionsSelectSessionParams(WireJson.required(connectionId, "connectionId"), sessionId, $explicitNulls);
         }
@@ -1738,15 +1434,11 @@ record AhpSessionAttachResult(
     @JsonProperty("metadata") AhpSessionMetadata metadata
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId, attachmentId, metadata}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1756,10 +1448,7 @@ record AhpSessionAttachResult(
         private AhpSessionMetadata metadata;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Runtime identity, distinct from the host's AHP URI.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1767,10 +1456,7 @@ record AhpSessionAttachResult(
         }
 
         /**
-         * Sets the {@code attachmentId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code attachmentId}: Lease for independent facade teardown on this SDK connection.
          */
         public Builder attachmentId(String value) {
             this.attachmentId = value;
@@ -1778,22 +1464,14 @@ record AhpSessionAttachResult(
         }
 
         /**
-         * Sets the {@code metadata} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code metadata}: Host metadata used for the SDK attachment.
          */
         public Builder metadata(AhpSessionMetadata value) {
             this.metadata = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpSessionAttachResult build() {
             return new AhpSessionAttachResult(WireJson.required(sessionId, "sessionId"), WireJson.required(attachmentId, "attachmentId"), WireJson.required(metadata, "metadata"));
         }
@@ -1827,15 +1505,11 @@ record AhpSessionMetadata(
      */
     AhpSessionMetadata { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId, startTime, modifiedTime}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1847,10 +1521,7 @@ record AhpSessionMetadata(
         private String summary;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Runtime identity used by all standard session methods.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1858,10 +1529,7 @@ record AhpSessionMetadata(
         }
 
         /**
-         * Sets the {@code startTime} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code startTime}: Host creation time in ISO 8601 format.
          */
         public Builder startTime(String value) {
             this.startTime = value;
@@ -1869,10 +1537,7 @@ record AhpSessionMetadata(
         }
 
         /**
-         * Sets the {@code modifiedTime} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code modifiedTime}: Host modification time in ISO 8601 format.
          */
         public Builder modifiedTime(String value) {
             this.modifiedTime = value;
@@ -1880,22 +1545,14 @@ record AhpSessionMetadata(
         }
 
         /**
-         * Sets the {@code summary} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code summary}: Host session title.
          */
         public Builder summary(String value) {
             this.summary = WireJson.trackNull(this.$explicitNulls, "summary", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AhpSessionMetadata build() {
             return new AhpSessionMetadata(WireJson.required(sessionId, "sessionId"), WireJson.required(startTime, "startTime"), WireJson.required(modifiedTime, "modifiedTime"), summary,
                     $explicitNulls);

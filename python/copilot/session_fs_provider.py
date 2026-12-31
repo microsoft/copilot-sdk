@@ -57,7 +57,12 @@ _MAX_BINARY_CONTENT_LENGTH = ((_MAX_BINARY_BYTES + 2) // 3) * 4
 
 @dataclass
 class SessionFsFileInfo:
-    """File metadata returned by :meth:`SessionFsProvider.stat`."""
+    """File metadata returned by :meth:`SessionFsProvider.stat`.
+
+    The SDK interprets naive ``mtime`` and ``birthtime`` values in the Python
+    process's local timezone. Supply timezone-aware values when the source
+    timestamps represent UTC or another timezone.
+    """
 
     is_file: bool
     is_directory: bool
@@ -253,6 +258,17 @@ def create_session_fs_adapter(provider: SessionFsProvider) -> SessionFsHandler:
     return _SessionFsAdapter(provider)
 
 
+def _with_stat_offset(value: datetime) -> datetime:
+    # RFC 3339 needs an offset; astimezone interprets naive datetimes as local time.
+    if value.utcoffset() is not None:
+        return value
+    try:
+        return value.astimezone()
+    except (OSError, OverflowError, ValueError):
+        # A local-time range error must not hide valid stat fields from size-only callers.
+        return value
+
+
 def _is_safe_byte_position(value: object) -> bool:
     return (
         isinstance(value, int)
@@ -370,8 +386,8 @@ class _SessionFsAdapter:
                 is_file=info.is_file,
                 is_directory=info.is_directory,
                 size=info.size,
-                mtime=info.mtime,
-                birthtime=info.birthtime,
+                mtime=_with_stat_offset(info.mtime),
+                birthtime=_with_stat_offset(info.birthtime),
             )
         except Exception as exc:
             now = datetime.now(UTC)

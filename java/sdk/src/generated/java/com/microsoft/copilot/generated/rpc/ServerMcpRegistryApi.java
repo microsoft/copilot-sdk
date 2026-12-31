@@ -101,16 +101,12 @@ record McpRegistryCancelParams(
     @JsonProperty("requestId") Long requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -119,10 +115,7 @@ record McpRegistryCancelParams(
         private Long requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request ID from `mcp.registry.allocateRequestId` that the search uses.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -130,12 +123,7 @@ record McpRegistryCancelParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpRegistryCancelParams build() {
             return new McpRegistryCancelParams(WireJson.required(requestId, "requestId"));
         }
@@ -158,16 +146,12 @@ record McpRegistryCancelResult(
     @JsonProperty("canceled") Boolean canceled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code canceled}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -176,10 +160,9 @@ record McpRegistryCancelResult(
         private Boolean canceled;
 
         /**
-         * Sets the {@code canceled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code canceled}: True when the cancel stopped a running search. False for unknown or
+         * reclaimed IDs, completed or canceled searches, and unused reservations. The cancel releases an unused
+         * reservation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder canceled(Boolean value) {
@@ -187,12 +170,7 @@ record McpRegistryCancelResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpRegistryCancelResult build() {
             return new McpRegistryCancelResult(WireJson.required(canceled, "canceled"));
         }
@@ -217,16 +195,12 @@ record McpRegistryFilterConfigParams(
     @JsonProperty("config") Object config
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code policy, config}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -237,10 +211,7 @@ record McpRegistryFilterConfigParams(
         private boolean $presence1;
 
         /**
-         * Sets the {@code policy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policy}: The policy from `mcp.registry.resolvePolicy`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder policy(McpRegistryPolicy value) {
@@ -249,10 +220,8 @@ record McpRegistryFilterConfigParams(
         }
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code config}, even if null: The configuration to filter, with `mcpServers` keyed
+         * by server name. An in-process server carries `serverInstance` as a boolean marker.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder config(Object value) {
@@ -261,12 +230,7 @@ record McpRegistryFilterConfigParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpRegistryFilterConfigParams build() {
             return new McpRegistryFilterConfigParams(WireJson.required(policy, "policy"), WireJson.required(config, "config", $presence1));
         }
@@ -296,16 +260,12 @@ record McpRegistryFilterConfigResult(
     @JsonProperty("logs") List<McpRegistryPolicyLog> logs
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code config, filteredServers, allowedServers, logs}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -318,10 +278,8 @@ record McpRegistryFilterConfigResult(
         private List<McpRegistryPolicyLog> logs;
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code config}, even if null: The request configuration without the blocked
+         * servers. Other servers and fields are unchanged.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder config(Object value) {
@@ -331,10 +289,7 @@ record McpRegistryFilterConfigResult(
         }
 
         /**
-         * Sets the {@code filteredServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code filteredServers}: Servers that the policy blocked.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder filteredServers(List<McpFilteredServer> value) {
@@ -343,10 +298,7 @@ record McpRegistryFilterConfigResult(
         }
 
         /**
-         * Sets the {@code allowedServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allowedServers}: Non-default servers that the policy allowed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowedServers(List<McpAllowedServer> value) {
@@ -355,10 +307,7 @@ record McpRegistryFilterConfigResult(
         }
 
         /**
-         * Sets the {@code logs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code logs}: Log messages from the filter, in order.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder logs(List<McpRegistryPolicyLog> value) {
@@ -366,12 +315,7 @@ record McpRegistryFilterConfigResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpRegistryFilterConfigResult build() {
             return new McpRegistryFilterConfigResult(WireJson.required(config, "config", $presence0), WireJson.required(filteredServers, "filteredServers"),
                     WireJson.required(allowedServers, "allowedServers"), WireJson.required(logs, "logs"));
@@ -399,16 +343,12 @@ record McpRegistryPolicy(
     @JsonProperty("registryUrls") List<String> registryUrls
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code filterKind, outcome, registryUrls}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -419,10 +359,7 @@ record McpRegistryPolicy(
         private List<String> registryUrls;
 
         /**
-         * Sets the {@code filterKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code filterKind}: How the policy filters servers.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder filterKind(McpRegistryPolicyFilterKind value) {
@@ -431,10 +368,8 @@ record McpRegistryPolicy(
         }
 
         /**
-         * Sets the {@code outcome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code outcome}: The policy outcome for telemetry, such as `registry`, `no_org_plan`, or
+         * `policy_fetch_error`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder outcome(String value) {
@@ -443,10 +378,7 @@ record McpRegistryPolicy(
         }
 
         /**
-         * Sets the {@code registryUrls} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code registryUrls}: Registries that decide which non-default servers are allowed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder registryUrls(List<String> value) {
@@ -454,12 +386,7 @@ record McpRegistryPolicy(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpRegistryPolicy build() {
             return new McpRegistryPolicy(WireJson.required(filterKind, "filterKind"), WireJson.required(outcome, "outcome"), WireJson.required(registryUrls, "registryUrls"));
         }
@@ -511,16 +438,12 @@ record McpRegistryPolicyLog(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code level, message}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -530,10 +453,7 @@ record McpRegistryPolicyLog(
         private String message;
 
         /**
-         * Sets the {@code level} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code level}: Message severity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder level(McpRegistryPolicyLogLevel value) {
@@ -542,10 +462,7 @@ record McpRegistryPolicyLog(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Message text.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder message(String value) {
@@ -553,12 +470,7 @@ record McpRegistryPolicyLog(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpRegistryPolicyLog build() {
             return new McpRegistryPolicyLog(WireJson.required(level, "level"), WireJson.required(message, "message"));
         }
@@ -606,16 +518,12 @@ record McpRegistryRequestIdResult(
     @JsonProperty("requestId") Long requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -624,10 +532,8 @@ record McpRegistryRequestIdResult(
         private Long requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request ID for `mcp.registry.search` and `mcp.registry.cancel`. It
+         * serves one search. Allocation can reclaim unused IDs at the 1,024-ID reservation limit.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -635,12 +541,7 @@ record McpRegistryRequestIdResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpRegistryRequestIdResult build() {
             return new McpRegistryRequestIdResult(WireJson.required(requestId, "requestId"));
         }
@@ -678,16 +579,12 @@ record McpRegistryResolvePolicyParams(
      */
     McpRegistryResolvePolicyParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -701,10 +598,8 @@ record McpRegistryResolvePolicyParams(
         private String userAgent;
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: The account whose policy applies, carried opaquely as the host's `AuthInfo`. The
+         * runtime resolves its credential and never returns it. Omitted resolves the policy without a credential.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -713,10 +608,8 @@ record McpRegistryResolvePolicyParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: A runtime session whose current credential is preferred when it matches
+         * `authInfo`. Omitted, unknown, or mismatched sessions resolve the credential from `authInfo` alone.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -725,10 +618,8 @@ record McpRegistryResolvePolicyParams(
         }
 
         /**
-         * Sets the {@code mcp3pEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mcp3pEnabled}: The session's third-party MCP policy, as `session.mcp.getThirdPartyPolicy`
+         * reports it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder mcp3pEnabled(Boolean value) {
@@ -737,10 +628,8 @@ record McpRegistryResolvePolicyParams(
         }
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cwd}: Working directory whose repository selects the organization policy. A missing or
+         * relative path uses the runtime process directory.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cwd(String value) {
@@ -749,10 +638,7 @@ record McpRegistryResolvePolicyParams(
         }
 
         /**
-         * Sets the {@code userAgent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code userAgent}: User agent for the policy request. Omitted uses the runtime default.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder userAgent(String value) {
@@ -760,12 +646,7 @@ record McpRegistryResolvePolicyParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public McpRegistryResolvePolicyParams build() {
             return new McpRegistryResolvePolicyParams(authInfo, sessionId, mcp3pEnabled, cwd, userAgent, $explicitNulls);
         }
@@ -820,16 +701,12 @@ record McpRegistryResolvePolicyResult(
     @JsonProperty("logs") List<McpRegistryPolicyLog> logs
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code policy, hasGitHubToken, durationMs, logs}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -846,10 +723,7 @@ record McpRegistryResolvePolicyResult(
         private List<McpRegistryPolicyLog> logs;
 
         /**
-         * Sets the {@code policy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policy}: The policy to pass to `mcp.registry.filterConfig`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder policy(McpRegistryPolicy value) {
@@ -858,10 +732,8 @@ record McpRegistryResolvePolicyResult(
         }
 
         /**
-         * Sets the {@code hasGitHubToken} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasGitHubToken}: True when `authInfo` resolved a non-empty GitHub credential. The
+         * credential stays in the runtime.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder hasGitHubToken(Boolean value) {
@@ -870,10 +742,7 @@ record McpRegistryResolvePolicyResult(
         }
 
         /**
-         * Sets the {@code registryCount} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code registryCount}: Number of configured registries, when the policy was fetched.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder registryCount(Long value) {
@@ -882,10 +751,7 @@ record McpRegistryResolvePolicyResult(
         }
 
         /**
-         * Sets the {@code orgCount} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code orgCount}: Number of organizations in the policy, when the policy was fetched.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder orgCount(Long value) {
@@ -894,10 +760,7 @@ record McpRegistryResolvePolicyResult(
         }
 
         /**
-         * Sets the {@code durationMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code durationMs}: Milliseconds the policy resolution took.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder durationMs(Long value) {
@@ -906,10 +769,7 @@ record McpRegistryResolvePolicyResult(
         }
 
         /**
-         * Sets the {@code errorType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorType}: Error category when the policy fetch failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorType(String value) {
@@ -918,10 +778,7 @@ record McpRegistryResolvePolicyResult(
         }
 
         /**
-         * Sets the {@code statusCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code statusCode}: HTTP status of a failed policy fetch.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder statusCode(Long value) {
@@ -930,10 +787,7 @@ record McpRegistryResolvePolicyResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Error text when the policy fetch failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -942,10 +796,7 @@ record McpRegistryResolvePolicyResult(
         }
 
         /**
-         * Sets the {@code logs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code logs}: Log messages from the policy resolution, in order.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder logs(List<McpRegistryPolicyLog> value) {
@@ -953,12 +804,7 @@ record McpRegistryResolvePolicyResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpRegistryResolvePolicyResult build() {
             return new McpRegistryResolvePolicyResult(WireJson.required(policy, "policy"), WireJson.required(hasGitHubToken, "hasGitHubToken"), registryCount, orgCount,
                     WireJson.required(durationMs, "durationMs"), errorType, statusCode, errorMessage, WireJson.required(logs, "logs"));
@@ -990,16 +836,12 @@ record McpRegistrySearchParams(
     @JsonProperty("limit") Long limit
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, authInfo, limit}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1013,10 +855,8 @@ record McpRegistrySearchParams(
         private Long limit;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request ID from `mcp.registry.allocateRequestId`. The search refuses
+         * unknown, reclaimed, or canceled IDs and IDs that another search or request already uses.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -1025,10 +865,9 @@ record McpRegistrySearchParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the search runs under, carried
+         * opaquely. Hosts usually send credential-free `AuthIdentity`; a `token` identity can be resolved only when it
+         * embeds a token, while `env` and `gh-cli` identities can use a token embedded in the request first.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -1038,10 +877,8 @@ record McpRegistrySearchParams(
         }
 
         /**
-         * Sets the {@code query} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code query}: Free-text query. Omitted or empty asks the registry for its top servers rather than
+         * searching. A value that is not a string is refused.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder query(String value) {
@@ -1050,10 +887,9 @@ record McpRegistrySearchParams(
         }
 
         /**
-         * Sets the {@code repository} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repository}: Repository used for the policy lookup, as `owner/name`. The policy selects the
+         * registry URL and whether the user token goes to the registry. The registry receives this repository only when
+         * the policy entry lists it as required context. A value that is not a string is refused.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repository(String value) {
@@ -1062,10 +898,7 @@ record McpRegistrySearchParams(
         }
 
         /**
-         * Sets the {@code limit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code limit}: Maximum number of servers to return.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder limit(Long value) {
@@ -1073,12 +906,7 @@ record McpRegistrySearchParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpRegistrySearchParams build() {
             return new McpRegistrySearchParams(WireJson.required(requestId, "requestId"), WireJson.required(authInfo, "authInfo", $presence1), query, repository, WireJson.required(limit, "limit"));
         }
@@ -1102,16 +930,12 @@ record McpRegistrySearchResult(
     @JsonProperty("servers") Object servers
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code servers}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1121,10 +945,9 @@ record McpRegistrySearchResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code servers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code servers}, even if null: The server objects, carried opaquely. The runtime
+         * follows pages, keeps the newest entry per server name, cuts the list to `limit`, and sorts an empty-query
+         * result by GitHub stars. Each server object remains unchanged because the registry owns that shape.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder servers(Object value) {
@@ -1133,12 +956,7 @@ record McpRegistrySearchResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public McpRegistrySearchResult build() {
             return new McpRegistrySearchResult(WireJson.required(servers, "servers", $presence0));
         }

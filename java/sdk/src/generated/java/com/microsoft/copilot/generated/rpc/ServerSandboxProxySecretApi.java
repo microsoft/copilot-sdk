@@ -87,15 +87,11 @@ record SandboxProxySecretGetResult(
     @JsonProperty("value") String value
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -103,22 +99,15 @@ record SandboxProxySecretGetResult(
         private String value;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: The stored password. Absent when no entry exists in either the keychain or the
+         * on-disk fallback store.
          */
         public Builder value(String value) {
             this.value = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxProxySecretGetResult build() {
             return new SandboxProxySecretGetResult(value);
         }
@@ -140,15 +129,11 @@ record SandboxProxySecretLocation(
     @JsonProperty("secretId") String secretId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code configDir, secretId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -157,10 +142,9 @@ record SandboxProxySecretLocation(
         private String secretId;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code configDir}: Absolute path of the credential store holding the sandbox proxy
+         * password. The proxy password belongs to no MCP server, so it is kept in its own directory rather than in the
+         * MCP secret store.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -168,22 +152,16 @@ record SandboxProxySecretLocation(
         }
 
         /**
-         * Sets the {@code secretId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code secretId}: Identifier of the proxy password entry within that store. Derived from
+         * the configuration directory, so two Copilot homes on one machine never share an entry. Use it to recognize a
+         * `${secret:…}` reference in stored settings as this runtime's own proxy password.
          */
         public Builder secretId(String value) {
             this.secretId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxProxySecretLocation build() {
             return new SandboxProxySecretLocation(WireJson.required(configDir, "configDir"), WireJson.required(secretId, "secretId"));
         }
@@ -205,16 +183,12 @@ record SandboxProxySecretSaveParams(
     @JsonProperty("value") String value
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code value}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -223,10 +197,7 @@ record SandboxProxySecretSaveParams(
         private String value;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code value}: The password to store for the sandbox proxy.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder value(String value) {
@@ -234,12 +205,7 @@ record SandboxProxySecretSaveParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxProxySecretSaveParams build() {
             return new SandboxProxySecretSaveParams(WireJson.required(value, "value"));
         }
@@ -259,15 +225,11 @@ record SandboxProxySecretSaveResult(
     @JsonProperty("storedInKeychain") Boolean storedInKeychain
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code storedInKeychain}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -275,22 +237,15 @@ record SandboxProxySecretSaveResult(
         private Boolean storedInKeychain;
 
         /**
-         * Sets the {@code storedInKeychain} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code storedInKeychain}: Whether the OS keychain accepted the value. False means it was
+         * written to the on-disk fallback store instead, which is still readable by `sandbox.proxySecret.get`.
          */
         public Builder storedInKeychain(Boolean value) {
             this.storedInKeychain = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxProxySecretSaveResult build() {
             return new SandboxProxySecretSaveResult(WireJson.required(storedInKeychain, "storedInKeychain"));
         }

@@ -10,13 +10,9 @@ import (
 
 func TestAskUserE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should invoke user input handler when model uses ask_user tool", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should invoke user input handler when model uses ask_user tool", func(t *testing.T) {
 		var userInputRequests []copilot.UserInputRequest
 		var mu sync.Mutex
 
@@ -69,9 +65,7 @@ func TestAskUserE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should receive choices in user input request", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should receive choices in user input request", func(t *testing.T) {
 		var userInputRequests []copilot.UserInputRequest
 		var mu sync.Mutex
 
@@ -118,9 +112,7 @@ func TestAskUserE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should handle freeform user input response", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should handle freeform user input response", func(t *testing.T) {
 		var userInputRequests []copilot.UserInputRequest
 		var mu sync.Mutex
 		freeformAnswer := "This is my custom freeform answer that was not in the choices"

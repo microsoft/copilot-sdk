@@ -7,6 +7,11 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod duplex_client;
+
+mod framing;
+use framing::{read_framed, write_framed};
+
 use std::marker::PhantomData;
 use std::sync::Arc;
 use std::time::Duration;
@@ -25,7 +30,6 @@ use copilot_sdk::types::{
 use copilot_sdk::{Client, ErrorKind, SessionErrorKind};
 use futures_util::FutureExt;
 use serde_json::{Value, json};
-use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, duplex};
 use tokio::time::timeout;
 
 /// Failure backstop for operations that must complete promptly.
@@ -39,38 +43,6 @@ const BURST: usize = 600;
 // ---------------------------------------------------------------------------
 // Transport harness
 // ---------------------------------------------------------------------------
-
-async fn write_framed(writer: &mut (impl AsyncWrite + Unpin), body: &[u8]) {
-    let header = format!("Content-Length: {}\r\n\r\n", body.len());
-    writer.write_all(header.as_bytes()).await.unwrap();
-    writer.write_all(body).await.unwrap();
-    writer.flush().await.unwrap();
-}
-
-async fn read_framed(reader: &mut (impl AsyncRead + Unpin)) -> Value {
-    let mut header = String::new();
-    loop {
-        let mut byte = [0u8; 1];
-        tokio::io::AsyncReadExt::read_exact(reader, &mut byte)
-            .await
-            .unwrap();
-        header.push(byte[0] as char);
-        if header.ends_with("\r\n\r\n") {
-            break;
-        }
-    }
-    let length: usize = header
-        .trim()
-        .strip_prefix("Content-Length: ")
-        .unwrap()
-        .parse()
-        .unwrap();
-    let mut buf = vec![0u8; length];
-    tokio::io::AsyncReadExt::read_exact(reader, &mut buf)
-        .await
-        .unwrap();
-    serde_json::from_slice(&buf).unwrap()
-}
 
 struct FakeServer {
     read: tokio::io::DuplexStream,
@@ -248,15 +220,8 @@ impl McpAuthHandler for CancelMcpAuthHandler {
 }
 
 fn make_client() -> (Client, FakeServer) {
-    let (client_write, server_read) = duplex(1 << 20);
-    let (server_write, client_read) = duplex(1 << 20);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
+    let (client, server_read, server_write) =
+        duplex_client::coding_agent(1 << 20, std::env::temp_dir());
     (
         client,
         FakeServer {

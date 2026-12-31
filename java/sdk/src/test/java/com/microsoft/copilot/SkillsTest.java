@@ -14,14 +14,13 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.microsoft.copilot.generated.AssistantMessageEvent;
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 import com.microsoft.copilot.rpc.CreateSessionOptions;
 
 /**
@@ -35,6 +34,7 @@ import com.microsoft.copilot.rpc.CreateSessionOptions;
 @Tag("e2e")
 public class SkillsTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
     private static final String SKILL_MARKER = "PINEAPPLE_COCONUT_42";
     private Path skillsDir;
@@ -42,13 +42,6 @@ public class SkillsTest {
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @BeforeEach
@@ -109,8 +102,7 @@ public class SkillsTest {
 
         Path skillsDir = createSkillDir();
 
-        CreateSessionOptions config = ctx.newSessionConfig()
-                .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+        CreateSessionOptions config = ctx.newApproveAllSessionConfig()
                 .setSkills(ctx.newSessionConfig().getSkills().setDirectories(List.of(skillsDir.toString())));
 
         try (CopilotClient client = ctx.createClient()) {

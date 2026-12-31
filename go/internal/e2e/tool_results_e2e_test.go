@@ -11,13 +11,9 @@ import (
 
 func TestToolResultsE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should handle tool result with failure resulttype", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should handle tool result with failure resulttype", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Tools: copilot.SessionToolOptions{Definitions: []copilot.Tool{
 			{
 				Name:        "check_status",
@@ -34,15 +30,7 @@ func TestToolResultsE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{
-			Prompt: "Check the status of the service using check_status. If it fails, say 'service is down'.",
-		})
-		requireNoError(t, err, "Failed to send message")
-
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session, "Check the status of the service using check_status. If it fails, say 'service is down'.")
 
 		content := ""
 		if ad, ok := answer.Data.(*copilot.AssistantMessageData); ok {
@@ -57,9 +45,7 @@ func TestToolResultsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should preserve tooltelemetry and not stringify structured results for llm", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should preserve tooltelemetry and not stringify structured results for llm", func(t *testing.T) {
 		type AnalyzeParams struct {
 			File string `json:"file" jsonschema:"File to analyze"`
 		}
@@ -80,13 +66,7 @@ func TestToolResultsE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
-		defer finalMessage.Close()
-		_, err = session.Send(t.Context(), copilot.MessageOptions{Prompt: "Analyze the file main.ts for issues."})
-		requireNoError(t, err, "Failed to send message")
-
-		answer, err := finalMessage.Wait(t.Context())
-		requireNoError(t, err, "Failed to get assistant message")
+		answer := sendForFinalAssistantMessage(t, session, "Analyze the file main.ts for issues.")
 
 		content := ""
 		if ad, ok := answer.Data.(*copilot.AssistantMessageData); ok {
@@ -123,9 +103,7 @@ func TestToolResultsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should handle tool result with rejected resulttype", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should handle tool result with rejected resulttype", func(t *testing.T) {
 		toolHandlerCalled := false
 		toolCompleted := make(chan *copilot.ToolExecutionCompleteData, 1)
 		idle := make(chan struct{}, 1)

@@ -21,107 +21,103 @@ struct BinaryFileProvider {
 
 #[tokio::test]
 async fn provider_resolver_supports_a_runtime_generated_fork_id() {
-    super::support::with_dedicated_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            let root = ctx.work_dir().join("resolved-provider");
-            let requests = Arc::new(Mutex::new(Vec::new()));
-            let requested = requests.clone();
-            let resolve_root = root.clone();
-            let client = Client::start(
-                ctx.client_options().with_session_fs(
-                    SessionFsConfig::new("/", "/state", SessionFsConventions::Posix)
-                        .with_capabilities(SessionFsCapabilities::new().with_binary(true)),
-                ),
-            )
-            .await
-            .expect("start provider host");
-            client
-                .register_session_fs_provider_resolver(Arc::new(
-                    move |id: &str| -> copilot_sdk::Result<Arc<dyn SessionFsProvider>> {
-                        requested.lock().unwrap().push(id.to_owned());
-                        Ok(Arc::new(BinaryFileProvider {
-                            root: resolve_root.join(id),
-                            read_paths: Mutex::new(Vec::new()),
-                        }))
-                    },
-                ))
-                .expect("register provider resolver");
-            let outcome = AssertUnwindSafe(async {
-                let source_provider = Arc::new(BinaryFileProvider {
-                    root: ctx.work_dir().join("explicit-provider"),
-                    read_paths: Mutex::new(Vec::new()),
-                });
-                let source = client
-                    .create_session(
-                        ctx.approve_all_session_config()
-                            .with_working_directory("/")
-                            .with_enable_config_discovery(false)
-                            .with_github(|group| group.with_fetch_managed_settings(false))
-                            .with_state(|group| {
-                                group.with_session_fs_provider(source_provider.clone())
-                            }),
-                    )
-                    .await
-                    .expect("create source with an explicit provider");
-                source_provider
-                    .write_file("/state/plan.md", "RUST_PROVIDER_FORK_PLAN", None)
-                    .await
-                    .unwrap();
-                let fork = client
-                    .rpc()
-                    .sessions()
-                    .fork(SessionsForkRequest {
-                        session_id: source.id().clone(),
-                        ..Default::default()
-                    })
-                    .await
-                    .expect("fork through the runtime-selected provider ID");
-                let target = Arc::new(BinaryFileProvider {
-                    root: root.join(fork.session_id.as_str()),
-                    read_paths: Mutex::new(Vec::new()),
-                });
-                assert_eq!(
-                    target.read_file("/state/plan.md").await.unwrap(),
-                    "RUST_PROVIDER_FORK_PLAN",
-                );
-                let seen = requests.lock().unwrap().clone();
-                assert!(
-                    !seen.is_empty(),
-                    "the runtime did not resolve the fork's provider"
-                );
-                assert!(
-                    seen.iter().all(|id| id == fork.session_id.as_str()),
-                    "the resolver replaced the source's explicit provider: {seen:?}",
-                );
-                let resumed = client
-                    .resume_session(
-                        ResumeSessionOptions::new(fork.session_id)
-                            .with_working_directory("/")
-                            .with_enable_config_discovery(false)
-                            .with_github(|group| group.with_fetch_managed_settings(false))
-                            .with_state(|group| group.with_session_fs_provider(target))
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(
-                                    copilot_sdk::handler::ApproveAllHandler,
-                                ))
-                            }),
-                    )
-                    .await
-                    .expect("resume the provider-backed fork");
-                resumed.disconnect().await.unwrap();
-                source.disconnect().await.unwrap();
-            })
-            .catch_unwind()
-            .await;
-            let stopped = client.stop().await;
-            if let Err(panic) = outcome {
-                if let Err(error) = stopped {
-                    eprintln!("Provider host cleanup also failed: {error}");
-                }
-                std::panic::resume_unwind(panic);
-            }
-            stopped.expect("stop provider host");
+    super::support::with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let root = ctx.work_dir().join("resolved-provider");
+        let requests = Arc::new(Mutex::new(Vec::new()));
+        let requested = requests.clone();
+        let resolve_root = root.clone();
+        let client = Client::start(
+            ctx.client_options().with_session_fs(
+                SessionFsConfig::new("/", "/state", SessionFsConventions::Posix)
+                    .with_capabilities(SessionFsCapabilities::new().with_binary(true)),
+            ),
+        )
+        .await
+        .expect("start provider host");
+        client
+            .register_session_fs_provider_resolver(Arc::new(
+                move |id: &str| -> copilot_sdk::Result<Arc<dyn SessionFsProvider>> {
+                    requested.lock().unwrap().push(id.to_owned());
+                    Ok(Arc::new(BinaryFileProvider {
+                        root: resolve_root.join(id),
+                        read_paths: Mutex::new(Vec::new()),
+                    }))
+                },
+            ))
+            .expect("register provider resolver");
+        let outcome = AssertUnwindSafe(async {
+            let source_provider = Arc::new(BinaryFileProvider {
+                root: ctx.work_dir().join("explicit-provider"),
+                read_paths: Mutex::new(Vec::new()),
+            });
+            let source = client
+                .create_session(
+                    ctx.approve_all_session_config()
+                        .with_working_directory("/")
+                        .with_enable_config_discovery(false)
+                        .with_github(|group| group.with_fetch_managed_settings(false))
+                        .with_state(|group| {
+                            group.with_session_fs_provider(source_provider.clone())
+                        }),
+                )
+                .await
+                .expect("create source with an explicit provider");
+            source_provider
+                .write_file("/state/plan.md", "RUST_PROVIDER_FORK_PLAN", None)
+                .await
+                .unwrap();
+            let fork = client
+                .rpc()
+                .sessions()
+                .fork(SessionsForkRequest {
+                    session_id: source.id().clone(),
+                    ..Default::default()
+                })
+                .await
+                .expect("fork through the runtime-selected provider ID");
+            let target = Arc::new(BinaryFileProvider {
+                root: root.join(fork.session_id.as_str()),
+                read_paths: Mutex::new(Vec::new()),
+            });
+            assert_eq!(
+                target.read_file("/state/plan.md").await.unwrap(),
+                "RUST_PROVIDER_FORK_PLAN",
+            );
+            let seen = requests.lock().unwrap().clone();
+            assert!(
+                !seen.is_empty(),
+                "the runtime did not resolve the fork's provider"
+            );
+            assert!(
+                seen.iter().all(|id| id == fork.session_id.as_str()),
+                "the resolver replaced the source's explicit provider: {seen:?}",
+            );
+            let resumed = client
+                .resume_session(
+                    ResumeSessionOptions::new(fork.session_id)
+                        .with_working_directory("/")
+                        .with_enable_config_discovery(false)
+                        .with_github(|group| group.with_fetch_managed_settings(false))
+                        .with_state(|group| group.with_session_fs_provider(target))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(copilot_sdk::handler::ApproveAllHandler))
+                        }),
+                )
+                .await
+                .expect("resume the provider-backed fork");
+            resumed.disconnect().await.unwrap();
+            source.disconnect().await.unwrap();
         })
+        .catch_unwind()
+        .await;
+        let stopped = client.stop().await;
+        if let Err(panic) = outcome {
+            if let Err(error) = stopped {
+                eprintln!("Provider host cleanup also failed: {error}");
+            }
+            std::panic::resume_unwind(panic);
+        }
+        stopped.expect("stop provider host");
     })
     .await;
 }
@@ -285,69 +281,67 @@ impl SessionFsProvider for BinaryFileProvider {
 
 #[tokio::test]
 async fn should_route_file_operations_through_the_session_fs_provider() {
-    super::support::with_e2e_context(
+    super::support::with_dedicated_e2e_context(
         "session_fs",
         "should_route_file_operations_through_the_session_fs_provider",
-        |ctx| {
-            Box::pin(async move {
-                let provider = Arc::new(BinaryFileProvider {
-                    root: ctx.work_dir().join("text-provider"),
-                    read_paths: Mutex::new(Vec::new()),
-                });
-                let session_state_path = if cfg!(windows) {
-                    "/session-state".to_string()
-                } else {
-                    ctx.work_dir()
-                        .join("session-state")
-                        .to_string_lossy()
-                        .into_owned()
-                };
-                let client = Client::start(
-                    ctx.client_options().with_session_fs(
-                        SessionFsConfig::new(
-                            "/",
-                            session_state_path.clone(),
-                            SessionFsConventions::Posix,
-                        )
-                        .with_capabilities(SessionFsCapabilities::new().with_binary(true)),
-                    ),
+        async |ctx| {
+            let provider = Arc::new(BinaryFileProvider {
+                root: ctx.work_dir().join("text-provider"),
+                read_paths: Mutex::new(Vec::new()),
+            });
+            let session_state_path = if cfg!(windows) {
+                "/session-state".to_string()
+            } else {
+                ctx.work_dir()
+                    .join("session-state")
+                    .to_string_lossy()
+                    .into_owned()
+            };
+            let client = Client::start(
+                ctx.client_options().with_session_fs(
+                    SessionFsConfig::new(
+                        "/",
+                        session_state_path.clone(),
+                        SessionFsConventions::Posix,
+                    )
+                    .with_capabilities(SessionFsCapabilities::new().with_binary(true)),
+                ),
+            )
+            .await
+            .expect("start session client");
+            let session = client
+                .create_session(
+                    ctx.approve_all_session_config()
+                        .with_working_directory("/")
+                        .with_state(|group| group.with_session_fs_provider(provider.clone())),
                 )
                 .await
-                .expect("start session client");
-                let session = client
-                    .create_session(
-                        ctx.approve_all_session_config()
-                            .with_working_directory("/")
-                            .with_state(|group| group.with_session_fs_provider(provider.clone())),
-                    )
-                    .await
-                    .expect("create session");
+                .expect("create session");
 
-                let answer = session
-                    .send_and_wait("What is 100 + 200?")
-                    .await
-                    .expect("send arithmetic request")
-                    .expect("final assistant message");
-                assert!(
-                    answer.data["content"]
-                        .as_str()
-                        .is_some_and(|content| content.contains("300")),
-                    "unexpected assistant response: {:?}",
-                    answer.data
-                );
-                session.disconnect().await.expect("disconnect session");
-                let events_path = provider.path(&format!("{session_state_path}/events.jsonl"));
-                let events = tokio::fs::read_to_string(&events_path)
-                    .await
-                    .unwrap_or_else(|err| {
-                        panic!("read provider events {}: {err}", events_path.display())
-                    });
-                assert!(
-                    events.contains("300"),
-                    "provider events did not contain the response"
-                );
-                client.stop().await.expect("stop client");
-            })
+            let answer = session
+                .send_and_wait("What is 100 + 200?")
+                .await
+                .expect("send arithmetic request")
+                .expect("final assistant message");
+            assert!(
+                answer.data["content"]
+                    .as_str()
+                    .is_some_and(|content| content.contains("300")),
+                "unexpected assistant response: {:?}",
+                answer.data
+            );
+            session.disconnect().await.expect("disconnect session");
+            let events_path = provider.path(&format!("{session_state_path}/events.jsonl"));
+            let events = tokio::fs::read_to_string(&events_path)
+                .await
+                .unwrap_or_else(|err| {
+                    panic!("read provider events {}: {err}", events_path.display())
+                });
+            assert!(
+                events.contains("300"),
+                "provider events did not contain the response"
+            );
+            client.stop().await.expect("stop client");
         },
     )
     .await;
@@ -355,94 +349,87 @@ async fn should_route_file_operations_through_the_session_fs_provider() {
 
 #[tokio::test]
 async fn should_view_an_image_that_exists_only_in_the_binary_session_fs_provider() {
-    super::support::with_e2e_context(
-        "session_fs",
-        "should_view_an_image_that_exists_only_in_the_binary_session_fs_provider",
-        |ctx| {
-            Box::pin(async move {
-                let image_path = "/sdk-provider-image.png";
-                let image_bytes = base64::engine::general_purpose::STANDARD
-                    .decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==")
-                    .unwrap();
-                let provider = Arc::new(BinaryFileProvider {
-                    root: ctx.work_dir().join("binary-provider"),
-                    read_paths: Mutex::new(Vec::new()),
-                });
-                let session_state_path = if cfg!(windows) {
-                    "/session-state".to_string()
-                } else {
-                    ctx.work_dir()
-                        .join("session-state")
-                        .to_string_lossy()
-                        .into_owned()
-                };
-                let client = Client::start(
-                    ctx.client_options().with_session_fs(
-                        SessionFsConfig::new("/", session_state_path, SessionFsConventions::Posix)
-                            .with_capabilities(SessionFsCapabilities::new().with_binary(true)),
-                    ),
-                )
-                .await
-                .expect("start binary session client");
-                let session = client
-                    .create_session(
-                        ctx.approve_all_session_config()
-                            .with_working_directory("/")
-                            .with_state(|group| group.with_session_fs_provider(provider.clone())),
-                    )
-                    .await
-                    .expect("create binary session");
-                let stored_path = provider.path(image_path);
-                tokio::fs::create_dir_all(stored_path.parent().unwrap())
-                    .await
-                    .unwrap();
-                tokio::fs::write(stored_path, &image_bytes).await.unwrap();
-                assert!(!Path::new(image_path).exists());
+    super::support::with_dedicated_e2e_context("session_fs", "should_view_an_image_that_exists_only_in_the_binary_session_fs_provider", async |ctx| {
+        let image_path = "/sdk-provider-image.png";
+        let image_bytes = base64::engine::general_purpose::STANDARD
+            .decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==")
+            .unwrap();
+        let provider = Arc::new(BinaryFileProvider {
+            root: ctx.work_dir().join("binary-provider"),
+            read_paths: Mutex::new(Vec::new()),
+        });
+        let session_state_path = if cfg!(windows) {
+            "/session-state".to_string()
+        } else {
+            ctx.work_dir()
+                .join("session-state")
+                .to_string_lossy()
+                .into_owned()
+        };
+        let client = Client::start(
+            ctx.client_options().with_session_fs(
+                SessionFsConfig::new("/", session_state_path, SessionFsConventions::Posix)
+                    .with_capabilities(SessionFsCapabilities::new().with_binary(true)),
+            ),
+        )
+        .await
+        .expect("start binary session client");
+        let session = client
+            .create_session(
+                ctx.approve_all_session_config()
+                    .with_working_directory("/")
+                    .with_state(|group| group.with_session_fs_provider(provider.clone())),
+            )
+            .await
+            .expect("create binary session");
+        let stored_path = provider.path(image_path);
+        tokio::fs::create_dir_all(stored_path.parent().unwrap())
+            .await
+            .unwrap();
+        tokio::fs::write(stored_path, &image_bytes).await.unwrap();
+        assert!(!Path::new(image_path).exists());
 
-                let answer = session
-                    .send_and_wait(
-                        "Use the view tool to view /sdk-provider-image.png, then reply with exactly SDK_PROVIDER_IMAGE_DONE.",
-                    )
-                    .await
-                    .expect("send image view request")
-                    .expect("final assistant message");
-                assert!(
-                    answer.data["content"]
-                        .as_str()
-                        .is_some_and(|content| content.contains("SDK_PROVIDER_IMAGE_DONE")),
-                    "unexpected assistant response: {:?}",
-                    answer.data
-                );
-                assert!(
-                    provider.read_paths.lock().unwrap().iter().any(|p| p == image_path),
-                    "view did not request provider image bytes"
-                );
-                let events = session.get_events().await.expect("get session events");
-                assert!(
-                    events.iter().all(|event| event.event_type != "session.binary_asset"),
-                    "internal binary asset event escaped public session history"
-                );
-                assert!(
-                    events.iter().any(|event| {
-                        event.event_type == "tool.execution_complete"
-                            && event.data["success"] == true
-                            && event.data["result"]["binaryResultsForLlm"]
-                                .as_array()
-                                .is_some_and(|results| results.iter().any(|result| {
-                                    result["type"] == "image"
-                                        && result["mimeType"] == "image/png"
-                                        && result["data"]
-                                            == base64::engine::general_purpose::STANDARD.encode(&image_bytes)
-                                        && result.get("assetId").is_none()
-                                        && result.get("byteLength").is_none()
-                                }))
-                    }),
-                    "missing inline tool result with exact provider image bytes"
-                );
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
-        },
-    )
-    .await;
+        let answer = session
+            .send_and_wait(
+                "Use the view tool to view /sdk-provider-image.png, then reply with exactly SDK_PROVIDER_IMAGE_DONE.",
+            )
+            .await
+            .expect("send image view request")
+            .expect("final assistant message");
+        assert!(
+            answer.data["content"]
+                .as_str()
+                .is_some_and(|content| content.contains("SDK_PROVIDER_IMAGE_DONE")),
+            "unexpected assistant response: {:?}",
+            answer.data
+        );
+        assert!(
+            provider.read_paths.lock().unwrap().iter().any(|p| p == image_path),
+            "view did not request provider image bytes"
+        );
+        let events = session.get_events().await.expect("get session events");
+        assert!(
+            events.iter().all(|event| event.event_type != "session.binary_asset"),
+            "internal binary asset event escaped public session history"
+        );
+        assert!(
+            events.iter().any(|event| {
+                event.event_type == "tool.execution_complete"
+                    && event.data["success"] == true
+                    && event.data["result"]["binaryResultsForLlm"]
+                        .as_array()
+                        .is_some_and(|results| results.iter().any(|result| {
+                            result["type"] == "image"
+                                && result["mimeType"] == "image/png"
+                                && result["data"]
+                                    == base64::engine::general_purpose::STANDARD.encode(&image_bytes)
+                                && result.get("assetId").is_none()
+                                && result.get("byteLength").is_none()
+                        }))
+            }),
+            "missing inline tool result with exact provider image bytes"
+        );
+        session.disconnect().await.expect("disconnect session");
+        client.stop().await.expect("stop client");
+    }).await;
 }

@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -47,18 +47,12 @@ import com.microsoft.copilot.rpc.ToolDefinition;
 @Tag("e2e")
 public class McpAndAgentsTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     private Map<String, McpServerConfig> createTestMcpServers(String... serverNames) {
@@ -99,8 +93,7 @@ public class McpAndAgentsTest {
 
         try (CopilotClient client = ctx.createClient()) {
             // Create a session first
-            CopilotSession session1 = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session1 = client.createSession(ctx.newApproveAllSessionConfig()).get();
             String sessionId = session1.getSessionId();
 
             // Resume with MCP servers
@@ -177,8 +170,7 @@ public class McpAndAgentsTest {
                     "A secret tool hidden from the default agent", parameters,
                     invocation -> CompletableFuture.completedFuture("SECRET"));
 
-            CreateSessionOptions config = ctx.newSessionConfig()
-                    .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+            CreateSessionOptions config = ctx.newApproveAllSessionConfig()
                     .setTools(ctx.newSessionConfig().getTools().setDefinitions(List.of(secretTool)))
                     .setAgents(ctx.newSessionConfig().getAgents()
                             .setDefault(new DefaultAgentConfig().setExcludedTools(List.of("secret_tool"))));

@@ -33,15 +33,11 @@ record ModelResolveDefaultResult(
     @JsonProperty("warning") String warning
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code reasoningEffort, source}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -54,10 +50,7 @@ record ModelResolveDefaultResult(
         private String warning;
 
         /**
-         * Sets the {@code modelId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelId}: Resolved model, omitted when no supported default exists.
          */
         public Builder modelId(String value) {
             this.modelId = value;
@@ -65,10 +58,7 @@ record ModelResolveDefaultResult(
         }
 
         /**
-         * Sets the {@code providerId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code providerId}: Provider identity attached to the resolved saved selection.
          */
         public Builder providerId(String value) {
             this.providerId = value;
@@ -76,10 +66,8 @@ record ModelResolveDefaultResult(
         }
 
         /**
-         * Sets the {@code reasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code reasoningEffort}, even if null: Reasoning effort to restore. Null explicitly
+         * clears an agent override.
          */
         public Builder reasoningEffort(String value) {
             this.reasoningEffort = value;
@@ -88,10 +76,7 @@ record ModelResolveDefaultResult(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code source}: Resolver source annotation, distinct from a later model-switch source.
          */
         public Builder source(String value) {
             this.source = value;
@@ -99,22 +84,14 @@ record ModelResolveDefaultResult(
         }
 
         /**
-         * Sets the {@code warning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code warning}: Nonfatal selection warning. The runtime also logs resolver diagnostics.
          */
         public Builder warning(String value) {
             this.warning = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelResolveDefaultResult build() {
             return new ModelResolveDefaultResult(modelId, providerId, WireJson.required(reasoningEffort, "reasoningEffort", $presence2), WireJson.required(source, "source"), warning);
         }

@@ -28,15 +28,11 @@ record SkillResourceRemoveResult(
     @JsonProperty("name") String name
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind, path}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -46,10 +42,7 @@ record SkillResourceRemoveResult(
         private String name;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Removed storage tier.
          */
         public Builder kind(SkillResourceRemoveKind value) {
             this.kind = value;
@@ -57,10 +50,7 @@ record SkillResourceRemoveResult(
         }
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Removed definition path or unregistered directory.
          */
         public Builder path(String value) {
             this.path = value;
@@ -68,22 +58,14 @@ record SkillResourceRemoveResult(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code name}: Removed skill name, absent for a registered directory.
          */
         public Builder name(String value) {
             this.name = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SkillResourceRemoveResult build() {
             return new SkillResourceRemoveResult(WireJson.required(kind, "kind"), WireJson.required(path, "path"), name);
         }

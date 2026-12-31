@@ -101,12 +101,9 @@ func (p *blockingSkillProvider) ReadSkill(context.Context, string) (string, erro
 
 func TestSkillProviderE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should load provider skill lazily through skill tool", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
+	ctx.RunReplay(t, "should load provider skill lazily through skill tool", func(t *testing.T) {
 		provider := newTestSkillProvider([]providedSkill{
 			providedSkillWithMarkdown(
 				"provider-lookup",

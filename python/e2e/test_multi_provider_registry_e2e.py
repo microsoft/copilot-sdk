@@ -11,29 +11,9 @@ import pytest
 from copilot.session import PermissionHandler
 
 from .testharness import E2ETestContext
+from .testharness.provider_options import normalize_headers
 
 pytestmark = pytest.mark.asyncio(loop_scope="module")
-
-
-def _normalize_headers(headers) -> dict[str, str]:
-    if isinstance(headers, list):
-        flat: dict[str, str] = {}
-        for entry in headers:
-            if isinstance(entry, dict):
-                key = entry.get("name") or entry.get("key")
-                value = entry.get("value")
-                if key is not None:
-                    flat[str(key).lower()] = str(value)
-        return flat
-    if isinstance(headers, dict):
-        flat = {}
-        for key, value in headers.items():
-            if isinstance(value, list):
-                flat[str(key).lower()] = ", ".join(str(v) for v in value)
-            else:
-                flat[str(key).lower()] = str(value)
-        return flat
-    return {}
 
 
 # A heterogeneous registry: two providers of different types, with multiple
@@ -98,13 +78,11 @@ class TestMultiProviderRegistry:
     async def test_should_register_multiple_providers_with_custom_agents_bound_to_their_models(
         self, ctx: E2ETestContext
     ):
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             inference={"providers": REGISTRY_PROVIDERS, "models": REGISTRY_MODELS},
             agents={"definitions": REGISTRY_AGENTS},
-        )
-
-        try:
+        ) as session:
             result = await session.rpc.agent.list()
 
             # All four custom agents coexist in a single session.
@@ -123,8 +101,6 @@ class TestMultiProviderRegistry:
             bound_models = [agent.model or "" for agent in result.agents]
             assert any(m.startswith("alpha/") for m in bound_models)
             assert any(m.startswith("beta/") for m in bound_models)
-        finally:
-            await session.disconnect()
 
     async def _assert_routing(
         self,
@@ -180,7 +156,7 @@ class TestMultiProviderRegistry:
 
             # The request carried the owning provider's custom header, proving
             # the turn was dispatched against the correct provider connection.
-            headers = _normalize_headers(exchange.get("requestHeaders"))
+            headers = normalize_headers(exchange.get("requestHeaders"))
             assert headers.get("x-provider") == expected_provider_header
 
             # The provider's API key was applied as an Authorization header.

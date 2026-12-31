@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"net"
 	"reflect"
 	"testing"
 	"time"
@@ -32,28 +31,23 @@ func TestSkillPreferencesLegacyRequests(t *testing.T) {
 	}
 }
 
+func startSkillsRecorder(capacity int, response string, methods ...string) (*jsonrpc2.Client, <-chan map[string]any, func()) {
+	requests := make(chan map[string]any, capacity)
+	client, stop := startWirePeer(methods, func(method string, raw json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
+		var params map[string]any
+		if err := json.Unmarshal(raw, &params); err != nil {
+			return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
+		}
+		params["method"] = method
+		requests <- params
+		return json.RawMessage(response), nil
+	})
+	return client, requests, stop
+}
+
 func TestSkillPreferencesLegacyAndProfileCalls(t *testing.T) {
-	clientConn, serverConn := net.Pipe()
-	defer clientConn.Close()
-	defer serverConn.Close()
-	client := jsonrpc2.NewClient(clientConn, clientConn)
-	server := jsonrpc2.NewClient(serverConn, serverConn)
-	requests := make(chan map[string]any, 3)
-	for _, method := range []string{"skills.config.setSkillDisabled", "skills.config.setDisabledSkills"} {
-		server.SetRequestHandler(method, func(raw json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-			var params map[string]any
-			if err := json.Unmarshal(raw, &params); err != nil {
-				return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-			}
-			params["method"] = method
-			requests <- params
-			return json.RawMessage(`{}`), nil
-		})
-	}
-	client.Start()
-	server.Start()
-	defer client.Stop()
-	defer server.Stop()
+	client, requests, stop := startSkillsRecorder(3, `{}`, "skills.config.setSkillDisabled", "skills.config.setDisabledSkills")
+	defer stop()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
 	api := NewServerRPC(client).Skills.Config()
@@ -103,27 +97,8 @@ func ExampleSkillsConfigSetSkillDisabledOptions() {
 }
 
 func TestSkillDiscoveryLegacyAndProfileCalls(t *testing.T) {
-	clientConn, serverConn := net.Pipe()
-	defer clientConn.Close()
-	defer serverConn.Close()
-	client := jsonrpc2.NewClient(clientConn, clientConn)
-	server := jsonrpc2.NewClient(serverConn, serverConn)
-	requests := make(chan map[string]any, 4)
-	for _, method := range []string{"skills.discover", "skills.getDiscoveryPaths"} {
-		server.SetRequestHandler(method, func(raw json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-			var params map[string]any
-			if err := json.Unmarshal(raw, &params); err != nil {
-				return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-			}
-			params["method"] = method
-			requests <- params
-			return json.RawMessage(`{"skills":[],"paths":[]}`), nil
-		})
-	}
-	client.Start()
-	server.Start()
-	defer client.Stop()
-	defer server.Stop()
+	client, requests, stop := startSkillsRecorder(4, `{"skills":[],"paths":[]}`, "skills.discover", "skills.getDiscoveryPaths")
+	defer stop()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
 	api := NewServerRPC(client).Skills

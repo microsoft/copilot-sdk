@@ -95,16 +95,12 @@ record McpOauthCheckDcrSupportParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code serverUrl}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -116,10 +112,7 @@ record McpOauthCheckDcrSupportParams(
         private String sessionId;
 
         /**
-         * Sets the {@code serverUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverUrl}: URL of the remote MCP server that answered 401.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder serverUrl(String value) {
@@ -128,10 +121,8 @@ record McpOauthCheckDcrSupportParams(
         }
 
         /**
-         * Sets the {@code resourceMetadataText} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resourceMetadataText}: Raw protected-resource metadata text from the server's
+         * `WWW-Authenticate` challenge. Omit to discover the authorization server from the server URL instead.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resourceMetadataText(String value) {
@@ -140,10 +131,8 @@ record McpOauthCheckDcrSupportParams(
         }
 
         /**
-         * Sets the {@code sandboxProxy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandboxProxy}: Proxy the request must travel through. Omit to use the session's own egress
+         * settings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sandboxProxy(String value) {
@@ -152,10 +141,8 @@ record McpOauthCheckDcrSupportParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Locally owned session whose egress policy and sandbox proxy constrain the
+         * request. Omitted or nonlocal session IDs provide no local session egress state.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -163,12 +150,7 @@ record McpOauthCheckDcrSupportParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpOauthCheckDcrSupportParams build() {
             return new McpOauthCheckDcrSupportParams(WireJson.required(serverUrl, "serverUrl"), resourceMetadataText, sandboxProxy, sessionId);
         }
@@ -193,16 +175,12 @@ record McpOauthCheckDcrSupportResult(
     @JsonProperty("authorizationServerUrl") String authorizationServerUrl
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code supportsDcr}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -212,10 +190,8 @@ record McpOauthCheckDcrSupportResult(
         private String authorizationServerUrl;
 
         /**
-         * Sets the {@code supportsDcr} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code supportsDcr}: Whether the authorization server advertises a client registration
+         * endpoint.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder supportsDcr(Boolean value) {
@@ -224,10 +200,8 @@ record McpOauthCheckDcrSupportResult(
         }
 
         /**
-         * Sets the {@code authorizationServerUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authorizationServerUrl}: Authorization server the metadata pointed at. Absent when none could
+         * be discovered.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authorizationServerUrl(String value) {
@@ -235,12 +209,7 @@ record McpOauthCheckDcrSupportResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpOauthCheckDcrSupportResult build() {
             return new McpOauthCheckDcrSupportResult(WireJson.required(supportsDcr, "supportsDcr"), authorizationServerUrl);
         }
@@ -272,16 +241,12 @@ record McpOauthFetchProtectedResourceMetadataParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestUrl}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -295,10 +260,7 @@ record McpOauthFetchProtectedResourceMetadataParams(
         private String sessionId;
 
         /**
-         * Sets the {@code requestUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestUrl}: URL of the remote MCP server that answered 401.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestUrl(String value) {
@@ -307,10 +269,8 @@ record McpOauthFetchProtectedResourceMetadataParams(
         }
 
         /**
-         * Sets the {@code headersJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code headersJson}: Request headers the configured server sends, as a serialized JSON object. Omit
+         * to send none.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder headersJson(String value) {
@@ -319,10 +279,9 @@ record McpOauthFetchProtectedResourceMetadataParams(
         }
 
         /**
-         * Sets the {@code resourceMetadataUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resourceMetadataUrl}: Metadata URL named in the server's `WWW-Authenticate` challenge. Omit
+         * to try conventional metadata endpoints derived from the request URL. It is server-controlled, so it passes
+         * the same egress policy check as the request URL.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resourceMetadataUrl(String value) {
@@ -331,10 +290,7 @@ record McpOauthFetchProtectedResourceMetadataParams(
         }
 
         /**
-         * Sets the {@code userAgent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code userAgent}: User agent to send. Omit to use the runtime's own.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder userAgent(String value) {
@@ -343,10 +299,8 @@ record McpOauthFetchProtectedResourceMetadataParams(
         }
 
         /**
-         * Sets the {@code sandboxProxy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandboxProxy}: Proxy the request must travel through. Omit to use the session's own egress
+         * settings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sandboxProxy(String value) {
@@ -355,10 +309,8 @@ record McpOauthFetchProtectedResourceMetadataParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Locally owned session whose egress policy and sandbox proxy constrain the
+         * request. Omitted or nonlocal session IDs provide no local session egress state.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -366,12 +318,7 @@ record McpOauthFetchProtectedResourceMetadataParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpOauthFetchProtectedResourceMetadataParams build() {
             return new McpOauthFetchProtectedResourceMetadataParams(WireJson.required(requestUrl, "requestUrl"), headersJson, resourceMetadataUrl, userAgent, sandboxProxy, sessionId);
         }
@@ -394,16 +341,12 @@ record McpOauthFetchProtectedResourceMetadataResult(
     @JsonProperty("metadataText") String metadataText
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -412,10 +355,8 @@ record McpOauthFetchProtectedResourceMetadataResult(
         private String metadataText;
 
         /**
-         * Sets the {@code metadataText} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code metadataText}: Metadata document exactly as the server returned it, unparsed. Absent when no
+         * document could be read from the explicit metadata URL or, when omitted, the conventional metadata endpoints.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder metadataText(String value) {
@@ -423,12 +364,7 @@ record McpOauthFetchProtectedResourceMetadataResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public McpOauthFetchProtectedResourceMetadataResult build() {
             return new McpOauthFetchProtectedResourceMetadataResult(metadataText);
         }
@@ -450,16 +386,12 @@ record McpOauthIsMicrosoftAuthorizationServerParams(
     @JsonProperty("authorizationServerUrl") String authorizationServerUrl
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authorizationServerUrl}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -468,10 +400,8 @@ record McpOauthIsMicrosoftAuthorizationServerParams(
         private String authorizationServerUrl;
 
         /**
-         * Sets the {@code authorizationServerUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code authorizationServerUrl}: Authorization server URL, typically the one
+         * `mcp.oauth.checkDcrSupport` discovered.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authorizationServerUrl(String value) {
@@ -479,12 +409,7 @@ record McpOauthIsMicrosoftAuthorizationServerParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpOauthIsMicrosoftAuthorizationServerParams build() {
             return new McpOauthIsMicrosoftAuthorizationServerParams(WireJson.required(authorizationServerUrl, "authorizationServerUrl"));
         }
@@ -507,16 +432,12 @@ record McpOauthIsMicrosoftAuthorizationServerResult(
     @JsonProperty("isMicrosoftAuthorizationServer") Boolean isMicrosoftAuthorizationServer
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code isMicrosoftAuthorizationServer}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -525,10 +446,8 @@ record McpOauthIsMicrosoftAuthorizationServerResult(
         private Boolean isMicrosoftAuthorizationServer;
 
         /**
-         * Sets the {@code isMicrosoftAuthorizationServer} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isMicrosoftAuthorizationServer}: Whether the host is one Microsoft Entra ID serves
+         * authorization from.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isMicrosoftAuthorizationServer(Boolean value) {
@@ -536,12 +455,7 @@ record McpOauthIsMicrosoftAuthorizationServerResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpOauthIsMicrosoftAuthorizationServerResult build() {
             return new McpOauthIsMicrosoftAuthorizationServerResult(WireJson.required(isMicrosoftAuthorizationServer, "isMicrosoftAuthorizationServer"));
         }
@@ -570,16 +484,12 @@ record McpOauthStaticClientConfig(
     @JsonProperty("scope") String scope
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code clientId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -591,10 +501,7 @@ record McpOauthStaticClientConfig(
         private String scope;
 
         /**
-         * Sets the {@code clientId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code clientId}: Configured OAuth client identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder clientId(String value) {
@@ -603,10 +510,8 @@ record McpOauthStaticClientConfig(
         }
 
         /**
-         * Sets the {@code publicClient} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code publicClient}: Whether the configuration declares a public client. Absent when the
+         * configuration does not say, which the flow reads as a public client.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder publicClient(Boolean value) {
@@ -615,10 +520,8 @@ record McpOauthStaticClientConfig(
         }
 
         /**
-         * Sets the {@code grantType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code grantType}: Grant type, carried only when the configuration pins the headless
+         * `client_credentials` flow. Absent for the default interactive authorization-code flow.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder grantType(McpServerConfigHttpOauthGrantType value) {
@@ -627,10 +530,8 @@ record McpOauthStaticClientConfig(
         }
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code scope}: Configured OAuth scopes joined into one space-delimited scope value. Absent when the
+         * configuration specifies no scopes.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder scope(String value) {
@@ -638,12 +539,7 @@ record McpOauthStaticClientConfig(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpOauthStaticClientConfig build() {
             return new McpOauthStaticClientConfig(WireJson.required(clientId, "clientId"), publicClient, grantType, scope);
         }
@@ -666,16 +562,12 @@ record McpOauthStaticClientConfigParams(
     @JsonProperty("config") Object config
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code config}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -685,10 +577,8 @@ record McpOauthStaticClientConfigParams(
         private boolean $presence0;
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code config}, even if null: The server configuration to read. A configuration
+         * that pins no client answers nothing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder config(Object value) {
@@ -697,12 +587,7 @@ record McpOauthStaticClientConfigParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public McpOauthStaticClientConfigParams build() {
             return new McpOauthStaticClientConfigParams(WireJson.required(config, "config", $presence0));
         }
@@ -725,16 +610,12 @@ record McpOauthStaticClientConfigResult(
     @JsonProperty("clientConfig") McpOauthStaticClientConfig clientConfig
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -743,10 +624,8 @@ record McpOauthStaticClientConfigResult(
         private McpOauthStaticClientConfig clientConfig;
 
         /**
-         * Sets the {@code clientConfig} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientConfig}: The pinned client. Absent when the configuration pins no non-empty client id,
+         * so the flow should register one dynamically.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder clientConfig(McpOauthStaticClientConfig value) {
@@ -754,12 +633,7 @@ record McpOauthStaticClientConfigResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public McpOauthStaticClientConfigResult build() {
             return new McpOauthStaticClientConfigResult(clientConfig);
         }

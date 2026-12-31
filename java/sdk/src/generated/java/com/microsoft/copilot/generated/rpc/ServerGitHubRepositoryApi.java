@@ -108,14 +108,13 @@ record GitHubBranchPullRequest(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code owner, repo, title, state, url, number, body, labels, comments,
+     * reviewers, isDraft, headRefName, additions, deletions, changedFiles, checks}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -138,10 +137,7 @@ record GitHubBranchPullRequest(
         private List<GitHubPullRequestCheck> checks;
 
         /**
-         * Sets the {@code owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code owner}: Owner login of the repository the pull request was opened against.
          */
         public Builder owner(String value) {
             this.owner = value;
@@ -149,10 +145,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code repo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repo}: Name of the repository the pull request was opened against.
          */
         public Builder repo(String value) {
             this.repo = value;
@@ -160,10 +153,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code title} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code title}: Pull request title.
          */
         public Builder title(String value) {
             this.title = value;
@@ -171,10 +161,8 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code state} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code state}: Pull request state as GitHub reports it, such as `OPEN`, `CLOSED` or
+         * `MERGED`.
          */
         public Builder state(String value) {
             this.state = value;
@@ -182,10 +170,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code url} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code url}: Web URL of the pull request.
          */
         public Builder url(String value) {
             this.url = value;
@@ -193,10 +178,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code number} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code number}: Pull request number within its repository.
          */
         public Builder number(Long value) {
             this.number = value;
@@ -204,10 +186,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code body} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code body}: Pull request description body. Empty when the pull request has none.
          */
         public Builder body(String value) {
             this.body = value;
@@ -215,10 +194,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code labels} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code labels}: Label names applied to the pull request.
          */
         public Builder labels(List<String> value) {
             this.labels = value;
@@ -226,10 +202,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code comments} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code comments}: Number of comments on the pull request.
          */
         public Builder comments(Long value) {
             this.comments = value;
@@ -237,10 +210,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code reviewers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code reviewers}: Logins of the requested reviewers.
          */
         public Builder reviewers(List<String> value) {
             this.reviewers = value;
@@ -248,10 +218,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code isDraft} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isDraft}: Whether the pull request is a draft.
          */
         public Builder isDraft(Boolean value) {
             this.isDraft = value;
@@ -259,10 +226,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code headRefName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code headRefName}: Head branch name the pull request was opened from.
          */
         public Builder headRefName(String value) {
             this.headRefName = value;
@@ -270,10 +234,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code additions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code additions}: Lines added across the pull request.
          */
         public Builder additions(Long value) {
             this.additions = value;
@@ -281,10 +242,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code deletions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code deletions}: Lines deleted across the pull request.
          */
         public Builder deletions(Long value) {
             this.deletions = value;
@@ -292,10 +250,7 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code changedFiles} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code changedFiles}: Number of files the pull request changes.
          */
         public Builder changedFiles(Long value) {
             this.changedFiles = value;
@@ -303,22 +258,14 @@ record GitHubBranchPullRequest(
         }
 
         /**
-         * Sets the {@code checks} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code checks}: Checks reported against the pull request's head commit.
          */
         public Builder checks(List<GitHubPullRequestCheck> value) {
             this.checks = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubBranchPullRequest build() {
             return new GitHubBranchPullRequest(WireJson.required(owner, "owner"), WireJson.required(repo, "repo"), WireJson.required(title, "title"), WireJson.required(state, "state"),
                     WireJson.required(url, "url"), WireJson.required(number, "number"), WireJson.required(body, "body"), WireJson.required(labels, "labels"), WireJson.required(comments, "comments"),
@@ -351,15 +298,11 @@ record GitHubBranchPullRequestLookupResult(
      */
     GitHubBranchPullRequestLookupResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -369,10 +312,7 @@ record GitHubBranchPullRequestLookupResult(
         private GitHubBranchPullRequest pullRequest;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: Why the lookup reported what it did.
          */
         public Builder status(GitHubBranchPullRequestLookupStatus value) {
             this.status = value;
@@ -380,22 +320,14 @@ record GitHubBranchPullRequestLookupResult(
         }
 
         /**
-         * Sets the {@code pullRequest} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pullRequest}: The matching pull request, or null for every status other than `found`.
          */
         public Builder pullRequest(GitHubBranchPullRequest value) {
             this.pullRequest = WireJson.trackNull(this.$explicitNulls, "pullRequest", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubBranchPullRequestLookupResult build() {
             return new GitHubBranchPullRequestLookupResult(WireJson.required(status, "status"), pullRequest, $explicitNulls);
         }
@@ -459,15 +391,11 @@ record GitHubPullRequestCheck(
     @JsonProperty("status") GitHubPullRequestCheckStatus status
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name, status}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -476,10 +404,7 @@ record GitHubPullRequestCheck(
         private GitHubPullRequestCheckStatus status;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Name the check reports itself under.
          */
         public Builder name(String value) {
             this.name = value;
@@ -487,22 +412,14 @@ record GitHubPullRequestCheck(
         }
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: Rolled-up state of the check.
          */
         public Builder status(GitHubPullRequestCheckStatus value) {
             this.status = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubPullRequestCheck build() {
             return new GitHubPullRequestCheck(WireJson.required(name, "name"), WireJson.required(status, "status"));
         }
@@ -548,15 +465,11 @@ record GitHubRepositoryAtPathParams(
     @JsonProperty("path") String path
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -564,22 +477,14 @@ record GitHubRepositoryAtPathParams(
         private String path;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Absolute path to a directory inside the git working tree to resolve.
          */
         public Builder path(String value) {
             this.path = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubRepositoryAtPathParams build() {
             return new GitHubRepositoryAtPathParams(WireJson.required(path, "path"));
         }
@@ -607,15 +512,11 @@ record GitHubRepositoryAtPathResult(
      */
     GitHubRepositoryAtPathResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -624,22 +525,15 @@ record GitHubRepositoryAtPathResult(
         private GitHubRepositoryIdentity repository;
 
         /**
-         * Sets the {@code repository} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repository}: Resolved repository identity, or null when the selected remote resolves to no
+         * GitHub host.
          */
         public Builder repository(GitHubRepositoryIdentity value) {
             this.repository = WireJson.trackNull(this.$explicitNulls, "repository", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GitHubRepositoryAtPathResult build() {
             return new GitHubRepositoryAtPathResult(repository, $explicitNulls);
         }
@@ -686,16 +580,12 @@ record GitHubRepositoryByIdResult(
      */
     GitHubRepositoryByIdResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -705,10 +595,8 @@ record GitHubRepositoryByIdResult(
         private GitHubRepositoryOwnerName repository;
 
         /**
-         * Sets the {@code repository} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repository}: Owner and name of the repository, or null when the id names no repository
+         * visible to the credential.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repository(GitHubRepositoryOwnerName value) {
@@ -716,12 +604,7 @@ record GitHubRepositoryByIdResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GitHubRepositoryByIdResult build() {
             return new GitHubRepositoryByIdResult(repository, $explicitNulls);
         }
@@ -764,16 +647,12 @@ record GitHubRepositoryGetByIdParams(
     @JsonProperty("repositoryId") Long repositoryId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo, repositoryId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -785,10 +664,10 @@ record GitHubRepositoryGetByIdParams(
         private Long repositoryId;
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the lookup runs under, carried
+         * opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it.
+         * Required: the endpoint answers per-account, so a repository invisible to this credential is reported as
+         * absent rather than refused.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -798,10 +677,8 @@ record GitHubRepositoryGetByIdParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Selects which stored credential to resolve when the host holds more than one.
+         * Omit it to resolve the default for the supplied `authInfo`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -810,10 +687,8 @@ record GitHubRepositoryGetByIdParams(
         }
 
         /**
-         * Sets the {@code repositoryId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repositoryId}: GitHub's own numeric identifier for the repository, as carried by
+         * API payloads that reference a repository by id rather than by owner and name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryId(Long value) {
@@ -821,12 +696,7 @@ record GitHubRepositoryGetByIdParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubRepositoryGetByIdParams build() {
             return new GitHubRepositoryGetByIdParams(WireJson.required(authInfo, "authInfo", $presence0), authContextId, WireJson.required(repositoryId, "repositoryId"));
         }
@@ -850,15 +720,11 @@ record GitHubRepositoryIdentity(
     @JsonProperty("host") String host
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code owner, name, host}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -868,10 +734,7 @@ record GitHubRepositoryIdentity(
         private String host;
 
         /**
-         * Sets the {@code owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code owner}: Repository owner login (user or organization).
          */
         public Builder owner(String value) {
             this.owner = value;
@@ -879,10 +742,7 @@ record GitHubRepositoryIdentity(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Repository name, without the owner prefix or the `.git` suffix.
          */
         public Builder name(String value) {
             this.name = value;
@@ -890,22 +750,15 @@ record GitHubRepositoryIdentity(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: Host the remote points at, for example `github.com` or a GitHub Enterprise
+         * hostname.
          */
         public Builder host(String value) {
             this.host = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubRepositoryIdentity build() {
             return new GitHubRepositoryIdentity(WireJson.required(owner, "owner"), WireJson.required(name, "name"), WireJson.required(host, "host"));
         }
@@ -937,15 +790,13 @@ record GitHubRepositoryLookupBranchPullRequestParams(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code authInfo, headOwner, baseRepositories, branch, includeClosed}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -959,10 +810,10 @@ record GitHubRepositoryLookupBranchPullRequestParams(
         private Boolean includeClosed;
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the lookup runs under, carried
+         * opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it.
+         * Required: the search answers per-account, so a pull request invisible to this credential is reported as
+         * absent rather than refused.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -972,10 +823,8 @@ record GitHubRepositoryLookupBranchPullRequestParams(
         }
 
         /**
-         * Sets the {@code headOwner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code headOwner}: Login that must own the pull request's head branch. A branch name alone
+         * is ambiguous across forks, so a candidate whose head is owned by anyone else is discarded.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder headOwner(String value) {
@@ -984,10 +833,9 @@ record GitHubRepositoryLookupBranchPullRequestParams(
         }
 
         /**
-         * Sets the {@code baseRepositories} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code baseRepositories}: Repositories to search for the pull request, in preference
+         * order. A fork supplies both its own repository and its upstream, because the branch may have opened the pull
+         * request against either.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder baseRepositories(List<GitHubRepositoryOwnerName> value) {
@@ -996,10 +844,8 @@ record GitHubRepositoryLookupBranchPullRequestParams(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: Head branch name to find the pull request for, without a `refs/heads/`
+         * prefix.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder branch(String value) {
@@ -1008,10 +854,9 @@ record GitHubRepositoryLookupBranchPullRequestParams(
         }
 
         /**
-         * Sets the {@code includeClosed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code includeClosed}: Whether a closed or merged pull request counts as a match. False
+         * considers only open ones, so a caller acting on the branch's current pull request does not resurface a merged
+         * one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder includeClosed(Boolean value) {
@@ -1019,12 +864,7 @@ record GitHubRepositoryLookupBranchPullRequestParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubRepositoryLookupBranchPullRequestParams build() {
             return new GitHubRepositoryLookupBranchPullRequestParams(WireJson.required(authInfo, "authInfo", $presence0), WireJson.required(headOwner, "headOwner"),
                     WireJson.required(baseRepositories, "baseRepositories"), WireJson.required(branch, "branch"), WireJson.required(includeClosed, "includeClosed"));
@@ -1047,15 +887,11 @@ record GitHubRepositoryOwnerName(
     @JsonProperty("name") String name
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code owner, name}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1064,10 +900,7 @@ record GitHubRepositoryOwnerName(
         private String name;
 
         /**
-         * Sets the {@code owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code owner}: Repository owner login (user or organization).
          */
         public Builder owner(String value) {
             this.owner = value;
@@ -1075,22 +908,14 @@ record GitHubRepositoryOwnerName(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Repository name, without the owner prefix or the `.git` suffix.
          */
         public Builder name(String value) {
             this.name = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubRepositoryOwnerName build() {
             return new GitHubRepositoryOwnerName(WireJson.required(owner, "owner"), WireJson.required(name, "name"));
         }

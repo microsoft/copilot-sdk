@@ -4,8 +4,6 @@
 
 package com.microsoft.copilot;
 
-import com.microsoft.copilot.rpc.CopilotClientMode;
-import com.microsoft.copilot.rpc.RuntimeConnection;
 import com.microsoft.copilot.rpc.SessionEventOptions;
 import com.microsoft.copilot.rpc.SessionMcpOptions;
 import com.microsoft.copilot.rpc.SessionPermissionOptions;
@@ -38,8 +36,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.microsoft.copilot.generated.McpOauthRequiredEvent;
 import com.microsoft.copilot.rpc.CloudSessionOptions;
 import com.microsoft.copilot.rpc.CloudSessionRepository;
-import com.microsoft.copilot.rpc.CopilotClientOptions;
-import com.microsoft.copilot.rpc.RuntimeConnection;
 import com.microsoft.copilot.rpc.McpAuthHandler;
 import com.microsoft.copilot.rpc.McpAuthInvocation;
 import com.microsoft.copilot.rpc.McpAuthRequest;
@@ -142,8 +138,7 @@ class McpAuthInterestRegistrationTest {
             }
         };
         try (var server = new RecordingRuntime(true, false, null, false, false, "channels:read users:read");
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())));
+                var client = TestUtil.loopbackCodingAgent(server.port());
                 var session = client.createSession(new CreateSessionOptions()
                         .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
                         .setMcp(new SessionMcpOptions().setOnAuthRequest(handler))).get(5, TimeUnit.SECONDS)) {
@@ -171,8 +166,7 @@ class McpAuthInterestRegistrationTest {
     void runtimeRefreshCallbackPreservesTheAdvertisedRequestOnWire() throws Exception {
         var observedRequest = new CompletableFuture<McpAuthRequest>();
         try (var server = new RecordingRuntime(true, true);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())));
+                var client = TestUtil.loopbackCodingAgent(server.port());
                 var session = client.createSession(new CreateSessionOptions()
                         .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
                         .setMcp(new SessionMcpOptions().setOnAuthRequest(runtimeRefreshHandler((request, supported) -> {
@@ -194,8 +188,7 @@ class McpAuthInterestRegistrationTest {
     void runtimeRefreshWithoutAdvertisedCapabilitySendsCancelled() throws Exception {
         for (Boolean supported : new Boolean[]{null, false}) {
             try (var server = new RecordingRuntime(true, supported);
-                    var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                            .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())));
+                    var client = TestUtil.loopbackCodingAgent(server.port());
                     var session = client.createSession(new CreateSessionOptions()
                             .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
                             .setMcp(new SessionMcpOptions()
@@ -217,8 +210,7 @@ class McpAuthInterestRegistrationTest {
     @Test
     void failedInterestRegistrationDoesNotReplaceResidentSession() throws Exception {
         try (var server = new RecordingRuntime(false, null, "resident-session", true);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())))) {
+                var client = TestUtil.loopbackCodingAgent(server.port())) {
             var residentRequest = new CompletableFuture<McpAuthRequest>();
             var resumeRequest = new CompletableFuture<McpAuthRequest>();
             client.createSession(new CreateSessionOptions().setSessionId("resident-session")
@@ -257,8 +249,7 @@ class McpAuthInterestRegistrationTest {
             var residentCalls = new AtomicInteger();
             var resumedCalls = new AtomicInteger();
             try (var server = new RecordingRuntime(true, null, canonicalId, false, true);
-                    var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                            .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())));
+                    var client = TestUtil.loopbackCodingAgent(server.port());
                     var resident = hasResident
                             ? client.createSession(new CreateSessionOptions().setSessionId(canonicalId)
                                     .setPermissions(
@@ -311,8 +302,7 @@ class McpAuthInterestRegistrationTest {
             return CompletableFuture.completedFuture(PermissionRequestResult.approveOnce());
         };
         try (var server = new RecordingRuntime(false, null, canonicalId, false);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())));
+                var client = TestUtil.loopbackCodingAgent(server.port());
                 var resident = hasResident
                         ? client.createSession(new CreateSessionOptions().setSessionId(canonicalId)
                                 .setPermissions(new SessionPermissionOptions().setOnRequest((request, invocation) -> {
@@ -369,9 +359,7 @@ class McpAuthInterestRegistrationTest {
                                 && Boolean.TRUE.equals(supported) ? "runtimeRefresh" : "cancelled";
                 var server = new RecordingRuntime(true, supported);
                 try (server;
-                        var client = new CopilotClient(
-                                new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())));
+                        var client = TestUtil.loopbackCodingAgent(server.port());
                         var session = client.createSession(new CreateSessionOptions()
                                 .setPermissions(
                                         new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
@@ -419,8 +407,7 @@ class McpAuthInterestRegistrationTest {
     @Test
     void legacyHandlerPreservesTokenOnAdvertisedRefresh() throws Exception {
         try (var server = new RecordingRuntime(true, true);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())));
+                var client = TestUtil.loopbackCodingAgent(server.port());
                 var session = client
                         .createSession(new CreateSessionOptions()
                                 .setPermissions(
@@ -439,9 +426,7 @@ class McpAuthInterestRegistrationTest {
 
     @Test
     void createSessionRegistersMcpAuthInterestOnlyWhenHandlerConfigured() throws Exception {
-        try (var server = new RecordingRuntime();
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())))) {
+        try (var server = new RecordingRuntime(); var client = TestUtil.loopbackCodingAgent(server.port())) {
             try (var session = client.createSession(new CreateSessionOptions()
                     .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
                     .setEvents(new SessionEventOptions().setOnEvent(event -> {
@@ -474,9 +459,7 @@ class McpAuthInterestRegistrationTest {
 
     @Test
     void cloudCreateSessionRegistersMcpAuthInterestAfterCreateOnlyWhenHandlerConfigured() throws Exception {
-        try (var server = new RecordingRuntime();
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())))) {
+        try (var server = new RecordingRuntime(); var client = TestUtil.loopbackCodingAgent(server.port())) {
             var cloud = new CloudSessionOptions().setRepository(
                     new CloudSessionRepository().setOwner("github").setName("copilot-sdk").setBranch("main"));
 
@@ -509,9 +492,7 @@ class McpAuthInterestRegistrationTest {
 
     @Test
     void resumeSessionRegistersMcpAuthInterestOnlyWhenHandlerConfigured() throws Exception {
-        try (var server = new RecordingRuntime();
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", server.port())))) {
+        try (var server = new RecordingRuntime(); var client = TestUtil.loopbackCodingAgent(server.port())) {
             try (var session = client.resumeSession("session-without-auth",
                     new ResumeSessionOptions()
                             .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))

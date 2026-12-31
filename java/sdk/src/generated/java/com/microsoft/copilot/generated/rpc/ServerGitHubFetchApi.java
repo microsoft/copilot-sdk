@@ -93,16 +93,12 @@ record GitHubFetchCancelParams(
     @JsonProperty("requestId") Long requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -111,10 +107,7 @@ record GitHubFetchCancelParams(
         private Long requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: One fresh id from `gitHubFetch.allocateRequestId`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -122,12 +115,7 @@ record GitHubFetchCancelParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubFetchCancelParams build() {
             return new GitHubFetchCancelParams(WireJson.required(requestId, "requestId"));
         }
@@ -150,16 +138,12 @@ record GitHubFetchCancelResult(
     @JsonProperty("canceled") Boolean canceled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code canceled}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -168,10 +152,7 @@ record GitHubFetchCancelResult(
         private Boolean canceled;
 
         /**
-         * Sets the {@code canceled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code canceled}: True when cancellation reached a registered request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder canceled(Boolean value) {
@@ -179,12 +160,7 @@ record GitHubFetchCancelResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubFetchCancelResult build() {
             return new GitHubFetchCancelResult(WireJson.required(canceled, "canceled"));
         }
@@ -214,16 +190,12 @@ record GitHubFetchExecuteOperationParams(
     @JsonProperty("bodyJson") String bodyJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, operation, params}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -236,10 +208,7 @@ record GitHubFetchExecuteOperationParams(
         private String bodyJson;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: A fresh request id.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -248,10 +217,7 @@ record GitHubFetchExecuteOperationParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Session whose auth manager to use. Omission selects the process manager.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -260,10 +226,7 @@ record GitHubFetchExecuteOperationParams(
         }
 
         /**
-         * Sets the {@code operation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code operation}: The operation to execute.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder operation(GitHubFetchOperation value) {
@@ -272,10 +235,7 @@ record GitHubFetchExecuteOperationParams(
         }
 
         /**
-         * Sets the {@code params} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code params}: Named operation arguments, such as owner, repo, or jobId.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder params(Map<String, String> value) {
@@ -284,10 +244,7 @@ record GitHubFetchExecuteOperationParams(
         }
 
         /**
-         * Sets the {@code bodyJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code bodyJson}: JSON request body, preserved as supplied.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder bodyJson(String value) {
@@ -295,12 +252,7 @@ record GitHubFetchExecuteOperationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubFetchExecuteOperationParams build() {
             return new GitHubFetchExecuteOperationParams(WireJson.required(requestId, "requestId"), sessionId, WireJson.required(operation, "operation"), WireJson.required(params, "params"),
                     bodyJson);
@@ -326,16 +278,12 @@ record GitHubFetchHeader(
     @JsonProperty("value") String value
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name, value}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -345,10 +293,7 @@ record GitHubFetchHeader(
         private String value;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: HTTP header name. The list preserves order and repeated names.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder name(String value) {
@@ -357,10 +302,7 @@ record GitHubFetchHeader(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code value}: HTTP header value.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder value(String value) {
@@ -368,12 +310,7 @@ record GitHubFetchHeader(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubFetchHeader build() {
             return new GitHubFetchHeader(WireJson.required(name, "name"), WireJson.required(value, "value"));
         }
@@ -398,16 +335,12 @@ record GitHubFetchHttpError(
     @JsonProperty("responseBodyJson") String responseBodyJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code message}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -417,10 +350,7 @@ record GitHubFetchHttpError(
         private String responseBodyJson;
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Complete user-facing error text.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder message(String value) {
@@ -429,10 +359,7 @@ record GitHubFetchHttpError(
         }
 
         /**
-         * Sets the {@code responseBodyJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code responseBodyJson}: Parsed response body serialized as JSON, when available.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder responseBodyJson(String value) {
@@ -440,12 +367,7 @@ record GitHubFetchHttpError(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubFetchHttpError build() {
             return new GitHubFetchHttpError(WireJson.required(message, "message"), responseBodyJson);
         }
@@ -504,15 +426,11 @@ record GitHubFetchPinnedAddress(
     @JsonProperty("address") String address
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code address}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -520,22 +438,14 @@ record GitHubFetchPinnedAddress(
         private String address;
 
         /**
-         * Sets the {@code address} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code address}: Address the network transport must use.
          */
         public Builder address(String value) {
             this.address = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubFetchPinnedAddress build() {
             return new GitHubFetchPinnedAddress(WireJson.required(address, "address"));
         }
@@ -559,15 +469,11 @@ record GitHubFetchProxyEnvironment(
     @JsonProperty("noProxy") String noProxy
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -577,10 +483,7 @@ record GitHubFetchProxyEnvironment(
         private String noProxy;
 
         /**
-         * Sets the {@code httpProxy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code httpProxy}: Proxy for HTTP requests.
          */
         public Builder httpProxy(String value) {
             this.httpProxy = value;
@@ -588,10 +491,7 @@ record GitHubFetchProxyEnvironment(
         }
 
         /**
-         * Sets the {@code httpsProxy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code httpsProxy}: Proxy for HTTPS requests.
          */
         public Builder httpsProxy(String value) {
             this.httpsProxy = value;
@@ -599,22 +499,14 @@ record GitHubFetchProxyEnvironment(
         }
 
         /**
-         * Sets the {@code noProxy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code noProxy}: Hosts that bypass the proxy.
          */
         public Builder noProxy(String value) {
             this.noProxy = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GitHubFetchProxyEnvironment build() {
             return new GitHubFetchProxyEnvironment(httpProxy, httpsProxy, noProxy);
         }
@@ -637,16 +529,12 @@ record GitHubFetchRequestId(
     @JsonProperty("requestId") Long requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -655,10 +543,7 @@ record GitHubFetchRequestId(
         private Long requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: One fresh id from `gitHubFetch.allocateRequestId`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -666,12 +551,7 @@ record GitHubFetchRequestId(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubFetchRequestId build() {
             return new GitHubFetchRequestId(WireJson.required(requestId, "requestId"));
         }
@@ -727,16 +607,12 @@ record GitHubFetchRequestParams(
     @JsonProperty("proxyNegotiateSpn") String proxyNegotiateSpn
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, method, url, headers, apiName}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -762,10 +638,7 @@ record GitHubFetchRequestParams(
         private String proxyNegotiateSpn;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: A fresh request id.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -774,10 +647,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Session whose auth manager to use. Omission selects the process manager.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -786,10 +656,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code method} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code method}: HTTP method.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder method(String value) {
@@ -798,10 +665,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code url} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code url}: Absolute URL on the resolved GitHub API origin.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder url(String value) {
@@ -810,10 +674,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code headers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code headers}: Caller-supplied HTTP headers.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder headers(List<GitHubFetchHeader> value) {
@@ -822,10 +683,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code bodyBase64} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code bodyBase64}: Request bytes encoded as base64. Absent for a request without a body.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder bodyBase64(String value) {
@@ -834,10 +692,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code apiName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code apiName}: API label used in runtime diagnostics.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder apiName(String value) {
@@ -846,10 +701,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code retryOptions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code retryOptions}: Optional retry overrides.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder retryOptions(GitHubFetchRetryConfig value) {
@@ -858,10 +710,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code redirect} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code redirect}: Redirect behavior. Defaults to following redirects.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder redirect(String value) {
@@ -870,10 +719,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code timeoutMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code timeoutMs}: Total request timeout in milliseconds.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder timeoutMs(Long value) {
@@ -882,10 +728,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code readTimeoutMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code readTimeoutMs}: Response read timeout in milliseconds. Defaults to 700000.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder readTimeoutMs(Long value) {
@@ -894,10 +737,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code bodyLimitBytes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code bodyLimitBytes}: Maximum response body size in bytes.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder bodyLimitBytes(Long value) {
@@ -906,10 +746,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code disableConnectionReuse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code disableConnectionReuse}: Whether the request bypasses idle connections.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disableConnectionReuse(Boolean value) {
@@ -918,10 +755,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code proxyEnv} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code proxyEnv}: Explicit proxy environment. Omission uses the process environment.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder proxyEnv(GitHubFetchProxyEnvironment value) {
@@ -930,10 +764,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code pinnedAddresses} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pinnedAddresses}: Addresses to pin for this request, without another DNS lookup.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pinnedAddresses(List<GitHubFetchPinnedAddress> value) {
@@ -942,10 +773,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code allowLocalhost} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowLocalhost}: Whether the request permits loopback addresses. Defaults to true.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowLocalhost(Boolean value) {
@@ -954,10 +782,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code proxyNegotiateAuth} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code proxyNegotiateAuth}: Whether the proxy uses Negotiate authentication.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder proxyNegotiateAuth(Boolean value) {
@@ -966,10 +791,7 @@ record GitHubFetchRequestParams(
         }
 
         /**
-         * Sets the {@code proxyNegotiateSpn} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code proxyNegotiateSpn}: Optional service principal for proxy Negotiate authentication.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder proxyNegotiateSpn(String value) {
@@ -977,12 +799,7 @@ record GitHubFetchRequestParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubFetchRequestParams build() {
             return new GitHubFetchRequestParams(WireJson.required(requestId, "requestId"), sessionId, WireJson.required(method, "method"), WireJson.required(url, "url"),
                     WireJson.required(headers, "headers"), bodyBase64, WireJson.required(apiName, "apiName"), retryOptions, redirect, timeoutMs, readTimeoutMs, bodyLimitBytes, disableConnectionReuse,
@@ -1468,16 +1285,12 @@ record GitHubFetchRetryConfig(
     @JsonProperty("enableCircuitBreaker") Boolean enableCircuitBreaker
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1489,10 +1302,7 @@ record GitHubFetchRetryConfig(
         private Boolean enableCircuitBreaker;
 
         /**
-         * Sets the {@code maxRetries} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code maxRetries}: Maximum retries; the runtime default is five.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder maxRetries(Long value) {
@@ -1501,10 +1311,7 @@ record GitHubFetchRetryConfig(
         }
 
         /**
-         * Sets the {@code defaultRetryDelaySeconds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code defaultRetryDelaySeconds}: Initial retry delay; the runtime default is five seconds.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder defaultRetryDelaySeconds(Double value) {
@@ -1513,10 +1320,7 @@ record GitHubFetchRetryConfig(
         }
 
         /**
-         * Sets the {@code backoffFactor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code backoffFactor}: Delay multiplier; the runtime default is two.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder backoffFactor(Double value) {
@@ -1525,10 +1329,8 @@ record GitHubFetchRetryConfig(
         }
 
         /**
-         * Sets the {@code enableCircuitBreaker} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableCircuitBreaker}: Whether repeated failures open the runtime circuit breaker. Defaults
+         * to true.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder enableCircuitBreaker(Boolean value) {
@@ -1536,12 +1338,7 @@ record GitHubFetchRetryConfig(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GitHubFetchRetryConfig build() {
             return new GitHubFetchRetryConfig(maxRetries, defaultRetryDelaySeconds, backoffFactor, enableCircuitBreaker);
         }

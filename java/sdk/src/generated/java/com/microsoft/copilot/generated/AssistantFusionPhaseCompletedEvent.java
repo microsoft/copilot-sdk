@@ -74,6 +74,9 @@ public final class AssistantFusionPhaseCompletedEvent extends SessionEvent {
         /** True when a first pass (Cascade primary or Critique draft) ended with background work outstanding, whether or not the turn then committed it without review; absent otherwise. */
         @CopilotExperimental
         @JsonProperty("endedWithBackgroundWork") Boolean endedWithBackgroundWork,
+        /** True when a person rejected a tool call and stopped this phase; its work can still be committed. A permission reply labelled decisionContext.source "human_response", or carrying no label, counts. A reply labelled with another source, such as an unattended fallback, and a declined plan do not, so absence does not show the phase ran uninterrupted. */
+        @CopilotExperimental
+        @JsonProperty("haltedByUser") Boolean haltedByUser,
         /** True when every tool a first pass (Cascade primary or Critique draft) called was read-only, whether or not the turn then committed it without review; absent otherwise. */
         @CopilotExperimental
         @JsonProperty("readOnly") Boolean readOnly,
@@ -119,6 +122,7 @@ public final class AssistantFusionPhaseCompletedEvent extends SessionEvent {
             private FusionProjectionMode projectionMode;
             private FusionStagedTerminal stagedTerminal;
             private Boolean endedWithBackgroundWork;
+            private Boolean haltedByUser;
             private Boolean readOnly;
 
             /**
@@ -315,6 +319,18 @@ public final class AssistantFusionPhaseCompletedEvent extends SessionEvent {
             }
 
             /**
+             * Sets the {@code haltedByUser} property.
+             * @param value the property value
+             * @return this builder
+             * @since 2.0.0
+             */
+            @com.microsoft.copilot.CopilotExperimental
+            public Builder haltedByUser(Boolean value) {
+                this.haltedByUser = value;
+                return this;
+            }
+
+            /**
              * Sets the {@code readOnly} property.
              * @param value the property value
              * @return this builder
@@ -336,7 +352,7 @@ public final class AssistantFusionPhaseCompletedEvent extends SessionEvent {
                 return new AssistantFusionPhaseCompletedEventData(WireJson.required(fusionId, "fusionId"), WireJson.required(phaseId, "phaseId"), WireJson.required(phaseKind, "phaseKind"),
                         WireJson.required(role, "role"), WireJson.required(conversationScope, "conversationScope"), WireJson.required(model, "model"), reasoningEffort,
                         WireJson.required(status, "status"), WireJson.required(content, "content"), WireJson.required(verdict, "verdict", $presence9), WireJson.required(durationMs, "durationMs"),
-                        WireJson.required(usage, "usage"), projectionMessage, projectionMode, stagedTerminal, endedWithBackgroundWork, readOnly, $explicitNulls);
+                        WireJson.required(usage, "usage"), projectionMessage, projectionMode, stagedTerminal, endedWithBackgroundWork, haltedByUser, readOnly, $explicitNulls);
             }
         }
 
@@ -352,7 +368,7 @@ public final class AssistantFusionPhaseCompletedEvent extends SessionEvent {
                     com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
                 var tree = WireJson.readObject(parser, context, AssistantFusionPhaseCompletedEventData.class);
                 var $explicitNulls = WireJson.explicitNulls(tree, "projectionMessage");
-                return new AssistantFusionPhaseCompletedEventData(WireJson.readProperty(context, tree, "fusionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "phaseId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "phaseKind", new com.fasterxml.jackson.core.type.TypeReference<FusionPhaseKind>() {}), WireJson.readProperty(context, tree, "role", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "conversationScope", new com.fasterxml.jackson.core.type.TypeReference<FusionConversationScope>() {}), WireJson.readProperty(context, tree, "model", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "reasoningEffort", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<FusionPhaseStatus>() {}), WireJson.readProperty(context, tree, "content", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "verdict", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "durationMs", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), WireJson.readProperty(context, tree, "usage", new com.fasterxml.jackson.core.type.TypeReference<FusionPhaseUsage>() {}), WireJson.readProperty(context, tree, "projectionMessage", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "projectionMode", new com.fasterxml.jackson.core.type.TypeReference<FusionProjectionMode>() {}), WireJson.readProperty(context, tree, "stagedTerminal", new com.fasterxml.jackson.core.type.TypeReference<FusionStagedTerminal>() {}), WireJson.readProperty(context, tree, "endedWithBackgroundWork", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "readOnly", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
+                return new AssistantFusionPhaseCompletedEventData(WireJson.readProperty(context, tree, "fusionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "phaseId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "phaseKind", new com.fasterxml.jackson.core.type.TypeReference<FusionPhaseKind>() {}), WireJson.readProperty(context, tree, "role", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "conversationScope", new com.fasterxml.jackson.core.type.TypeReference<FusionConversationScope>() {}), WireJson.readProperty(context, tree, "model", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "reasoningEffort", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<FusionPhaseStatus>() {}), WireJson.readProperty(context, tree, "content", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "verdict", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "durationMs", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), WireJson.readProperty(context, tree, "usage", new com.fasterxml.jackson.core.type.TypeReference<FusionPhaseUsage>() {}), WireJson.readProperty(context, tree, "projectionMessage", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "projectionMode", new com.fasterxml.jackson.core.type.TypeReference<FusionProjectionMode>() {}), WireJson.readProperty(context, tree, "stagedTerminal", new com.fasterxml.jackson.core.type.TypeReference<FusionStagedTerminal>() {}), WireJson.readProperty(context, tree, "endedWithBackgroundWork", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "haltedByUser", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "readOnly", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
             }
         }
     }

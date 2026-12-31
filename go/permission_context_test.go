@@ -105,6 +105,44 @@ func sampleDecisionContext() *rpc.PermissionDecisionContext {
 	}
 }
 
+func TestMissingPermissionDecisionRespondsAsUserNotAvailable(t *testing.T) {
+	attributed := NewAttributedPermissionResult(nil, sampleDecisionContext())
+	var missing *rpc.PermissionDecisionUserNotAvailable
+	for _, tt := range []struct {
+		name     string
+		decision rpc.PermissionDecision
+	}{
+		{"bare", nil},
+		{"attributed pointer", attributed},
+		{"attributed value", *attributed},
+		{"wrapper without context", NewAttributedPermissionResult(nil, nil)},
+		{"typed nil", missing},
+		{"attributed typed nil", NewAttributedPermissionResult(missing, sampleDecisionContext())},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			frame, sent := runPermissionExchange(t, func(PermissionRequest, PermissionInvocation) (rpc.PermissionDecision, error) {
+				return tt.decision, nil
+			})
+			if !sent {
+				t.Fatal("expected a permission response to be sent")
+			}
+			params := paramsOf(t, frame)
+			var result struct {
+				Kind string `json:"kind"`
+			}
+			if err := json.Unmarshal(params["result"], &result); err != nil {
+				t.Fatalf("failed to unmarshal result: %v", err)
+			}
+			if result.Kind != "user-not-available" {
+				t.Errorf("expected user-not-available, got %s", params["result"])
+			}
+			if _, ok := params["decisionContext"]; ok {
+				t.Errorf("unexpected attribution for a missing decision: %s", params["decisionContext"])
+			}
+		})
+	}
+}
+
 func TestPermissionDecisionContextForwardedAsSiblingOfResult(t *testing.T) {
 	frame, sent := runPermissionExchange(t, func(PermissionRequest, PermissionInvocation) (rpc.PermissionDecision, error) {
 		return NewAttributedPermissionResult(&rpc.PermissionDecisionApproveOnce{}, sampleDecisionContext()), nil
@@ -194,11 +232,13 @@ func TestAttributedResultReplacesRatherThanNests(t *testing.T) {
 }
 
 func TestAttributedNoResultStillSuppressesResponse(t *testing.T) {
-	frame, sent := runPermissionExchange(t, func(PermissionRequest, PermissionInvocation) (rpc.PermissionDecision, error) {
-		return NewAttributedPermissionResult(&rpc.PermissionDecisionNoResult{}, sampleDecisionContext()), nil
-	})
-	if sent {
-		t.Fatalf("expected no response to be sent for an attributed no-result decision, got frame: %s", frame)
+	for _, decision := range []*rpc.PermissionDecisionNoResult{&rpc.PermissionDecisionNoResult{}, nil} {
+		frame, sent := runPermissionExchange(t, func(PermissionRequest, PermissionInvocation) (rpc.PermissionDecision, error) {
+			return NewAttributedPermissionResult(decision, sampleDecisionContext()), nil
+		})
+		if sent {
+			t.Fatalf("expected no response to be sent for an attributed no-result decision, got frame: %s", frame)
+		}
 	}
 }
 

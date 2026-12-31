@@ -266,15 +266,11 @@ record ConnectClientInfo(
     @JsonProperty("extensionVersion") String extensionVersion
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -285,10 +281,7 @@ record ConnectClientInfo(
         private String extensionVersion;
 
         /**
-         * Sets the {@code editorName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code editorName}: Name of the host editor, e.g. `"vscode"`.
          */
         public Builder editorName(String value) {
             this.editorName = value;
@@ -296,10 +289,8 @@ record ConnectClientInfo(
         }
 
         /**
-         * Sets the {@code editorVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code editorVersion}: Version of the host editor, e.g. `"1.124.2"`. Ignored unless it looks like a
+         * version string.
          */
         public Builder editorVersion(String value) {
             this.editorVersion = value;
@@ -307,10 +298,7 @@ record ConnectClientInfo(
         }
 
         /**
-         * Sets the {@code extensionName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code extensionName}: Name of the Copilot extension within the host, e.g. `"copilot-chat"`.
          */
         public Builder extensionName(String value) {
             this.extensionName = value;
@@ -318,22 +306,15 @@ record ConnectClientInfo(
         }
 
         /**
-         * Sets the {@code extensionVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code extensionVersion}: Version of the Copilot extension within the host, e.g. `"0.54.0"`. Ignored
+         * unless it looks like a version string.
          */
         public Builder extensionVersion(String value) {
             this.extensionVersion = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ConnectClientInfo build() {
             return new ConnectClientInfo(editorName, editorVersion, extensionName, extensionVersion);
         }
@@ -371,15 +352,11 @@ record ConnectParams(
     @JsonProperty("token") String token
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -394,10 +371,8 @@ record ConnectParams(
         private String token;
 
         /**
-         * Sets the {@code githubClientId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code githubClientId}: GitHub.com OAuth application client ID for runtime-managed sign-in and Entra
+         * token exchange.
          */
         public Builder gitHubClientId(String value) {
             this.gitHubClientId = value;
@@ -405,10 +380,8 @@ record ConnectParams(
         }
 
         /**
-         * Sets the {@code githubClientSecret} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code githubClientSecret}: Matching OAuth application secret for browser sign-in. Not required for
+         * Entra token exchange or device sign-in. Omit both fields to use the built-in CLI registration.
          */
         public Builder gitHubClientSecret(String value) {
             this.gitHubClientSecret = value;
@@ -416,10 +389,8 @@ record ConnectParams(
         }
 
         /**
-         * Sets the {@code entra} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code entra}: Entra application used by this client's authentication flows. Required to enable
+         * built-in Microsoft Entra sign-in and token renewal; other authentication methods remain available.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder entra(EntraAuthConfig value) {
@@ -428,10 +399,9 @@ record ConnectParams(
         }
 
         /**
-         * Sets the {@code entraTokenProvider} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code entraTokenProvider}: Opt this connection in to host-owned Entra identity and token
+         * acquisition through entraToken.getToken. Requires entra.clientId and an explicit true acknowledgement in the
+         * response. SDKs set this internally when a callback is configured.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder entraTokenProvider(Boolean value) {
@@ -440,10 +410,16 @@ record ConnectParams(
         }
 
         /**
-         * Sets the {@code enableGitHubTelemetryForwarding} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableGitHubTelemetryForwarding}: Opt this connection in to GitHub telemetry forwarding for
+         * its lifetime. When set, the runtime forwards this host's telemetry across all its sessions, its sessionless
+         * events, and explicitly process-wide events over the `gitHubTelemetry.event` notification. Connections
+         * intentionally sharing one server receive that server's events; independently embedded runtime hosts do not
+         * receive each other's host-owned events. Regular events are also written to the runtime's normal GitHub/CTS
+         * path (dual-write); host-only compatibility events are forward-only and intentionally skip that path. Intended
+         * for first-party hosts that re-emit the events into their own telemetry stores. Both unrestricted and
+         * restricted events are forwarded, each tagged with a `restricted` discriminator; a backstop drops restricted
+         * events when restricted telemetry is disabled — using the process-global gate for ordinary events and an
+         * explicit session-scoped decision for host-only events.
          */
         public Builder enableGitHubTelemetryForwarding(Boolean value) {
             this.enableGitHubTelemetryForwarding = value;
@@ -451,10 +427,8 @@ record ConnectParams(
         }
 
         /**
-         * Sets the {@code clientInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientInfo}: Identity of the integrating host. Optional; omit it to keep the default
+         * attribution.
          */
         public Builder clientInfo(ConnectClientInfo value) {
             this.clientInfo = value;
@@ -462,10 +436,8 @@ record ConnectParams(
         }
 
         /**
-         * Sets the {@code supportedTaskKinds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code supportedTaskKinds}: Task kinds this connection can decode when observing session tasks. Omit
+         * to retain agent and shell compatibility.
          */
         public Builder supportedTaskKinds(List<TaskKind> value) {
             this.supportedTaskKinds = value;
@@ -473,22 +445,14 @@ record ConnectParams(
         }
 
         /**
-         * Sets the {@code token} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code token}: Connection token; required when the server was started with COPILOT_CONNECTION_TOKEN
          */
         public Builder token(String value) {
             this.token = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ConnectParams build() {
             return new ConnectParams(gitHubClientId, gitHubClientSecret, entra, entraTokenProvider, enableGitHubTelemetryForwarding, clientInfo, supportedTaskKinds, token);
         }
@@ -528,15 +492,11 @@ If absent, probe older owners before using the local cached catalog. */
     @JsonProperty("taskKinds") List<TaskKind> taskKinds
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code ok, protocolVersion, version}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -550,10 +510,7 @@ If absent, probe older owners before using the local cached catalog. */
         private List<TaskKind> taskKinds;
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Always true on success
          */
         public Builder ok(Boolean value) {
             this.ok = value;
@@ -561,10 +518,7 @@ If absent, probe older owners before using the local cached catalog. */
         }
 
         /**
-         * Sets the {@code protocolVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code protocolVersion}: Server protocol version number
          */
         public Builder protocolVersion(Long value) {
             this.protocolVersion = value;
@@ -572,10 +526,7 @@ If absent, probe older owners before using the local cached catalog. */
         }
 
         /**
-         * Sets the {@code version} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code version}: Server package version
          */
         public Builder version(String value) {
             this.version = value;
@@ -583,10 +534,8 @@ If absent, probe older owners before using the local cached catalog. */
         }
 
         /**
-         * Sets the {@code runtimeHostConfiguration} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code runtimeHostConfiguration}: Reports support for typed SDK host configuration in the existing
+         * startup arguments. SDKs that supply host configuration must reject an absent or false acknowledgement.
          */
         public Builder runtimeHostConfiguration(Boolean value) {
             this.runtimeHostConfiguration = value;
@@ -594,10 +543,8 @@ If absent, probe older owners before using the local cached catalog. */
         }
 
         /**
-         * Sets the {@code sessionModelSelectionCatalog} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionModelSelectionCatalog}: True when authenticated SDK peers can read
+         * session.model.getSelectionCatalog. If absent, probe older owners before using the local cached catalog.
          */
         public Builder sessionModelSelectionCatalog(Boolean value) {
             this.sessionModelSelectionCatalog = value;
@@ -605,10 +552,8 @@ If absent, probe older owners before using the local cached catalog. */
         }
 
         /**
-         * Sets the {@code entraTokenProvider} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code entraTokenProvider}: Acknowledges that this connection's host-owned Entra token provider is
+         * enabled. Clients requesting it must reject a missing or false acknowledgement.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder entraTokenProvider(Boolean value) {
@@ -617,22 +562,14 @@ If absent, probe older owners before using the local cached catalog. */
         }
 
         /**
-         * Sets the {@code taskKinds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code taskKinds}: Task kinds the server may return to this connection.
          */
         public Builder taskKinds(List<TaskKind> value) {
             this.taskKinds = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ConnectResult build() {
             return new ConnectResult(WireJson.required(ok, "ok"), WireJson.required(protocolVersion, "protocolVersion"), WireJson.required(version, "version"), runtimeHostConfiguration,
                     sessionModelSelectionCatalog, entraTokenProvider, taskKinds);

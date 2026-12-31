@@ -15,69 +15,66 @@ async fn should_cancel_tool_handler_when_session_disconnects() {
     super::support::with_dedicated_e2e_context(
         "external_tool_cancellation",
         "should_cancel_tool_handler_when_session_disconnects",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let (started_tx, mut started_rx) = mpsc::unbounded_channel();
-                let (release_tx, release_rx) = oneshot::channel();
-                let (cancelled_tx, cancelled_rx) = oneshot::channel();
-                let tool = Arc::new(CancelAwareSlowTool {
-                    started_tx,
-                    release_rx: Mutex::new(Some(release_rx)),
-                    cancelled_tx: Mutex::new(Some(cancelled_tx)),
-                });
+        async |ctx| {
+            let client = ctx.start_client().await;
+            let (started_tx, mut started_rx) = mpsc::unbounded_channel();
+            let (release_tx, release_rx) = oneshot::channel();
+            let (cancelled_tx, cancelled_rx) = oneshot::channel();
+            let tool = Arc::new(CancelAwareSlowTool {
+                started_tx,
+                release_rx: Mutex::new(Some(release_rx)),
+                cancelled_tx: Mutex::new(Some(cancelled_tx)),
+            });
 
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_tools(|group| {
-                                group.with_definitions(vec![
-                                    Tool::new("slow_analysis")
-                                        .with_description(
-                                            "A slow analysis tool that blocks until released",
-                                        )
-                                        .with_parameters(json!({
-                                            "type": "object",
-                                            "properties": {
-                                                "value": {
-                                                    "type": "string",
-                                                    "description": "Value to analyze"
-                                                }
-                                            },
-                                            "required": ["value"]
-                                        }))
-                                        .with_handler(tool),
-                                ])
-                            }),
-                    )
-                    .await
-                    .expect("create session");
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_tools(|group| {
+                            group.with_definitions(vec![
+                                Tool::new("slow_analysis")
+                                    .with_description(
+                                        "A slow analysis tool that blocks until released",
+                                    )
+                                    .with_parameters(json!({
+                                        "type": "object",
+                                        "properties": {
+                                            "value": {
+                                                "type": "string",
+                                                "description": "Value to analyze"
+                                            }
+                                        },
+                                        "required": ["value"]
+                                    }))
+                                    .with_handler(tool),
+                            ])
+                        }),
+                )
+                .await
+                .expect("create session");
 
-                session
-                    .send("Use slow_analysis with value 'test_abort'. Wait for the result.")
-                    .await
-                    .expect("send tool turn");
+            session
+                .send("Use slow_analysis with value 'test_abort'. Wait for the result.")
+                .await
+                .expect("send tool turn");
 
-                let started_value = timeout(Duration::from_secs(60), started_rx.recv())
-                    .await
-                    .expect("tool start wait timed out")
-                    .expect("tool start channel closed");
-                assert_eq!(started_value, "test_abort");
+            let started_value = timeout(Duration::from_secs(60), started_rx.recv())
+                .await
+                .expect("tool start wait timed out")
+                .expect("tool start channel closed");
+            assert_eq!(started_value, "test_abort");
 
-                session.disconnect().await.expect("disconnect session");
-                timeout(Duration::from_secs(60), cancelled_rx)
-                    .await
-                    .expect("tool cancellation wait timed out")
-                    .expect("tool cancellation sender dropped");
+            session.disconnect().await.expect("disconnect session");
+            timeout(Duration::from_secs(60), cancelled_rx)
+                .await
+                .expect("tool cancellation wait timed out")
+                .expect("tool cancellation sender dropped");
 
-                let _ = release_tx.send("RELEASED".to_string());
-                client.stop().await.expect("stop client");
-            })
+            let _ = release_tx.send("RELEASED".to_string());
+            client.stop().await.expect("stop client");
         },
     )
     .await;

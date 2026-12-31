@@ -340,16 +340,12 @@ record PermissionsEvaluateManagedDenialResult(
     @JsonProperty("denial") Object denial
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -358,10 +354,7 @@ record PermissionsEvaluateManagedDenialResult(
         private Object denial;
 
         /**
-         * Sets the {@code denial} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code denial}: Denial that replaces the approval; absent when managed rules allow the request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder denial(Object value) {
@@ -369,12 +362,7 @@ record PermissionsEvaluateManagedDenialResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public PermissionsEvaluateManagedDenialResult build() {
             return new PermissionsEvaluateManagedDenialResult(denial);
         }
@@ -399,16 +387,12 @@ record SessionPermissionsEvaluateManagedDenialParams(
     @JsonProperty("request") Object request
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code request}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -419,10 +403,7 @@ record SessionPermissionsEvaluateManagedDenialParams(
         private boolean $presence1;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -431,10 +412,8 @@ record SessionPermissionsEvaluateManagedDenialParams(
         }
 
         /**
-         * Sets the {@code request} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code request}, even if null: Original permission request, including all
+         * request-specific fields.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder request(Object value) {
@@ -443,12 +422,7 @@ record SessionPermissionsEvaluateManagedDenialParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public SessionPermissionsEvaluateManagedDenialParams build() {
             return new SessionPermissionsEvaluateManagedDenialParams(sessionId, WireJson.required(request, "request", $presence1));
         }
@@ -482,16 +456,12 @@ record SessionPermissionsRecordPreServiceDecisionParams(
     @JsonProperty("agentMode") String agentMode
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code request, result, decidedBy}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -507,10 +477,7 @@ record SessionPermissionsRecordPreServiceDecisionParams(
         private String agentMode;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -519,10 +486,8 @@ record SessionPermissionsRecordPreServiceDecisionParams(
         }
 
         /**
-         * Sets the {@code request} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code request}, even if null: Permission request that the handler decided,
+         * including all request-specific fields.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder request(Object value) {
@@ -532,10 +497,7 @@ record SessionPermissionsRecordPreServiceDecisionParams(
         }
 
         /**
-         * Sets the {@code result} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code result}, even if null: Permission result that the handler settled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder result(Object value) {
@@ -545,10 +507,8 @@ record SessionPermissionsRecordPreServiceDecisionParams(
         }
 
         /**
-         * Sets the {@code decidedBy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code decidedBy}: Source of the decision, such as `delegated_handler` or
+         * `managed_policy`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder decidedBy(String value) {
@@ -557,10 +517,7 @@ record SessionPermissionsRecordPreServiceDecisionParams(
         }
 
         /**
-         * Sets the {@code permissionMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code permissionMode}: Permission mode in effect when the request was delegated.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder permissionMode(String value) {
@@ -569,10 +526,7 @@ record SessionPermissionsRecordPreServiceDecisionParams(
         }
 
         /**
-         * Sets the {@code agentMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code agentMode}: Agent mode in effect when the request was delegated.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder agentMode(String value) {
@@ -580,12 +534,7 @@ record SessionPermissionsRecordPreServiceDecisionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionPermissionsRecordPreServiceDecisionParams build() {
             return new SessionPermissionsRecordPreServiceDecisionParams(sessionId, WireJson.required(request, "request", $presence1), WireJson.required(result, "result", $presence2),
                     WireJson.required(decidedBy, "decidedBy"), permissionMode, agentMode);
@@ -612,15 +561,11 @@ record SessionPermissionsRepositoryDisabledNamesParams(
     @JsonProperty("key") RepositoryDisabledKey key
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code workingDirectory, key}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -630,10 +575,7 @@ record SessionPermissionsRepositoryDisabledNamesParams(
         private RepositoryDisabledKey key;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -641,10 +583,7 @@ record SessionPermissionsRepositoryDisabledNamesParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Directory whose repository settings to inspect.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -652,22 +591,14 @@ record SessionPermissionsRepositoryDisabledNamesParams(
         }
 
         /**
-         * Sets the {@code key} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code key}: Resource disable list to inspect.
          */
         public Builder key(RepositoryDisabledKey value) {
             this.key = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionPermissionsRepositoryDisabledNamesParams build() {
             return new SessionPermissionsRepositoryDisabledNamesParams(sessionId, WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(key, "key"));
         }
@@ -691,16 +622,12 @@ record SessionPermissionsSetRuntimeOwnedCustomToolsParams(
     @JsonProperty("enabled") Boolean enabled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code enabled}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -710,10 +637,7 @@ record SessionPermissionsSetRuntimeOwnedCustomToolsParams(
         private Boolean enabled;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -722,10 +646,8 @@ record SessionPermissionsSetRuntimeOwnedCustomToolsParams(
         }
 
         /**
-         * Sets the {@code enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enabled}: True when the host's permission handler leaves custom-tool requests to
+         * the runtime.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder enabled(Boolean value) {
@@ -733,12 +655,7 @@ record SessionPermissionsSetRuntimeOwnedCustomToolsParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionPermissionsSetRuntimeOwnedCustomToolsParams build() {
             return new SessionPermissionsSetRuntimeOwnedCustomToolsParams(sessionId, WireJson.required(enabled, "enabled"));
         }

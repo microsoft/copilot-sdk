@@ -1294,19 +1294,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
         config.SystemMessage = GetSystemMessageConfigForMode(config.SystemMessage);
         var toolFilter = ResolveToolFilterOptions(config);
 
-        var hasHooks = config.Hooks.Handlers != null && (
-            config.Hooks.Handlers.OnPreToolUse != null ||
-            config.Hooks.Handlers.OnPreMcpToolCall != null ||
-            config.Hooks.Handlers.OnPostToolUse != null ||
-            config.Hooks.Handlers.OnPostToolUseFailure != null ||
-            config.Hooks.Handlers.OnUserPromptSubmitted != null ||
-            config.Hooks.Handlers.OnUserPromptTransformed != null ||
-            config.Hooks.Handlers.OnSessionStart != null ||
-            config.Hooks.Handlers.OnSessionEnd != null ||
-            config.Hooks.Handlers.OnErrorOccurred != null ||
-            config.Hooks.Handlers.OnAgentStop != null ||
-            config.Hooks.Handlers.OnSubagentStart != null ||
-            config.Hooks.Handlers.OnSubagentStop != null);
+        var hasHooks = HasHookHandlers(config.Hooks.Handlers);
 
         var (wireSystemMessage, transformCallbacks) = ExtractTransformCallbacks(config.SystemMessage);
 
@@ -1356,19 +1344,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 Traceparent = traceparent,
                 Tracestate = tracestate,
                 Cloud = config.Cloud,
-                Inference = new SessionInferenceRequest
-                {
-                    ReasoningEffort = config.Inference.ReasoningEffort,
-                    AllowMultipleToolCalls = config.Inference.AllowMultipleToolCalls,
-                    ReasoningSummary = config.Inference.ReasoningSummary,
-                    ContextTier = config.Inference.ContextTier,
-                    ServiceTier = config.Inference.ServiceTier,
-                    EnableCitations = config.Inference.EnableCitations,
-                    DefaultProvider = config.Inference.DefaultProviderForWire,
-                    Capabilities = config.Inference.Capabilities,
-                    Providers = config.Inference.Providers,
-                    Models = config.Inference.Models
-                },
+                Inference = SessionInferenceRequest.From(config.Inference),
                 Filesystem = new SessionFilesystemRequest
                 {
                     TrackFileChanges = config.Filesystem.TrackFileChanges,
@@ -1382,18 +1358,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                     },
                     AdditionalDirectories = config.Filesystem.AdditionalDirectories
                 },
-                Interaction = new SessionInteractionRequest
-                {
-                    AskUserVariant = config.Interaction.AskUserVariant,
-                    RequestUserInput = config.Interaction.OnUserInputRequest != null ? true : null,
-                    RequestExitPlanMode = config.Interaction.OnExitPlanModeRequest != null ? true : null,
-                    RequestAutoModeSwitch = config.Interaction.OnAutoModeSwitchRequest != null ? true : null,
-                    Commands = config.Interaction.Commands?.Select(c => new CommandWireDefinition(c.Name, c.Description ?? string.Empty)).ToList(),
-                    RequestElicitation = config.Interaction.OnElicitationRequest != null,
-                    RequestAutoModeRecovery = config.Interaction.AutoModeRecovery ? true : null,
-                    RequestShellAuthentication = config.Interaction.OnShellAuthenticationRequest != null ? true : null,
-                    RequestFusionFeedback = config.Interaction.FusionFeedback ? true : null
-                },
+                Interaction = SessionInteractionRequest.From(config.Interaction),
                 Agents = new SessionAgentRequest
                 {
                     ExcludedBuiltInAgents = config.Agents.ExcludedBuiltInAgents,
@@ -1404,59 +1369,17 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                     LocalDiscoveryOnly = config.Agents.LocalDiscoveryOnly,
                     Directories = config.Agents.Directories
                 },
-                GitHub = new SessionGitHubRequest
-                {
-                    Capi = config.GitHub.Capi,
-                    TelemetryEnabled = config.GitHub.TelemetryEnabled,
-                    Token = config.GitHub.Token,
-                    TokenProviderRegistrationId = registrationId,
-                    FetchManagedSettings = config.GitHub.FetchManagedSettings,
-                    InteractiveUser = config.GitHub.InteractiveUser,
-                    Mcp = config.GitHub.Mcp,
-                    TelemetryForwarding = _options.GitHub.OnTelemetry != null ? true : null
-                },
-                Experiments = new SessionExperimentRequest
-                {
-                    EnableExperimentalMode = config.Experiments.EnableExperimentalMode,
-                    Flags = config.Experiments.Flags,
-                    Assignments = config.Experiments.Assignments
-                },
-                Permissions = new SessionPermissionRequest
-                {
-                    Request = config.Permissions.OnRequest != null ? true : null,
-                    Sandbox = config.Permissions.Sandbox,
-                    Mode = config.Permissions.Mode,
-                    ParkOnAutopilotBlock = config.Permissions.ParkOnAutopilotBlock ? true : null
-                },
-                Events = new SessionEventRequest
-                {
-                    Streaming = config.Events.Streaming is true ? true : null,
-                    IncludeSubAgentStreamingEvents = config.Events.IncludeSubAgentStreamingEvents
-                },
-                Mcp = new SessionMcpRequest
-                {
-                    Servers = config.Mcp.Servers,
-                    OauthTokenStorage = config.Mcp.OauthTokenStorage,
-                    AuthClientIdMetadataUrl = config.Mcp.AuthClientIdMetadataUrl,
-                    EnvValueMode = "direct",
-                    EnableApps = config.Mcp.EnableApps ? true : null,
-                    DisabledServers = config.Mcp.DisabledServers
-                },
+                GitHub = SessionGitHubRequest.From(config.GitHub, registrationId, _options.GitHub.OnTelemetry != null),
+                Experiments = SessionExperimentRequest.From(config.Experiments),
+                Permissions = SessionPermissionRequest.From(config.Permissions),
+                Events = SessionEventRequest.From(config.Events),
+                Mcp = SessionMcpRequest.From(config.Mcp),
                 ConfigDirectory = config.ConfigDirectory,
                 EnableConfigDiscovery = config.EnableConfigDiscovery,
                 SessionLifecycleMode = config.SessionLifecycleMode,
                 ExtensionSources = config.ExtensionSources,
                 ExtensionPaths = config.ExtensionPaths,
-                State = new SessionStateRequest
-                {
-                    SkipEmbeddingRetrieval = config.State.SkipEmbeddingRetrieval,
-                    EmbeddingCacheStorage = config.State.EmbeddingCacheStorage,
-                    EnableCrossSessionStore = config.State.EnableCrossSessionStore,
-                    MaxImagesRetained = config.State.MaxImagesRetained,
-                    InfiniteSessions = config.State.InfiniteSessions,
-                    Memory = config.State.Memory,
-                    HasMemoryStore = config.State.Memory?.StoreMemory is not null ? true : null
-                },
+                State = SessionStateRequest.From(config.State),
                 Instructions = new SessionInstructionRequest
                 {
                     OrganizationText = config.Instructions.OrganizationText,
@@ -1469,54 +1392,16 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 {
                     EnableHostGitOperations = config.Git.EnableHostGitOperations
                 },
-                Skills = new SessionSkillRequest
-                {
-                    Enabled = config.Skills.Enabled,
-                    Directories = config.Skills.Directories,
-                    DisabledSkills = config.Skills.DisabledSkills,
-                    HasProvider = config.Skills.Provider is not null ? true : null
-                },
-                Execution = new SessionExecutionRequest
-                {
-                    Limits = config.Execution.Limits,
-                    MaxToolTurns = config.Execution.MaxToolTurns,
-                    Autopilot = config.Execution.Autopilot
-                },
+                Skills = SessionSkillRequest.From(config.Skills),
+                Execution = SessionExecutionRequest.From(config.Execution),
                 Plugins = new SessionPluginRequest
                 {
                     Directories = config.Plugins.Directories
                 },
-                Extensions = new SessionExtensionRequest
-                {
-                    Enabled = config.Extensions.Enabled,
-                    SdkPath = config.Extensions.SdkPath,
-                    RequireRepositoryTrust = config.Extensions.RequireRepositoryTrust,
-                    DisabledExtensions = config.Extensions.DisabledExtensions,
-                    Identity = config.Extensions.Identity
-                },
-                Policy = new SessionPolicyRequest
-                {
-                    ExcludedManagedSettings = config.Policy.ExcludedManagedSettings,
-                    EnforceManagedModelDefaults = config.Policy.EnforceManagedModelDefaults,
-                    ManagedSettings = config.Policy.ManagedSettings
-                },
-                Tools = new SessionToolRequest
-                {
-                    Definitions = config.Tools.Definitions?.Select(ToolDefinition.FromAIFunction).ToList(),
-                    AvailableTools = toolFilter.AvailableTools,
-                    ExcludedTools = toolFilter.ExcludedTools,
-                    LargeOutput = config.Tools.LargeOutput,
-                    Search = config.Tools.Search,
-                    ImageGeneration = config.Tools.ImageGeneration,
-                    ProgrammaticToolCalling = config.Tools.ProgrammaticToolCalling
-                },
-                Hooks = new SessionHookRequest
-                {
-                    HasHandlers = hasHooks ? true : null,
-                    EnableRepositoryHooks = config.Hooks.EnableRepositoryHooks,
-                    EnableHostHooks = config.Hooks.EnableHostHooks,
-                    Directories = config.Hooks.Directories
-                },
+                Extensions = SessionExtensionRequest.From(config.Extensions),
+                Policy = SessionPolicyRequest.From(config.Policy),
+                Tools = SessionToolRequest.From(config.Tools, toolFilter),
+                Hooks = SessionHookRequest.From(config.Hooks, hasHooks),
                 Canvases = new SessionCanvasRequest
                 {
                     Definitions = config.Canvases.Definitions,
@@ -1692,19 +1577,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
         config.SystemMessage = GetSystemMessageConfigForMode(config.SystemMessage);
         var toolFilter = ResolveToolFilterOptions(config);
 
-        var hasHooks = config.Hooks.Handlers != null && (
-            config.Hooks.Handlers.OnPreToolUse != null ||
-            config.Hooks.Handlers.OnPreMcpToolCall != null ||
-            config.Hooks.Handlers.OnPostToolUse != null ||
-            config.Hooks.Handlers.OnPostToolUseFailure != null ||
-            config.Hooks.Handlers.OnUserPromptSubmitted != null ||
-            config.Hooks.Handlers.OnUserPromptTransformed != null ||
-            config.Hooks.Handlers.OnSessionStart != null ||
-            config.Hooks.Handlers.OnSessionEnd != null ||
-            config.Hooks.Handlers.OnErrorOccurred != null ||
-            config.Hooks.Handlers.OnAgentStop != null ||
-            config.Hooks.Handlers.OnSubagentStart != null ||
-            config.Hooks.Handlers.OnSubagentStop != null);
+        var hasHooks = HasHookHandlers(config.Hooks.Handlers);
 
         var (wireSystemMessage, transformCallbacks) = ExtractTransformCallbacks(config.SystemMessage);
 
@@ -1755,19 +1628,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 Tracestate = tracestate,
                 ContinuePendingWork = config.ContinuePendingWork,
                 AllowTranscriptRecovery = config.AllowTranscriptRecovery,
-                Inference = new SessionInferenceRequest
-                {
-                    ReasoningEffort = config.Inference.ReasoningEffort,
-                    AllowMultipleToolCalls = config.Inference.AllowMultipleToolCalls,
-                    ReasoningSummary = config.Inference.ReasoningSummary,
-                    ContextTier = config.Inference.ContextTier,
-                    ServiceTier = config.Inference.ServiceTier,
-                    EnableCitations = config.Inference.EnableCitations,
-                    DefaultProvider = config.Inference.DefaultProviderForWire,
-                    Capabilities = config.Inference.Capabilities,
-                    Providers = config.Inference.Providers,
-                    Models = config.Inference.Models
-                },
+                Inference = SessionInferenceRequest.From(config.Inference),
                 Filesystem = new SessionFilesystemRequest
                 {
                     TrackFileChanges = config.Filesystem.TrackFileChanges,
@@ -1780,18 +1641,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                         _ => throw new ArgumentOutOfRangeException(nameof(config), config.Filesystem.TrustWorkingDirectory, "Unsupported working-directory trust scope.")
                     }
                 },
-                Interaction = new SessionInteractionRequest
-                {
-                    AskUserVariant = config.Interaction.AskUserVariant,
-                    RequestUserInput = config.Interaction.OnUserInputRequest != null ? true : null,
-                    RequestExitPlanMode = config.Interaction.OnExitPlanModeRequest != null ? true : null,
-                    RequestAutoModeSwitch = config.Interaction.OnAutoModeSwitchRequest != null ? true : null,
-                    Commands = config.Interaction.Commands?.Select(c => new CommandWireDefinition(c.Name, c.Description ?? string.Empty)).ToList(),
-                    RequestElicitation = config.Interaction.OnElicitationRequest != null,
-                    RequestAutoModeRecovery = config.Interaction.AutoModeRecovery ? true : null,
-                    RequestShellAuthentication = config.Interaction.OnShellAuthenticationRequest != null ? true : null,
-                    RequestFusionFeedback = config.Interaction.FusionFeedback ? true : null
-                },
+                Interaction = SessionInteractionRequest.From(config.Interaction),
                 Agents = new SessionAgentRequest
                 {
                     ExcludedBuiltInAgents = config.Agents.ExcludedBuiltInAgents,
@@ -1802,45 +1652,15 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                     Selected = config.Agents.Selected,
                     Directories = config.Agents.Directories
                 },
-                GitHub = new SessionGitHubRequest
-                {
-                    Capi = config.GitHub.Capi,
-                    TelemetryEnabled = config.GitHub.TelemetryEnabled,
-                    Token = config.GitHub.Token,
-                    TokenProviderRegistrationId = registrationId,
-                    FetchManagedSettings = config.GitHub.FetchManagedSettings,
-                    InteractiveUser = config.GitHub.InteractiveUser,
-                    Mcp = config.GitHub.Mcp,
-                    TelemetryForwarding = _options.GitHub.OnTelemetry != null ? true : null
-                },
-                Experiments = new SessionExperimentRequest
-                {
-                    EnableExperimentalMode = config.Experiments.EnableExperimentalMode,
-                    Flags = config.Experiments.Flags,
-                    Assignments = config.Experiments.Assignments
-                },
-                Permissions = new SessionPermissionRequest
-                {
-                    Request = config.Permissions.OnRequest != null ? true : null,
-                    Sandbox = config.Permissions.Sandbox,
-                    Mode = config.Permissions.Mode,
-                    ParkOnAutopilotBlock = config.Permissions.ParkOnAutopilotBlock ? true : null
-                },
+                GitHub = SessionGitHubRequest.From(config.GitHub, registrationId, _options.GitHub.OnTelemetry != null),
+                Experiments = SessionExperimentRequest.From(config.Experiments),
+                Permissions = SessionPermissionRequest.From(config.Permissions),
                 ConfigDirectory = config.ConfigDirectory,
                 EnableConfigDiscovery = config.EnableConfigDiscovery,
                 SessionLifecycleMode = config.SessionLifecycleMode,
                 ExtensionSources = config.ExtensionSources,
                 ExtensionPaths = config.ExtensionPaths,
-                State = new SessionStateRequest
-                {
-                    SkipEmbeddingRetrieval = config.State.SkipEmbeddingRetrieval,
-                    EmbeddingCacheStorage = config.State.EmbeddingCacheStorage,
-                    EnableCrossSessionStore = config.State.EnableCrossSessionStore,
-                    MaxImagesRetained = config.State.MaxImagesRetained,
-                    InfiniteSessions = config.State.InfiniteSessions,
-                    Memory = config.State.Memory,
-                    HasMemoryStore = config.State.Memory?.StoreMemory is not null ? true : null
-                },
+                State = SessionStateRequest.From(config.State),
                 Instructions = new SessionInstructionRequest
                 {
                     OrganizationText = config.Instructions.OrganizationText,
@@ -1852,68 +1672,18 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 {
                     EnableHostGitOperations = config.Git.EnableHostGitOperations
                 },
-                Skills = new SessionSkillRequest
-                {
-                    Enabled = config.Skills.Enabled,
-                    Directories = config.Skills.Directories,
-                    DisabledSkills = config.Skills.DisabledSkills,
-                    HasProvider = config.Skills.Provider is not null ? true : null
-                },
-                Events = new SessionEventRequest
-                {
-                    Streaming = config.Events.Streaming is true ? true : null,
-                    IncludeSubAgentStreamingEvents = config.Events.IncludeSubAgentStreamingEvents
-                },
-                Mcp = new SessionMcpRequest
-                {
-                    Servers = config.Mcp.Servers,
-                    OauthTokenStorage = config.Mcp.OauthTokenStorage,
-                    AuthClientIdMetadataUrl = config.Mcp.AuthClientIdMetadataUrl,
-                    EnvValueMode = "direct",
-                    EnableApps = config.Mcp.EnableApps ? true : null,
-                    DisabledServers = config.Mcp.DisabledServers
-                },
-                Execution = new SessionExecutionRequest
-                {
-                    Limits = config.Execution.Limits,
-                    MaxToolTurns = config.Execution.MaxToolTurns,
-                    Autopilot = config.Execution.Autopilot
-                },
+                Skills = SessionSkillRequest.From(config.Skills),
+                Events = SessionEventRequest.From(config.Events),
+                Mcp = SessionMcpRequest.From(config.Mcp),
+                Execution = SessionExecutionRequest.From(config.Execution),
                 Plugins = new SessionPluginRequest
                 {
                     Directories = config.Plugins.Directories
                 },
-                Extensions = new SessionExtensionRequest
-                {
-                    Enabled = config.Extensions.Enabled,
-                    SdkPath = config.Extensions.SdkPath,
-                    RequireRepositoryTrust = config.Extensions.RequireRepositoryTrust,
-                    DisabledExtensions = config.Extensions.DisabledExtensions,
-                    Identity = config.Extensions.Identity
-                },
-                Policy = new SessionPolicyRequest
-                {
-                    ExcludedManagedSettings = config.Policy.ExcludedManagedSettings,
-                    EnforceManagedModelDefaults = config.Policy.EnforceManagedModelDefaults,
-                    ManagedSettings = config.Policy.ManagedSettings
-                },
-                Tools = new SessionToolRequest
-                {
-                    Definitions = config.Tools.Definitions?.Select(ToolDefinition.FromAIFunction).ToList(),
-                    AvailableTools = toolFilter.AvailableTools,
-                    ExcludedTools = toolFilter.ExcludedTools,
-                    LargeOutput = config.Tools.LargeOutput,
-                    Search = config.Tools.Search,
-                    ImageGeneration = config.Tools.ImageGeneration,
-                    ProgrammaticToolCalling = config.Tools.ProgrammaticToolCalling
-                },
-                Hooks = new SessionHookRequest
-                {
-                    HasHandlers = hasHooks ? true : null,
-                    EnableRepositoryHooks = config.Hooks.EnableRepositoryHooks,
-                    EnableHostHooks = config.Hooks.EnableHostHooks,
-                    Directories = config.Hooks.Directories
-                },
+                Extensions = SessionExtensionRequest.From(config.Extensions),
+                Policy = SessionPolicyRequest.From(config.Policy),
+                Tools = SessionToolRequest.From(config.Tools, toolFilter),
+                Hooks = SessionHookRequest.From(config.Hooks, hasHooks),
                 Canvases = new SessionCanvasRequest
                 {
                     Definitions = config.Canvases.Definitions,
@@ -2833,6 +2603,21 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 : new InstallationConfirmationAdapter(installationConfirmationHandler),
         };
     }
+
+    private static bool HasHookHandlers(SessionHooks? hooks) =>
+        hooks != null && (
+            hooks.OnPreToolUse != null ||
+            hooks.OnPreMcpToolCall != null ||
+            hooks.OnPostToolUse != null ||
+            hooks.OnPostToolUseFailure != null ||
+            hooks.OnUserPromptSubmitted != null ||
+            hooks.OnUserPromptTransformed != null ||
+            hooks.OnSessionStart != null ||
+            hooks.OnSessionEnd != null ||
+            hooks.OnErrorOccurred != null ||
+            hooks.OnAgentStop != null ||
+            hooks.OnSubagentStart != null ||
+            hooks.OnSubagentStop != null);
 
     private static void ValidateGitHubTokenConfig(SessionOptionsBase config)
     {
@@ -4874,6 +4659,20 @@ internal sealed class GitHubTelemetryAdapter(Func<Rpc.GitHubTelemetryNotificatio
 
 internal sealed class SessionInferenceRequest
 {
+    internal static SessionInferenceRequest From(SessionInferenceOptions options) => new()
+    {
+        ReasoningEffort = options.ReasoningEffort,
+        AllowMultipleToolCalls = options.AllowMultipleToolCalls,
+        ReasoningSummary = options.ReasoningSummary,
+        ContextTier = options.ContextTier,
+        ServiceTier = options.ServiceTier,
+        EnableCitations = options.EnableCitations,
+        DefaultProvider = options.DefaultProviderForWire,
+        Capabilities = options.Capabilities,
+        Providers = options.Providers,
+        Models = options.Models
+    };
+
     [JsonPropertyName("reasoningEffort")]
     public string? ReasoningEffort { get; init; }
 
@@ -4906,6 +4705,17 @@ internal sealed class SessionInferenceRequest
 }
 internal sealed class SessionToolRequest
 {
+    internal static SessionToolRequest From(SessionToolOptions options, (IList<string>? AvailableTools, IList<string>? ExcludedTools) toolFilter) => new()
+    {
+        Definitions = options.Definitions?.Select(CopilotClient.ToolDefinition.FromAIFunction).ToList(),
+        AvailableTools = toolFilter.AvailableTools,
+        ExcludedTools = toolFilter.ExcludedTools,
+        LargeOutput = options.LargeOutput,
+        Search = options.Search,
+        ImageGeneration = options.ImageGeneration,
+        ProgrammaticToolCalling = options.ProgrammaticToolCalling
+    };
+
     [JsonPropertyName("definitions")]
     public IList<CopilotClient.ToolDefinition>? Definitions { get; init; }
 
@@ -4943,6 +4753,19 @@ internal sealed class SessionFilesystemRequest
 }
 internal sealed class SessionInteractionRequest
 {
+    internal static SessionInteractionRequest From(SessionInteractionOptions options) => new()
+    {
+        AskUserVariant = options.AskUserVariant,
+        RequestUserInput = options.OnUserInputRequest != null ? true : null,
+        RequestExitPlanMode = options.OnExitPlanModeRequest != null ? true : null,
+        RequestAutoModeSwitch = options.OnAutoModeSwitchRequest != null ? true : null,
+        Commands = options.Commands?.Select(c => new CopilotClient.CommandWireDefinition(c.Name, c.Description ?? string.Empty)).ToList(),
+        RequestElicitation = options.OnElicitationRequest != null,
+        RequestAutoModeRecovery = options.AutoModeRecovery ? true : null,
+        RequestShellAuthentication = options.OnShellAuthenticationRequest != null ? true : null,
+        RequestFusionFeedback = options.FusionFeedback ? true : null
+    };
+
     [JsonPropertyName("askUserVariant")]
     public AskUserVariant? AskUserVariant { get; init; }
 
@@ -4995,6 +4818,18 @@ internal sealed class SessionAgentRequest
 }
 internal sealed class SessionGitHubRequest
 {
+    internal static SessionGitHubRequest From(SessionGitHubOptions options, string? registrationId, bool forwardTelemetry) => new()
+    {
+        Capi = options.Capi,
+        TelemetryEnabled = options.TelemetryEnabled,
+        Token = options.Token,
+        TokenProviderRegistrationId = registrationId,
+        FetchManagedSettings = options.FetchManagedSettings,
+        InteractiveUser = options.InteractiveUser,
+        Mcp = options.Mcp,
+        TelemetryForwarding = forwardTelemetry ? true : null
+    };
+
     [JsonPropertyName("capi")]
     public CapiSessionOptions? Capi { get; init; }
 
@@ -5021,6 +4856,13 @@ internal sealed class SessionGitHubRequest
 }
 internal sealed class SessionExperimentRequest
 {
+    internal static SessionExperimentRequest From(SessionExperimentOptions options) => new()
+    {
+        EnableExperimentalMode = options.EnableExperimentalMode,
+        Flags = options.Flags,
+        Assignments = options.Assignments
+    };
+
     [JsonPropertyName("enableExperimentalMode")]
     public bool? EnableExperimentalMode { get; init; }
 
@@ -5032,6 +4874,14 @@ internal sealed class SessionExperimentRequest
 }
 internal sealed class SessionPermissionRequest
 {
+    internal static SessionPermissionRequest From(SessionPermissionOptions options) => new()
+    {
+        Request = options.OnRequest != null ? true : null,
+        Sandbox = options.Sandbox,
+        Mode = options.Mode,
+        ParkOnAutopilotBlock = options.ParkOnAutopilotBlock ? true : null
+    };
+
     [JsonPropertyName("request")]
     public bool? Request { get; init; }
 
@@ -5046,6 +4896,14 @@ internal sealed class SessionPermissionRequest
 }
 internal sealed class SessionHookRequest
 {
+    internal static SessionHookRequest From(SessionHookOptions options, bool hasHooks) => new()
+    {
+        HasHandlers = hasHooks ? true : null,
+        EnableRepositoryHooks = options.EnableRepositoryHooks,
+        EnableHostHooks = options.EnableHostHooks,
+        Directories = options.Directories
+    };
+
     [JsonPropertyName("hasHandlers")]
     public bool? HasHandlers { get; init; }
 
@@ -5060,6 +4918,12 @@ internal sealed class SessionHookRequest
 }
 internal sealed class SessionEventRequest
 {
+    internal static SessionEventRequest From(SessionEventOptions options) => new()
+    {
+        Streaming = options.Streaming is true ? true : null,
+        IncludeSubAgentStreamingEvents = options.IncludeSubAgentStreamingEvents
+    };
+
     [JsonPropertyName("streaming")]
     public bool? Streaming { get; init; }
 
@@ -5068,6 +4932,16 @@ internal sealed class SessionEventRequest
 }
 internal sealed class SessionMcpRequest
 {
+    internal static SessionMcpRequest From(SessionMcpOptions options) => new()
+    {
+        Servers = options.Servers,
+        OauthTokenStorage = options.OauthTokenStorage,
+        AuthClientIdMetadataUrl = options.AuthClientIdMetadataUrl,
+        EnvValueMode = "direct",
+        EnableApps = options.EnableApps ? true : null,
+        DisabledServers = options.DisabledServers
+    };
+
     [JsonPropertyName("servers")]
     public IDictionary<string, McpServerConfig>? Servers { get; init; }
 
@@ -5088,6 +4962,17 @@ internal sealed class SessionMcpRequest
 }
 internal sealed class SessionStateRequest
 {
+    internal static SessionStateRequest From(SessionStateOptions options) => new()
+    {
+        SkipEmbeddingRetrieval = options.SkipEmbeddingRetrieval,
+        EmbeddingCacheStorage = options.EmbeddingCacheStorage,
+        EnableCrossSessionStore = options.EnableCrossSessionStore,
+        MaxImagesRetained = options.MaxImagesRetained,
+        InfiniteSessions = options.InfiniteSessions,
+        Memory = options.Memory,
+        HasMemoryStore = options.Memory?.StoreMemory is not null ? true : null
+    };
+
     [JsonPropertyName("skipEmbeddingRetrieval")]
     public bool? SkipEmbeddingRetrieval { get; init; }
 
@@ -5133,6 +5018,14 @@ internal sealed class SessionGitRequest
 }
 internal sealed class SessionSkillRequest
 {
+    internal static SessionSkillRequest From(SessionSkillOptions options) => new()
+    {
+        Enabled = options.Enabled,
+        Directories = options.Directories,
+        DisabledSkills = options.DisabledSkills,
+        HasProvider = options.Provider is not null ? true : null
+    };
+
     [JsonPropertyName("enabled")]
     public bool? Enabled { get; init; }
 
@@ -5147,6 +5040,13 @@ internal sealed class SessionSkillRequest
 }
 internal sealed class SessionExecutionRequest
 {
+    internal static SessionExecutionRequest From(SessionExecutionOptions options) => new()
+    {
+        Limits = options.Limits,
+        MaxToolTurns = options.MaxToolTurns,
+        Autopilot = options.Autopilot
+    };
+
     [JsonPropertyName("maxToolTurns")]
     public uint? MaxToolTurns { get; init; }
 
@@ -5177,6 +5077,15 @@ internal sealed class SessionCanvasRequest
 }
 internal sealed class SessionExtensionRequest
 {
+    internal static SessionExtensionRequest From(SessionExtensionOptions options) => new()
+    {
+        Enabled = options.Enabled,
+        SdkPath = options.SdkPath,
+        RequireRepositoryTrust = options.RequireRepositoryTrust,
+        DisabledExtensions = options.DisabledExtensions,
+        Identity = options.Identity
+    };
+
     [JsonPropertyName("enabled")]
     public bool? Enabled { get; init; }
 
@@ -5194,6 +5103,13 @@ internal sealed class SessionExtensionRequest
 }
 internal sealed class SessionPolicyRequest
 {
+    internal static SessionPolicyRequest From(SessionPolicyOptions options) => new()
+    {
+        ExcludedManagedSettings = options.ExcludedManagedSettings,
+        EnforceManagedModelDefaults = options.EnforceManagedModelDefaults,
+        ManagedSettings = options.ManagedSettings
+    };
+
     [JsonPropertyName("excludedManagedSettings")]
     public IList<string>? ExcludedManagedSettings { get; init; }
 

@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
@@ -62,6 +63,32 @@ import com.microsoft.copilot.generated.rpc.SessionMcpStartServerParams;
 class JsonRpcClientTest {
 
     private static final ObjectMapper MAPPER = JsonRpcClient.getObjectMapper();
+
+    private static AutoCloseable captureRpcDiagnostics(Consumer<LogRecord> onRecord) {
+        Logger logger = Logger.getLogger(JsonRpcClient.class.getName());
+        Level previous = logger.getLevel();
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                onRecord.accept(record);
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        handler.setLevel(Level.ALL);
+        logger.addHandler(handler);
+        logger.setLevel(Level.FINE);
+        return () -> {
+            logger.removeHandler(handler);
+            logger.setLevel(previous);
+        };
+    }
 
     private static final class ListenerDiagnostics extends Handler implements AutoCloseable {
         private final LinkedBlockingQueue<LogRecord> records = new LinkedBlockingQueue<>();
@@ -626,30 +653,14 @@ class JsonRpcClientTest {
 
     @Test
     void testReceivedCredentialValuesAreRedactedFromDiagnostics() throws Exception {
-        Logger logger = Logger.getLogger(JsonRpcClient.class.getName());
-        Level previousLevel = logger.getLevel();
         var received = new CompletableFuture<String>();
-        Handler handler = new Handler() {
-            @Override
-            public void publish(LogRecord record) {
-                String message = record.getMessage();
-                if (message != null && message.startsWith("Received: ")) {
-                    received.complete(message);
-                }
+        var logs = captureRpcDiagnostics(record -> {
+            String message = record.getMessage();
+            if (message != null && message.startsWith("Received: ")) {
+                received.complete(message);
             }
-
-            @Override
-            public void flush() {
-            }
-
-            @Override
-            public void close() {
-            }
-        };
-        handler.setLevel(Level.ALL);
-        logger.addHandler(handler);
-        logger.setLevel(Level.FINE);
-        try (var pair = createSocketPair()) {
+        });
+        try (logs; var pair = createSocketPair()) {
             writeRpcMessage(pair.serverSide.getOutputStream(), """
                     {"jsonrpc":"2.0","method":"test.notify","params":{"token":"inbound-secret"}}
                     """);
@@ -657,9 +668,6 @@ class JsonRpcClientTest {
             String message = received.get(5, TimeUnit.SECONDS);
             assertEquals(List.of(false, "<redacted>"), List.of(message.contains("inbound-secret"),
                     MAPPER.readTree(message.substring("Received: ".length())).at("/params/token").asText()));
-        } finally {
-            logger.removeHandler(handler);
-            logger.setLevel(previousLevel);
         }
     }
 
@@ -750,33 +758,17 @@ class JsonRpcClientTest {
 
     @Test
     void testHostEnvironmentIsRedactedWithoutChangingWireRequestOrResponse() throws Exception {
-        Logger logger = Logger.getLogger(JsonRpcClient.class.getName());
-        Level previousLevel = logger.getLevel();
         var sent = new CompletableFuture<String>();
         var received = new CompletableFuture<String>();
-        Handler handler = new Handler() {
-            @Override
-            public void publish(LogRecord record) {
-                String message = record.getMessage();
-                if (message != null && message.startsWith("Sent: ")
-                        && message.contains("\"method\":\"shell.buildInteractiveEnvironment\"")) {
-                    sent.complete(message.substring("Sent: ".length()));
-                } else if (message != null && message.startsWith("Received: ") && message.contains("\"environment\"")) {
-                    received.complete(message.substring("Received: ".length()));
-                }
+        var logs = captureRpcDiagnostics(record -> {
+            String message = record.getMessage();
+            if (message != null && message.startsWith("Sent: ")
+                    && message.contains("\"method\":\"shell.buildInteractiveEnvironment\"")) {
+                sent.complete(message.substring("Sent: ".length()));
+            } else if (message != null && message.startsWith("Received: ") && message.contains("\"environment\"")) {
+                received.complete(message.substring("Received: ".length()));
             }
-
-            @Override
-            public void flush() {
-            }
-
-            @Override
-            public void close() {
-            }
-        };
-        handler.setLevel(Level.ALL);
-        logger.addHandler(handler);
-        logger.setLevel(Level.FINE);
+        });
         var environment = Map.of("GITHUB_TOKEN", "fake-github-credential", "OPENAI_API_KEY", "fake-provider-credential",
                 "CUSTOM_CREDENTIAL", "fake-custom-credential", "GitHub_Token", "fake-mixed-case-credential", "PATH",
                 "/controlled/bin");
@@ -784,7 +776,7 @@ class JsonRpcClientTest {
                 .additionalBlockedNames(List.of()).caseInsensitive(false).build();
         var returnedEnvironment = Map.of("GitHub_Token", "fake-mixed-case-credential", "CUSTOM_CREDENTIAL",
                 "fake-custom-credential", "PATH", "/controlled/bin");
-        try (var pair = createSocketPair()) {
+        try (logs; var pair = createSocketPair()) {
             pair.serverSide.setSoTimeout(5_000);
             var rpc = new ServerRpc(pair.client::invoke);
             var result = rpc.shell.buildInteractiveEnvironment(params);
@@ -812,9 +804,6 @@ class JsonRpcClientTest {
                         "Returned environment values must not appear in generated string representations");
             }
             assertEquals(environment, params.hostEnvironment());
-        } finally {
-            logger.removeHandler(handler);
-            logger.setLevel(previousLevel);
         }
     }
 
@@ -838,33 +827,17 @@ class JsonRpcClientTest {
         var sent = new LinkedHashMap<String, CompletableFuture<String>>();
         requests.keySet().forEach(method -> sent.put(method, new CompletableFuture<>()));
         Thread sender = Thread.currentThread();
-        Logger logger = Logger.getLogger(JsonRpcClient.class.getName());
-        Level previousLevel = logger.getLevel();
-        Handler handler = new Handler() {
-            @Override
-            public void publish(LogRecord record) {
-                String message = record.getMessage();
-                if (Thread.currentThread() == sender && message != null && message.startsWith("Sent: ")) {
-                    sent.forEach((method, diagnostic) -> {
-                        if (message.contains("\"method\":\"" + method + "\"")) {
-                            diagnostic.complete(message.substring("Sent: ".length()));
-                        }
-                    });
-                }
+        var logs = captureRpcDiagnostics(record -> {
+            String message = record.getMessage();
+            if (Thread.currentThread() == sender && message != null && message.startsWith("Sent: ")) {
+                sent.forEach((method, diagnostic) -> {
+                    if (message.contains("\"method\":\"" + method + "\"")) {
+                        diagnostic.complete(message.substring("Sent: ".length()));
+                    }
+                });
             }
-
-            @Override
-            public void flush() {
-            }
-
-            @Override
-            public void close() {
-            }
-        };
-        handler.setLevel(Level.ALL);
-        logger.addHandler(handler);
-        logger.setLevel(Level.FINE);
-        try (var pair = createSocketPair()) {
+        });
+        try (logs; var pair = createSocketPair()) {
             pair.serverSide.setSoTimeout(5_000);
             for (var entry : requests.entrySet()) {
                 var result = pair.client.invoke(entry.getKey(), entry.getValue(), Void.class);
@@ -883,9 +856,6 @@ class JsonRpcClientTest {
                 assertEquals(request.path("method"), rendered.path("method"));
                 assertEquals(request.path("id"), rendered.path("id"));
             }
-        } finally {
-            logger.removeHandler(handler);
-            logger.setLevel(previousLevel);
         }
     }
 
@@ -894,29 +864,13 @@ class JsonRpcClientTest {
     void testSecretFilterResponsesAreRedactedWithoutChangingWireValues(boolean cancelBeforeReply) throws Exception {
         String sensitive = "opaque-sensitive-filter-response";
         var received = new LinkedBlockingQueue<String>();
-        Logger logger = Logger.getLogger(JsonRpcClient.class.getName());
-        Level previousLevel = logger.getLevel();
-        Handler handler = new Handler() {
-            @Override
-            public void publish(LogRecord record) {
-                String message = record.getMessage();
-                if (message != null && message.startsWith("Received: ")) {
-                    received.add(message.substring("Received: ".length()));
-                }
+        var logs = captureRpcDiagnostics(record -> {
+            String message = record.getMessage();
+            if (message != null && message.startsWith("Received: ")) {
+                received.add(message.substring("Received: ".length()));
             }
-
-            @Override
-            public void flush() {
-            }
-
-            @Override
-            public void close() {
-            }
-        };
-        handler.setLevel(Level.ALL);
-        logger.addHandler(handler);
-        logger.setLevel(Level.FINE);
-        try (var pair = createSocketPair()) {
+        });
+        try (logs; var pair = createSocketPair()) {
             pair.serverSide.setSoTimeout(5_000);
             var filtered = pair.client.invoke("secrets.filter", Map.of("text", sensitive), JsonNode.class);
             JsonNode filterRequest = MAPPER.readTree(readRpcMessage(pair.serverSide.getInputStream()));
@@ -948,9 +902,6 @@ class JsonRpcClientTest {
                 assertEquals(sensitive, result.path("value").asText());
                 assertFalse(result.path("changed").asBoolean());
             }
-        } finally {
-            logger.removeHandler(handler);
-            logger.setLevel(previousLevel);
         }
     }
 
@@ -963,30 +914,14 @@ class JsonRpcClientTest {
         String sensitive = "opaque-sensitive-import-response";
         var received = new LinkedBlockingQueue<String>();
         var diagnostics = new LinkedBlockingQueue<LogRecord>();
-        Logger logger = Logger.getLogger(JsonRpcClient.class.getName());
-        Level previousLevel = logger.getLevel();
-        Handler handler = new Handler() {
-            @Override
-            public void publish(LogRecord record) {
-                diagnostics.add(record);
-                String message = record.getMessage();
-                if (message != null && message.startsWith("Received: ")) {
-                    received.add(message.substring("Received: ".length()));
-                }
+        var logs = captureRpcDiagnostics(record -> {
+            diagnostics.add(record);
+            String message = record.getMessage();
+            if (message != null && message.startsWith("Received: ")) {
+                received.add(message.substring("Received: ".length()));
             }
-
-            @Override
-            public void flush() {
-            }
-
-            @Override
-            public void close() {
-            }
-        };
-        handler.setLevel(Level.ALL);
-        logger.addHandler(handler);
-        logger.setLevel(Level.FINE);
-        try (var pair = createSocketPair()) {
+        });
+        try (logs; var pair = createSocketPair()) {
             pair.serverSide.setSoTimeout(5_000);
             var imported = pair.client.invoke(method, Map.of("jsonl", "{}\n"), JsonNode.class);
             JsonNode request = MAPPER.readTree(readRpcMessage(pair.serverSide.getInputStream()));
@@ -1028,9 +963,6 @@ class JsonRpcClientTest {
                             "Import errors must not expose payloads through logged exceptions");
                 }
             }
-        } finally {
-            logger.removeHandler(handler);
-            logger.setLevel(previousLevel);
         }
     }
 

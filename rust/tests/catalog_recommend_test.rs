@@ -1,9 +1,11 @@
 #![allow(clippy::unwrap_used)]
 
+mod duplex_client;
+
+use copilot_sdk::Error;
 use copilot_sdk::rpc::{CatalogClientContract, CatalogRecommendRequest, CatalogSearchResult};
-use copilot_sdk::{Client, Error};
 use serde_json::{Value, json};
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader, duplex};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 
 fn request() -> CatalogRecommendRequest {
     CatalogRecommendRequest {
@@ -38,15 +40,8 @@ fn wire_request() -> Value {
 }
 
 async fn exchange(response_payload: Value) -> Result<CatalogSearchResult, Error> {
-    let (client_write, server_read) = duplex(8192);
-    let (mut server_write, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
+    let (client, server_read, mut server_write) =
+        duplex_client::coding_agent(8192, std::env::temp_dir());
     let server = tokio::spawn(async move {
         let mut reader = BufReader::new(server_read);
         let mut header = String::new();

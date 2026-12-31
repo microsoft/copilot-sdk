@@ -27,13 +27,7 @@ func TestGitHubTokenProviderConfigValidation(t *testing.T) {
 }
 
 func TestGitHubTokenProviderCreateRequestAndCallback(t *testing.T) {
-	rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-	t.Cleanup(server.Stop)
-	client := &Client{
-		client:   rpcClient,
-		RPC:      rpc.NewServerRPC(rpcClient),
-		sessions: make(map[string]*Session),
-	}
+	client, server := newTestRPCClient(t)
 	client.setupNotificationHandler()
 
 	var createParams json.RawMessage
@@ -149,13 +143,7 @@ func TestGitHubTokenProviderResultsErrorsAndRollback(t *testing.T) {
 		t.Fatalf("provider error = %v", err)
 	}
 
-	rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-	t.Cleanup(server.Stop)
-	rollbackClient := &Client{
-		client:   rpcClient,
-		RPC:      rpc.NewServerRPC(rpcClient),
-		sessions: make(map[string]*Session),
-	}
+	rollbackClient, server := newTestRPCClient(t)
 	server.SetRequestHandler("session.create", func(json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
 		return nil, &jsonrpc2.Error{Code: -32000, Message: "create failed"}
 	})

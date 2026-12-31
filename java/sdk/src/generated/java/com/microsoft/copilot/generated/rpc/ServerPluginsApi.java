@@ -217,15 +217,11 @@ record PluginInvocationInventoryEntry(
     @JsonProperty("external") Boolean external
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code plugin, external}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -234,10 +230,7 @@ record PluginInvocationInventoryEntry(
         private Boolean external;
 
         /**
-         * Sets the {@code plugin} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code plugin}: Plugin metadata and effective activation.
          */
         public Builder plugin(InstalledPluginInfo value) {
             this.plugin = value;
@@ -245,22 +238,14 @@ record PluginInvocationInventoryEntry(
         }
 
         /**
-         * Sets the {@code external} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code external}: Whether an explicit host directory supplies this plugin.
          */
         public Builder external(Boolean value) {
             this.external = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginInvocationInventoryEntry build() {
             return new PluginInvocationInventoryEntry(WireJson.required(plugin, "plugin"), WireJson.required(external, "external"));
         }
@@ -285,16 +270,12 @@ record PluginInvocationInventoryResult(
     @JsonProperty("warnings") List<String> warnings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code plugins, warnings}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -304,10 +285,7 @@ record PluginInvocationInventoryResult(
         private List<String> warnings;
 
         /**
-         * Sets the {@code plugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code plugins}: Merged inventory in canonical precedence order.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder plugins(List<PluginInvocationInventoryEntry> value) {
@@ -316,10 +294,7 @@ record PluginInvocationInventoryResult(
         }
 
         /**
-         * Sets the {@code warnings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code warnings}: Directory scan warnings in source order.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder warnings(List<String> value) {
@@ -327,12 +302,7 @@ record PluginInvocationInventoryResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginInvocationInventoryResult build() {
             return new PluginInvocationInventoryResult(WireJson.required(plugins, "plugins"), WireJson.required(warnings, "warnings"));
         }
@@ -374,15 +344,14 @@ record PluginsInspectInventoryParams(
     PluginsInspectInventoryParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code workingDirectory, configOverride,
+     * seedEnabledPluginsFromInstalled}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -398,10 +367,8 @@ record PluginsInspectInventoryParams(
         private Boolean includeUninstalled;
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Working directory for repository overlay and live marketplace
+         * resolution.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workingDirectory(String value) {
@@ -410,10 +377,8 @@ record PluginsInspectInventoryParams(
         }
 
         /**
-         * Sets the {@code configOverride} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code configOverride}, even if null: Trusted caller-composed read configuration,
+         * not persisted by inspection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configOverride(Object value) {
@@ -423,10 +388,8 @@ record PluginsInspectInventoryParams(
         }
 
         /**
-         * Sets the {@code seedEnabledPluginsFromInstalled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code seedEnabledPluginsFromInstalled}: Seeds pre-migration enablement from installed
+         * records below explicit overrides.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder seedEnabledPluginsFromInstalled(Boolean value) {
@@ -435,10 +398,8 @@ record PluginsInspectInventoryParams(
         }
 
         /**
-         * Sets the {@code managedSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedSettings}: Effective policy for read-only inspection; mutation guards retain their own
+         * authority.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder managedSettings(Object value) {
@@ -447,10 +408,7 @@ record PluginsInspectInventoryParams(
         }
 
         /**
-         * Sets the {@code pluginDirectories} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pluginDirectories}: Additional plugin directories in host precedence order.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pluginDirectories(List<String> value) {
@@ -459,10 +417,8 @@ record PluginsInspectInventoryParams(
         }
 
         /**
-         * Sets the {@code includeUninstalled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeUninstalled}: Includes pending managed plugins by default. False excludes uninstalled
+         * rows before source merging.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder includeUninstalled(Boolean value) {
@@ -470,12 +426,7 @@ record PluginsInspectInventoryParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginsInspectInventoryParams build() {
             return new PluginsInspectInventoryParams(WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(configOverride, "configOverride", $presence1),
                     WireJson.required(seedEnabledPluginsFromInstalled, "seedEnabledPluginsFromInstalled"), managedSettings, pluginDirectories, includeUninstalled, $explicitNulls);

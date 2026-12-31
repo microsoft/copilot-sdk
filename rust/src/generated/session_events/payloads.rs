@@ -2889,6 +2889,10 @@ pub struct SessionFusionCompletedData {
     pub follow_up_model: String,
     /// Stable identifier for the completed HydraFusion turn.
     pub fusion_id: String,
+    /// True when a person rejected a tool call and stopped the phase selected for this commit. This does not imply a degraded route. A permission reply labelled decisionContext.source "human_response", or carrying no label, counts. A reply labelled with another source, such as an unattended fallback, and a declined plan do not, so absence does not show the phase ran uninterrupted.
+    #[doc = experimental_type_docs!()]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub halted_by_user: Option<bool>,
     /// Total input tokens consumed by the turn.
     pub input_tokens: i64,
     /// Stable aggregate outcome. Phase-free Single reports completed, degraded, failed, or cancelled; staged patterns emit this event only on successful or degraded completion.
@@ -3187,6 +3191,9 @@ experimental_wire! { wire_struct;
         "endedWithBackgroundWork" if is_none => pub ended_with_background_work: Option<bool>,
         /// Identifier of the HydraFusion turn containing the phase.
         "fusionId" => pub fusion_id: String,
+        /// True when a person rejected a tool call and stopped this phase; its work can still be committed. A permission reply labelled decisionContext.source "human_response", or carrying no label, counts. A reply labelled with another source, such as an unattended fallback, and a declined plan do not, so absence does not show the phase ran uninterrupted.
+        #[doc = experimental_type_docs!()]
+        "haltedByUser" if is_none => pub halted_by_user: Option<bool>,
         /// Concrete model that executed the phase.
         "model" => pub model: String,
         /// Stable identifier for the completed phase.

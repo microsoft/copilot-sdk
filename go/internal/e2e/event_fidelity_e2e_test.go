@@ -13,13 +13,9 @@ import (
 
 func TestEventFidelityE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should emit assistant usage event after model call", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should emit assistant usage event after model call", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
 		t.Cleanup(func() { _ = session.Disconnect() })
@@ -70,9 +66,7 @@ func TestEventFidelityE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should emit session usage info event after model call", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should emit session usage info event after model call", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
 		t.Cleanup(func() { _ = session.Disconnect() })
@@ -116,9 +110,7 @@ func TestEventFidelityE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should emit pending messages modified event when message queue changes", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should emit pending messages modified event when message queue changes", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
 		t.Cleanup(func() { _ = session.Disconnect() })
@@ -157,9 +149,7 @@ func TestEventFidelityE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should preserve message order in getmessages after tool use", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should preserve message order in getmessages after tool use", func(t *testing.T) {
 		requireNoError(t, os.WriteFile(filepath.Join(ctx.WorkDir, "order.txt"), []byte("ORDER_CONTENT_42"), 0644), "Failed to write order.txt")
 
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
@@ -258,9 +248,7 @@ func TestEventFidelityE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should include valid fields on all events", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should include valid fields on all events", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
 		t.Cleanup(func() { _ = session.Disconnect() })

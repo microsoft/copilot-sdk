@@ -213,16 +213,12 @@ record SessionConnectorsReconcileForStartupParams(
     @JsonProperty("accountId") String accountId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code accountId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -232,10 +228,7 @@ record SessionConnectorsReconcileForStartupParams(
         private String accountId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -244,10 +237,8 @@ record SessionConnectorsReconcileForStartupParams(
         }
 
         /**
-         * Sets the {@code accountId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code accountId}: Opaque account selection ID previously returned by an account discovery
+         * API.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder accountId(String value) {
@@ -255,12 +246,7 @@ record SessionConnectorsReconcileForStartupParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionConnectorsReconcileForStartupParams build() {
             return new SessionConnectorsReconcileForStartupParams(sessionId, WireJson.required(accountId, "accountId"));
         }

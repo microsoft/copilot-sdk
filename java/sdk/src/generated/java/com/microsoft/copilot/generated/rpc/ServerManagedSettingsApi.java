@@ -263,15 +263,11 @@ record ManagedSettingsApplyControlsParams(
      */
     ManagedSettingsApplyControlsParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -282,10 +278,8 @@ record ManagedSettingsApplyControlsParams(
         private Object managed;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code settings}, even if null: The user settings document to stamp. Entries the
+         * managed layer does not name are returned exactly as supplied.
          */
         public Builder settings(Object value) {
             this.settings = value;
@@ -294,22 +288,15 @@ record ManagedSettingsApplyControlsParams(
         }
 
         /**
-         * Sets the {@code managed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managed}: The effective managed policy, as composed by
+         * `managedSettings.resolveEffectiveValue`. Omit it on an unmanaged host: the settings then come back unchanged.
          */
         public Builder managed(Object value) {
             this.managed = WireJson.trackNull(this.$explicitNulls, "managed", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public ManagedSettingsApplyControlsParams build() {
             return new ManagedSettingsApplyControlsParams(WireJson.required(settings, "settings", $presence0), managed, $explicitNulls);
         }
@@ -346,15 +333,11 @@ record ManagedSettingsApplyControlsResult(
     @JsonProperty("settingsJson") Object settingsJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settingsJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -363,10 +346,7 @@ record ManagedSettingsApplyControlsResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code settingsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code settingsJson}, even if null: The resulting settings document.
          */
         public Builder settingsJson(Object value) {
             this.settingsJson = value;
@@ -374,12 +354,7 @@ record ManagedSettingsApplyControlsResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public ManagedSettingsApplyControlsResult build() {
             return new ManagedSettingsApplyControlsResult(WireJson.required(settingsJson, "settingsJson", $presence0));
         }
@@ -490,15 +465,11 @@ record ManagedSettingsIngestAndRetainParams(
      */
     ManagedSettingsIngestAndRetainParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code userAgent, environment, platform, homeDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -524,10 +495,8 @@ record ManagedSettingsIngestAndRetainParams(
         private String homeDirectory;
 
         /**
-         * Sets the {@code policyHelperClientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperClientName}: Caller identity for a policy helper before session registration.
+         * Omit to keep the runtime default. This does not change clientName on managed-service requests.
          */
         public Builder policyHelperClientName(String value) {
             this.policyHelperClientName = value;
@@ -535,10 +504,7 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code policyHelperReason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperReason}: The policy-helper invocation reason. Defaults to sessionStart.
          */
         public Builder policyHelperReason(ManagedSettingsPolicyHelperReason value) {
             this.policyHelperReason = value;
@@ -546,10 +512,8 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code selfFetch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code selfFetch}: Whether to run ingestion. Omit or set false to return an empty result without
+         * discovering or fetching policy.
          */
         public Builder selfFetch(Boolean value) {
             this.selfFetch = value;
@@ -557,10 +521,8 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: The authenticated identity to resolve policy for. Omitted before sign-in, in which
+         * case no server layer is fetched.
          */
         public Builder authInfo(Object value) {
             this.authInfo = WireJson.trackNull(this.$explicitNulls, "authInfo", value);
@@ -568,10 +530,8 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code authTokenEnvVar} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authTokenEnvVar}: The environment variable selected by the host for explicit-token
+         * authentication. Its value comes from this request's environment; session credentials keep their owner.
          */
         public Builder authTokenEnvVar(String value) {
             this.authTokenEnvVar = value;
@@ -579,10 +539,8 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: The session whose credential store and working directory the policy helper should
+         * use. Omit it when no session exists yet and the process-wide store applies.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -590,10 +548,8 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code deviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceResponse}: A device layer supplied by the host instead of discovered from the machine.
+         * Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.
          */
         public Builder deviceResponse(Object value) {
             this.deviceResponse = WireJson.trackNull(this.$explicitNulls, "deviceResponse", value);
@@ -601,10 +557,8 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code hasDeviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hasDeviceResponse}: Whether `deviceResponse` is an override at all. True with a null
+         * `deviceResponse` asserts the device layer is empty; false discovers it from the machine.
          */
         public Builder hasDeviceResponse(Boolean value) {
             this.hasDeviceResponse = value;
@@ -612,10 +566,8 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code bypassCacheRead} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code bypassCacheRead}: Whether to ignore a cached server policy when reading, forcing the
+         * resolution to come from a live fetch.
          */
         public Builder bypassCacheRead(Boolean value) {
             this.bypassCacheRead = value;
@@ -623,10 +575,8 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code serverPolicyCacheMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverPolicyCacheMode}: How this ingestion may use the on-disk server-policy cache. Defaults
+         * to the runtime's own policy when omitted.
          */
         public Builder serverPolicyCacheMode(ManagedSettingsServerPolicyCacheMode value) {
             this.serverPolicyCacheMode = value;
@@ -634,10 +584,8 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code policyHelperEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperEnabled}: Whether a configured platform policy helper may be run to produce an
+         * enforced helper layer.
          */
         public Builder policyHelperEnabled(Boolean value) {
             this.policyHelperEnabled = value;
@@ -645,10 +593,9 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code policyHelperWorkingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperWorkingDirectory}: Directory the policy helper runs in when this ingestion is not
+         * owned by a registered session. A host resolving policy before its session exists must pass this, or a
+         * directory-sensitive helper judges the wrong repository.
          */
         public Builder policyHelperWorkingDirectory(String value) {
             this.policyHelperWorkingDirectory = value;
@@ -656,10 +603,7 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code userAgent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userAgent}: User agent to send with the policy fetch.
          */
         public Builder userAgent(String value) {
             this.userAgent = value;
@@ -667,10 +611,9 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientName}: Name of the embedding client, reported to the managed-settings service as
+         * `client_id` so it can refuse to deliver a policy this client is too old to enforce. Omit it and the runtime
+         * reports a generic identity; the runtime version sent alongside is the gate that actually matters.
          */
         public Builder clientName(String value) {
             this.clientName = value;
@@ -678,10 +621,9 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code environment}, even if null: The host's environment variables, read for cache
+         * location and policy overrides. Supplied by the host rather than read from the runtime process so a command
+         * that selected its own configuration home is honored.
          */
         public Builder environment(Object value) {
             this.environment = value;
@@ -690,10 +632,8 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code platform} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code platform}: The host's platform, in Node's `process.platform` spelling, used to
+         * locate platform-specific cache and policy paths.
          */
         public Builder platform(String value) {
             this.platform = value;
@@ -701,22 +641,15 @@ record ManagedSettingsIngestAndRetainParams(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: The host's home directory, used to resolve cache and managed-file
+         * locations.
          */
         public Builder homeDirectory(String value) {
             this.homeDirectory = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsIngestAndRetainParams build() {
             return new ManagedSettingsIngestAndRetainParams(policyHelperClientName, policyHelperReason, selfFetch, authInfo, authTokenEnvVar, sessionId, deviceResponse, hasDeviceResponse,
                     bypassCacheRead, serverPolicyCacheMode, policyHelperEnabled, policyHelperWorkingDirectory, WireJson.required(userAgent, "userAgent"), clientName,
@@ -757,15 +690,11 @@ record ManagedSettingsIngestAndRetainResult(
     @JsonProperty("retentionError") String retentionError
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code ingestion}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -774,10 +703,7 @@ record ManagedSettingsIngestAndRetainResult(
         private String retentionError;
 
         /**
-         * Sets the {@code ingestion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ingestion}: The complete policy ingestion, available even when retention failed.
          */
         public Builder ingestion(ManagedSettingsIngestResult value) {
             this.ingestion = value;
@@ -785,22 +711,15 @@ record ManagedSettingsIngestAndRetainResult(
         }
 
         /**
-         * Sets the {@code retentionError} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code retentionError}: Why the runtime could not retain the policy. Omitted after successful
+         * retention. A host must not perform mutations when this field is present.
          */
         public Builder retentionError(String value) {
             this.retentionError = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsIngestAndRetainResult build() {
             return new ManagedSettingsIngestAndRetainResult(WireJson.required(ingestion, "ingestion"), retentionError);
         }
@@ -863,15 +782,11 @@ record ManagedSettingsIngestParams(
      */
     ManagedSettingsIngestParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code userAgent, environment, platform, homeDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -897,10 +812,8 @@ record ManagedSettingsIngestParams(
         private String homeDirectory;
 
         /**
-         * Sets the {@code policyHelperClientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperClientName}: Caller identity for a policy helper before session registration.
+         * Omit to keep the runtime default. This does not change clientName on managed-service requests.
          */
         public Builder policyHelperClientName(String value) {
             this.policyHelperClientName = value;
@@ -908,10 +821,7 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code policyHelperReason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperReason}: The policy-helper invocation reason. Defaults to sessionStart.
          */
         public Builder policyHelperReason(ManagedSettingsPolicyHelperReason value) {
             this.policyHelperReason = value;
@@ -919,10 +829,8 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code selfFetch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code selfFetch}: Whether to run ingestion. Omit or set false to return an empty result without
+         * discovering or fetching policy.
          */
         public Builder selfFetch(Boolean value) {
             this.selfFetch = value;
@@ -930,10 +838,8 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: The authenticated identity to resolve policy for. Omitted before sign-in, in which
+         * case no server layer is fetched.
          */
         public Builder authInfo(Object value) {
             this.authInfo = WireJson.trackNull(this.$explicitNulls, "authInfo", value);
@@ -941,10 +847,8 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code authTokenEnvVar} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authTokenEnvVar}: The environment variable selected by the host for explicit-token
+         * authentication. Its value comes from this request's environment; session credentials keep their owner.
          */
         public Builder authTokenEnvVar(String value) {
             this.authTokenEnvVar = value;
@@ -952,10 +856,8 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: The session whose credential store and working directory the policy helper should
+         * use. Omit it when no session exists yet and the process-wide store applies.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -963,10 +865,8 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code deviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceResponse}: A device layer supplied by the host instead of discovered from the machine.
+         * Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.
          */
         public Builder deviceResponse(Object value) {
             this.deviceResponse = WireJson.trackNull(this.$explicitNulls, "deviceResponse", value);
@@ -974,10 +874,8 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code hasDeviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hasDeviceResponse}: Whether `deviceResponse` is an override at all. True with a null
+         * `deviceResponse` asserts the device layer is empty; false discovers it from the machine.
          */
         public Builder hasDeviceResponse(Boolean value) {
             this.hasDeviceResponse = value;
@@ -985,10 +883,8 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code bypassCacheRead} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code bypassCacheRead}: Whether to ignore a cached server policy when reading, forcing the
+         * resolution to come from a live fetch.
          */
         public Builder bypassCacheRead(Boolean value) {
             this.bypassCacheRead = value;
@@ -996,10 +892,8 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code serverPolicyCacheMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverPolicyCacheMode}: How this ingestion may use the on-disk server-policy cache. Defaults
+         * to the runtime's own policy when omitted.
          */
         public Builder serverPolicyCacheMode(ManagedSettingsServerPolicyCacheMode value) {
             this.serverPolicyCacheMode = value;
@@ -1007,10 +901,8 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code policyHelperEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperEnabled}: Whether a configured platform policy helper may be run to produce an
+         * enforced helper layer.
          */
         public Builder policyHelperEnabled(Boolean value) {
             this.policyHelperEnabled = value;
@@ -1018,10 +910,9 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code policyHelperWorkingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperWorkingDirectory}: Directory the policy helper runs in when this ingestion is not
+         * owned by a registered session. A host resolving policy before its session exists must pass this, or a
+         * directory-sensitive helper judges the wrong repository.
          */
         public Builder policyHelperWorkingDirectory(String value) {
             this.policyHelperWorkingDirectory = value;
@@ -1029,10 +920,7 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code userAgent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userAgent}: User agent to send with the policy fetch.
          */
         public Builder userAgent(String value) {
             this.userAgent = value;
@@ -1040,10 +928,9 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientName}: Name of the embedding client, reported to the managed-settings service as
+         * `client_id` so it can refuse to deliver a policy this client is too old to enforce. Omit it and the runtime
+         * reports a generic identity; the runtime version sent alongside is the gate that actually matters.
          */
         public Builder clientName(String value) {
             this.clientName = value;
@@ -1051,10 +938,9 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code environment}, even if null: The host's environment variables, read for cache
+         * location and policy overrides. Supplied by the host rather than read from the runtime process so a command
+         * that selected its own configuration home is honored.
          */
         public Builder environment(Object value) {
             this.environment = value;
@@ -1063,10 +949,8 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code platform} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code platform}: The host's platform, in Node's `process.platform` spelling, used to
+         * locate platform-specific cache and policy paths.
          */
         public Builder platform(String value) {
             this.platform = value;
@@ -1074,22 +958,15 @@ record ManagedSettingsIngestParams(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: The host's home directory, used to resolve cache and managed-file
+         * locations.
          */
         public Builder homeDirectory(String value) {
             this.homeDirectory = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsIngestParams build() {
             return new ManagedSettingsIngestParams(policyHelperClientName, policyHelperReason, selfFetch, authInfo, authTokenEnvVar, sessionId, deviceResponse, hasDeviceResponse, bypassCacheRead,
                     serverPolicyCacheMode, policyHelperEnabled, policyHelperWorkingDirectory, WireJson.required(userAgent, "userAgent"), clientName,
@@ -1193,14 +1070,15 @@ record ManagedSettingsIngestResult(
     ManagedSettingsIngestResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code serverFetchFailed, serverTokenUnavailable, serverResolution,
+     * serverRetryableFailure, serverCacheFallback, serverSourceFound, serverForcedRefreshFailure, deviceLoadFailed,
+     * deviceSourceFound, deviceSandboxUndetermined, policyHelperLoadFailed, policyHelperConfigured,
+     * policyHelperFailClosed, logMessages}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1237,10 +1115,8 @@ record ManagedSettingsIngestResult(
         private List<ManagedSettingsLogMessage> logMessages;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: The effective managed settings composed from every resolved layer. Omitted when no
+         * layer set anything, so an unmanaged host locks nothing.
          */
         public Builder settings(Object value) {
             this.settings = WireJson.trackNull(this.$explicitNulls, "settings", value);
@@ -1248,10 +1124,7 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code permissions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code permissions}: The effective managed permissions layer, when the resolved policy carries one.
          */
         public Builder permissions(Object value) {
             this.permissions = WireJson.trackNull(this.$explicitNulls, "permissions", value);
@@ -1259,10 +1132,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverFetchFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverFetchFailed}: The server fetch failed and no cached entry stood in for it, so
+         * the server layer is unconfirmed and fail-closed gates apply.
          */
         public Builder serverFetchFailed(Boolean value) {
             this.serverFetchFailed = value;
@@ -1270,10 +1141,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverTokenUnavailable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverTokenUnavailable}: No usable token was available, so no server fetch was
+         * attempted.
          */
         public Builder serverTokenUnavailable(Boolean value) {
             this.serverTokenUnavailable = value;
@@ -1281,10 +1150,7 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverFetchError} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverFetchError}: The error that made the server fetch fail, when one did.
          */
         public Builder serverFetchError(String value) {
             this.serverFetchError = value;
@@ -1292,10 +1158,7 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverResolution} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverResolution}: How the server layer was resolved.
          */
         public Builder serverResolution(ManagedSettingsServerPolicyResolution value) {
             this.serverResolution = value;
@@ -1303,10 +1166,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverRetryableFailure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverRetryableFailure}: The server fetch failed in a way a later retry could
+         * succeed at, as opposed to a refusal that no retry will change.
          */
         public Builder serverRetryableFailure(Boolean value) {
             this.serverRetryableFailure = value;
@@ -1314,10 +1175,9 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverCacheFallback} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverCacheFallback}: A live fetch failed but a recent cached entry was served in
+         * its place, so `serverFetchFailed` stays false. Lets a consumer distinguish a clean fetch from a cache-backed
+         * fallback.
          */
         public Builder serverCacheFallback(Boolean value) {
             this.serverCacheFallback = value;
@@ -1325,10 +1185,10 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverSourceFound} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverSourceFound}: A server-managed policy is known to exist even though
+         * `serverResponse` is intentionally unset. Consumers should OR this with the presence of `serverResponse` when
+         * deciding whether the device is managed, so a fresh start during an outage still applies the fail-closed gates
+         * instead of treating the device as unmanaged.
          */
         public Builder serverSourceFound(Boolean value) {
             this.serverSourceFound = value;
@@ -1336,10 +1196,7 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverResponse}: The account's server-delivered policy, when one was resolved.
          */
         public Builder serverResponse(Object value) {
             this.serverResponse = WireJson.trackNull(this.$explicitNulls, "serverResponse", value);
@@ -1347,10 +1204,9 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverSandboxFloor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverSandboxFloor}: The sandbox object from a cached server policy that a forced refresh
+         * declined to serve in full. Folded back into the effective sandbox layer so an outage during a forced refresh
+         * still synthesizes the fail-closed sandbox floor from the administrator's known intent.
          */
         public Builder serverSandboxFloor(Object value) {
             this.serverSandboxFloor = WireJson.trackNull(this.$explicitNulls, "serverSandboxFloor", value);
@@ -1358,10 +1214,9 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverSandboxFloorAdvisory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverSandboxFloorAdvisory}: Whether `serverSandboxFloor` came from in-memory forced-refresh
+         * evidence whose `enabled: true` remains advisory on hosts without sandbox support unless another layer sets
+         * `failIfUnavailable: true`.
          */
         public Builder serverSandboxFloorAdvisory(Boolean value) {
             this.serverSandboxFloorAdvisory = value;
@@ -1369,10 +1224,9 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverForcedRefreshFailure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverForcedRefreshFailure}: The server fetch failed while a policy demanded a
+         * fresh confirmation, which is the strict posture an enterprise opted into rather than an ordinary transient
+         * failure.
          */
         public Builder serverForcedRefreshFailure(Boolean value) {
             this.serverForcedRefreshFailure = value;
@@ -1380,10 +1234,10 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverClientUpdateRequired} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverClientUpdateRequired}: The server refused to deliver a policy because this client is
+         * too old to enforce it, carrying the user-facing sentence describing the refusal. No retry will help; the
+         * remedy is a client update. Gates that exist only because of managed policy should deny on this rather than
+         * falling back to their unmanaged default.
          */
         public Builder serverClientUpdateRequired(String value) {
             this.serverClientUpdateRequired = value;
@@ -1391,10 +1245,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverClientUpdateRequested} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverClientUpdateRequested}: Minimum client version requested by a successful response.
+         * Advisory only; the delivered policy remains active.
          */
         public Builder serverClientUpdateRequested(String value) {
             this.serverClientUpdateRequested = value;
@@ -1402,10 +1254,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code serverPermissionsFloor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverPermissionsFloor}: The synthesized fail-closed permissions layer applied in place of a
+         * policy a refused client may not enforce.
          */
         public Builder serverPermissionsFloor(Object value) {
             this.serverPermissionsFloor = WireJson.trackNull(this.$explicitNulls, "serverPermissionsFloor", value);
@@ -1413,10 +1263,7 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code deviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceResponse}: The device layer discovered from the machine, when one exists.
          */
         public Builder deviceResponse(Object value) {
             this.deviceResponse = WireJson.trackNull(this.$explicitNulls, "deviceResponse", value);
@@ -1424,10 +1271,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code deviceLoadFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code deviceLoadFailed}: The device layer could not be read, so it is unconfirmed rather
+         * than known-absent.
          */
         public Builder deviceLoadFailed(Boolean value) {
             this.deviceLoadFailed = value;
@@ -1435,10 +1280,7 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code deviceSandboxFloor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceSandboxFloor}: The sandbox floor contributed by the device layer.
          */
         public Builder deviceSandboxFloor(Object value) {
             this.deviceSandboxFloor = WireJson.trackNull(this.$explicitNulls, "deviceSandboxFloor", value);
@@ -1446,10 +1288,7 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code deviceSourceFound} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code deviceSourceFound}: A device-managed policy is known to exist.
          */
         public Builder deviceSourceFound(Boolean value) {
             this.deviceSourceFound = value;
@@ -1457,10 +1296,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code deviceSandboxUndetermined} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code deviceSandboxUndetermined}: Whether the device layer's sandbox intent could not be
+         * determined, so a consumer must not read its absence as permission to run unsandboxed.
          */
         public Builder deviceSandboxUndetermined(Boolean value) {
             this.deviceSandboxUndetermined = value;
@@ -1468,10 +1305,7 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code policyHelperResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperResponse}: The layer produced by the platform policy helper, when one ran.
          */
         public Builder policyHelperResponse(Object value) {
             this.policyHelperResponse = WireJson.trackNull(this.$explicitNulls, "policyHelperResponse", value);
@@ -1479,10 +1313,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code policyHelperAuthority} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperAuthority}: Which channel registered the policy helper that produced the helper
+         * layer.
          */
         public Builder policyHelperAuthority(ManagedSettingsPolicyHelperAuthority value) {
             this.policyHelperAuthority = value;
@@ -1490,10 +1322,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code policyHelperLoadFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyHelperLoadFailed}: The policy helper was configured but could not be run or
+         * its output could not be read.
          */
         public Builder policyHelperLoadFailed(Boolean value) {
             this.policyHelperLoadFailed = value;
@@ -1501,10 +1331,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code policyHelperFailure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperFailure}: Structured latest Policy Helper failure for this ingestion, when one
+         * occurred.
          */
         public Builder policyHelperFailure(PolicyHelperFailure value) {
             this.policyHelperFailure = value;
@@ -1512,10 +1340,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code policyHelperDiagnostics} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperDiagnostics}: User-facing warnings the policy helper reported with a successful
+         * result in this ingestion. Omitted when it reported none.
          */
         public Builder policyHelperDiagnostics(List<PolicyHelperDiagnostic> value) {
             this.policyHelperDiagnostics = value;
@@ -1523,10 +1349,7 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code policyHelperConfigured} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyHelperConfigured}: A policy helper is configured for this host.
          */
         public Builder policyHelperConfigured(Boolean value) {
             this.policyHelperConfigured = value;
@@ -1534,10 +1357,8 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code policyHelperFailClosed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyHelperFailClosed}: The policy helper's failure must be treated as fail-closed
+         * rather than ignored.
          */
         public Builder policyHelperFailClosed(Boolean value) {
             this.policyHelperFailClosed = value;
@@ -1545,22 +1366,15 @@ record ManagedSettingsIngestResult(
         }
 
         /**
-         * Sets the {@code logMessages} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code logMessages}: Diagnostics emitted while resolving the layers, in the order they
+         * occurred.
          */
         public Builder logMessages(List<ManagedSettingsLogMessage> value) {
             this.logMessages = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsIngestResult build() {
             return new ManagedSettingsIngestResult(settings, permissions, WireJson.required(serverFetchFailed, "serverFetchFailed"),
                     WireJson.required(serverTokenUnavailable, "serverTokenUnavailable"), serverFetchError, WireJson.required(serverResolution, "serverResolution"),
@@ -1643,15 +1457,11 @@ record ManagedSettingsLoadRemoteControlParams(
      */
     ManagedSettingsLoadRemoteControlParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code userAgent, environment, platform, homeDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1673,10 +1483,8 @@ record ManagedSettingsLoadRemoteControlParams(
         private String homeDirectory;
 
         /**
-         * Sets the {@code policyHelperClientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperClientName}: Optional policy-helper caller identity. Does not change the
+         * managed-service clientName.
          */
         public Builder policyHelperClientName(String value) {
             this.policyHelperClientName = value;
@@ -1684,10 +1492,7 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code policyHelperReason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperReason}: The policy-helper invocation reason. Defaults to sessionStart.
          */
         public Builder policyHelperReason(ManagedSettingsPolicyHelperReason value) {
             this.policyHelperReason = value;
@@ -1695,10 +1500,8 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code selfFetch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code selfFetch}: Whether to run ingestion. Omit or set false to return an empty result without
+         * discovering or fetching policy.
          */
         public Builder selfFetch(Boolean value) {
             this.selfFetch = value;
@@ -1706,10 +1509,8 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: The authenticated identity to resolve policy for. Omitted before sign-in, in which
+         * case no server layer is fetched.
          */
         public Builder authInfo(Object value) {
             this.authInfo = WireJson.trackNull(this.$explicitNulls, "authInfo", value);
@@ -1717,10 +1518,8 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code authTokenEnvVar} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authTokenEnvVar}: The environment variable selected by the host for explicit-token
+         * authentication. Its value comes from this request's environment; session credentials keep their owner.
          */
         public Builder authTokenEnvVar(String value) {
             this.authTokenEnvVar = value;
@@ -1728,10 +1527,8 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code deviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceResponse}: A device layer supplied by the host instead of discovered from the machine.
+         * Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.
          */
         public Builder deviceResponse(Object value) {
             this.deviceResponse = WireJson.trackNull(this.$explicitNulls, "deviceResponse", value);
@@ -1739,10 +1536,8 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code hasDeviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hasDeviceResponse}: Whether `deviceResponse` is an override at all. True with a null
+         * `deviceResponse` asserts the device layer is empty; false discovers it from the machine.
          */
         public Builder hasDeviceResponse(Boolean value) {
             this.hasDeviceResponse = value;
@@ -1750,10 +1545,8 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code policyHelperEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperEnabled}: Whether a configured platform policy helper may be run to produce an
+         * enforced helper layer.
          */
         public Builder policyHelperEnabled(Boolean value) {
             this.policyHelperEnabled = value;
@@ -1761,10 +1554,7 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code userAgent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userAgent}: User agent to send with the policy fetch.
          */
         public Builder userAgent(String value) {
             this.userAgent = value;
@@ -1772,10 +1562,9 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientName}: Name of the embedding client, reported to the managed-settings service as
+         * `client_id` so it can refuse to deliver a policy this client is too old to enforce. That refusal is exactly
+         * what turns into an explicit `disabled` below, so a host that omits this field forfeits the protection.
          */
         public Builder clientName(String value) {
             this.clientName = value;
@@ -1783,10 +1572,8 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code environment}, even if null: The host's environment variables, read for cache
+         * location and policy overrides.
          */
         public Builder environment(Object value) {
             this.environment = value;
@@ -1795,10 +1582,8 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code platform} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code platform}: The host's platform, in Node's `process.platform` spelling, used to
+         * locate platform-specific cache and policy paths.
          */
         public Builder platform(String value) {
             this.platform = value;
@@ -1806,22 +1591,15 @@ record ManagedSettingsLoadRemoteControlParams(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: The host's home directory, used to resolve cache and managed-file
+         * locations.
          */
         public Builder homeDirectory(String value) {
             this.homeDirectory = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsLoadRemoteControlParams build() {
             return new ManagedSettingsLoadRemoteControlParams(policyHelperClientName, policyHelperReason, selfFetch, authInfo, authTokenEnvVar, deviceResponse, hasDeviceResponse, policyHelperEnabled,
                     WireJson.required(userAgent, "userAgent"), clientName, WireJson.required(environment, "environment", $presence10), WireJson.required(platform, "platform"),
@@ -1867,15 +1645,11 @@ record ManagedSettingsLoadRemoteControlResult(
      */
     ManagedSettingsLoadRemoteControlResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1884,22 +1658,16 @@ record ManagedSettingsLoadRemoteControlResult(
         private Object remoteControl;
 
         /**
-         * Sets the {@code remoteControl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remoteControl}: The account's `remoteControl` policy document. Absent when no managed policy
+         * governs remote control for this account. Reported as an explicit disabled policy, rather than as absence,
+         * when the service refused to deliver a policy this client is too old to enforce.
          */
         public Builder remoteControl(Object value) {
             this.remoteControl = WireJson.trackNull(this.$explicitNulls, "remoteControl", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ManagedSettingsLoadRemoteControlResult build() {
             return new ManagedSettingsLoadRemoteControlResult(remoteControl, $explicitNulls);
         }
@@ -1963,15 +1731,11 @@ record ManagedSettingsLogMessage(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code level, message}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1980,10 +1744,7 @@ record ManagedSettingsLogMessage(
         private String message;
 
         /**
-         * Sets the {@code level} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code level}: Severity of this diagnostic.
          */
         public Builder level(ManagedSettingsLogLevel value) {
             this.level = value;
@@ -1991,22 +1752,14 @@ record ManagedSettingsLogMessage(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Human-readable diagnostic text.
          */
         public Builder message(String value) {
             this.message = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsLogMessage build() {
             return new ManagedSettingsLogMessage(WireJson.required(level, "level"), WireJson.required(message, "message"));
         }
@@ -2036,15 +1789,11 @@ record ManagedSettingsParseClientValueParams(
      */
     ManagedSettingsParseClientValueParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2053,22 +1802,15 @@ record ManagedSettingsParseClientValueParams(
         private Object settings;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: The managed settings a client is supplying for a session it is about to open. Omit
+         * them when the client is imposing no policy of its own.
          */
         public Builder settings(Object value) {
             this.settings = WireJson.trackNull(this.$explicitNulls, "settings", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ManagedSettingsParseClientValueParams build() {
             return new ManagedSettingsParseClientValueParams(settings, $explicitNulls);
         }
@@ -2112,15 +1854,11 @@ record ManagedSettingsParseClientValueResult(
      */
     ManagedSettingsParseClientValueResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2129,22 +1867,15 @@ record ManagedSettingsParseClientValueResult(
         private Object settingsJson;
 
         /**
-         * Sets the {@code settingsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settingsJson}: The normalized settings. Omitted when the client supplied none. An accepted
+         * document that sets nothing comes back as an empty object, which is distinct from omission.
          */
         public Builder settingsJson(Object value) {
             this.settingsJson = WireJson.trackNull(this.$explicitNulls, "settingsJson", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ManagedSettingsParseClientValueResult build() {
             return new ManagedSettingsParseClientValueResult(settingsJson, $explicitNulls);
         }
@@ -2238,15 +1969,11 @@ record ManagedSettingsReadDeviceResult(
      */
     ManagedSettingsReadDeviceResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code loadFailed}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2257,10 +1984,9 @@ record ManagedSettingsReadDeviceResult(
         private Boolean loadFailed;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: Validated, canonical device-managed settings. Omitted when no device policy was
+         * discovered, when the discovered document failed validation, or when it validated to an empty object — an
+         * empty document carries no policy, and reporting it as present would outrank layers that do.
          */
         public Builder settings(Object value) {
             this.settings = WireJson.trackNull(this.$explicitNulls, "settings", value);
@@ -2268,10 +1994,8 @@ record ManagedSettingsReadDeviceResult(
         }
 
         /**
-         * Sets the {@code sandboxFloor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandboxFloor}: Sandbox floor read from the discovered document before validation, so a
+         * document that is otherwise rejected can still raise the floor it declared.
          */
         public Builder sandboxFloor(Object value) {
             this.sandboxFloor = WireJson.trackNull(this.$explicitNulls, "sandboxFloor", value);
@@ -2279,22 +2003,16 @@ record ManagedSettingsReadDeviceResult(
         }
 
         /**
-         * Sets the {@code loadFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code loadFailed}: Whether discovery or validation failed. A host must treat this as
+         * "policy unknown" rather than "no policy": absent settings with this set false mean the device genuinely has
+         * none.
          */
         public Builder loadFailed(Boolean value) {
             this.loadFailed = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsReadDeviceResult build() {
             return new ManagedSettingsReadDeviceResult(settings, sandboxFloor, WireJson.required(loadFailed, "loadFailed"),
                     WireJson.explicitNulls($explicitNulls::contains, "settings", "sandboxFloor"));
@@ -2339,15 +2057,11 @@ record ManagedSettingsResolveBypassDisableTransitionParams(
     @JsonProperty("policy") ManagedSettingsBypassPolicyResolution policy
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code activeIdentity, policy}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2358,10 +2072,7 @@ record ManagedSettingsResolveBypassDisableTransitionParams(
         private ManagedSettingsBypassPolicyResolution policy;
 
         /**
-         * Sets the {@code currentSource} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code currentSource}: Which layer currently disables bypass mode. Omit it when nothing does.
          */
         public Builder currentSource(ManagedSettingsBypassDisableSource value) {
             this.currentSource = value;
@@ -2369,10 +2080,8 @@ record ManagedSettingsResolveBypassDisableTransitionParams(
         }
 
         /**
-         * Sets the {@code currentManagedIdentity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code currentManagedIdentity}: The account a `managed` disable is pinned to. Omit it when the
+         * current source is not `managed`; it is ignored for the other sources.
          */
         public Builder currentManagedIdentity(String value) {
             this.currentManagedIdentity = value;
@@ -2380,10 +2089,8 @@ record ManagedSettingsResolveBypassDisableTransitionParams(
         }
 
         /**
-         * Sets the {@code activeIdentity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code activeIdentity}: The account signed in now. A `managed` disable pinned to a
+         * different account is lifted.
          */
         public Builder activeIdentity(String value) {
             this.activeIdentity = value;
@@ -2391,22 +2098,15 @@ record ManagedSettingsResolveBypassDisableTransitionParams(
         }
 
         /**
-         * Sets the {@code policy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policy}: What the resolution said about bypass mode. Send `unknown` rather than
+         * omitting the field when there is no verdict.
          */
         public Builder policy(ManagedSettingsBypassPolicyResolution value) {
             this.policy = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsResolveBypassDisableTransitionParams build() {
             return new ManagedSettingsResolveBypassDisableTransitionParams(currentSource, currentManagedIdentity, WireJson.required(activeIdentity, "activeIdentity"),
                     WireJson.required(policy, "policy"));
@@ -2433,15 +2133,11 @@ record ManagedSettingsResolveBypassDisableTransitionResult(
     @JsonProperty("suppressRuntimeAllowAll") Boolean suppressRuntimeAllowAll
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code suppressRuntimeAllowAll}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2452,10 +2148,8 @@ record ManagedSettingsResolveBypassDisableTransitionResult(
         private Boolean suppressRuntimeAllowAll;
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code source}: Which layer disables bypass mode after this resolution. Omitted when none does,
+         * which is what a lifted disable looks like.
          */
         public Builder source(ManagedSettingsBypassDisableSource value) {
             this.source = value;
@@ -2463,10 +2157,8 @@ record ManagedSettingsResolveBypassDisableTransitionResult(
         }
 
         /**
-         * Sets the {@code managedIdentity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedIdentity}: The account the returned `managed` source is pinned to. Store it alongside
+         * `source`; the next call needs it to decide whether an account switch lifts the disable.
          */
         public Builder managedIdentity(String value) {
             this.managedIdentity = value;
@@ -2474,10 +2166,8 @@ record ManagedSettingsResolveBypassDisableTransitionResult(
         }
 
         /**
-         * Sets the {@code setDisabledState} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code setDisabledState}: The value to store in the host's own bypass-disabled flag. Omitted means
+         * leave it exactly as it is, which is not the same as being told to store `false`.
          */
         public Builder setDisabledState(Boolean value) {
             this.setDisabledState = value;
@@ -2485,22 +2175,16 @@ record ManagedSettingsResolveBypassDisableTransitionResult(
         }
 
         /**
-         * Sets the {@code suppressRuntimeAllowAll} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code suppressRuntimeAllowAll}: Whether a bypass-permissions session already running must
+         * be turned off. True only when this resolution newly disables bypass mode, so a host that is already compliant
+         * is not interrupted.
          */
         public Builder suppressRuntimeAllowAll(Boolean value) {
             this.suppressRuntimeAllowAll = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsResolveBypassDisableTransitionResult build() {
             return new ManagedSettingsResolveBypassDisableTransitionResult(source, managedIdentity, setDisabledState, WireJson.required(suppressRuntimeAllowAll, "suppressRuntimeAllowAll"));
         }
@@ -2535,15 +2219,11 @@ record ManagedSettingsResolveDeviceForceLoginOrgsGateParams(
      */
     ManagedSettingsResolveDeviceForceLoginOrgsGateParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code environment}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2555,10 +2235,10 @@ record ManagedSettingsResolveDeviceForceLoginOrgsGateParams(
         private boolean $presence2;
 
         /**
-         * Sets the {@code resolveCurrentAuth} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resolveCurrentAuth}: Resolve the current credential from this connection's original auth
+         * owner only when device policy enforces a pin. Refreshes membership and preserves credential-resolution
+         * diagnostics. Defaults to false, which evaluates authInfo as supplied. Cannot be combined with authInfo;
+         * requires an original auth-owner binding.
          */
         public Builder resolveCurrentAuth(Boolean value) {
             this.resolveCurrentAuth = value;
@@ -2566,10 +2246,8 @@ record ManagedSettingsResolveDeviceForceLoginOrgsGateParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: The authenticated identity to judge. Omitted when signed out, which is the case
+         * the device channel exists to serve: it can refuse a first sign-in before any credential exists.
          */
         public Builder authInfo(Object value) {
             this.authInfo = WireJson.trackNull(this.$explicitNulls, "authInfo", value);
@@ -2577,10 +2255,9 @@ record ManagedSettingsResolveDeviceForceLoginOrgsGateParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code environment}, even if null: The host's environment variables. Read for the
+         * variables that would make an identity's membership snapshot forgeable, so a credential whose provenance
+         * cannot be trusted is refused rather than accepted.
          */
         public Builder environment(Object value) {
             this.environment = value;
@@ -2588,12 +2265,7 @@ record ManagedSettingsResolveDeviceForceLoginOrgsGateParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public ManagedSettingsResolveDeviceForceLoginOrgsGateParams build() {
             return new ManagedSettingsResolveDeviceForceLoginOrgsGateParams(resolveCurrentAuth, authInfo, WireJson.required(environment, "environment", $presence2), $explicitNulls);
         }
@@ -2645,15 +2317,11 @@ record ManagedSettingsResolveEffectiveValueParams(
      */
     ManagedSettingsResolveEffectiveValueParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2665,10 +2333,8 @@ record ManagedSettingsResolveEffectiveValueParams(
         private Object policyHelper;
 
         /**
-         * Sets the {@code server} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code server}: The account's server-delivered org policy, as returned by a managed-settings fetch.
+         * Omitted before sign-in or when the fetch has not landed.
          */
         public Builder server(Object value) {
             this.server = WireJson.trackNull(this.$explicitNulls, "server", value);
@@ -2676,10 +2342,8 @@ record ManagedSettingsResolveEffectiveValueParams(
         }
 
         /**
-         * Sets the {@code mdm} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mdm}: The device layer: native MDM and managed-file settings describing the machine rather
+         * than the account.
          */
         public Builder mdm(Object value) {
             this.mdm = WireJson.trackNull(this.$explicitNulls, "mdm", value);
@@ -2687,10 +2351,8 @@ record ManagedSettingsResolveEffectiveValueParams(
         }
 
         /**
-         * Sets the {@code deviceSandboxFloor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceSandboxFloor}: The device sandbox floor, folded into the device layer under `sandbox`
+         * before composition.
          */
         public Builder deviceSandboxFloor(Object value) {
             this.deviceSandboxFloor = WireJson.trackNull(this.$explicitNulls, "deviceSandboxFloor", value);
@@ -2698,22 +2360,15 @@ record ManagedSettingsResolveEffectiveValueParams(
         }
 
         /**
-         * Sets the {@code policyHelper} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelper}: The policy-helper layer, an enforced channel sourced from a platform policy
+         * helper process.
          */
         public Builder policyHelper(Object value) {
             this.policyHelper = WireJson.trackNull(this.$explicitNulls, "policyHelper", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ManagedSettingsResolveEffectiveValueParams build() {
             return new ManagedSettingsResolveEffectiveValueParams(server, mdm, deviceSandboxFloor, policyHelper,
                     WireJson.explicitNulls($explicitNulls::contains, "server", "mdm", "deviceSandboxFloor", "policyHelper"));
@@ -2759,15 +2414,11 @@ record ManagedSettingsResolveEffectiveValueResult(
      */
     ManagedSettingsResolveEffectiveValueResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2776,22 +2427,16 @@ record ManagedSettingsResolveEffectiveValueResult(
         private Object settingsJson;
 
         /**
-         * Sets the {@code settingsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settingsJson}: The composed effective managed settings. Omitted when no layer sets anything,
+         * so an unmanaged host locks nothing. Carries `sandboxAdvisoryFloorDeclined: true` when an advisory server
+         * force-on was dropped because this host cannot run the sandbox.
          */
         public Builder settingsJson(Object value) {
             this.settingsJson = WireJson.trackNull(this.$explicitNulls, "settingsJson", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ManagedSettingsResolveEffectiveValueResult build() {
             return new ManagedSettingsResolveEffectiveValueResult(settingsJson, $explicitNulls);
         }
@@ -2873,14 +2518,13 @@ record ManagedSettingsResolveStartupPolicyParams(
     ManagedSettingsResolveStartupPolicyParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code userAgent, environment, platform, homeDirectory,
+     * retainAndApply}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2907,10 +2551,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         private Boolean retainAndApply;
 
         /**
-         * Sets the {@code policyHelperClientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperClientName}: Caller identity for a policy helper before session registration.
+         * Omit to keep the runtime default. This does not change clientName on managed-service requests.
          */
         public Builder policyHelperClientName(String value) {
             this.policyHelperClientName = value;
@@ -2918,10 +2560,7 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code policyHelperReason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperReason}: The policy-helper invocation reason. Defaults to sessionStart.
          */
         public Builder policyHelperReason(ManagedSettingsPolicyHelperReason value) {
             this.policyHelperReason = value;
@@ -2929,10 +2568,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code selfFetch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code selfFetch}: Whether to run ingestion. Omit or set false to return an empty result without
+         * discovering or fetching policy.
          */
         public Builder selfFetch(Boolean value) {
             this.selfFetch = value;
@@ -2940,10 +2577,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: The authenticated identity to resolve policy for. Omitted before sign-in, in which
+         * case no server layer is fetched and the sign-in pin is evaluated against no credential.
          */
         public Builder authInfo(Object value) {
             this.authInfo = WireJson.trackNull(this.$explicitNulls, "authInfo", value);
@@ -2951,10 +2586,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code authTokenEnvVar} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authTokenEnvVar}: The environment variable selected by the host for explicit-token
+         * authentication. Its value comes from this request's environment; session credentials keep their owner.
          */
         public Builder authTokenEnvVar(String value) {
             this.authTokenEnvVar = value;
@@ -2962,10 +2595,10 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: The session whose credential store, working directory and client kind the
+         * resolution should use. Omit it when no session exists yet and the process-wide store applies. A resolution
+         * whose session names a credential other than `authInfo` is returned but not retained, so a stale sign-in
+         * cannot apply policy for an account that has already been switched away from.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -2973,10 +2606,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code deviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceResponse}: A device layer supplied by the host instead of discovered from the machine.
+         * Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.
          */
         public Builder deviceResponse(Object value) {
             this.deviceResponse = WireJson.trackNull(this.$explicitNulls, "deviceResponse", value);
@@ -2984,10 +2615,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code hasDeviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hasDeviceResponse}: Whether `deviceResponse` is an override at all. True with a null
+         * `deviceResponse` asserts the device layer is empty; false discovers it from the machine.
          */
         public Builder hasDeviceResponse(Boolean value) {
             this.hasDeviceResponse = value;
@@ -2995,10 +2624,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code bypassCacheRead} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code bypassCacheRead}: Whether to ignore a cached server policy when reading, forcing the
+         * resolution to come from a live fetch.
          */
         public Builder bypassCacheRead(Boolean value) {
             this.bypassCacheRead = value;
@@ -3006,10 +2633,9 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code serverPolicyCacheMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverPolicyCacheMode}: How this resolution may use the on-disk server-policy cache. Defaults
+         * to the runtime's own policy when omitted. Rejected when combined with `bypassCacheRead`, because the two
+         * express the same decision and accepting both would leave the caller unsure which one the runtime honored.
          */
         public Builder serverPolicyCacheMode(ManagedSettingsServerPolicyCacheMode value) {
             this.serverPolicyCacheMode = value;
@@ -3017,10 +2643,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code policyHelperEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperEnabled}: Whether a configured platform policy helper may be run to produce an
+         * enforced helper layer.
          */
         public Builder policyHelperEnabled(Boolean value) {
             this.policyHelperEnabled = value;
@@ -3028,10 +2652,9 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code policyHelperWorkingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperWorkingDirectory}: Directory the policy helper runs in when this resolution is
+         * not owned by a registered session. A host resolving policy before its session exists must pass this, or a
+         * directory-sensitive helper judges the wrong repository.
          */
         public Builder policyHelperWorkingDirectory(String value) {
             this.policyHelperWorkingDirectory = value;
@@ -3039,10 +2662,7 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code userAgent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userAgent}: User agent to send with the policy fetch.
          */
         public Builder userAgent(String value) {
             this.userAgent = value;
@@ -3050,10 +2670,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientName}: Name of the embedding client, reported to the managed-settings service as
+         * `client_id` so it can refuse to deliver a policy this client is too old to enforce.
          */
         public Builder clientName(String value) {
             this.clientName = value;
@@ -3061,10 +2679,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code environment}, even if null: The host's environment variables, read for cache
+         * location, policy overrides, and the variables that would make a membership snapshot forgeable.
          */
         public Builder environment(Object value) {
             this.environment = value;
@@ -3073,10 +2689,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code platform} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code platform}: The host's platform, in Node's `process.platform` spelling, used to
+         * locate platform-specific cache and policy paths.
          */
         public Builder platform(String value) {
             this.platform = value;
@@ -3084,10 +2698,8 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: The host's home directory, used to resolve cache and managed-file
+         * locations.
          */
         public Builder homeDirectory(String value) {
             this.homeDirectory = value;
@@ -3095,22 +2707,18 @@ record ManagedSettingsResolveStartupPolicyParams(
         }
 
         /**
-         * Sets the {@code retainAndApply} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code retainAndApply}: Whether to retain the resolved policy as this runtime process's
+         * startup policy, so later work in the process enforces it. Set false to resolve without side effects, which is
+         * what a protocol host wants before session creation: its sessions apply the complete policy through the normal
+         * lifecycle, and retaining here would let a readiness credential affect unrelated sessions. The returned
+         * verdict is identical either way — this decides only whether the process keeps it.
          */
         public Builder retainAndApply(Boolean value) {
             this.retainAndApply = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsResolveStartupPolicyParams build() {
             return new ManagedSettingsResolveStartupPolicyParams(policyHelperClientName, policyHelperReason, selfFetch, authInfo, authTokenEnvVar, sessionId, deviceResponse, hasDeviceResponse,
                     bypassCacheRead, serverPolicyCacheMode, policyHelperEnabled, policyHelperWorkingDirectory, WireJson.required(userAgent, "userAgent"), clientName,
@@ -3201,14 +2809,14 @@ record ManagedSettingsResolveStartupPolicyResult(
     ManagedSettingsResolveStartupPolicyResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code serverResolution, serverFetchFailed, deviceLoadFailed,
+     * policyHelperLoadFailed, telemetry, policyUndetermined, permissionPolicyUndetermined, managedPolicyPresent,
+     * sandboxEnabledByUndeterminedPolicy, forceLoginOrgs, warnings}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3239,10 +2847,7 @@ record ManagedSettingsResolveStartupPolicyResult(
         private List<String> warnings;
 
         /**
-         * Sets the {@code serverResolution} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverResolution}: How the current runtime resolved the server layer.
          */
         public Builder serverResolution(ManagedSettingsServerPolicyResolution value) {
             this.serverResolution = value;
@@ -3250,10 +2855,7 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code clientUpdateRequested} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientUpdateRequested}: Advisory minimum client version from a successful server response.
          */
         public Builder clientUpdateRequested(String value) {
             this.clientUpdateRequested = value;
@@ -3261,10 +2863,7 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code serverResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverResponse}: The account's server-delivered policy, when one was resolved.
          */
         public Builder serverResponse(Object value) {
             this.serverResponse = WireJson.trackNull(this.$explicitNulls, "serverResponse", value);
@@ -3272,10 +2871,7 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code deviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceResponse}: The device layer discovered from the machine, when one exists.
          */
         public Builder deviceResponse(Object value) {
             this.deviceResponse = WireJson.trackNull(this.$explicitNulls, "deviceResponse", value);
@@ -3283,10 +2879,7 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code deviceSandboxFloor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceSandboxFloor}: The sandbox floor contributed by the device layer.
          */
         public Builder deviceSandboxFloor(Object value) {
             this.deviceSandboxFloor = WireJson.trackNull(this.$explicitNulls, "deviceSandboxFloor", value);
@@ -3294,10 +2887,9 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code deviceEffectiveSandboxFloor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceEffectiveSandboxFloor}: The resolved device-only sandbox floor, including any
+         * fail-closed floor synthesized when a device policy source was observed but could not be read or had a
+         * malformed sandbox key.
          */
         public Builder deviceEffectiveSandboxFloor(Object value) {
             this.deviceEffectiveSandboxFloor = WireJson.trackNull(this.$explicitNulls, "deviceEffectiveSandboxFloor", value);
@@ -3305,10 +2897,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code deviceSandboxEnabledByUndeterminedPolicy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceSandboxEnabledByUndeterminedPolicy}: True when deviceEffectiveSandboxFloor forces the
+         * sandbox on only because device policy could not be confirmed.
          */
         public Builder deviceSandboxEnabledByUndeterminedPolicy(Boolean value) {
             this.deviceSandboxEnabledByUndeterminedPolicy = value;
@@ -3316,10 +2906,7 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code policyHelperResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperResponse}: The layer produced by the platform policy helper, when one ran.
          */
         public Builder policyHelperResponse(Object value) {
             this.policyHelperResponse = WireJson.trackNull(this.$explicitNulls, "policyHelperResponse", value);
@@ -3327,10 +2914,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code serverFetchFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverFetchFailed}: The server fetch failed and no cached entry stood in for it, so
+         * the server layer is unconfirmed and fail-closed gates apply.
          */
         public Builder serverFetchFailed(Boolean value) {
             this.serverFetchFailed = value;
@@ -3338,10 +2923,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code deviceLoadFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code deviceLoadFailed}: The device layer could not be read, so it is unconfirmed rather
+         * than known-absent.
          */
         public Builder deviceLoadFailed(Boolean value) {
             this.deviceLoadFailed = value;
@@ -3349,10 +2932,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code policyHelperLoadFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyHelperLoadFailed}: The policy helper was configured but could not be run, or
+         * its output could not be read.
          */
         public Builder policyHelperLoadFailed(Boolean value) {
             this.policyHelperLoadFailed = value;
@@ -3360,10 +2941,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code policyHelperFailure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperFailure}: Structured latest Policy Helper failure for this startup resolution,
+         * when one occurred.
          */
         public Builder policyHelperFailure(PolicyHelperFailure value) {
             this.policyHelperFailure = value;
@@ -3371,10 +2950,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code policyHelperDiagnostics} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperDiagnostics}: Warnings the Policy Helper reported with a successful result in
+         * this startup resolution. Omitted when it reported none.
          */
         public Builder policyHelperDiagnostics(List<PolicyHelperDiagnostic> value) {
             this.policyHelperDiagnostics = value;
@@ -3382,10 +2959,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code telemetry} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code telemetry}, even if null: Telemetry describing which layers answered and
+         * how, for the host to report alongside its own startup events.
          */
         public Builder telemetry(Object value) {
             this.telemetry = value;
@@ -3394,10 +2969,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code sandboxFloor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandboxFloor}: The effective sandbox floor composed across every layer, which a host must
+         * apply rather than its own default.
          */
         public Builder sandboxFloor(Object value) {
             this.sandboxFloor = WireJson.trackNull(this.$explicitNulls, "sandboxFloor", value);
@@ -3405,10 +2978,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code policyUndetermined} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyUndetermined}: Some layer of the policy could not be confirmed, so its
+         * absence must not be read as permission. Folds in a failed server fetch as well as an unreadable device layer.
          */
         public Builder policyUndetermined(Boolean value) {
             this.policyUndetermined = value;
@@ -3416,10 +2987,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code permissionPolicyUndetermined} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code permissionPolicyUndetermined}: The permissions layer specifically could not be
+         * confirmed, so permission gates apply their fail-closed posture.
          */
         public Builder permissionPolicyUndetermined(Boolean value) {
             this.permissionPolicyUndetermined = value;
@@ -3427,10 +2996,8 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code managedPolicyPresent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code managedPolicyPresent}: A managed policy is known to apply to this host, from a
+         * discovered source or a resolved document.
          */
         public Builder managedPolicyPresent(Boolean value) {
             this.managedPolicyPresent = value;
@@ -3438,10 +3005,9 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code sandboxEnabledByUndeterminedPolicy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sandboxEnabledByUndeterminedPolicy}: The sandbox was enabled because policy could
+         * not be confirmed rather than because an administrator asked for it. Lets a host explain a sandbox the user
+         * did not configure.
          */
         public Builder sandboxEnabledByUndeterminedPolicy(Boolean value) {
             this.sandboxEnabledByUndeterminedPolicy = value;
@@ -3449,10 +3015,10 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code forceLoginOrgs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code forceLoginOrgs}: The enterprise sign-in verdict for the credential this resolution
+         * ran against, evaluated over the effective policy so a server-delivered pin is honored alongside a device one.
+         * Computed on every resolution, including one that was not retained, so a host that declines to apply policy
+         * still cannot proceed past a pin.
          */
         public Builder forceLoginOrgs(ForceLoginOrgsDecision value) {
             this.forceLoginOrgs = value;
@@ -3460,10 +3026,9 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code clientUpdateRequired} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientUpdateRequired}: The server refused to deliver a policy because this client is too old
+         * to enforce it, carrying the user-facing sentence describing the refusal. No retry will help; the remedy is a
+         * client update.
          */
         public Builder clientUpdateRequired(String value) {
             this.clientUpdateRequired = value;
@@ -3471,22 +3036,14 @@ record ManagedSettingsResolveStartupPolicyResult(
         }
 
         /**
-         * Sets the {@code warnings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code warnings}: Warnings raised while resolving, in the order they occurred.
          */
         public Builder warnings(List<String> value) {
             this.warnings = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsResolveStartupPolicyResult build() {
             return new ManagedSettingsResolveStartupPolicyResult(WireJson.required(serverResolution, "serverResolution"), clientUpdateRequested, serverResponse, deviceResponse, deviceSandboxFloor,
                     deviceEffectiveSandboxFloor, deviceSandboxEnabledByUndeterminedPolicy, policyHelperResponse, WireJson.required(serverFetchFailed, "serverFetchFailed"),
@@ -3572,14 +3129,14 @@ record ManagedSettingsRetainPolicyParams(
     ManagedSettingsRetainPolicyParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code deviceSourceFound, managedPolicyPresent, serverSourceFound,
+     * serverForcedRefreshFailure, preserveServerState, deviceSandboxUndetermined, sandboxFloorUndetermined,
+     * permissionPolicyUndetermined, sandboxEnabledByUndeterminedPolicy, serverFetchFailed, deviceLoadFailed}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3603,10 +3160,8 @@ record ManagedSettingsRetainPolicyParams(
         private Object policyHelperResponse;
 
         /**
-         * Sets the {@code serverResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverResponse}: The resolved server policy. A known source can lack a response after a
+         * forced-refresh failure.
          */
         public Builder serverResponse(Object value) {
             this.serverResponse = WireJson.trackNull(this.$explicitNulls, "serverResponse", value);
@@ -3614,10 +3169,7 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code deviceResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceResponse}: The device/MDM policy layer.
          */
         public Builder deviceResponse(Object value) {
             this.deviceResponse = WireJson.trackNull(this.$explicitNulls, "deviceResponse", value);
@@ -3625,10 +3177,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code deviceSandboxFloor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceSandboxFloor}: Sandbox floor declared by the device layer, carried separately so a
+         * document that failed validation can still raise the floor.
          */
         public Builder deviceSandboxFloor(Object value) {
             this.deviceSandboxFloor = WireJson.trackNull(this.$explicitNulls, "deviceSandboxFloor", value);
@@ -3636,10 +3186,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code deviceSourceFound} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code deviceSourceFound}: Whether a device policy source demonstrably exists. This, not a
+         * read error, is the evidence a device is managed, so a fail-closed policy gates on it.
          */
         public Builder deviceSourceFound(Boolean value) {
             this.deviceSourceFound = value;
@@ -3647,10 +3195,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code managedPolicyPresent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code managedPolicyPresent}: Whether any managed policy source exists, independently of
+         * fetch failures.
          */
         public Builder managedPolicyPresent(Boolean value) {
             this.managedPolicyPresent = value;
@@ -3658,10 +3204,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code serverSourceFound} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverSourceFound}: Whether the server policy source exists, even when its response
+         * is unavailable.
          */
         public Builder serverSourceFound(Boolean value) {
             this.serverSourceFound = value;
@@ -3669,10 +3213,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code serverForcedRefreshFailure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverForcedRefreshFailure}: Whether a required fresh server-policy confirmation
+         * failed.
          */
         public Builder serverForcedRefreshFailure(Boolean value) {
             this.serverForcedRefreshFailure = value;
@@ -3680,10 +3222,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code preserveServerState} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code preserveServerState}: Preserve the retained server layer during a device-only
+         * resolution.
          */
         public Builder preserveServerState(Boolean value) {
             this.preserveServerState = value;
@@ -3691,10 +3231,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code deviceSandboxUndetermined} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code deviceSandboxUndetermined}: Whether the device sandbox intent is unreadable
+         * independently of its other settings.
          */
         public Builder deviceSandboxUndetermined(Boolean value) {
             this.deviceSandboxUndetermined = value;
@@ -3702,10 +3240,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code sandboxFloorUndetermined} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sandboxFloorUndetermined}: Whether the shared sandbox policy is undetermined.
+         * Diagnostic errors alone do not imply this flag.
          */
         public Builder sandboxFloorUndetermined(Boolean value) {
             this.sandboxFloorUndetermined = value;
@@ -3713,10 +3249,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code permissionPolicyUndetermined} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code permissionPolicyUndetermined}: Whether permission policy is undetermined.
+         * Sandbox-only uncertainty does not imply this flag.
          */
         public Builder permissionPolicyUndetermined(Boolean value) {
             this.permissionPolicyUndetermined = value;
@@ -3724,10 +3258,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code sandboxEnabledByUndeterminedPolicy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sandboxEnabledByUndeterminedPolicy}: Whether uncertainty alone enabled the shared
+         * sandbox floor.
          */
         public Builder sandboxEnabledByUndeterminedPolicy(Boolean value) {
             this.sandboxEnabledByUndeterminedPolicy = value;
@@ -3735,10 +3267,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code sharedSandboxFloor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sharedSandboxFloor}: Shared server/device sandbox floor, excluding session-local helper
+         * policy.
          */
         public Builder sharedSandboxFloor(Object value) {
             this.sharedSandboxFloor = WireJson.trackNull(this.$explicitNulls, "sharedSandboxFloor", value);
@@ -3746,10 +3276,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code serverFetchFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverFetchFailed}: Whether the server fetch failed. Report it honestly: true keeps
+         * the already-retained server layer rather than replacing it with an absent one.
          */
         public Builder serverFetchFailed(Boolean value) {
             this.serverFetchFailed = value;
@@ -3757,10 +3285,8 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code deviceLoadFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code deviceLoadFailed}: Whether the device load failed. Report it honestly, for the same
+         * reason as `serverFetchFailed`.
          */
         public Builder deviceLoadFailed(Boolean value) {
             this.deviceLoadFailed = value;
@@ -3768,22 +3294,18 @@ record ManagedSettingsRetainPolicyParams(
         }
 
         /**
-         * Sets the {@code policyHelperResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyHelperResponse}: The policy helper's response: the third managed layer that a process
+         * owning its startup policy resolves. It is retained with the other two so that every ambient read in this
+         * process, including the mutation guards and the governed marketplace allowlist that the `plugins.*` handlers
+         * derive, sees the whole policy the process fetched. A session-owning process omits it, because it resolves a
+         * helper per session against that session's working directory.
          */
         public Builder policyHelperResponse(Object value) {
             this.policyHelperResponse = WireJson.trackNull(this.$explicitNulls, "policyHelperResponse", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ManagedSettingsRetainPolicyParams build() {
             return new ManagedSettingsRetainPolicyParams(serverResponse, deviceResponse, deviceSandboxFloor, WireJson.required(deviceSourceFound, "deviceSourceFound"),
                     WireJson.required(managedPolicyPresent, "managedPolicyPresent"), WireJson.required(serverSourceFound, "serverSourceFound"),

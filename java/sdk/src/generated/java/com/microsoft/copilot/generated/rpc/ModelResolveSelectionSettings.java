@@ -28,15 +28,11 @@ record ModelResolveSelectionSettings(
     @JsonProperty("effortLevel") String effortLevel
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -46,10 +42,7 @@ record ModelResolveSelectionSettings(
         private String effortLevel;
 
         /**
-         * Sets the {@code model} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code model}: Saved model ID.
          */
         public Builder model(String value) {
             this.model = value;
@@ -57,10 +50,7 @@ record ModelResolveSelectionSettings(
         }
 
         /**
-         * Sets the {@code modelProviderId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelProviderId}: Saved provider ID.
          */
         public Builder modelProviderId(String value) {
             this.modelProviderId = value;
@@ -68,22 +58,14 @@ record ModelResolveSelectionSettings(
         }
 
         /**
-         * Sets the {@code effortLevel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code effortLevel}: Saved reasoning effort.
          */
         public Builder effortLevel(String value) {
             this.effortLevel = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ModelResolveSelectionSettings build() {
             return new ModelResolveSelectionSettings(model, modelProviderId, effortLevel);
         }

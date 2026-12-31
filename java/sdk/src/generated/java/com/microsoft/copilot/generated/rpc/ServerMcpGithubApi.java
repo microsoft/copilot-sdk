@@ -66,16 +66,12 @@ record McpGitHubInvocationToolOptions(
     @JsonProperty("disableFormDeferral") Boolean disableFormDeferral
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -88,10 +84,7 @@ record McpGitHubInvocationToolOptions(
         private Boolean disableFormDeferral;
 
         /**
-         * Sets the {@code enableAllTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableAllTools}: Expose all supported tools.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder enableAllTools(Boolean value) {
@@ -100,10 +93,7 @@ record McpGitHubInvocationToolOptions(
         }
 
         /**
-         * Sets the {@code additionalToolsets} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalToolsets}: Additional toolsets.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder additionalToolsets(List<String> value) {
@@ -112,10 +102,7 @@ record McpGitHubInvocationToolOptions(
         }
 
         /**
-         * Sets the {@code additionalTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalTools}: Additional tools.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder additionalTools(List<String> value) {
@@ -124,10 +111,7 @@ record McpGitHubInvocationToolOptions(
         }
 
         /**
-         * Sets the {@code enableInsidersMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableInsidersMode}: Select the insiders endpoint.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder enableInsidersMode(Boolean value) {
@@ -136,10 +120,7 @@ record McpGitHubInvocationToolOptions(
         }
 
         /**
-         * Sets the {@code disableFormDeferral} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code disableFormDeferral}: Override form deferral when the shared tool resolver supports it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disableFormDeferral(Boolean value) {
@@ -147,12 +128,7 @@ record McpGitHubInvocationToolOptions(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public McpGitHubInvocationToolOptions build() {
             return new McpGitHubInvocationToolOptions(enableAllTools, additionalToolsets, additionalTools, enableInsidersMode, disableFormDeferral);
         }
@@ -187,16 +163,12 @@ record McpGitHubResolveInvocationResult(
      */
     McpGitHubResolveInvocationResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code timedOut}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -208,10 +180,7 @@ record McpGitHubResolveInvocationResult(
         private String warning;
 
         /**
-         * Sets the {@code server} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code server}: Built-in descriptor without authentication headers; absent when unavailable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder server(Object value) {
@@ -220,10 +189,7 @@ record McpGitHubResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code timedOut} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code timedOut}: Whether the existing two-second resolution budget expired.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder timedOut(Boolean value) {
@@ -232,10 +198,7 @@ record McpGitHubResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code warning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code warning}: Resolution failure detail, distinct from an ordinary signed-out result.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder warning(String value) {
@@ -243,12 +206,7 @@ record McpGitHubResolveInvocationResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpGitHubResolveInvocationResult build() {
             return new McpGitHubResolveInvocationResult(server, WireJson.required(timedOut, "timedOut"), warning, $explicitNulls);
         }
@@ -300,15 +258,14 @@ record McpGithubResolveForInvocationParams(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code workingDirectory, userSettings, disabledServers, integrationId,
+     * audience}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -324,10 +281,7 @@ record McpGithubResolveForInvocationParams(
         private McpInvocationAudience audience;
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Repository context for host detection and shell availability.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workingDirectory(String value) {
@@ -336,10 +290,7 @@ record McpGithubResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code userSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code userSettings}, even if null: Effective user and trusted repository settings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder userSettings(Object value) {
@@ -349,10 +300,7 @@ record McpGithubResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code flags} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code flags}: Invocation tool overrides, above settings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder flags(McpGitHubInvocationToolOptions value) {
@@ -361,10 +309,7 @@ record McpGithubResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code toolFilters} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code toolFilters}: Tool filters used by the session this invocation describes.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder toolFilters(McpShouldExcludeGitHubToolsRequest value) {
@@ -373,10 +318,7 @@ record McpGithubResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code disabledServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disabledServers}: Effective disabled servers, after enable overrides.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disabledServers(List<String> value) {
@@ -385,10 +327,7 @@ record McpGithubResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Client integration identifier for the secret-free descriptor.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -397,10 +336,8 @@ record McpGithubResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code audience} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code audience}: Existing launch populations; account identity comes only from the
+         * connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder audience(McpInvocationAudience value) {
@@ -408,12 +345,7 @@ record McpGithubResolveForInvocationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpGithubResolveForInvocationParams build() {
             return new McpGithubResolveForInvocationParams(WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(userSettings, "userSettings", $presence1), flags, toolFilters,
                     WireJson.required(disabledServers, "disabledServers"), WireJson.required(integrationId, "integrationId"), WireJson.required(audience, "audience"));
@@ -449,16 +381,12 @@ record McpShouldExcludeGitHubToolsRequest(
      */
     McpShouldExcludeGitHubToolsRequest { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -470,10 +398,8 @@ record McpShouldExcludeGitHubToolsRequest(
         private OptionsUpdateToolFilterPrecedence toolFilterPrecedence;
 
         /**
-         * Sets the {@code availableTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code availableTools}: The session's tool allowlist, when it set one. Omitted means the session
+         * constrains nothing this way.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder availableTools(List<String> value) {
@@ -482,10 +408,8 @@ record McpShouldExcludeGitHubToolsRequest(
         }
 
         /**
-         * Sets the {@code excludedTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code excludedTools}: The session's tool denylist, when it set one. Omitted means the session
+         * constrains nothing this way.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder excludedTools(List<String> value) {
@@ -494,10 +418,8 @@ record McpShouldExcludeGitHubToolsRequest(
         }
 
         /**
-         * Sets the {@code toolFilterPrecedence} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code toolFilterPrecedence}: How the allowlist and denylist combine when both are set. Omitted uses
+         * the default excluded precedence; supply the session's explicit Update selection when present.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder toolFilterPrecedence(OptionsUpdateToolFilterPrecedence value) {
@@ -505,12 +427,7 @@ record McpShouldExcludeGitHubToolsRequest(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public McpShouldExcludeGitHubToolsRequest build() {
             return new McpShouldExcludeGitHubToolsRequest(availableTools, excludedTools, toolFilterPrecedence, $explicitNulls);
         }

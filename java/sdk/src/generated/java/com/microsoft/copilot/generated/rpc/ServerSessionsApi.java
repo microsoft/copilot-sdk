@@ -652,15 +652,11 @@ record RemoteSessionPageEntry(
     @JsonProperty("hasSession") Boolean hasSession
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code metadata}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -672,10 +668,7 @@ record RemoteSessionPageEntry(
         private Boolean hasSession;
 
         /**
-         * Sets the {@code metadata} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code metadata}: Remote session metadata for the task.
          */
         public Builder metadata(RemoteSessionMetadataValue value) {
             this.metadata = value;
@@ -683,10 +676,7 @@ record RemoteSessionPageEntry(
         }
 
         /**
-         * Sets the {@code environmentKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code environmentKind}: Kind of the task's current environment, when Mission Control reports one.
          */
         public Builder environmentKind(String value) {
             this.environmentKind = value;
@@ -694,10 +684,7 @@ record RemoteSessionPageEntry(
         }
 
         /**
-         * Sets the {@code environmentId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code environmentId}: ID of the task's current environment, when Mission Control reports one.
          */
         public Builder environmentId(String value) {
             this.environmentId = value;
@@ -705,10 +692,7 @@ record RemoteSessionPageEntry(
         }
 
         /**
-         * Sets the {@code hostSessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hostSessionId}: Session ID on the host running the task's latest session, when known.
          */
         public Builder hostSessionId(String value) {
             this.hostSessionId = value;
@@ -716,22 +700,14 @@ record RemoteSessionPageEntry(
         }
 
         /**
-         * Sets the {@code hasSession} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hasSession}: Whether Mission Control reports at least one underlying session for the task.
          */
         public Builder hasSession(Boolean value) {
             this.hasSession = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteSessionPageEntry build() {
             return new RemoteSessionPageEntry(WireJson.required(metadata, "metadata"), environmentKind, environmentId, hostSessionId, hasSession);
         }
@@ -767,15 +743,11 @@ record RemoteSessionPageFailure(
      */
     RemoteSessionPageFailure { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code message, timedOut}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -788,10 +760,7 @@ record RemoteSessionPageFailure(
         private Boolean timedOut;
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Human-readable failure message.
          */
         public Builder message(String value) {
             this.message = value;
@@ -799,10 +768,7 @@ record RemoteSessionPageFailure(
         }
 
         /**
-         * Sets the {@code statusCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code statusCode}: HTTP status code of the failed request, when there was a response.
          */
         public Builder statusCode(Long value) {
             this.statusCode = value;
@@ -810,10 +776,7 @@ record RemoteSessionPageFailure(
         }
 
         /**
-         * Sets the {@code errorKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorKind}: Category of the failure, such as `github`.
          */
         public Builder errorKind(String value) {
             this.errorKind = value;
@@ -821,10 +784,7 @@ record RemoteSessionPageFailure(
         }
 
         /**
-         * Sets the {@code errorPayload} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorPayload}: Parsed error response body, when there was one.
          */
         public Builder errorPayload(Object value) {
             this.errorPayload = WireJson.trackNull(this.$explicitNulls, "errorPayload", value);
@@ -832,22 +792,14 @@ record RemoteSessionPageFailure(
         }
 
         /**
-         * Sets the {@code timedOut} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code timedOut}: Whether the step ran out of time.
          */
         public Builder timedOut(Boolean value) {
             this.timedOut = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteSessionPageFailure build() {
             return new RemoteSessionPageFailure(WireJson.required(message, "message"), statusCode, errorKind, errorPayload, WireJson.required(timedOut, "timedOut"), $explicitNulls);
         }
@@ -891,15 +843,11 @@ record SemanticSessionImportCounts(
     @JsonProperty("attachments") Long attachments
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessions, messages, toolCalls, toolResults, attachments}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -911,10 +859,7 @@ record SemanticSessionImportCounts(
         private Long attachments;
 
         /**
-         * Sets the {@code sessions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessions}: Sessions persisted; zero for a dry run.
          */
         public Builder sessions(Long value) {
             this.sessions = value;
@@ -922,10 +867,7 @@ record SemanticSessionImportCounts(
         }
 
         /**
-         * Sets the {@code messages} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code messages}: Message records.
          */
         public Builder messages(Long value) {
             this.messages = value;
@@ -933,10 +875,7 @@ record SemanticSessionImportCounts(
         }
 
         /**
-         * Sets the {@code toolCalls} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code toolCalls}: Tool call records.
          */
         public Builder toolCalls(Long value) {
             this.toolCalls = value;
@@ -944,10 +883,7 @@ record SemanticSessionImportCounts(
         }
 
         /**
-         * Sets the {@code toolResults} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code toolResults}: Tool result records.
          */
         public Builder toolResults(Long value) {
             this.toolResults = value;
@@ -955,22 +891,14 @@ record SemanticSessionImportCounts(
         }
 
         /**
-         * Sets the {@code attachments} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code attachments}: User attachments.
          */
         public Builder attachments(Long value) {
             this.attachments = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SemanticSessionImportCounts build() {
             return new SemanticSessionImportCounts(WireJson.required(sessions, "sessions"), WireJson.required(messages, "messages"), WireJson.required(toolCalls, "toolCalls"),
                     WireJson.required(toolResults, "toolResults"), WireJson.required(attachments, "attachments"));
@@ -1007,15 +935,11 @@ record SessionWorkingDirectoryContextWithClient(
     @JsonProperty("clientName") String clientName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1031,10 +955,7 @@ record SessionWorkingDirectoryContextWithClient(
         private String clientName;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Current working directory path
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -1042,10 +963,7 @@ record SessionWorkingDirectoryContextWithClient(
         }
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code gitRoot}: Root directory of the git repository
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -1053,10 +971,7 @@ record SessionWorkingDirectoryContextWithClient(
         }
 
         /**
-         * Sets the {@code repository} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repository}: Repository identifier derived from the git remote URL
          */
         public Builder repository(String value) {
             this.repository = value;
@@ -1064,10 +979,7 @@ record SessionWorkingDirectoryContextWithClient(
         }
 
         /**
-         * Sets the {@code hostType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hostType}: Hosting platform type of the repository
          */
         public Builder hostType(String value) {
             this.hostType = value;
@@ -1075,10 +987,7 @@ record SessionWorkingDirectoryContextWithClient(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code branch}: Current git branch name
          */
         public Builder branch(String value) {
             this.branch = value;
@@ -1086,10 +995,7 @@ record SessionWorkingDirectoryContextWithClient(
         }
 
         /**
-         * Sets the {@code repositoryHost} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repositoryHost}: Raw host string from the git remote URL
          */
         public Builder repositoryHost(String value) {
             this.repositoryHost = value;
@@ -1097,10 +1003,7 @@ record SessionWorkingDirectoryContextWithClient(
         }
 
         /**
-         * Sets the {@code headCommit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code headCommit}: Head commit of the current git branch
          */
         public Builder headCommit(String value) {
             this.headCommit = value;
@@ -1108,10 +1011,7 @@ record SessionWorkingDirectoryContextWithClient(
         }
 
         /**
-         * Sets the {@code baseCommit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseCommit}: Merge-base commit SHA
          */
         public Builder baseCommit(String value) {
             this.baseCommit = value;
@@ -1119,22 +1019,14 @@ record SessionWorkingDirectoryContextWithClient(
         }
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientName}: Name of the client that created the session
          */
         public Builder clientName(String value) {
             this.clientName = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionWorkingDirectoryContextWithClient build() {
             return new SessionWorkingDirectoryContextWithClient(WireJson.required(cwd, "cwd"), gitRoot, repository, hostType, branch, repositoryHost, headCommit, baseCommit, clientName);
         }
@@ -1168,15 +1060,11 @@ record SessionsConfigureSessionExtensionsParams(
     @JsonProperty("includeSources") List<String> includeSources
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1190,10 +1078,7 @@ record SessionsConfigureSessionExtensionsParams(
         private List<String> includeSources;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session to attach the extension controller delegate to.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1201,10 +1086,9 @@ record SessionsConfigureSessionExtensionsParams(
         }
 
         /**
-         * Sets the {@code controller} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code controller}: In-process ExtensionController delegate (CLI-only optimization). Marked
+         * internal: this field is excluded from the public SDK surface. The post-SDK extension surface exposes
+         * list/enable/disable/reload via dedicated RPCs served by the runtime.
          */
         public Builder controller(Object value) {
             this.controller = value;
@@ -1212,10 +1096,7 @@ record SessionsConfigureSessionExtensionsParams(
         }
 
         /**
-         * Sets the {@code launchProcesses} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code launchProcesses}: Whether discovered extension processes may run.
          */
         public Builder launchProcesses(Boolean value) {
             this.launchProcesses = value;
@@ -1223,10 +1104,7 @@ record SessionsConfigureSessionExtensionsParams(
         }
 
         /**
-         * Sets the {@code retainProcessesIfUnchanged} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code retainProcessesIfUnchanged}: Keep compatible extension processes instead of restarting them.
          */
         public Builder retainProcessesIfUnchanged(Boolean value) {
             this.retainProcessesIfUnchanged = value;
@@ -1234,10 +1112,7 @@ record SessionsConfigureSessionExtensionsParams(
         }
 
         /**
-         * Sets the {@code managementToolsEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managementToolsEnabled}: Whether extension management operations are enabled.
          */
         public Builder managementToolsEnabled(Boolean value) {
             this.managementToolsEnabled = value;
@@ -1245,10 +1120,7 @@ record SessionsConfigureSessionExtensionsParams(
         }
 
         /**
-         * Sets the {@code exposeManagementTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code exposeManagementTools}: Whether the model receives extension management tools.
          */
         public Builder exposeManagementTools(Boolean value) {
             this.exposeManagementTools = value;
@@ -1256,22 +1128,14 @@ record SessionsConfigureSessionExtensionsParams(
         }
 
         /**
-         * Sets the {@code includeSources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeSources}: Discovery sources allowed by the host's trust decision.
          */
         public Builder includeSources(List<String> value) {
             this.includeSources = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsConfigureSessionExtensionsParams build() {
             return new SessionsConfigureSessionExtensionsParams(WireJson.required(sessionId, "sessionId"), controller, launchProcesses, retainProcessesIfUnchanged, managementToolsEnabled,
                     exposeManagementTools, includeSources);
@@ -1302,15 +1166,11 @@ record SessionsCreateWorkspaceParams(
     @JsonProperty("name") String name
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId, sessionStatePath, convention}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1322,10 +1182,7 @@ record SessionsCreateWorkspaceParams(
         private String name;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session ID the workspace record belongs to
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1333,10 +1190,9 @@ record SessionsCreateWorkspaceParams(
         }
 
         /**
-         * Sets the {@code sessionStatePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionStatePath}: Directory the session's state is written under when no session
+         * filesystem provider is configured. Ignored when a provider is configured; the provider's session state path
+         * is used instead.
          */
         public Builder sessionStatePath(String value) {
             this.sessionStatePath = value;
@@ -1344,10 +1200,8 @@ record SessionsCreateWorkspaceParams(
         }
 
         /**
-         * Sets the {@code convention} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code convention}: `windows` (any letter case) selects Windows path rules. Any other
+         * value selects POSIX path rules.
          */
         public Builder convention(String value) {
             this.convention = value;
@@ -1355,10 +1209,9 @@ record SessionsCreateWorkspaceParams(
         }
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code context}: Starting working-directory context. The record keeps `cwd`, `gitRoot`,
+         * `repository`, `hostType`, `branch`, and `clientName`. Other fields, including `repositoryHost`, `headCommit`,
+         * and `baseCommit`, are ignored. `hostType` must be `github` or `ado`.
          */
         public Builder context(SessionWorkingDirectoryContextWithClient value) {
             this.context = value;
@@ -1366,22 +1219,14 @@ record SessionsCreateWorkspaceParams(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code name}: User-supplied display name for the workspace
          */
         public Builder name(String value) {
             this.name = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsCreateWorkspaceParams build() {
             return new SessionsCreateWorkspaceParams(WireJson.required(sessionId, "sessionId"), WireJson.required(sessionStatePath, "sessionStatePath"), WireJson.required(convention, "convention"),
                     context, name);
@@ -1402,15 +1247,11 @@ record SessionsCreateWorkspaceResult(
     @JsonProperty("workspaceJson") String workspaceJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code workspaceJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1418,22 +1259,14 @@ record SessionsCreateWorkspaceResult(
         private String workspaceJson;
 
         /**
-         * Sets the {@code workspaceJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workspaceJson}: The created workspace record, as JSON
          */
         public Builder workspaceJson(String value) {
             this.workspaceJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsCreateWorkspaceResult build() {
             return new SessionsCreateWorkspaceResult(WireJson.required(workspaceJson, "workspaceJson"));
         }
@@ -1465,15 +1298,11 @@ record SessionsDeleteParams(
      */
     SessionsDeleteParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1483,10 +1312,7 @@ record SessionsDeleteParams(
         private String sessionPath;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session ID to delete
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1494,22 +1320,14 @@ record SessionsDeleteParams(
         }
 
         /**
-         * Sets the {@code sessionPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionPath}: Internal resolved session directory path to delete
          */
         public Builder sessionPath(String value) {
             this.sessionPath = WireJson.trackNull(this.$explicitNulls, "sessionPath", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsDeleteParams build() {
             return new SessionsDeleteParams(WireJson.required(sessionId, "sessionId"), sessionPath, $explicitNulls);
         }
@@ -1547,15 +1365,11 @@ record SessionsGetBoardEntryCountParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1563,22 +1377,14 @@ record SessionsGetBoardEntryCountParams(
         private String sessionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session ID whose board entry count should be returned.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsGetBoardEntryCountParams build() {
             return new SessionsGetBoardEntryCountParams(WireJson.required(sessionId, "sessionId"));
         }
@@ -1598,15 +1404,11 @@ record SessionsGetBoardEntryCountResult(
     @JsonProperty("count") Long count
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1614,22 +1416,14 @@ record SessionsGetBoardEntryCountResult(
         private Long count;
 
         /**
-         * Sets the {@code count} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code count}: Board entry count, when available.
          */
         public Builder count(Long value) {
             this.count = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionsGetBoardEntryCountResult build() {
             return new SessionsGetBoardEntryCountResult(count);
         }
@@ -1651,15 +1445,11 @@ record SessionsGetEventFilePathParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1667,22 +1457,14 @@ record SessionsGetEventFilePathParams(
         private String sessionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session ID whose event-log file path to compute
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsGetEventFilePathParams build() {
             return new SessionsGetEventFilePathParams(WireJson.required(sessionId, "sessionId"));
         }
@@ -1702,15 +1484,11 @@ record SessionsGetEventFilePathResult(
     @JsonProperty("filePath") String filePath
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code filePath}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1718,22 +1496,14 @@ record SessionsGetEventFilePathResult(
         private String filePath;
 
         /**
-         * Sets the {@code filePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code filePath}: Absolute path to the session's events.jsonl file
          */
         public Builder filePath(String value) {
             this.filePath = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsGetEventFilePathResult build() {
             return new SessionsGetEventFilePathResult(WireJson.required(filePath, "filePath"));
         }
@@ -1757,15 +1527,11 @@ record SessionsGetMetadataParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1774,10 +1540,8 @@ record SessionsGetMetadataParams(
         private String sessionId;
 
         /**
-         * Sets the {@code fileMetadataOnly} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code fileMetadataOnly}: When true, read only journal file metadata. Omit summary, workspace
+         * context, and detached status without reading journal contents. Defaults to false.
          */
         public Builder fileMetadataOnly(Boolean value) {
             this.fileMetadataOnly = value;
@@ -1785,22 +1549,14 @@ record SessionsGetMetadataParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session ID to inspect
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsGetMetadataParams build() {
             return new SessionsGetMetadataParams(fileMetadataOnly, WireJson.required(sessionId, "sessionId"));
         }
@@ -1820,15 +1576,11 @@ record SessionsGetMetadataResult(
     @JsonProperty("session") LocalSessionMetadataValue session
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1836,22 +1588,14 @@ record SessionsGetMetadataResult(
         private LocalSessionMetadataValue session;
 
         /**
-         * Sets the {@code session} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code session}: Local session metadata, omitted when the session does not exist.
          */
         public Builder session(LocalSessionMetadataValue value) {
             this.session = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionsGetMetadataResult build() {
             return new SessionsGetMetadataResult(session);
         }
@@ -1873,15 +1617,11 @@ record SessionsGetPersistedRemoteSteerableParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1889,22 +1629,14 @@ record SessionsGetPersistedRemoteSteerableParams(
         private String sessionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session ID to look up the persisted remote-steerable flag for
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsGetPersistedRemoteSteerableParams build() {
             return new SessionsGetPersistedRemoteSteerableParams(WireJson.required(sessionId, "sessionId"));
         }
@@ -1924,15 +1656,11 @@ record SessionsGetPersistedRemoteSteerableResult(
     @JsonProperty("remoteSteerable") Boolean remoteSteerable
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1940,22 +1668,15 @@ record SessionsGetPersistedRemoteSteerableResult(
         private Boolean remoteSteerable;
 
         /**
-         * Sets the {@code remoteSteerable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remoteSteerable}: The session's persisted remote-steerable flag if recorded; omitted when no
+         * value has been persisted
          */
         public Builder remoteSteerable(Boolean value) {
             this.remoteSteerable = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionsGetPersistedRemoteSteerableResult build() {
             return new SessionsGetPersistedRemoteSteerableResult(remoteSteerable);
         }
@@ -2001,15 +1722,11 @@ record SessionsImportSemanticParams(
      */
     SessionsImportSemanticParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code jsonl, inputPath, defaultWorkingDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2026,10 +1743,7 @@ record SessionsImportSemanticParams(
         private String clientKind;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: Runtime settings overrides, with the original caller's configuration root.
          */
         public Builder settings(Object value) {
             this.settings = WireJson.trackNull(this.$explicitNulls, "settings", value);
@@ -2037,10 +1751,7 @@ record SessionsImportSemanticParams(
         }
 
         /**
-         * Sets the {@code jsonl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code jsonl}: Semantic session JSONL, not native session events.
          */
         public Builder jsonl(String value) {
             this.jsonl = value;
@@ -2048,10 +1759,7 @@ record SessionsImportSemanticParams(
         }
 
         /**
-         * Sets the {@code inputPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code inputPath}: Absolute input path used to resolve attachment references.
          */
         public Builder inputPath(String value) {
             this.inputPath = value;
@@ -2059,10 +1767,8 @@ record SessionsImportSemanticParams(
         }
 
         /**
-         * Sets the {@code defaultWorkingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code defaultWorkingDirectory}: Default working directory when the document supplies
+         * none.
          */
         public Builder defaultWorkingDirectory(String value) {
             this.defaultWorkingDirectory = value;
@@ -2070,10 +1776,7 @@ record SessionsImportSemanticParams(
         }
 
         /**
-         * Sets the {@code dryRun} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code dryRun}: Validate without authentication, network access, or writes.
          */
         public Builder dryRun(Boolean value) {
             this.dryRun = value;
@@ -2081,10 +1784,7 @@ record SessionsImportSemanticParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workingDirectory}: Explicit working directory override.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -2092,10 +1792,7 @@ record SessionsImportSemanticParams(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code name}: Explicit session name override.
          */
         public Builder name(String value) {
             this.name = value;
@@ -2103,10 +1800,7 @@ record SessionsImportSemanticParams(
         }
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientName}: Name of the embedding client.
          */
         public Builder clientName(String value) {
             this.clientName = value;
@@ -2114,22 +1808,14 @@ record SessionsImportSemanticParams(
         }
 
         /**
-         * Sets the {@code clientKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientKind}: Structured client kind used by runtime behavior gates.
          */
         public Builder clientKind(String value) {
             this.clientKind = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsImportSemanticParams build() {
             return new SessionsImportSemanticParams(settings, WireJson.required(jsonl, "jsonl"), WireJson.required(inputPath, "inputPath"),
                     WireJson.required(defaultWorkingDirectory, "defaultWorkingDirectory"), dryRun, workingDirectory, name, clientName, clientKind, $explicitNulls);
@@ -2180,15 +1866,11 @@ record SessionsImportSemanticResult(
     @JsonProperty("diagnostics") List<SemanticImportDiagnostic> diagnostics
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code ok, code, message, dryRun, imported, diagnostics}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2203,10 +1885,7 @@ record SessionsImportSemanticResult(
         private List<SemanticImportDiagnostic> diagnostics;
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether validation and persistence succeeded.
          */
         public Builder ok(Boolean value) {
             this.ok = value;
@@ -2214,10 +1893,7 @@ record SessionsImportSemanticResult(
         }
 
         /**
-         * Sets the {@code code} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code code}: Stable operation code.
          */
         public Builder code(String value) {
             this.code = value;
@@ -2225,10 +1901,7 @@ record SessionsImportSemanticResult(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Human-readable operation result.
          */
         public Builder message(String value) {
             this.message = value;
@@ -2236,10 +1909,7 @@ record SessionsImportSemanticResult(
         }
 
         /**
-         * Sets the {@code externalId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code externalId}: External session identifier from the document.
          */
         public Builder externalId(String value) {
             this.externalId = value;
@@ -2247,10 +1917,7 @@ record SessionsImportSemanticResult(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Runtime session identifier after persistence, or incomplete rollback.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -2258,10 +1925,7 @@ record SessionsImportSemanticResult(
         }
 
         /**
-         * Sets the {@code dryRun} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code dryRun}: Whether the call only validated input.
          */
         public Builder dryRun(Boolean value) {
             this.dryRun = value;
@@ -2269,10 +1933,7 @@ record SessionsImportSemanticResult(
         }
 
         /**
-         * Sets the {@code imported} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code imported}: Imported or validated record counts.
          */
         public Builder imported(SemanticSessionImportCounts value) {
             this.imported = value;
@@ -2280,22 +1941,14 @@ record SessionsImportSemanticResult(
         }
 
         /**
-         * Sets the {@code diagnostics} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code diagnostics}: Input or persistence diagnostics.
          */
         public Builder diagnostics(List<SemanticImportDiagnostic> value) {
             this.diagnostics = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsImportSemanticResult build() {
             return new SessionsImportSemanticResult(WireJson.required(ok, "ok"), WireJson.required(code, "code"), WireJson.required(message, "message"), externalId, sessionId,
                     WireJson.required(dryRun, "dryRun"), WireJson.required(imported, "imported"), WireJson.required(diagnostics, "diagnostics"));
@@ -2320,15 +1973,11 @@ record SessionsListActiveActivity(
     @JsonProperty("hasActiveResumeWork") Boolean hasActiveResumeWork
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId, turnControllerActive, hasActiveResumeWork}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2338,10 +1987,7 @@ record SessionsListActiveActivity(
         private Boolean hasActiveResumeWork;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Native identity of this session.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -2349,10 +1995,8 @@ record SessionsListActiveActivity(
         }
 
         /**
-         * Sets the {@code turnControllerActive} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code turnControllerActive}: Whether this session's agent turn is active, excluding its
+         * queue processor.
          */
         public Builder turnControllerActive(Boolean value) {
             this.turnControllerActive = value;
@@ -2360,22 +2004,15 @@ record SessionsListActiveActivity(
         }
 
         /**
-         * Sets the {@code hasActiveResumeWork} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasActiveResumeWork}: Whether a turn, queue processor, or other resume work is
+         * active.
          */
         public Builder hasActiveResumeWork(Boolean value) {
             this.hasActiveResumeWork = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsListActiveActivity build() {
             return new SessionsListActiveActivity(WireJson.required(sessionId, "sessionId"), WireJson.required(turnControllerActive, "turnControllerActive"),
                     WireJson.required(hasActiveResumeWork, "hasActiveResumeWork"));
@@ -2398,16 +2035,12 @@ record SessionsListActiveParams(
     @JsonProperty("includeActivity") Boolean includeActivity
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2416,10 +2049,8 @@ record SessionsListActiveParams(
         private Boolean includeActivity;
 
         /**
-         * Sets the {@code includeActivity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeActivity}: Include cheap activity flags. Only the original runtime controller may
+         * request them.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder includeActivity(Boolean value) {
@@ -2427,12 +2058,7 @@ record SessionsListActiveParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionsListActiveParams build() {
             return new SessionsListActiveParams(includeActivity);
         }
@@ -2454,15 +2080,11 @@ record SessionsListActiveResult(
     @JsonProperty("activity") List<SessionsListActiveActivity> activity
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionIds}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2471,10 +2093,8 @@ record SessionsListActiveResult(
         private List<SessionsListActiveActivity> activity;
 
         /**
-         * Sets the {@code sessionIds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionIds}: Native identities of the engine's live sessions, including
+         * protocol-created sessions.
          */
         public Builder sessionIds(List<String> value) {
             this.sessionIds = value;
@@ -2482,22 +2102,14 @@ record SessionsListActiveResult(
         }
 
         /**
-         * Sets the {@code activity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code activity}: Requested activity flags. Omitted by default; unreadable state fails the request.
          */
         public Builder activity(List<SessionsListActiveActivity> value) {
             this.activity = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsListActiveResult build() {
             return new SessionsListActiveResult(WireJson.required(sessionIds, "sessionIds"), activity);
         }
@@ -2525,15 +2137,11 @@ record SessionsListLocalParams(
     @JsonProperty("includeDetached") Boolean includeDetached
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2544,10 +2152,8 @@ record SessionsListLocalParams(
         private Boolean includeDetached;
 
         /**
-         * Sets the {@code limit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code limit}: Maximum number of matching local sessions to return, ordered newest modified time
+         * first with ascending session ID tie-breaking.
          */
         public Builder limit(Long value) {
             this.limit = value;
@@ -2555,10 +2161,8 @@ record SessionsListLocalParams(
         }
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cwd}: Exact working directory filter, compared after lexical path normalization
+         * (case-insensitively on Windows).
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -2566,10 +2170,7 @@ record SessionsListLocalParams(
         }
 
         /**
-         * Sets the {@code repository} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repository}: Repository filter (`owner/repo`), matched ASCII case-insensitively.
          */
         public Builder repository(String value) {
             this.repository = value;
@@ -2577,22 +2178,14 @@ record SessionsListLocalParams(
         }
 
         /**
-         * Sets the {@code includeDetached} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeDetached}: Whether to include detached sessions. Defaults to `false` when omitted.
          */
         public Builder includeDetached(Boolean value) {
             this.includeDetached = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionsListLocalParams build() {
             return new SessionsListLocalParams(limit, cwd, repository, includeDetached);
         }
@@ -2614,15 +2207,11 @@ record SessionsListNonEmptySessionIdsParams(
     @JsonProperty("limit") Long limit
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2630,22 +2219,14 @@ record SessionsListNonEmptySessionIdsParams(
         private Long limit;
 
         /**
-         * Sets the {@code limit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code limit}: Maximum number of session IDs to return.
          */
         public Builder limit(Long value) {
             this.limit = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionsListNonEmptySessionIdsParams build() {
             return new SessionsListNonEmptySessionIdsParams(limit);
         }
@@ -2665,15 +2246,11 @@ record SessionsListNonEmptySessionIdsResult(
     @JsonProperty("sessionIds") List<String> sessionIds
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionIds}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2681,22 +2258,14 @@ record SessionsListNonEmptySessionIdsResult(
         private List<String> sessionIds;
 
         /**
-         * Sets the {@code sessionIds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionIds}: Session IDs ordered newest-first.
          */
         public Builder sessionIds(List<String> value) {
             this.sessionIds = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsListNonEmptySessionIdsResult build() {
             return new SessionsListNonEmptySessionIdsResult(WireJson.required(sessionIds, "sessionIds"));
         }
@@ -2724,15 +2293,11 @@ record SessionsListRemotePageParams(
     @JsonProperty("selectionId") String selectionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code maxRecords}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2743,10 +2308,8 @@ record SessionsListRemotePageParams(
         private String selectionId;
 
         /**
-         * Sets the {@code continuation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code continuation}: Opaque continuation from the previous step's result. Omit to start a listing.
+         * Continuations are only valid in the runtime process that returned them.
          */
         public Builder continuation(String value) {
             this.continuation = value;
@@ -2754,10 +2317,9 @@ record SessionsListRemotePageParams(
         }
 
         /**
-         * Sets the {@code maxRecords} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code maxRecords}: Most raw Mission Control records this step may accept, before
+         * deduplication or filtering. Pass the listing's remaining record budget: when a step has to drop records from
+         * a page to fit, it ends the listing and returns no continuation, because resuming would skip them.
          */
         public Builder maxRecords(Long value) {
             this.maxRecords = value;
@@ -2765,10 +2327,8 @@ record SessionsListRemotePageParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code integrationId}: Integration identifier to send to Mission Control, so the listing is
+         * attributed to the calling client. Defaults to the runtime's integration identifier.
          */
         public Builder integrationId(String value) {
             this.integrationId = value;
@@ -2776,22 +2336,16 @@ record SessionsListRemotePageParams(
         }
 
         /**
-         * Sets the {@code selectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code selectionId}: Signed-in account to list tasks for, as an account selection identifier. When
+         * set, the step fails rather than falling back to another account if this one is no longer signed in. Defaults
+         * to the runtime's current account.
          */
         public Builder selectionId(String value) {
             this.selectionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsListRemotePageParams build() {
             return new SessionsListRemotePageParams(continuation, WireJson.required(maxRecords, "maxRecords"), integrationId, selectionId);
         }
@@ -2819,15 +2373,11 @@ record SessionsListRemotePageResult(
     @JsonProperty("failure") RemoteSessionPageFailure failure
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessions, recordCount}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2839,10 +2389,8 @@ record SessionsListRemotePageResult(
         private RemoteSessionPageFailure failure;
 
         /**
-         * Sets the {@code sessions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessions}: Remote sessions from this step. Tasks can repeat across steps; callers
+         * deduplicate by session ID.
          */
         public Builder sessions(List<RemoteSessionPageEntry> value) {
             this.sessions = value;
@@ -2850,10 +2398,8 @@ record SessionsListRemotePageResult(
         }
 
         /**
-         * Sets the {@code continuation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code continuation}: Continuation for the next step. Omitted when the listing is complete or the
+         * step failed.
          */
         public Builder continuation(String value) {
             this.continuation = value;
@@ -2861,10 +2407,8 @@ record SessionsListRemotePageResult(
         }
 
         /**
-         * Sets the {@code recordCount} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code recordCount}: Raw Mission Control records accepted this step, before deduplication
+         * or filtering.
          */
         public Builder recordCount(Long value) {
             this.recordCount = value;
@@ -2872,10 +2416,8 @@ record SessionsListRemotePageResult(
         }
 
         /**
-         * Sets the {@code retryAfterMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code retryAfterMs}: Milliseconds Mission Control asked callers to wait before listing again, from
+         * a `Retry-After` response header.
          */
         public Builder retryAfterMs(Long value) {
             this.retryAfterMs = value;
@@ -2883,22 +2425,14 @@ record SessionsListRemotePageResult(
         }
 
         /**
-         * Sets the {@code failure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code failure}: Set when the step failed; `sessions` is then empty.
          */
         public Builder failure(RemoteSessionPageFailure value) {
             this.failure = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsListRemotePageResult build() {
             return new SessionsListRemotePageResult(WireJson.required(sessions, "sessions"), continuation, WireJson.required(recordCount, "recordCount"), retryAfterMs, failure);
         }
@@ -2922,15 +2456,11 @@ record SessionsLoadWorkspaceParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionsHome, sessionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2939,10 +2469,7 @@ record SessionsLoadWorkspaceParams(
         private String sessionId;
 
         /**
-         * Sets the {@code sessionsHome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionsHome}: Root directory every session's state directory sits under
          */
         public Builder sessionsHome(String value) {
             this.sessionsHome = value;
@@ -2950,22 +2477,15 @@ record SessionsLoadWorkspaceParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session ID naming the state directory under the sessions home. Rejected
+         * when it is absolute or contains a parent component, so it cannot escape the sessions home.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsLoadWorkspaceParams build() {
             return new SessionsLoadWorkspaceParams(WireJson.required(sessionsHome, "sessionsHome"), WireJson.required(sessionId, "sessionId"));
         }
@@ -2985,15 +2505,11 @@ record SessionsLoadWorkspaceResult(
     @JsonProperty("workspaceJson") String workspaceJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3001,22 +2517,14 @@ record SessionsLoadWorkspaceResult(
         private String workspaceJson;
 
         /**
-         * Sets the {@code workspaceJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workspaceJson}: The workspace record, as JSON. Omitted when the record does not exist.
          */
         public Builder workspaceJson(String value) {
             this.workspaceJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionsLoadWorkspaceResult build() {
             return new SessionsLoadWorkspaceResult(workspaceJson);
         }
@@ -3038,15 +2546,11 @@ record SessionsReserveNewParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3054,22 +2558,14 @@ record SessionsReserveNewParams(
         private String sessionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session ID to reserve
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsReserveNewParams build() {
             return new SessionsReserveNewParams(WireJson.required(sessionId, "sessionId"));
         }
@@ -3089,15 +2585,11 @@ record SessionsReserveNewResult(
     @JsonProperty("reserved") Boolean reserved
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code reserved}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3105,22 +2597,15 @@ record SessionsReserveNewResult(
         private Boolean reserved;
 
         /**
-         * Sets the {@code reserved} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code reserved}: True when this process now holds the in-use lock for the unused session
+         * ID. False when the ID already has persisted history or a live owner.
          */
         public Builder reserved(Boolean value) {
             this.reserved = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsReserveNewResult build() {
             return new SessionsReserveNewResult(WireJson.required(reserved, "reserved"));
         }
@@ -3144,15 +2629,11 @@ record SessionsResolvePersistedPrefixParams(
     @JsonProperty("configDir") String configDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code prefix}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3161,10 +2642,8 @@ record SessionsResolvePersistedPrefixParams(
         private String configDir;
 
         /**
-         * Sets the {@code prefix} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prefix}: UUID prefix (>=7 hex chars, &lt;36 chars). Returns the unique session ID,
+         * or undefined when there is no match or the prefix matches multiple sessions.
          */
         public Builder prefix(String value) {
             this.prefix = value;
@@ -3172,22 +2651,15 @@ record SessionsResolvePersistedPrefixParams(
         }
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Configuration directory containing the session state. Omitted to use the server's
+         * configured home.
          */
         public Builder configDir(String value) {
             this.configDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsResolvePersistedPrefixParams build() {
             return new SessionsResolvePersistedPrefixParams(WireJson.required(prefix, "prefix"), configDir);
         }
@@ -3213,15 +2685,11 @@ record SessionsUpdateWorkspaceFieldsParams(
     @JsonProperty("fieldsJson") String fieldsJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionsHome, sessionId, fieldsJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3231,10 +2699,7 @@ record SessionsUpdateWorkspaceFieldsParams(
         private String fieldsJson;
 
         /**
-         * Sets the {@code sessionsHome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionsHome}: Root directory every session's state directory sits under
          */
         public Builder sessionsHome(String value) {
             this.sessionsHome = value;
@@ -3242,10 +2707,8 @@ record SessionsUpdateWorkspaceFieldsParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session ID naming the state directory under the sessions home. Rejected
+         * when it is absolute or contains a parent component, so it cannot escape the sessions home.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -3253,22 +2716,16 @@ record SessionsUpdateWorkspaceFieldsParams(
         }
 
         /**
-         * Sets the {@code fieldsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code fieldsJson}: Workspace-schema fields to merge into the record, as a JSON object.
+         * Fields the object omits keep their stored values, except stored keys outside the schema are not preserved and
+         * a stored `fork_count` is never replaced.
          */
         public Builder fieldsJson(String value) {
             this.fieldsJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsUpdateWorkspaceFieldsParams build() {
             return new SessionsUpdateWorkspaceFieldsParams(WireJson.required(sessionsHome, "sessionsHome"), WireJson.required(sessionId, "sessionId"), WireJson.required(fieldsJson, "fieldsJson"));
         }
@@ -3290,15 +2747,11 @@ record SessionsValidateNameParams(
     @JsonProperty("name") String name
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3306,22 +2759,14 @@ record SessionsValidateNameParams(
         private String name;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Original name, without whitespace normalization.
          */
         public Builder name(String value) {
             this.name = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionsValidateNameParams build() {
             return new SessionsValidateNameParams(WireJson.required(name, "name"));
         }
@@ -3341,15 +2786,11 @@ record SessionsValidateNameResult(
     @JsonProperty("error") String error
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3357,22 +2798,14 @@ record SessionsValidateNameResult(
         private String error;
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: Validation error; absent when the name is valid.
          */
         public Builder error(String value) {
             this.error = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionsValidateNameResult build() {
             return new SessionsValidateNameResult(error);
         }

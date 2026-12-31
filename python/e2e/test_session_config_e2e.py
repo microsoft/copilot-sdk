@@ -27,7 +27,7 @@ from ._copilot_request_helpers import (
     is_inference_url,
 )
 from .testharness import DEFAULT_GITHUB_TOKEN, E2ETestContext
-from .testharness.provider_options import byok_inference
+from .testharness.provider_options import byok_inference, normalize_headers
 
 pytestmark = pytest.mark.asyncio(loop_scope="module")
 
@@ -54,29 +54,8 @@ def _make_proxy_provider(proxy_url: str, header_value: str) -> dict:
     }
 
 
-def _normalize_headers(headers) -> dict[str, str]:
-    if isinstance(headers, list):
-        flat: dict[str, str] = {}
-        for entry in headers:
-            if isinstance(entry, dict):
-                key = entry.get("name") or entry.get("key")
-                value = entry.get("value")
-                if key is not None:
-                    flat[str(key).lower()] = str(value)
-        return flat
-    if isinstance(headers, dict):
-        flat = {}
-        for key, value in headers.items():
-            if isinstance(value, list):
-                flat[str(key).lower()] = ", ".join(str(v) for v in value)
-            else:
-                flat[str(key).lower()] = str(value)
-        return flat
-    return {}
-
-
 def _assert_header_contains(headers, name: str, expected: str) -> None:
-    flat = _normalize_headers(headers)
+    flat = normalize_headers(headers)
     actual = flat.get(name.lower(), "")
     assert expected in actual, (
         f"Expected header {name!r} to contain {expected!r}; got {actual!r}. All headers: {flat!r}"
@@ -596,7 +575,7 @@ class TestSessionConfig:
         )
         await client.start()
         try:
-            session = await client.create_session(
+            async with await client.create_session(
                 model="claude-sonnet-5",
                 permissions={"on_request": PermissionHandler.approve_all},
                 inference={
@@ -604,8 +583,7 @@ class TestSessionConfig:
                     "enable_citations": True,
                 },
                 github={"capi": {"enabled": False}},
-            )
-            try:
+            ) as session:
                 await session.send_and_wait(
                     "Summarize the attached PDF with citations enabled.",
                     attachments=[_create_pdf_attachment()],
@@ -614,8 +592,6 @@ class TestSessionConfig:
                 inference_requests = handler.inference_requests()
                 assert len(inference_requests) == 1
                 _assert_anthropic_document_citations_enabled(inference_requests[0][1])
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
@@ -650,7 +626,7 @@ class TestSessionConfig:
                 ),
             )
             try:
-                session2 = await resume_client.resume_session(
+                async with await resume_client.resume_session(
                     session1.session_id,
                     model="claude-sonnet-5",
                     permissions={"on_request": PermissionHandler.approve_all},
@@ -659,8 +635,7 @@ class TestSessionConfig:
                         "enable_citations": True,
                     },
                     github={"capi": {"enabled": False}},
-                )
-                try:
+                ) as session2:
                     await session2.send_and_wait(
                         "Summarize the attached PDF with citations enabled.",
                         attachments=[_create_pdf_attachment()],
@@ -669,8 +644,6 @@ class TestSessionConfig:
                     inference_requests = handler.inference_requests()
                     assert len(inference_requests) == 1
                     _assert_anthropic_document_citations_enabled(inference_requests[0][1])
-                finally:
-                    await session2.disconnect()
             finally:
                 await resume_client.stop()
                 await session1.disconnect()

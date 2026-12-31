@@ -443,15 +443,11 @@ record SendAndWaitResult(
     @JsonProperty("completionEventId") String completionEventId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code messageId, aborted}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -462,10 +458,7 @@ record SendAndWaitResult(
         private String completionEventId;
 
         /**
-         * Sets the {@code messageId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code messageId}: Identifier assigned to the submitted user message.
          */
         public Builder messageId(String value) {
             this.messageId = value;
@@ -473,10 +466,8 @@ record SendAndWaitResult(
         }
 
         /**
-         * Sets the {@code response} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code response}: The exact existing root assistant event owned by this request. Absent when the
+         * request completed without an assistant response.
          */
         public Builder response(SessionEvent value) {
             this.response = value;
@@ -484,10 +475,7 @@ record SendAndWaitResult(
         }
 
         /**
-         * Sets the {@code aborted} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code aborted}: Whether the request was aborted or removed before completing normally.
          */
         public Builder aborted(Boolean value) {
             this.aborted = value;
@@ -495,22 +483,15 @@ record SendAndWaitResult(
         }
 
         /**
-         * Sets the {@code completionEventId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code completionEventId}: Existing event at the completion boundary. SDK helpers drain its
+         * synchronous subscriber delivery before returning. Absent for quiet queue removal.
          */
         public Builder completionEventId(String value) {
             this.completionEventId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SendAndWaitResult build() {
             return new SendAndWaitResult(WireJson.required(messageId, "messageId"), response, WireJson.required(aborted, "aborted"), completionEventId);
         }
@@ -534,16 +515,12 @@ record SessionReleaseViewParams(
     @JsonProperty("retentionId") Long retentionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code retentionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -553,10 +530,7 @@ record SessionReleaseViewParams(
         private Long retentionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -565,10 +539,7 @@ record SessionReleaseViewParams(
         }
 
         /**
-         * Sets the {@code retentionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code retentionId}: The token returned by session.retainView on the original connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder retentionId(Long value) {
@@ -576,12 +547,7 @@ record SessionReleaseViewParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionReleaseViewParams build() {
             return new SessionReleaseViewParams(sessionId, WireJson.required(retentionId, "retentionId"));
         }
@@ -702,16 +668,12 @@ record SessionSendAndWaitParams(
         }
     }
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code prompt}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -737,10 +699,7 @@ record SessionSendAndWaitParams(
         private Boolean wait_;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -749,10 +708,8 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code maxToolTurns} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code maxToolTurns}: Overrides the maximum logical model turns for this request. Zero permits no
+         * model turns; needing another turn after the limit is an error. Not supported for immediate steering.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder maxToolTurns(Long value) {
@@ -761,10 +718,7 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prompt}: The user message text
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prompt(String value) {
@@ -773,10 +727,7 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code displayPrompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code displayPrompt}: If provided, this is shown in the timeline instead of `prompt`
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder displayPrompt(String value) {
@@ -785,10 +736,8 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code attachments} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code attachments}: Optional attachments (files, directories, selections, blobs, GitHub references)
+         * to include with the message
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder attachments(List<Object> value) {
@@ -797,10 +746,8 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code mode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mode}: How to deliver the message. `enqueue` (default) appends to the message queue.
+         * `immediate` interjects during an in-progress turn.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder mode(SendMode value) {
@@ -809,10 +756,7 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code prepend} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code prepend}: If true, adds the message to the front of the queue instead of the end
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prepend(Boolean value) {
@@ -821,10 +765,8 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code billable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code billable}: If false, this message will not trigger a Premium Request Unit charge. User
+         * messages default to billable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder billable(Boolean value) {
@@ -833,10 +775,8 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code requiredTool} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code requiredTool}: If set, the request will fail if the named tool is not available when this
+         * message is among the user messages at the start of the current exchange
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requiredTool(String value) {
@@ -845,10 +785,11 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code source}: Optional provenance tag copied to the resulting user.message event. Must be `user`,
+         * `system`, `command-&lt;command-id>` for command-originated messages, `schedule-&lt;numeric-id>` for scheduled
+         * prompts, `agent-&lt;agent-id>` for prompts sent by another agent, or `automation-&lt;automation-id>` for
+         * turns a host sends on behalf of an automation the user configured. An automation turn defines the session's
+         * task like a user message but carries no human authority.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder source(String value) {
@@ -857,10 +798,13 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code agentAuthored} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code agentAuthored}: Set to true when an agent, not the user, wrote this message, such as the
+         * kickoff of a session another agent created. Automatic permission decisions then treat it as another agent's
+         * message, never as the user's own words or authorization. Compaction repeats a limited number of the original
+         * messages word for word next to its summary. The user's own messages and the conversation's first message take
+         * priority there, so any other marked message can be cut short or survive only in the summary. Otherwise,
+         * delivery and what the model sees do not change. Copied to the resulting user.message event. Remote sessions,
+         * hosted by Mission Control or over AHP, drop the mark.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder agentAuthored(Boolean value) {
@@ -869,10 +813,8 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code agentMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code agentMode}: The UI mode the agent was in when this message was sent. Defaults to the
+         * session's current mode.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder agentMode(SendAgentMode value) {
@@ -881,10 +823,9 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code requestHeaders} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code requestHeaders}: Custom HTTP headers to include in outbound model requests for this turn.
+         * Merged with session-level provider headers; per-turn headers augment and overwrite session-level headers with
+         * the same key.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestHeaders(Map<String, String> value) {
@@ -893,10 +834,11 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code responseFormat} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code responseFormat}: Provider-native output format for this turn, including all tool-call
+         * iterations. Not inherited by later turns or subagents. Ordinary steering inherits the active format;
+         * specifying responseFormat with mode: immediate is an error, even while idle. Returned assistant content
+         * remains text; the runtime does not parse or validate it. Unsupported models or schemas produce provider
+         * errors.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder responseFormat(SessionSendAndWaitParamsResponseFormat value) {
@@ -905,10 +847,7 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code traceparent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code traceparent}: W3C Trace Context traceparent header for distributed tracing of this agent turn
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder traceparent(String value) {
@@ -917,10 +856,7 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code tracestate} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code tracestate}: W3C Trace Context tracestate header for distributed tracing
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder tracestate(String value) {
@@ -929,10 +865,15 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code clientTurnId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientTurnId}: Opaque caller-chosen ID for the turn this message starts. The runtime copies
+         * it unchanged into `params._meta["com.github.copilot/turnId"]` on every MCP `tools/call` the agent makes while
+         * serving that turn, including calls from sub-agents it spawns and from Autopilot continuations of it. Steering
+         * (`mode: "immediate"`) that a running turn consumes hands its value, whatever the steering's source, to a
+         * successor turn: the value replaces the running turn's from the next model call onward. Visible user steering
+         * without one clears it; other steering without one leaves it unchanged. A turn started without one, including
+         * one the runtime starts itself, carries no turn ID. The `user.message` event for each message the send
+         * delivers echoes it as `clientTurnId` when the message is consumed, and is persisted like other events; the
+         * value stamped on MCP calls is held in memory only and is not restored on resume.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder clientTurnId(String value) {
@@ -941,10 +882,14 @@ record SessionSendAndWaitParams(
         }
 
         /**
-         * Sets the {@code wait} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code wait}: If true, await completion of the agentic loop for this message before returning.
+         * Defaults to false (fire-and-forget). When true, the result still contains the same `messageId`; the caller
+         * can rely on the agent having processed the message before the call resolves. Transport-dependent tail
+         * semantics: on a LOCAL (in-process) session the wait additionally blocks until the completed turn's event tail
+         * has been dispatched to this session's in-process subscribers, so a subsequent read of subscriber state
+         * already reflects the turn; on a REMOTE session the wait resolves once the loop completes and mirrored
+         * delivery follows over the wire. Callers that need the stronger local guarantee on remote sessions should
+         * await the event stream explicitly.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder wait_(Boolean value) {
@@ -952,12 +897,7 @@ record SessionSendAndWaitParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSendAndWaitParams build() {
             return new SessionSendAndWaitParams(sessionId, maxToolTurns, WireJson.required(prompt, "prompt"), displayPrompt, attachments, mode, prepend, billable, requiredTool, source, agentAuthored,
                     agentMode, requestHeaders, responseFormat, traceparent, tracestate, clientTurnId, wait_);
@@ -994,16 +934,12 @@ record SessionSendSystemNotificationParams(
      */
     SessionSendSystemNotificationParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code message}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1016,10 +952,7 @@ record SessionSendSystemNotificationParams(
         private Object options;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1028,10 +961,7 @@ record SessionSendSystemNotificationParams(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Notification text to deliver to the model.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder message(String value) {
@@ -1040,10 +970,7 @@ record SessionSendSystemNotificationParams(
         }
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code kind}: Optional structured notification kind.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder kind(Object value) {
@@ -1052,10 +979,7 @@ record SessionSendSystemNotificationParams(
         }
 
         /**
-         * Sets the {@code options} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code options}: Internal delivery options, including passive policy.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder options(Object value) {
@@ -1063,12 +987,7 @@ record SessionSendSystemNotificationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSendSystemNotificationParams build() {
             return new SessionSendSystemNotificationParams(sessionId, WireJson.required(message, "message"), kind, options, WireJson.explicitNulls($explicitNulls::contains, "kind", "options"));
         }
@@ -1107,16 +1026,12 @@ record SessionViewReleaseResult(
     @JsonProperty("released") Boolean released
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code released}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1125,10 +1040,8 @@ record SessionViewReleaseResult(
         private Boolean released;
 
         /**
-         * Sets the {@code released} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code released}: False for an unknown token, another owner, or a superseded session
+         * generation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder released(Boolean value) {
@@ -1136,12 +1049,7 @@ record SessionViewReleaseResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionViewReleaseResult build() {
             return new SessionViewReleaseResult(WireJson.required(released, "released"));
         }
@@ -1164,16 +1072,12 @@ record SessionViewRetainResult(
     @JsonProperty("retentionId") Long retentionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code retentionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1182,10 +1086,8 @@ record SessionViewRetainResult(
         private Long retentionId;
 
         /**
-         * Sets the {@code retentionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code retentionId}: Opaque retention token owned by this connection and session
+         * generation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder retentionId(Long value) {
@@ -1193,12 +1095,7 @@ record SessionViewRetainResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionViewRetainResult build() {
             return new SessionViewRetainResult(WireJson.required(retentionId, "retentionId"));
         }

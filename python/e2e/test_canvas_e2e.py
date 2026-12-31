@@ -161,11 +161,10 @@ class TestCanvasRpc:
                 return ToolResult(text_result_for_llm="count is 42")
 
         handler = _ToolResultCanvasHandler()
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             canvases={"definitions": [_counter_canvas()], "handler": handler},
-        )
-        try:
+        ) as session:
             await session.rpc.canvas.open(
                 CanvasOpenRequest(canvas_id="counter", instance_id="counter-3", input={})
             )
@@ -182,8 +181,6 @@ class TestCanvasRpc:
                 "result": {"textResultForLlm": "count is 42", "resultType": "success"}
             }
             assert len(handler.action_calls) == 1
-        finally:
-            await session.disconnect()
 
     async def test_should_provide_live_session_on_retained_canvas_resume(self, ctx: E2ETestContext):
         provider = CanvasProviderIdentity(id="python-sdk:e2e-resume", name="Python Resume E2E")
@@ -267,7 +264,7 @@ class TestCanvasRpc:
         )
 
         resumed_handler = _LiveContextHandler()
-        resumed = await ctx.client.resume_session(
+        async with await ctx.client.resume_session(
             session_id,
             working_directory=ctx.work_dir,
             permissions={"on_request": PermissionHandler.approve_all},
@@ -276,8 +273,7 @@ class TestCanvasRpc:
                 "handler": resumed_handler,
                 "provider": provider,
             },
-        )
-        try:
+        ) as resumed:
             await resumed_handler.opened_event.wait()
             action_result = await resumed.rpc.canvas.action.invoke(
                 CanvasActionInvokeRequest(
@@ -295,5 +291,3 @@ class TestCanvasRpc:
             assert resumed_handler.action_sessions == [resumed]
             assert resumed_handler.close_sessions == [resumed]
             assert resumed.workspace_path is not None
-        finally:
-            await resumed.disconnect()

@@ -176,16 +176,12 @@ record CommandsFinalizeInvocationEffectResult(
     @JsonProperty("error") String error
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code success}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -195,10 +191,7 @@ record CommandsFinalizeInvocationEffectResult(
         private String error;
 
         /**
-         * Sets the {@code success} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code success}: Whether the pending invocation effect was finalized successfully.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder success(Boolean value) {
@@ -207,10 +200,7 @@ record CommandsFinalizeInvocationEffectResult(
         }
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: Failure reason when the invocation effect could not be finalized.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder error(String value) {
@@ -218,12 +208,7 @@ record CommandsFinalizeInvocationEffectResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CommandsFinalizeInvocationEffectResult build() {
             return new CommandsFinalizeInvocationEffectResult(WireJson.required(success, "success"), error);
         }
@@ -271,16 +256,12 @@ record CommandsReportQueuedCommandWaitResult(
     @JsonProperty("recorded") Boolean recorded
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code recorded}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -289,10 +270,8 @@ record CommandsReportQueuedCommandWaitResult(
         private Boolean recorded;
 
         /**
-         * Sets the {@code recorded} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code recorded}: False when the queued command is no longer pending or the awaited state
+         * is not observed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder recorded(Boolean value) {
@@ -300,12 +279,7 @@ record CommandsReportQueuedCommandWaitResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CommandsReportQueuedCommandWaitResult build() {
             return new CommandsReportQueuedCommandWaitResult(WireJson.required(recorded, "recorded"));
         }
@@ -354,16 +328,12 @@ record SessionCommandsFinalizeInvocationEffectParams(
     @JsonProperty("outcome") CommandsInvocationEffectOutcome outcome
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code effect, outcome}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -374,10 +344,7 @@ record SessionCommandsFinalizeInvocationEffectParams(
         private CommandsInvocationEffectOutcome outcome;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -386,10 +353,8 @@ record SessionCommandsFinalizeInvocationEffectParams(
         }
 
         /**
-         * Sets the {@code effect} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code effect}: The slash-command result object that produced the pending effect, echoed
+         * back unchanged.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder effect(Map<String, Object> value) {
@@ -398,10 +363,7 @@ record SessionCommandsFinalizeInvocationEffectParams(
         }
 
         /**
-         * Sets the {@code outcome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code outcome}: Whether the host applied or cancelled the pending invocation effect.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder outcome(CommandsInvocationEffectOutcome value) {
@@ -409,12 +371,7 @@ record SessionCommandsFinalizeInvocationEffectParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionCommandsFinalizeInvocationEffectParams build() {
             return new SessionCommandsFinalizeInvocationEffectParams(sessionId, WireJson.required(effect, "effect"), WireJson.required(outcome, "outcome"));
         }
@@ -445,16 +402,12 @@ record SessionCommandsReportQueuedCommandWaitParams(
     @JsonProperty("waiting") Boolean waiting
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, accountIdentity, requirement, waiting}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -468,10 +421,7 @@ record SessionCommandsReportQueuedCommandWaitParams(
         private Boolean waiting;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -480,10 +430,7 @@ record SessionCommandsReportQueuedCommandWaitParams(
         }
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request ID from the `command.queued` event the host is executing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(String value) {
@@ -492,10 +439,8 @@ record SessionCommandsReportQueuedCommandWaitParams(
         }
 
         /**
-         * Sets the {@code accountIdentity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code accountIdentity}, even if null: Stable identity of the account whose managed
+         * policy the host awaits.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder accountIdentity(String value) {
@@ -505,10 +450,7 @@ record SessionCommandsReportQueuedCommandWaitParams(
         }
 
         /**
-         * Sets the {@code requirement} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requirement}: Runtime state the host waits for.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requirement(QueuedCommandWaitRequirement value) {
@@ -517,10 +459,7 @@ record SessionCommandsReportQueuedCommandWaitParams(
         }
 
         /**
-         * Sets the {@code waiting} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code waiting}: True when the wait starts and false when it ends.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder waiting(Boolean value) {
@@ -528,12 +467,7 @@ record SessionCommandsReportQueuedCommandWaitParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionCommandsReportQueuedCommandWaitParams build() {
             return new SessionCommandsReportQueuedCommandWaitParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(accountIdentity, "accountIdentity", $presence2),
                     WireJson.required(requirement, "requirement"), WireJson.required(waiting, "waiting"));

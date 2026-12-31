@@ -37,14 +37,14 @@ func (*RuntimeLifecycleSystemStateData) lifecycleDiagnosticEventData() {}
 func (*RuntimeLifecycleProgressStateData) lifecycleDiagnosticEventData() {}
 
 // Timing of one real dependency wait.
-// Experimental: RuntimeLifecycleBlockerTiming is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type RuntimeLifecycleBlockerTiming struct {
 	// ISO 8601 timestamp when this dependency began blocking its owner.
 	BlockingSince time.Time `json:"blockingSince"`
 }
 
 // Exact lifecycle operation awaited by a real dependency wait.
-// Experimental: RuntimeLifecycleBlocker is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type RuntimeLifecycleBlocker struct {
 	// Opaque blocker identifier, stable for one guard lifetime and scoped to its owner.
 	BlockerID string `json:"blockerId"`
@@ -67,7 +67,7 @@ type RuntimeLifecycleBlocker struct {
 }
 
 // Fixed timestamps for one observed operation revision.
-// Experimental: RuntimeLifecycleOperationTiming is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type RuntimeLifecycleOperationTiming struct {
 	// ISO 8601 timestamp when the current phase began.
 	PhaseStartedAt time.Time `json:"phaseStartedAt"`
@@ -78,7 +78,7 @@ type RuntimeLifecycleOperationTiming struct {
 }
 
 // Observed state of one readiness or convergence operation.
-// Experimental: RuntimeLifecycleOperation is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type RuntimeLifecycleOperation struct {
 	// Complete dependency blocker set after this operation change.
 	Blockers []RuntimeLifecycleBlocker `json:"blockers"`
@@ -99,7 +99,7 @@ type RuntimeLifecycleOperation struct {
 }
 
 // Experimental, observational-only state of one runtime system after an operation transition. Observation and delivery never control runtime work. Process death, diagnostic projection loss, transport loss, or serialization failure can prevent external delivery.
-// Experimental: RuntimeLifecycleSystemStateData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type RuntimeLifecycleSystemStateData struct {
 	// Complete active operation set after applying the change.
 	ActiveOperations []RuntimeLifecycleOperation `json:"activeOperations"`
@@ -118,7 +118,7 @@ type RuntimeLifecycleSystemStateData struct {
 }
 
 // Immutable causal origin of a progress record with independent identity and settlement.
-// Experimental: RuntimeLifecycleProgressOrigin is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type RuntimeLifecycleProgressOrigin struct {
 	// Kind of the originating progress record.
 	Kind string `json:"kind"`
@@ -127,7 +127,7 @@ type RuntimeLifecycleProgressOrigin struct {
 }
 
 // Fixed timestamps for one observed progress revision.
-// Experimental: RuntimeLifecycleProgressTiming is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type RuntimeLifecycleProgressTiming struct {
 	// ISO 8601 timestamp when the current phase began.
 	PhaseStartedAt time.Time `json:"phaseStartedAt"`
@@ -138,7 +138,7 @@ type RuntimeLifecycleProgressTiming struct {
 }
 
 // Experimental, observational-only state of runtime progress and the lifecycle operations that block it. Observation and delivery never control runtime or model behavior. Process death, diagnostic projection loss, transport loss, or serialization failure can prevent external delivery.
-// Experimental: RuntimeLifecycleProgressStateData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type RuntimeLifecycleProgressStateData struct {
 	// Agent that owns this progress. Absent for the primary agent and progress without an agent owner.
 	AgentID *string `json:"agentId,omitempty"`
@@ -165,7 +165,7 @@ type RuntimeLifecycleProgressStateData struct {
 }
 
 // How a settled lifecycle operation or progress record ended.
-// Experimental: RuntimeLifecycleDisposition is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type RuntimeLifecycleDisposition string
 
 const (

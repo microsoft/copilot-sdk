@@ -92,9 +92,7 @@ func assertAnthropicDocumentCitationsEnabled(t *testing.T, requestBody string) {
 
 func TestSessionConfigE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
 	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
@@ -105,9 +103,7 @@ func TestSessionConfigE2E(t *testing.T) {
 
 	viewImagePrompt := "Use the view tool to look at the file test.png and describe what you see"
 
-	t.Run("vision disabled then enabled via setModel", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "vision disabled then enabled via setModel", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Model: "claude-sonnet-5", Inference: copilot.SessionInferenceOptions{Capabilities: &copilot.ModelCapabilitiesOverride{
 			Supports: &copilot.ModelCapabilitiesOverrideSupports{
 				Vision: copilot.Bool(false),
@@ -151,9 +147,7 @@ func TestSessionConfigE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("vision enabled then disabled via setModel", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "vision enabled then disabled via setModel", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Model: "claude-sonnet-5", Inference: copilot.SessionInferenceOptions{Capabilities: &copilot.ModelCapabilitiesOverride{
 			Supports: &copilot.ModelCapabilitiesOverrideSupports{
 				Vision: copilot.Bool(true),
@@ -303,15 +297,11 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 	const providerHeaderName = "x-copilot-sdk-provider-header"
 	const clientName = "go-public-surface-client"
 
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
 	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
-	t.Run("should use custom sessionId", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should use custom sessionId", func(t *testing.T) {
 		requestedSessionID := newUUID(t)
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, SessionID: requestedSessionID})
 		requireNoError(t, err, "CreateSession failed")
@@ -330,9 +320,7 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should forward clientName in userAgent", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should forward clientName in userAgent", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, ClientName: clientName})
 		requireNoError(t, err, "CreateSession failed")
 
@@ -349,9 +337,7 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should forward custom provider headers on create", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should forward custom provider headers on create", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{GitHub: copilot.SessionGitHubOptions{Capi: &copilot.CapiSessionOptions{Enabled: copilot.Bool(false)}}, Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Model: "claude-sonnet-5", Inference: byokInference(createProxyProvider(ctx, providerHeaderName, "create-provider-header"), copilot.SessionInferenceOptions{})})
 		requireNoError(t, err, "CreateSession failed")
 
@@ -374,9 +360,7 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should forward custom provider headers on resume", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should forward custom provider headers on resume", func(t *testing.T) {
 		session1, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "CreateSession failed")
 		sessionID := session1.SessionID
@@ -465,9 +449,7 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should use workingDirectory for tool execution", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should use workingDirectory for tool execution", func(t *testing.T) {
 		subDir := filepath.Join(ctx.WorkDir, "subproject")
 		requireNoError(t, os.MkdirAll(subDir, 0755), "MkdirAll failed")
 		requireNoError(t, os.WriteFile(filepath.Join(subDir, "marker.txt"), []byte("I am in the subdirectory"), 0644), "WriteFile failed")
@@ -484,9 +466,7 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should apply workingDirectory on session resume", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should apply workingDirectory on session resume", func(t *testing.T) {
 		subDir := filepath.Join(ctx.WorkDir, "resume-subproject")
 		requireNoError(t, os.MkdirAll(subDir, 0755), "MkdirAll failed")
 		requireNoError(t, os.WriteFile(filepath.Join(subDir, "resume-marker.txt"), []byte("I am in the resume working directory"), 0644), "WriteFile failed")
@@ -509,9 +489,7 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should apply systemMessage on session resume", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should apply systemMessage on session resume", func(t *testing.T) {
 		session1, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "CreateSession failed")
 		sessionID := session1.SessionID
@@ -542,9 +520,7 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should apply availableTools on session resume", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should apply availableTools on session resume", func(t *testing.T) {
 		session1, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "CreateSession failed")
 		sessionID := session1.SessionID
@@ -567,8 +543,7 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should apply GitHub MCP tool config on create", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
+	ctx.RunReplay(t, "should apply GitHub MCP tool config on create", func(t *testing.T) {
 		enableAllTools := true
 		enableInsidersMode := true
 		disableFormDeferral := true

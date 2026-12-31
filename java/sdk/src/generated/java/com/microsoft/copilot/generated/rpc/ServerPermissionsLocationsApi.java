@@ -55,15 +55,11 @@ record LocationPermissionsCleanupResult(
     @JsonProperty("removedLocationKeys") List<String> removedLocationKeys
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code removedLocationKeys}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -71,22 +67,15 @@ record LocationPermissionsCleanupResult(
         private List<String> removedLocationKeys;
 
         /**
-         * Sets the {@code removedLocationKeys} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code removedLocationKeys}: Location keys whose grants were removed. Empty when every
+         * stored location still exists.
          */
         public Builder removedLocationKeys(List<String> value) {
             this.removedLocationKeys = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public LocationPermissionsCleanupResult build() {
             return new LocationPermissionsCleanupResult(WireJson.required(removedLocationKeys, "removedLocationKeys"));
         }

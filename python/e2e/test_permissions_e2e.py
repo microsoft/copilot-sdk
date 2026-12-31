@@ -153,8 +153,9 @@ class TestPermissions:
                 permission_request_received.set_result(request)
             raise RuntimeError("Handler error")
 
-        session = await ctx.client.create_session(permissions={"on_request": on_permission_request})
-        try:
+        async with await ctx.client.create_session(
+            permissions={"on_request": on_permission_request}
+        ) as session:
             await session.send("Run 'echo test'. If you can't, say 'failed'.")
 
             permission_request = await permission_request_received
@@ -171,8 +172,6 @@ class TestPermissions:
 
             assert tool_messages
             assert "required approval was not received" in tool_messages[-1]["content"]
-        finally:
-            await session.disconnect()
 
     async def test_should_wait_for_slow_permission_handler(self, ctx: E2ETestContext):
         """Slow permission handler blocks tool execution until released."""
@@ -309,7 +308,7 @@ class TestPermissions:
                 result_type="rejected",
             )
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": concurrent_permission},
             tools={
                 "definitions": [
@@ -327,8 +326,7 @@ class TestPermissions:
                     ),
                 ]
             },
-        )
-        try:
+        ) as session:
             idle_future: asyncio.Future = asyncio.get_event_loop().create_future()
             tool_completes = []
 
@@ -357,5 +355,3 @@ class TestPermissions:
                 )
             finally:
                 unsubscribe()
-        finally:
-            await session.disconnect()

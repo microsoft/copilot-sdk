@@ -242,16 +242,12 @@ record SessionAuthApplySelectionResult(
     @JsonProperty("applied") Boolean applied
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code applied}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -260,10 +256,8 @@ record SessionAuthApplySelectionResult(
         private Boolean applied;
 
         /**
-         * Sets the {@code applied} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code applied}: False when the session did not accept the credential, for example because
+         * it is no longer registered.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder applied(Boolean value) {
@@ -271,12 +265,7 @@ record SessionAuthApplySelectionResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionAuthApplySelectionResult build() {
             return new SessionAuthApplySelectionResult(WireJson.required(applied, "applied"));
         }
@@ -302,16 +291,12 @@ record SessionGitHubAuthApplySelectionParams(
     @JsonProperty("sourceSessionId") String sourceSessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code selectionId, sourceSessionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -322,10 +307,7 @@ record SessionGitHubAuthApplySelectionParams(
         private String sourceSessionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -334,10 +316,8 @@ record SessionGitHubAuthApplySelectionParams(
         }
 
         /**
-         * Sets the {@code selectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code selectionId}: Opaque credential-source identity from `account.getAllUsers` or a
+         * resolved auth state.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder selectionId(String value) {
@@ -346,10 +326,8 @@ record SessionGitHubAuthApplySelectionParams(
         }
 
         /**
-         * Sets the {@code sourceSessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sourceSessionId}: Session whose credential manager resolves the selection, usually
+         * the session that reported it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sourceSessionId(String value) {
@@ -357,12 +335,7 @@ record SessionGitHubAuthApplySelectionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionGitHubAuthApplySelectionParams build() {
             return new SessionGitHubAuthApplySelectionParams(sessionId, WireJson.required(selectionId, "selectionId"), WireJson.required(sourceSessionId, "sourceSessionId"));
         }
@@ -392,16 +365,12 @@ record SessionGitHubAuthLoginParams(
     @JsonProperty("persist") Boolean persist
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code host, login, token}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -414,10 +383,7 @@ record SessionGitHubAuthLoginParams(
         private Boolean persist;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -426,10 +392,7 @@ record SessionGitHubAuthLoginParams(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: GitHub host URL
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder host(String value) {
@@ -438,10 +401,7 @@ record SessionGitHubAuthLoginParams(
         }
 
         /**
-         * Sets the {@code login} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code login}: GitHub login
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder login(String value) {
@@ -450,10 +410,7 @@ record SessionGitHubAuthLoginParams(
         }
 
         /**
-         * Sets the {@code token} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code token}: GitHub authentication token
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder token(String value) {
@@ -462,10 +419,7 @@ record SessionGitHubAuthLoginParams(
         }
 
         /**
-         * Sets the {@code persist} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code persist}: Whether to persist the token after login
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder persist(Boolean value) {
@@ -473,12 +427,7 @@ record SessionGitHubAuthLoginParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionGitHubAuthLoginParams build() {
             return new SessionGitHubAuthLoginParams(sessionId, WireJson.required(host, "host"), WireJson.required(login, "login"), WireJson.required(token, "token"), persist);
         }
@@ -502,16 +451,12 @@ record SessionGitHubAuthLogoutUserParams(
     @JsonProperty("authInfo") Object authInfo
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -521,10 +466,7 @@ record SessionGitHubAuthLogoutUserParams(
         private Object authInfo;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -533,10 +475,7 @@ record SessionGitHubAuthLogoutUserParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code authInfo}: Authentication information to log out
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -544,12 +483,7 @@ record SessionGitHubAuthLogoutUserParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionGitHubAuthLogoutUserParams build() {
             return new SessionGitHubAuthLogoutUserParams(sessionId, WireJson.required(authInfo, "authInfo"));
         }
@@ -577,16 +511,12 @@ record SessionGitHubAuthRefreshCopilotUserParams(
     @JsonProperty("host") String host
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -598,10 +528,7 @@ record SessionGitHubAuthRefreshCopilotUserParams(
         private String host;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -610,10 +537,9 @@ record SessionGitHubAuthRefreshCopilotUserParams(
         }
 
         /**
-         * Sets the {@code apply} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code apply}: Whether to install the refreshed Copilot user as the session's authentication. When
+         * true or omitted, the session's authentication manager refreshes, installs and publishes the Copilot user.
+         * When false, one fresh lookup runs without side effects.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder apply(Boolean value) {
@@ -622,10 +548,8 @@ record SessionGitHubAuthRefreshCopilotUserParams(
         }
 
         /**
-         * Sets the {@code userAgent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code userAgent}: User agent to send with a lookup that does not apply. Defaults to the session's
+         * authentication user agent. Requires `apply` false.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder userAgent(String value) {
@@ -634,10 +558,9 @@ record SessionGitHubAuthRefreshCopilotUserParams(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code host}: GitHub host the session's credential must belong to, such as `https://github.com`. A
+         * credential for another host returns `authentication-required` without a network request. A scheme-less host
+         * matches its `https://` form. Requires `apply` false.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder host(String value) {
@@ -645,12 +568,7 @@ record SessionGitHubAuthRefreshCopilotUserParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionGitHubAuthRefreshCopilotUserParams build() {
             return new SessionGitHubAuthRefreshCopilotUserParams(sessionId, apply, userAgent, host);
         }
@@ -869,16 +787,12 @@ record SessionGitHubAuthResolveCurrentStateParams(
      */
     SessionGitHubAuthResolveCurrentStateParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -889,10 +803,7 @@ record SessionGitHubAuthResolveCurrentStateParams(
         private Long timeoutMs;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -901,10 +812,7 @@ record SessionGitHubAuthResolveCurrentStateParams(
         }
 
         /**
-         * Sets the {@code timeoutMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code timeoutMs}: Bounds the lookup in milliseconds. Omission or null means no deadline.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder timeoutMs(Long value) {
@@ -912,12 +820,7 @@ record SessionGitHubAuthResolveCurrentStateParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionGitHubAuthResolveCurrentStateParams build() {
             return new SessionGitHubAuthResolveCurrentStateParams(sessionId, timeoutMs, $explicitNulls);
         }
@@ -959,16 +862,12 @@ record SessionGitHubAuthSwitchToAuthParams(
     @JsonProperty("token") String token
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -979,10 +878,7 @@ record SessionGitHubAuthSwitchToAuthParams(
         private String token;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -991,10 +887,7 @@ record SessionGitHubAuthSwitchToAuthParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code authInfo}: Authentication information to activate
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -1003,10 +896,7 @@ record SessionGitHubAuthSwitchToAuthParams(
         }
 
         /**
-         * Sets the {@code token} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code token}: Optional token paired with the authentication information
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder token(String value) {
@@ -1014,12 +904,7 @@ record SessionGitHubAuthSwitchToAuthParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionGitHubAuthSwitchToAuthParams build() {
             return new SessionGitHubAuthSwitchToAuthParams(sessionId, WireJson.required(authInfo, "authInfo"), token);
         }

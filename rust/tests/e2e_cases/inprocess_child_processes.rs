@@ -35,93 +35,90 @@ const PROMPT: &str = "Say hi.";
 #[tokio::test]
 async fn minimal_in_process_host_does_not_spawn_children() {
     for is_repository in [false, true] {
-        super::support::with_dedicated_e2e_context("mode_empty", SNAPSHOT, move |context| {
-            Box::pin(async move {
-                let scenario = if is_repository {
-                    "repository"
-                } else {
-                    "not-repository"
-                };
-                let working_directory = context.work_dir().join(scenario);
-                std::fs::create_dir_all(&working_directory).expect("create scenario directory");
-                if is_repository {
-                    let git_directory = working_directory.join(".git");
-                    // The runtime only recognizes a repository without spawning `git` when
-                    // HEAD, objects and refs all exist.
-                    for directory in ["objects", "refs"] {
-                        std::fs::create_dir_all(git_directory.join(directory))
-                            .expect("create repository metadata");
-                    }
-                    std::fs::write(git_directory.join("HEAD"), "ref: refs/heads/main\n")
-                        .expect("write repository HEAD");
-                    std::fs::write(
-                        git_directory.join("config"),
-                        "[core]\n\trepositoryformatversion = 0\n\tbare = false\n\
-                         [remote \"origin\"]\n\turl = https://github.com/test-org/test-repo.git\n",
-                    )
-                    .expect("write repository remote");
+        super::support::with_dedicated_e2e_context("mode_empty", SNAPSHOT, async move |context| {
+            let scenario = if is_repository {
+                "repository"
+            } else {
+                "not-repository"
+            };
+            let working_directory = context.work_dir().join(scenario);
+            std::fs::create_dir_all(&working_directory).expect("create scenario directory");
+            if is_repository {
+                let git_directory = working_directory.join(".git");
+                // The runtime only recognizes a repository without spawning `git` when
+                // HEAD, objects and refs all exist.
+                for directory in ["objects", "refs"] {
+                    std::fs::create_dir_all(git_directory.join(directory))
+                        .expect("create repository metadata");
                 }
+                std::fs::write(git_directory.join("HEAD"), "ref: refs/heads/main\n")
+                    .expect("write repository HEAD");
+                std::fs::write(
+                    git_directory.join("config"),
+                    "[core]\n\trepositoryformatversion = 0\n\tbare = false\n\
+                     [remote \"origin\"]\n\turl = https://github.com/test-org/test-repo.git\n",
+                )
+                .expect("write repository remote");
+            }
 
-                let internal_test_options = context
-                    .client_options_with_transport(RuntimeConnection::InProcess(
-                        InProcessRuntimeOptions::new(),
-                    ))
-                    .internal_test_options
-                    .expect("replay context options");
-                let result_path = context.home_dir().join("child-process-helper-result");
-                let git_trace_path = context.home_dir().join("child-process-helper-git-trace");
-                let output = run_isolated_helper(
+            let internal_test_options = context
+                .client_options_with_transport(RuntimeConnection::InProcess(
+                    InProcessRuntimeOptions::new(),
+                ))
+                .internal_test_options
+                .expect("replay context options");
+            let result_path = context.home_dir().join("child-process-helper-result");
+            let git_trace_path = context.home_dir().join("child-process-helper-git-trace");
+            let output = run_isolated_helper(
+                context,
+                &working_directory,
+                &result_path,
+                &git_trace_path,
+                internal_test_options.clone(),
+                false,
+            )
+            .await
+            .expect("run isolated helper");
+            #[allow(unused_mut)]
+            let mut report = format!(
+                "{scenario} helper {}\nstdout:\n{}\nstderr:\n{}\ngit trace:\n{}",
+                output.status,
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr),
+                read_git_trace(&git_trace_path)
+            );
+            // The seccomp filter kills the helper before a denied spawn can run, so the
+            // spawned program is unknown; rerun with spawns allowed to learn which `git`
+            // commands it would have started.
+            #[cfg(target_os = "linux")]
+            if !output.status.success() {
+                let observed_trace_path = context
+                    .home_dir()
+                    .join("child-process-helper-observed-git-trace");
+                let observed = run_isolated_helper(
                     context,
                     &working_directory,
                     &result_path,
-                    &git_trace_path,
-                    internal_test_options.clone(),
-                    false,
+                    &observed_trace_path,
+                    internal_test_options,
+                    true,
                 )
                 .await
-                .expect("run isolated helper");
-                #[allow(unused_mut)]
-                let mut report = format!(
-                    "{scenario} helper {}\nstdout:\n{}\nstderr:\n{}\ngit trace:\n{}",
-                    output.status,
-                    String::from_utf8_lossy(&output.stdout),
-                    String::from_utf8_lossy(&output.stderr),
-                    read_git_trace(&git_trace_path)
-                );
-                // The seccomp filter kills the helper before a denied spawn can run, so the
-                // spawned program is unknown; rerun with spawns allowed to learn which `git`
-                // commands it would have started.
-                #[cfg(target_os = "linux")]
-                if !output.status.success() {
-                    let observed_trace_path = context
-                        .home_dir()
-                        .join("child-process-helper-observed-git-trace");
-                    let observed = run_isolated_helper(
-                        context,
-                        &working_directory,
-                        &result_path,
-                        &observed_trace_path,
-                        internal_test_options,
-                        true,
-                    )
-                    .await
-                    .expect("run observing helper");
-                    report.push_str(&format!(
-                        "\nobserving rerun {}\nstderr:\n{}\ngit trace:\n{}",
-                        observed.status,
-                        String::from_utf8_lossy(&observed.stderr),
-                        read_git_trace(&observed_trace_path)
-                    ));
-                }
-                assert!(output.status.success(), "{report}");
-                let completion = std::fs::read_to_string(result_path).unwrap_or_else(|error| {
-                    panic!("read helper completion marker: {error}\n{report}")
-                });
-                assert_eq!(
-                    completion, "completed",
-                    "{scenario} helper test did not report completed runtime work\n{report}"
-                );
-            })
+                .expect("run observing helper");
+                report.push_str(&format!(
+                    "\nobserving rerun {}\nstderr:\n{}\ngit trace:\n{}",
+                    observed.status,
+                    String::from_utf8_lossy(&observed.stderr),
+                    read_git_trace(&observed_trace_path)
+                ));
+            }
+            assert!(output.status.success(), "{report}");
+            let completion = std::fs::read_to_string(result_path)
+                .unwrap_or_else(|error| panic!("read helper completion marker: {error}\n{report}"));
+            assert_eq!(
+                completion, "completed",
+                "{scenario} helper test did not report completed runtime work\n{report}"
+            );
         })
         .await;
     }

@@ -16,7 +16,7 @@ use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, Command};
 
-use super::support::{wait_for_condition, with_e2e_context_no_snapshot};
+use super::support::{wait_for_condition, with_dedicated_e2e_context_no_snapshot};
 
 const EXPECTED_TOKEN: &str = "sdk-host-token";
 const REFRESH_TOKEN: &str = "sdk-host-token-refresh";
@@ -26,375 +26,361 @@ const CIMD_URL: &str = "https://github.com/copilot/cli/client-metadata.json";
 
 #[tokio::test]
 async fn should_use_cimd_url_instead_of_dynamic_registration() {
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            let server = OAuthMcpServer::start_with_cimd(
-                ctx.repo_root()
-                    .join("test/harness/test-mcp-oauth-server.mjs"),
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let server = OAuthMcpServer::start_with_cimd(
+            ctx.repo_root()
+                .join("test/harness/test-mcp-oauth-server.mjs"),
+        )
+        .await;
+        let server_name = "oauth-cimd-mcp";
+        let client = ctx.start_client().await;
+        let session = client
+            .create_session(
+                ctx.approve_all_session_config()
+                    .with_mcp(|group| group.with_auth_client_id_metadata_url(CIMD_URL))
+                    .with_mcp(|group| {
+                        group.with_servers(IndexMap::from([(
+                            server_name.to_string(),
+                            McpServerConfig::Http(McpHttpServerConfig {
+                                tools: Some(vec!["*".to_string()]),
+                                timeout: None,
+                                url: format!("{}/mcp", server.url),
+                                headers: HashMap::new(),
+                                defer_tools: None,
+                            }),
+                        )]))
+                    }),
             )
-            .await;
-            let server_name = "oauth-cimd-mcp";
-            let client = ctx.start_client().await;
-            let session = client
-                .create_session(
-                    ctx.approve_all_session_config()
-                        .with_mcp(|group| group.with_auth_client_id_metadata_url(CIMD_URL))
-                        .with_mcp(|group| {
-                            group.with_servers(IndexMap::from([(
-                                server_name.to_string(),
-                                McpServerConfig::Http(McpHttpServerConfig {
-                                    tools: Some(vec!["*".to_string()]),
-                                    timeout: None,
-                                    url: format!("{}/mcp", server.url),
-                                    headers: HashMap::new(),
-                                    defer_tools: None,
-                                }),
-                            )]))
-                        }),
-                )
-                .await
-                .expect("create session");
-            wait_for_mcp_server_status(&session, server_name, McpServerStatus::NeedsAuth).await;
-            let result = session
-                .rpc()
-                .mcp()
-                .oauth()
-                .login(McpOauthLoginRequest {
-                    server_name: server_name.to_string(),
-                    ..Default::default()
-                })
-                .await
-                .expect("MCP OAuth login");
-            let authorization_url = result.authorization_url.expect("authorization URL");
-            assert_eq!(
-                Url::parse(&authorization_url)
-                    .expect("valid authorization URL")
-                    .query_pairs()
-                    .find(|(key, _)| key == "client_id")
-                    .map(|(_, value)| value.into_owned()),
-                Some(CIMD_URL.to_string())
-            );
-            let requests = read_fixture_requests(server.port).await;
-            assert!(requests.iter().all(|request| request.path != "/register"));
-        })
+            .await
+            .expect("create session");
+        wait_for_mcp_server_status(&session, server_name, McpServerStatus::NeedsAuth).await;
+        let result = session
+            .rpc()
+            .mcp()
+            .oauth()
+            .login(McpOauthLoginRequest {
+                server_name: server_name.to_string(),
+                ..Default::default()
+            })
+            .await
+            .expect("MCP OAuth login");
+        let authorization_url = result.authorization_url.expect("authorization URL");
+        assert_eq!(
+            Url::parse(&authorization_url)
+                .expect("valid authorization URL")
+                .query_pairs()
+                .find(|(key, _)| key == "client_id")
+                .map(|(_, value)| value.into_owned()),
+            Some(CIMD_URL.to_string())
+        );
+        let requests = read_fixture_requests(server.port).await;
+        assert!(requests.iter().all(|request| request.path != "/register"));
     })
     .await;
 }
 
 #[tokio::test]
 async fn should_satisfy_mcp_oauth_using_host_provided_token() {
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let mut server = OAuthMcpServer::start(
-                ctx.repo_root()
-                    .join("test/harness/test-mcp-oauth-server.mjs"),
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let mut server = OAuthMcpServer::start(
+            ctx.repo_root()
+                .join("test/harness/test-mcp-oauth-server.mjs"),
+        )
+        .await;
+        let server_name = "oauth-protected-mcp";
+        let handler = Arc::new(TokenAuthHandler::default());
+        let client = ctx.start_client().await;
+        let session = client
+            .create_session(
+                ctx.approve_all_session_config()
+                    .with_mcp(|group| group.with_on_auth_request(handler.clone()))
+                    .with_mcp(|group| {
+                        group.with_servers(IndexMap::from([(
+                            server_name.to_string(),
+                            McpServerConfig::Http(McpHttpServerConfig {
+                                tools: Some(vec!["*".to_string()]),
+                                timeout: None,
+                                url: format!("{}/mcp", server.url),
+                                headers: HashMap::new(),
+                                defer_tools: None,
+                            }),
+                        )]))
+                    }),
             )
-            .await;
-            let server_name = "oauth-protected-mcp";
-            let handler = Arc::new(TokenAuthHandler::default());
-            let client = ctx.start_client().await;
-            let session = client
-                .create_session(
-                    ctx.approve_all_session_config()
-                        .with_mcp(|group| group.with_on_auth_request(handler.clone()))
-                        .with_mcp(|group| {
-                            group.with_servers(IndexMap::from([(
-                                server_name.to_string(),
-                                McpServerConfig::Http(McpHttpServerConfig {
-                                    tools: Some(vec!["*".to_string()]),
-                                    timeout: None,
-                                    url: format!("{}/mcp", server.url),
-                                    headers: HashMap::new(),
-                                    defer_tools: None,
-                                }),
-                            )]))
-                        }),
-                )
-                .await
-                .expect("create session");
+            .await
+            .expect("create session");
 
-            session
-                .rpc()
-                .mcp()
-                .reload()
-                .await
-                .expect("reload MCP servers");
-            wait_for_mcp_server_status(&session, server_name, McpServerStatus::Connected).await;
-            let tools = session
-                .rpc()
-                .mcp()
-                .list_tools(McpListToolsRequest {
-                    server_name: server_name.to_string(),
-                })
-                .await
-                .expect("list MCP tools");
-            assert!(tools.tools.iter().any(|tool| tool.name == "whoami"));
+        session
+            .rpc()
+            .mcp()
+            .reload()
+            .await
+            .expect("reload MCP servers");
+        wait_for_mcp_server_status(&session, server_name, McpServerStatus::Connected).await;
+        let tools = session
+            .rpc()
+            .mcp()
+            .list_tools(McpListToolsRequest {
+                server_name: server_name.to_string(),
+            })
+            .await
+            .expect("list MCP tools");
+        assert!(tools.tools.iter().any(|tool| tool.name == "whoami"));
 
-            let request = handler
-                .request
-                .lock()
-                .clone()
-                .expect("MCP auth handler should be invoked");
-            assert_eq!(request.server_name, server_name);
-            assert_eq!(request.server_url, format!("{}/mcp", server.url));
-            assert_eq!(request.reason, McpOauthRequestReason::Initial);
-            let www_authenticate = request
-                .www_authenticate_params
-                .expect("WWW-Authenticate params");
-            assert_eq!(
-                www_authenticate.resource_metadata_url,
-                Some(format!(
-                    "{}/.well-known/oauth-protected-resource",
-                    server.url
-                ))
-            );
-            assert_eq!(www_authenticate.scope.as_deref(), Some("mcp.read"));
-            assert_eq!(www_authenticate.error.as_deref(), Some("invalid_token"));
-            let metadata: Value = serde_json::from_str(
-                request
-                    .resource_metadata
-                    .as_deref()
-                    .expect("resource metadata"),
-            )
-            .expect("parse resource metadata");
-            assert_eq!(metadata["resource"], format!("{}/mcp", server.url));
+        let request = handler
+            .request
+            .lock()
+            .clone()
+            .expect("MCP auth handler should be invoked");
+        assert_eq!(request.server_name, server_name);
+        assert_eq!(request.server_url, format!("{}/mcp", server.url));
+        assert_eq!(request.reason, McpOauthRequestReason::Initial);
+        let www_authenticate = request
+            .www_authenticate_params
+            .expect("WWW-Authenticate params");
+        assert_eq!(
+            www_authenticate.resource_metadata_url,
+            Some(format!(
+                "{}/.well-known/oauth-protected-resource",
+                server.url
+            ))
+        );
+        assert_eq!(www_authenticate.scope.as_deref(), Some("mcp.read"));
+        assert_eq!(www_authenticate.error.as_deref(), Some("invalid_token"));
+        let metadata: Value = serde_json::from_str(
+            request
+                .resource_metadata
+                .as_deref()
+                .expect("resource metadata"),
+        )
+        .expect("parse resource metadata");
+        assert_eq!(metadata["resource"], format!("{}/mcp", server.url));
 
-            let requests = read_fixture_requests(server.port).await;
-            assert!(
-                requests
-                    .iter()
-                    .any(|request| request.authorization.is_none())
-            );
-            assert!(requests.iter().any(|request| {
-                request.authorization.as_deref() == Some(&format!("Bearer {EXPECTED_TOKEN}"))
-            }));
+        let requests = read_fixture_requests(server.port).await;
+        assert!(
+            requests
+                .iter()
+                .any(|request| request.authorization.is_none())
+        );
+        assert!(requests.iter().any(|request| {
+            request.authorization.as_deref() == Some(&format!("Bearer {EXPECTED_TOKEN}"))
+        }));
 
-            session.disconnect().await.expect("disconnect session");
-            client.stop().await.expect("stop client");
-            server.stop().await;
-        })
+        session.disconnect().await.expect("disconnect session");
+        client.stop().await.expect("stop client");
+        server.stop().await;
     })
     .await;
 }
 
 #[tokio::test]
 async fn should_forward_configured_scope_without_static_client_to_handler() {
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let mut server = OAuthMcpServer::start(
-                ctx.repo_root()
-                    .join("test/harness/test-mcp-oauth-server.mjs"),
-            )
-            .await;
-            let server_name = "oauth-configured-scope-mcp";
-            std::fs::write(
-                ctx.home_dir().join("mcp-config.json"),
-                serde_json::json!({
-                    "mcpServers": {
-                        server_name: {
-                            "type": "http",
-                            "url": format!("{}/mcp", server.url),
-                            "tools": ["*"],
-                            "oauthScopes": ["mcp.configured.read", "mcp.configured.write"]
-                        }
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let mut server = OAuthMcpServer::start(
+            ctx.repo_root()
+                .join("test/harness/test-mcp-oauth-server.mjs"),
+        )
+        .await;
+        let server_name = "oauth-configured-scope-mcp";
+        std::fs::write(
+            ctx.home_dir().join("mcp-config.json"),
+            serde_json::json!({
+                "mcpServers": {
+                    server_name: {
+                        "type": "http",
+                        "url": format!("{}/mcp", server.url),
+                        "tools": ["*"],
+                        "oauthScopes": ["mcp.configured.read", "mcp.configured.write"]
                     }
-                })
-                .to_string(),
+                }
+            })
+            .to_string(),
+        )
+        .expect("write mcp-config.json");
+        let handler = Arc::new(ConfiguredScopeAuthHandler::default());
+        let client = ctx.start_client().await;
+        let session = client
+            .create_session(
+                ctx.approve_all_session_config()
+                    .with_config_directory(ctx.home_dir().to_string_lossy().into_owned())
+                    .with_enable_config_discovery(true)
+                    .with_extensions(|group| group.with_enabled(false))
+                    .with_mcp(|group| group.with_on_auth_request(handler.clone())),
             )
-            .expect("write mcp-config.json");
-            let handler = Arc::new(ConfiguredScopeAuthHandler::default());
-            let client = ctx.start_client().await;
-            let session = client
-                .create_session(
-                    ctx.approve_all_session_config()
-                        .with_config_directory(ctx.home_dir().to_string_lossy().into_owned())
-                        .with_enable_config_discovery(true)
-                        .with_extensions(|group| group.with_enabled(false))
-                        .with_mcp(|group| group.with_on_auth_request(handler.clone())),
-                )
-                .await
-                .expect("create session");
+            .await
+            .expect("create session");
 
-            session
-                .rpc()
-                .mcp()
-                .reload()
-                .await
-                .expect("reload MCP servers");
-            wait_for_mcp_server_status(&session, server_name, McpServerStatus::Connected).await;
-            let tools = session
-                .rpc()
-                .mcp()
-                .list_tools(McpListToolsRequest {
-                    server_name: server_name.to_string(),
-                })
-                .await
-                .expect("list MCP tools");
-            assert!(tools.tools.iter().any(|tool| tool.name == "whoami"));
+        session
+            .rpc()
+            .mcp()
+            .reload()
+            .await
+            .expect("reload MCP servers");
+        wait_for_mcp_server_status(&session, server_name, McpServerStatus::Connected).await;
+        let tools = session
+            .rpc()
+            .mcp()
+            .list_tools(McpListToolsRequest {
+                server_name: server_name.to_string(),
+            })
+            .await
+            .expect("list MCP tools");
+        assert!(tools.tools.iter().any(|tool| tool.name == "whoami"));
 
-            let request = handler
-                .request
-                .lock()
-                .clone()
-                .expect("MCP auth handler should be invoked");
-            assert_eq!(request.server_name, server_name);
-            assert!(request.static_client_config.is_none());
-            assert_eq!(
-                handler.configured_scope.lock().as_deref(),
-                Some("mcp.configured.read mcp.configured.write")
-            );
+        let request = handler
+            .request
+            .lock()
+            .clone()
+            .expect("MCP auth handler should be invoked");
+        assert_eq!(request.server_name, server_name);
+        assert!(request.static_client_config.is_none());
+        assert_eq!(
+            handler.configured_scope.lock().as_deref(),
+            Some("mcp.configured.read mcp.configured.write")
+        );
 
-            session.disconnect().await.expect("disconnect session");
-            client.stop().await.expect("stop client");
-            server.stop().await;
-        })
+        session.disconnect().await.expect("disconnect session");
+        client.stop().await.expect("stop client");
+        server.stop().await;
     })
     .await;
 }
 
 #[tokio::test]
 async fn should_request_replacement_tokens_across_mcp_oauth_lifecycle() {
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let mut server = OAuthMcpServer::start(
-                ctx.repo_root()
-                    .join("test/harness/test-mcp-oauth-server.mjs"),
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let mut server = OAuthMcpServer::start(
+            ctx.repo_root()
+                .join("test/harness/test-mcp-oauth-server.mjs"),
+        )
+        .await;
+        let server_name = "oauth-lifecycle-mcp";
+        let handler = Arc::new(LifecycleAuthHandler::default());
+        let client = ctx.start_client().await;
+        let session = client
+            .create_session(
+                ctx.approve_all_session_config()
+                    .with_mcp(|group| group.with_enable_apps(true))
+                    .with_mcp(|group| group.with_on_auth_request(handler.clone()))
+                    .with_mcp(|group| {
+                        group.with_servers(IndexMap::from([(
+                            server_name.to_string(),
+                            McpServerConfig::Http(McpHttpServerConfig {
+                                tools: Some(vec!["*".to_string()]),
+                                timeout: None,
+                                url: format!("{}/mcp", server.url),
+                                headers: HashMap::new(),
+                                defer_tools: None,
+                            }),
+                        )]))
+                    }),
             )
-            .await;
-            let server_name = "oauth-lifecycle-mcp";
-            let handler = Arc::new(LifecycleAuthHandler::default());
-            let client = ctx.start_client().await;
-            let session = client
-                .create_session(
-                    ctx.approve_all_session_config()
-                        .with_mcp(|group| group.with_enable_apps(true))
-                        .with_mcp(|group| group.with_on_auth_request(handler.clone()))
-                        .with_mcp(|group| {
-                            group.with_servers(IndexMap::from([(
-                                server_name.to_string(),
-                                McpServerConfig::Http(McpHttpServerConfig {
-                                    tools: Some(vec!["*".to_string()]),
-                                    timeout: None,
-                                    url: format!("{}/mcp", server.url),
-                                    headers: HashMap::new(),
-                                    defer_tools: None,
-                                }),
-                            )]))
-                        }),
-                )
-                .await
-                .expect("create session");
+            .await
+            .expect("create session");
 
-            session
-                .rpc()
-                .mcp()
-                .reload()
-                .await
-                .expect("reload MCP servers");
-            wait_for_mcp_server_status(&session, server_name, McpServerStatus::Connected).await;
-            call_whoami(&session, server_name, "refresh").await;
-            call_whoami(&session, server_name, "upscope").await;
-            call_whoami(&session, server_name, "reauth").await;
+        session
+            .rpc()
+            .mcp()
+            .reload()
+            .await
+            .expect("reload MCP servers");
+        wait_for_mcp_server_status(&session, server_name, McpServerStatus::Connected).await;
+        call_whoami(&session, server_name, "refresh").await;
+        call_whoami(&session, server_name, "upscope").await;
+        call_whoami(&session, server_name, "reauth").await;
 
-            let replacement_reasons = handler
-                .reasons
-                .lock()
-                .iter()
-                .filter(|reason| **reason != McpOauthRequestReason::Initial)
-                .cloned()
-                .collect::<Vec<_>>();
-            assert_eq!(
-                replacement_reasons,
-                [
-                    McpOauthRequestReason::Refresh,
-                    McpOauthRequestReason::Upscope,
-                    McpOauthRequestReason::Refresh,
-                    McpOauthRequestReason::Reauth,
-                ]
-            );
+        let replacement_reasons = handler
+            .reasons
+            .lock()
+            .iter()
+            .filter(|reason| **reason != McpOauthRequestReason::Initial)
+            .cloned()
+            .collect::<Vec<_>>();
+        assert_eq!(
+            replacement_reasons,
+            [
+                McpOauthRequestReason::Refresh,
+                McpOauthRequestReason::Upscope,
+                McpOauthRequestReason::Refresh,
+                McpOauthRequestReason::Reauth,
+            ]
+        );
 
-            let requests = read_fixture_requests(server.port).await;
-            assert!(requests.iter().any(|request| {
-                request.authorization.as_deref() == Some(&format!("Bearer {REFRESH_TOKEN}"))
-            }));
-            assert!(requests.iter().any(|request| {
-                request.authorization.as_deref() == Some(&format!("Bearer {UPSCOPE_TOKEN}"))
-            }));
-            assert!(requests.iter().any(|request| {
-                request.authorization.as_deref() == Some(&format!("Bearer {REAUTH_TOKEN}"))
-            }));
+        let requests = read_fixture_requests(server.port).await;
+        assert!(requests.iter().any(|request| {
+            request.authorization.as_deref() == Some(&format!("Bearer {REFRESH_TOKEN}"))
+        }));
+        assert!(requests.iter().any(|request| {
+            request.authorization.as_deref() == Some(&format!("Bearer {UPSCOPE_TOKEN}"))
+        }));
+        assert!(requests.iter().any(|request| {
+            request.authorization.as_deref() == Some(&format!("Bearer {REAUTH_TOKEN}"))
+        }));
 
-            session.disconnect().await.expect("disconnect session");
-            client.stop().await.expect("stop client");
-            server.stop().await;
-        })
+        session.disconnect().await.expect("disconnect session");
+        client.stop().await.expect("stop client");
+        server.stop().await;
     })
     .await;
 }
 
 #[tokio::test]
 async fn should_cancel_pending_mcp_oauth_request() {
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let mut oauth_server = OAuthMcpServer::start(
-                ctx.repo_root()
-                    .join("test/harness/test-mcp-oauth-server.mjs"),
-            )
-            .await;
-            let server_name = "oauth-cancelled-mcp";
-            let handler = Arc::new(CancelAuthHandler::default());
-            let client = ctx.start_client().await;
-            let session = client
-                .create_session(
-                    ctx.approve_all_session_config()
-                        .with_mcp(|group| group.with_on_auth_request(handler.clone()))
-                        .with_mcp(|group| {
-                            group.with_servers(IndexMap::from([(
-                                server_name.to_string(),
-                                McpServerConfig::Http(McpHttpServerConfig {
-                                    tools: Some(vec!["*".to_string()]),
-                                    timeout: None,
-                                    url: format!("{}/mcp", oauth_server.url),
-                                    headers: HashMap::new(),
-                                    defer_tools: None,
-                                }),
-                            )]))
-                        }),
-                )
-                .await
-                .expect("create session");
-
-            session
-                .rpc()
-                .mcp()
-                .reload()
-                .await
-                .expect("reload MCP servers");
-            wait_for_mcp_server_status(&session, server_name, McpServerStatus::NeedsAuth).await;
-
-            tokio::time::timeout(
-                super::support::default_event_timeout(),
-                handler.request_seen.notified(),
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let mut oauth_server = OAuthMcpServer::start(
+            ctx.repo_root()
+                .join("test/harness/test-mcp-oauth-server.mjs"),
+        )
+        .await;
+        let server_name = "oauth-cancelled-mcp";
+        let handler = Arc::new(CancelAuthHandler::default());
+        let client = ctx.start_client().await;
+        let session = client
+            .create_session(
+                ctx.approve_all_session_config()
+                    .with_mcp(|group| group.with_on_auth_request(handler.clone()))
+                    .with_mcp(|group| {
+                        group.with_servers(IndexMap::from([(
+                            server_name.to_string(),
+                            McpServerConfig::Http(McpHttpServerConfig {
+                                tools: Some(vec!["*".to_string()]),
+                                timeout: None,
+                                url: format!("{}/mcp", oauth_server.url),
+                                headers: HashMap::new(),
+                                defer_tools: None,
+                            }),
+                        )]))
+                    }),
             )
             .await
-            .expect("MCP OAuth request reaching the host callback");
+            .expect("create session");
 
-            let request = handler
-                .request
-                .lock()
-                .clone()
-                .expect("MCP auth handler should be invoked");
-            assert_eq!(request.server_name, server_name);
-            assert_eq!(request.reason, McpOauthRequestReason::Initial);
+        session
+            .rpc()
+            .mcp()
+            .reload()
+            .await
+            .expect("reload MCP servers");
+        wait_for_mcp_server_status(&session, server_name, McpServerStatus::NeedsAuth).await;
 
-            session.disconnect().await.expect("disconnect session");
-            client.stop().await.expect("stop client");
-            oauth_server.stop().await;
-        })
+        tokio::time::timeout(
+            super::support::default_event_timeout(),
+            handler.request_seen.notified(),
+        )
+        .await
+        .expect("MCP OAuth request reaching the host callback");
+
+        let request = handler
+            .request
+            .lock()
+            .clone()
+            .expect("MCP auth handler should be invoked");
+        assert_eq!(request.server_name, server_name);
+        assert_eq!(request.reason, McpOauthRequestReason::Initial);
+
+        session.disconnect().await.expect("disconnect session");
+        client.stop().await.expect("stop client");
+        oauth_server.stop().await;
     })
     .await;
 }

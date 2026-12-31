@@ -3,43 +3,42 @@ use std::sync::Arc;
 use copilot_sdk::CreateSessionOptions;
 use copilot_sdk::handler::ApproveAllHandler;
 
-use super::support::with_e2e_context;
+use super::support::with_dedicated_e2e_context;
 
 #[tokio::test]
 async fn session_uses_client_token_when_no_session_token_is_supplied() {
-    with_e2e_context(
+    with_dedicated_e2e_context(
         "per-session-auth",
         "session_uses_client_token_when_no_session_token_is_supplied",
-        |ctx| {
-            Box::pin(async move {
-                let token = "alice-token";
-                ctx.set_copilot_user_by_token_with_login(token, "alice");
-                let client = copilot_sdk::Client::start(
-                    ctx.client_options()
-                        .with_github(|group| group.with_token(token)),
-                )
-                .await
-                .expect("start client");
+        async |ctx| {
+            let token = "alice-token";
+            ctx.set_copilot_user_by_token_with_login(token, "alice");
+            let client = copilot_sdk::Client::start(
+                ctx.client_options()
+                    .with_github(|group| group.with_token(token)),
+            )
+            .await
+            .expect("start client");
 
-                let session = client
+            let session =
+                client
                     .create_session(CreateSessionOptions::default().with_permissions(|group| {
                         group.with_on_request(Arc::new(ApproveAllHandler))
                     }))
                     .await
                     .expect("create session");
-                let status = session
-                    .rpc()
-                    .git_hub_auth()
-                    .get_status()
-                    .await
-                    .expect("auth status");
+            let status = session
+                .rpc()
+                .git_hub_auth()
+                .get_status()
+                .await
+                .expect("auth status");
 
-                assert!(status.is_authenticated);
-                assert_eq!(status.login.as_deref(), Some("alice"));
+            assert!(status.is_authenticated);
+            assert_eq!(status.login.as_deref(), Some("alice"));
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
+            client.stop().await.expect("stop client");
         },
     )
     .await;
@@ -47,43 +46,41 @@ async fn session_uses_client_token_when_no_session_token_is_supplied() {
 
 #[tokio::test]
 async fn session_token_overrides_client_token() {
-    with_e2e_context(
+    with_dedicated_e2e_context(
         "per-session-auth",
         "session_token_overrides_client_token",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_copilot_user_by_token_with_login("alice-token", "alice");
-                ctx.set_copilot_user_by_token_with_login("bob-token", "bob");
-                let client = copilot_sdk::Client::start(
-                    ctx.client_options()
-                        .with_github(|group| group.with_token("alice-token")),
+        async |ctx| {
+            ctx.set_copilot_user_by_token_with_login("alice-token", "alice");
+            ctx.set_copilot_user_by_token_with_login("bob-token", "bob");
+            let client = copilot_sdk::Client::start(
+                ctx.client_options()
+                    .with_github(|group| group.with_token("alice-token")),
+            )
+            .await
+            .expect("start client");
+
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_github(|group| group.with_token("bob-token")),
                 )
                 .await
-                .expect("start client");
+                .expect("create session");
+            let status = session
+                .rpc()
+                .git_hub_auth()
+                .get_status()
+                .await
+                .expect("auth status");
 
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_github(|group| group.with_token("bob-token")),
-                    )
-                    .await
-                    .expect("create session");
-                let status = session
-                    .rpc()
-                    .git_hub_auth()
-                    .get_status()
-                    .await
-                    .expect("auth status");
+            assert!(status.is_authenticated);
+            assert_eq!(status.login.as_deref(), Some("bob"));
 
-                assert!(status.is_authenticated);
-                assert_eq!(status.login.as_deref(), Some("bob"));
-
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
+            client.stop().await.expect("stop client");
         },
     )
     .await;
@@ -91,36 +88,35 @@ async fn session_token_overrides_client_token() {
 
 #[tokio::test]
 async fn session_auth_status_is_unauthenticated_without_token() {
-    with_e2e_context(
+    with_dedicated_e2e_context(
         "per-session-auth",
         "session_auth_status_is_unauthenticated_without_token",
-        |ctx| {
-            Box::pin(async move {
-                let client = copilot_sdk::Client::start(
-                    ctx.client_options()
-                        .with_github(|group| group.with_use_logged_in_user(false)),
-                )
-                .await
-                .expect("start client");
-                let session = client
+        async |ctx| {
+            let client = copilot_sdk::Client::start(
+                ctx.client_options()
+                    .with_github(|group| group.with_use_logged_in_user(false)),
+            )
+            .await
+            .expect("start client");
+            let session =
+                client
                     .create_session(CreateSessionOptions::default().with_permissions(|group| {
                         group.with_on_request(Arc::new(ApproveAllHandler))
                     }))
                     .await
                     .expect("create session");
-                let status = session
-                    .rpc()
-                    .git_hub_auth()
-                    .get_status()
-                    .await
-                    .expect("auth status");
+            let status = session
+                .rpc()
+                .git_hub_auth()
+                .get_status()
+                .await
+                .expect("auth status");
 
-                assert!(!status.is_authenticated);
-                assert!(status.login.is_none());
+            assert!(!status.is_authenticated);
+            assert!(status.login.is_none());
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
+            client.stop().await.expect("stop client");
         },
     )
     .await;
@@ -128,34 +124,32 @@ async fn session_auth_status_is_unauthenticated_without_token() {
 
 #[tokio::test]
 async fn session_fails_with_invalid_token() {
-    with_e2e_context(
+    with_dedicated_e2e_context(
         "per-session-auth",
         "session_fails_with_invalid_token",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_copilot_user_by_token_with_login("valid-token", "valid-user");
-                let client = ctx.start_client().await;
+        async |ctx| {
+            ctx.set_copilot_user_by_token_with_login("valid-token", "valid-user");
+            let client = ctx.start_client().await;
 
-                let err = match client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_github(|group| group.with_token("invalid-token")),
-                    )
-                    .await
-                {
-                    Ok(_) => panic!("invalid token should fail session create"),
-                    Err(err) => err,
-                };
+            let err = match client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_github(|group| group.with_token("invalid-token")),
+                )
+                .await
+            {
+                Ok(_) => panic!("invalid token should fail session create"),
+                Err(err) => err,
+            };
 
-                assert!(
-                    err.to_string().contains("401") || err.to_string().contains("Unauthorized"),
-                    "expected unauthorized error, got {err}"
-                );
-                client.stop().await.expect("stop client");
-            })
+            assert!(
+                err.to_string().contains("401") || err.to_string().contains("Unauthorized"),
+                "expected unauthorized error, got {err}"
+            );
+            client.stop().await.expect("stop client");
         },
     )
     .await;

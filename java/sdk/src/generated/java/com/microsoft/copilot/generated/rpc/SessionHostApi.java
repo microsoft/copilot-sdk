@@ -86,16 +86,12 @@ record HostCallbackFileSinksResult(
     @JsonProperty("eventsLogDirectory") String eventsLogDirectory
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -105,10 +101,7 @@ record HostCallbackFileSinksResult(
         private String eventsLogDirectory;
 
         /**
-         * Sets the {@code trajectoryFile} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code trajectoryFile}: Trajectory output file, when one is set.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder trajectoryFile(String value) {
@@ -117,10 +110,7 @@ record HostCallbackFileSinksResult(
         }
 
         /**
-         * Sets the {@code eventsLogDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code eventsLogDirectory}: Session events log directory override, when one is set.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder eventsLogDirectory(String value) {
@@ -128,12 +118,7 @@ record HostCallbackFileSinksResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public HostCallbackFileSinksResult build() {
             return new HostCallbackFileSinksResult(trajectoryFile, eventsLogDirectory);
         }
@@ -153,15 +138,11 @@ record HostUpdateControlsResult(
     @JsonProperty("scheduleProcessQueue") Boolean scheduleProcessQueue
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code scheduleProcessQueue}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -169,22 +150,14 @@ record HostUpdateControlsResult(
         private Boolean scheduleProcessQueue;
 
         /**
-         * Sets the {@code scheduleProcessQueue} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code scheduleProcessQueue}: Whether the update released queued work for processing.
          */
         public Builder scheduleProcessQueue(Boolean value) {
             this.scheduleProcessQueue = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostUpdateControlsResult build() {
             return new HostUpdateControlsResult(WireJson.required(scheduleProcessQueue, "scheduleProcessQueue"));
         }
@@ -220,16 +193,12 @@ record SessionHostUpdateControlsParams(
      */
     SessionHostUpdateControlsParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -242,10 +211,7 @@ record SessionHostUpdateControlsParams(
         private Boolean managedPolicyQueueDrainPaused;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -254,10 +220,8 @@ record SessionHostUpdateControlsParams(
         }
 
         /**
-         * Sets the {@code shellAuthenticationPromptsShown} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code shellAuthenticationPromptsShown}: Whether the original host currently shows this session's
+         * shell password prompts.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder shellAuthenticationPromptsShown(Boolean value) {
@@ -266,10 +230,7 @@ record SessionHostUpdateControlsParams(
         }
 
         /**
-         * Sets the {@code exitPlanModeCallbackEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code exitPlanModeCallbackEnabled}: Whether the original host supplies the plan-approval callback.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder exitPlanModeCallbackEnabled(Boolean value) {
@@ -278,10 +239,8 @@ record SessionHostUpdateControlsParams(
         }
 
         /**
-         * Sets the {@code managedPolicyQueueDrainPaused} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedPolicyQueueDrainPaused}: Whether managed-policy reconciliation pauses queued prompt
+         * processing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder managedPolicyQueueDrainPaused(Boolean value) {
@@ -289,12 +248,7 @@ record SessionHostUpdateControlsParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionHostUpdateControlsParams build() {
             return new SessionHostUpdateControlsParams(sessionId, shellAuthenticationPromptsShown, exitPlanModeCallbackEnabled, managedPolicyQueueDrainPaused,
                     WireJson.explicitNulls($explicitNulls::contains, "shellAuthenticationPromptsShown", "exitPlanModeCallbackEnabled", "managedPolicyQueueDrainPaused"));

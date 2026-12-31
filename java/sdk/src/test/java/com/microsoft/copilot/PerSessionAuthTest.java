@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -34,18 +34,12 @@ import com.microsoft.copilot.rpc.RuntimeConnection;
 @Tag("e2e")
 public class PerSessionAuthTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /**
@@ -119,8 +113,7 @@ public class PerSessionAuthTest {
                 .setGitHub(new com.microsoft.copilot.rpc.ClientGitHubOptions().setUseLoggedInUser(false));
 
         try (CopilotClient client = new CopilotClient(options)) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             try {
                 SessionGitHubAuthGetStatusResult authStatus = session.getRpc().gitHubAuth.getStatus().get();

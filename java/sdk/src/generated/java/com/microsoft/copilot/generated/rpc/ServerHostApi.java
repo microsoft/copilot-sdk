@@ -309,16 +309,12 @@ record HostAuthenticateParams(
     @JsonProperty("token") String token
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, token}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -328,10 +324,7 @@ record HostAuthenticateParams(
         private String token;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Unique validation attempt, scoped to this host.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(String value) {
@@ -340,10 +333,7 @@ record HostAuthenticateParams(
         }
 
         /**
-         * Sets the {@code token} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code token}: Decrypted admission token, never an inference credential.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder token(String value) {
@@ -351,12 +341,7 @@ record HostAuthenticateParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostAuthenticateParams build() {
             return new HostAuthenticateParams(WireJson.required(requestId, "requestId"), WireJson.required(token, "token"));
         }
@@ -381,16 +366,12 @@ record HostAuthenticationResult(
     @JsonProperty("expiresAt") String expiresAt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code identity, expiresAt}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -400,10 +381,7 @@ record HostAuthenticationResult(
         private String expiresAt;
 
         /**
-         * Sets the {@code identity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code identity}: Stable identity, required to match the configured owner exactly.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder identity(String value) {
@@ -412,10 +390,7 @@ record HostAuthenticationResult(
         }
 
         /**
-         * Sets the {@code expiresAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code expiresAt}: Required future expiration in RFC3339 format.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder expiresAt(String value) {
@@ -423,12 +398,7 @@ record HostAuthenticationResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostAuthenticationResult build() {
             return new HostAuthenticationResult(WireJson.required(identity, "identity"), WireJson.required(expiresAt, "expiresAt"));
         }
@@ -450,16 +420,12 @@ record HostCancelAuthenticationParams(
     @JsonProperty("requestId") String requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -468,10 +434,7 @@ record HostCancelAuthenticationParams(
         private String requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Validation attempt to cancel.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(String value) {
@@ -479,12 +442,7 @@ record HostCancelAuthenticationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostCancelAuthenticationParams build() {
             return new HostCancelAuthenticationParams(WireJson.required(requestId, "requestId"));
         }
@@ -504,15 +462,11 @@ record HostComputeIdentityResult(
     @JsonProperty("computeId") String computeId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code computeId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -520,22 +474,15 @@ record HostComputeIdentityResult(
         private String computeId;
 
         /**
-         * Sets the {@code computeId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code computeId}: Existing or newly allocated UUID; malformed existing identities are
+         * never replaced.
          */
         public Builder computeId(String value) {
             this.computeId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostComputeIdentityResult build() {
             return new HostComputeIdentityResult(WireJson.required(computeId, "computeId"));
         }
@@ -568,16 +515,12 @@ record HostConfiguration(
     @JsonProperty("allowCreatingNewSessions") Boolean allowCreatingNewSessions
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionFactory, resumeFactory}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -591,10 +534,8 @@ record HostConfiguration(
         private Boolean allowCreatingNewSessions;
 
         /**
-         * Sets the {@code authentication} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authentication}: Explicit host-wide admission policy. Always supplied by the runtime after
+         * validating host.start.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authentication(Object value) {
@@ -603,10 +544,7 @@ record HostConfiguration(
         }
 
         /**
-         * Sets the {@code localServer} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code localServer}: Normalized local listener settings, absent for relay-only hosts.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder localServer(HostLocalServerConfiguration value) {
@@ -615,10 +553,7 @@ record HostConfiguration(
         }
 
         /**
-         * Sets the {@code githubEnvironment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code githubEnvironment}: Requested GitHub Mission Control registration.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder gitHubEnvironment(HostGitHubEnvironmentOptions value) {
@@ -627,10 +562,8 @@ record HostConfiguration(
         }
 
         /**
-         * Sets the {@code sessionFactory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionFactory}: Whether session materialization is delegated to the owning
+         * application.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionFactory(Boolean value) {
@@ -639,10 +572,8 @@ record HostConfiguration(
         }
 
         /**
-         * Sets the {@code resumeFactory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code resumeFactory}: Whether app-owned durable sessions are resumed by the owning
+         * application.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resumeFactory(Boolean value) {
@@ -651,10 +582,8 @@ record HostConfiguration(
         }
 
         /**
-         * Sets the {@code allowCreatingNewSessions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowCreatingNewSessions}: Initial remote creation policy, independent of application session
+         * factories. Defaults to denied when omitted.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowCreatingNewSessions(Boolean value) {
@@ -662,12 +591,7 @@ record HostConfiguration(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostConfiguration build() {
             return new HostConfiguration(authentication, localServer, gitHubEnvironment, WireJson.required(sessionFactory, "sessionFactory"), WireJson.required(resumeFactory, "resumeFactory"),
                     allowCreatingNewSessions);
@@ -776,16 +700,12 @@ extension and hook environments, and redacts their values. Applied before host s
      */
     HostConfigureSessionDefaultsParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -831,10 +751,8 @@ extension and hook environments, and redacts their values. Applied before host s
         private List<String> additionalEnvVarNamesToFilterFromShellsAndMcp;
 
         /**
-         * Sets the {@code configDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDirectory}: State and configuration directory. Applied before authentication and
+         * settings initialization.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configDirectory(String value) {
@@ -843,10 +761,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workingDirectory}: Working directory for host defaults and relative launcher paths; does not
+         * change process cwd.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workingDirectory(String value) {
@@ -855,10 +771,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code integrationId}: Consumer integration identity for sessions created by the host.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -867,10 +780,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code applicationTelemetry} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code applicationTelemetry}: Let the original application configure process telemetry after startup
+         * policy resolves. The runtime queues telemetry until host.configureTelemetry supplies those facts.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder applicationTelemetry(Boolean value) {
@@ -879,10 +790,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code sessionCapabilities} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionCapabilities}: Capabilities that the host provides to its sessions.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionCapabilities(List<String> value) {
@@ -891,10 +799,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code useCliSessionCapabilities} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code useCliSessionCapabilities}: Use the runtime's CLI capability defaults unless
+         * sessionCapabilities is explicit.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder useCliSessionCapabilities(Boolean value) {
@@ -903,10 +809,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code extensionSdkPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code extensionSdkPath}: Default extension SDK override. An explicit session path takes precedence,
+         * even when invalid.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder extensionSdkPath(String value) {
@@ -915,10 +819,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code bundledExtensionSdkPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code bundledExtensionSdkPath}: Bundled extension SDK path used when the selected session or host
+         * override is absent or invalid.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder bundledExtensionSdkPath(String value) {
@@ -927,10 +829,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code mcpAppsRequestEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mcpAppsRequestEnabled}: Whether the host supports MCP App requests.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder mcpAppsRequestEnabled(Boolean value) {
@@ -939,10 +838,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code allowAllMcpServerInstructions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowAllMcpServerInstructions}: Whether sessions accept instructions from all configured MCP
+         * servers.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowAllMcpServerInstructions(Boolean value) {
@@ -951,10 +848,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code requireManagedSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code requireManagedSettings}: Require managed settings even when a session request does not opt
+         * in.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requireManagedSettings(Boolean value) {
@@ -963,10 +858,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code sessionLifecycleMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionLifecycleMode}: Hook default for SDK creation and cold resume. Raw sessions.open
+         * retains its existing defaults.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionLifecycleMode(SessionLifecycleMode value) {
@@ -975,10 +868,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code persistUnnamedSessions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code persistUnnamedSessions}: Persist local sessions that have no user-supplied name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder persistUnnamedSessions(Boolean value) {
@@ -987,10 +877,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code claimSessionOnResume} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code claimSessionOnResume}: Claim existing local storage before reading a resumed session,
+         * including resident resumes.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder claimSessionOnResume(Boolean value) {
@@ -999,10 +887,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code rejectResumeOfSessionInUse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code rejectResumeOfSessionInUse}: Refuse cold resume when another live process owns the session.
+         * Claims before reading history.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder rejectResumeOfSessionInUse(Boolean value) {
@@ -1011,10 +897,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code featureFlags} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code featureFlags}: Resolved host feature flags. Session construction retains caller-specific
+         * flags separately.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder featureFlags(Object value) {
@@ -1023,10 +907,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code experimentalFeatureFlags} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code experimentalFeatureFlags}: Resolved host experimental feature flags.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder experimentalFeatureFlags(Object value) {
@@ -1035,10 +916,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code nonExperimentalFeatureFlags} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code nonExperimentalFeatureFlags}: Resolved host non-experimental feature flags.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder nonExperimentalFeatureFlags(Object value) {
@@ -1047,10 +925,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code featureFlagConfiguration} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code featureFlagConfiguration}: Host defaults for the session's live feature service, separate
+         * from resolved assignments.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder featureFlagConfiguration(SessionFeatureFlagConfiguration value) {
@@ -1059,10 +935,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code contextManagementToolsConfigPreference} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code contextManagementToolsConfigPreference}: Explicit host preference for context-management
+         * tools.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder contextManagementToolsConfigPreference(Boolean value) {
@@ -1071,10 +945,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code contextManagementToolsSubagentsConfigPreference} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code contextManagementToolsSubagentsConfigPreference}: Explicit host preference for subagent
+         * context-management tools.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder contextManagementToolsSubagentsConfigPreference(Boolean value) {
@@ -1083,10 +955,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code expAudience} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expAudience}: Audience inputs used by the host's experiment assignment cache.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder expAudience(RuntimeHostExpAudience value) {
@@ -1095,10 +964,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code connectorsHostOverride} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code connectorsHostOverride}: Explicit host override for the CONNECTORS flag.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder connectorsHostOverride(Boolean value) {
@@ -1107,10 +973,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code managedMcpExpOverride} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedMcpExpOverride}: Explicit host override for the managed MCP experiment.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder managedMcpExpOverride(Object value) {
@@ -1119,10 +982,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code managedMcpHostOverride} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedMcpHostOverride}: Resolved host value of the MANAGED_MCP_SERVERS flag.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder managedMcpHostOverride(Boolean value) {
@@ -1131,10 +991,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code connectorsHostConfigPreference} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code connectorsHostConfigPreference}: Host-owned connectors setting, when it replaces the stored
+         * user preference.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder connectorsHostConfigPreference(Boolean value) {
@@ -1143,10 +1001,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code connectorFlagEnvironment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code connectorFlagEnvironment}: Host flag-resolution environment, separate from the live
+         * credential owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder connectorFlagEnvironment(Map<String, String> value) {
@@ -1155,10 +1011,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code modelFamily} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelFamily}: Default model family for new sessions.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder modelFamily(String value) {
@@ -1167,10 +1020,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code builtinPlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code builtinPlugins}: Host-owned built-in plugin descriptors.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder builtinPlugins(List<?> value) {
@@ -1179,10 +1029,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code additionalPlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalPlugins}: Additional host plugin descriptors.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder additionalPlugins(List<?> value) {
@@ -1191,10 +1038,8 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code additionalMcpServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalMcpServers}: Additional MCP server defaults. Explicit session entries take
+         * precedence.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder additionalMcpServers(Map<String, Object> value) {
@@ -1203,10 +1048,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code builtinSkillsDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code builtinSkillsDirectory}: Directory that contains host-provided built-in skills.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder builtinSkillsDirectory(String value) {
@@ -1215,10 +1057,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code eventsLogDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code eventsLogDirectory}: Optional destination for session event logs.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder eventsLogDirectory(String value) {
@@ -1227,10 +1066,7 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code eventsLogIncludesSubagents} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code eventsLogIncludesSubagents}: Include subagent events in the configured event logs.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder eventsLogIncludesSubagents(Boolean value) {
@@ -1239,10 +1075,9 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code powerShellPromptPrewarm} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code powerShellPromptPrewarm}: When true, start one best-effort background PowerShell prompt
+         * resolution as this configuration is applied. It has no effect off Windows or when a resolution is already
+         * reusable or in flight. False or omitted starts nothing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder powerShellPromptPrewarm(Boolean value) {
@@ -1251,10 +1086,9 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code expectManagedMcpPolicy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expectManagedMcpPolicy}: When true, arm the managed MCP policy gate for interactive sessions
+         * as this configuration is applied. Interactive sessions then wait for the managed policy before they start MCP
+         * servers. False or omitted changes nothing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder expectManagedMcpPolicy(Boolean value) {
@@ -1263,10 +1097,9 @@ extension and hook environments, and redacts their values. Applied before host s
         }
 
         /**
-         * Sets the {@code additionalEnvVarNamesToFilterFromShellsAndMcp} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalEnvVarNamesToFilterFromShellsAndMcp}: Additional secret environment variable names.
+         * The runtime strips them from shell, MCP, extension and hook environments, and redacts their values. Applied
+         * before host startup.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder additionalEnvVarNamesToFilterFromShellsAndMcp(List<String> value) {
@@ -1274,12 +1107,7 @@ extension and hook environments, and redacts their values. Applied before host s
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public HostConfigureSessionDefaultsParams build() {
             return new HostConfigureSessionDefaultsParams(configDirectory, workingDirectory, integrationId, applicationTelemetry, sessionCapabilities, useCliSessionCapabilities, extensionSdkPath,
                     bundledExtensionSdkPath, mcpAppsRequestEnabled, allowAllMcpServerInstructions, requireManagedSettings, sessionLifecycleMode, persistUnnamedSessions, claimSessionOnResume,
@@ -1326,16 +1154,12 @@ record HostConfigureTelemetryParams(
     @JsonProperty("hostConfigJson") String hostConfigJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code options, hostConfigJson}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1345,10 +1169,7 @@ record HostConfigureTelemetryParams(
         private String hostConfigJson;
 
         /**
-         * Sets the {@code options} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code options}: Resolved application telemetry policy and attribution.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder options(HostTelemetryOptions value) {
@@ -1357,10 +1178,7 @@ record HostConfigureTelemetryParams(
         }
 
         /**
-         * Sets the {@code hostConfigJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostConfigJson}: Runtime telemetry service configuration serialized by the host.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder hostConfigJson(String value) {
@@ -1368,12 +1186,7 @@ record HostConfigureTelemetryParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostConfigureTelemetryParams build() {
             return new HostConfigureTelemetryParams(WireJson.required(options, "options"), WireJson.required(hostConfigJson, "hostConfigJson"));
         }
@@ -1404,16 +1217,12 @@ instead of invoking the resume factory. Cold sessions still use the factory. */
     @JsonProperty("config") Map<String, Object> config
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code handoffId, config}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1426,10 +1235,8 @@ instead of invoking the resume factory. Cold sessions still use the factory. */
         private Map<String, Object> config;
 
         /**
-         * Sets the {@code authentication} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authentication}: Trusted admission identity supplied by the hosting participant. Required by
+         * the runtime before a handoff is admitted.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authentication(Object value) {
@@ -1438,10 +1245,8 @@ instead of invoking the resume factory. Cold sessions still use the factory. */
         }
 
         /**
-         * Sets the {@code handoffId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code handoffId}: Unique identity for this participation, independent of the session
+         * lifetime.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder handoffId(String value) {
@@ -1450,10 +1255,7 @@ instead of invoking the resume factory. Cold sessions still use the factory. */
         }
 
         /**
-         * Sets the {@code resume} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resume}: Resume an app-owned durable session instead of creating a new session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resume(Boolean value) {
@@ -1462,10 +1264,8 @@ instead of invoking the resume factory. Cold sessions still use the factory. */
         }
 
         /**
-         * Sets the {@code preferResident} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code preferResident}: For an explicit publication, borrow an existing owning-connection resident
+         * instead of invoking the resume factory. Cold sessions still use the factory.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder preferResident(Boolean value) {
@@ -1474,10 +1274,8 @@ instead of invoking the resume factory. Cold sessions still use the factory. */
         }
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code config}: Host-selected SDK creation or resume settings, without executable
+         * callbacks or tools.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder config(Map<String, Object> value) {
@@ -1485,12 +1283,7 @@ instead of invoking the resume factory. Cold sessions still use the factory. */
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostCreateSessionParams build() {
             return new HostCreateSessionParams(authentication, WireJson.required(handoffId, "handoffId"), resume, preferResident, WireJson.required(config, "config"));
         }
@@ -1566,15 +1359,11 @@ record HostCredentialLifecycleResult(
      */
     HostCredentialLifecycleResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1588,10 +1377,7 @@ record HostCredentialLifecycleResult(
         private Boolean restored;
 
         /**
-         * Sets the {@code transactionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code transactionId}: Opaque runtime transaction capability.
          */
         public Builder transactionId(String value) {
             this.transactionId = value;
@@ -1599,10 +1385,7 @@ record HostCredentialLifecycleResult(
         }
 
         /**
-         * Sets the {@code registrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code registrationId}: Current registration when one exists.
          */
         public Builder registrationId(String value) {
             this.registrationId = WireJson.trackNull(this.$explicitNulls, "registrationId", value);
@@ -1610,10 +1393,7 @@ record HostCredentialLifecycleResult(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: Pinned identity resolved through the original credential owner.
          */
         public Builder authInfo(Object value) {
             this.authInfo = WireJson.trackNull(this.$explicitNulls, "authInfo", value);
@@ -1621,10 +1401,7 @@ record HostCredentialLifecycleResult(
         }
 
         /**
-         * Sets the {@code reusingSessionRegistration} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reusingSessionRegistration}: Whether resume retains the session's existing registration.
          */
         public Builder reusingSessionRegistration(Boolean value) {
             this.reusingSessionRegistration = value;
@@ -1632,10 +1409,7 @@ record HostCredentialLifecycleResult(
         }
 
         /**
-         * Sets the {@code committed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code committed}: Whether the runtime transaction bound its registration.
          */
         public Builder committed(Boolean value) {
             this.committed = value;
@@ -1643,22 +1417,14 @@ record HostCredentialLifecycleResult(
         }
 
         /**
-         * Sets the {@code restored} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code restored}: Whether rollback restored the displaced mapping.
          */
         public Builder restored(Boolean value) {
             this.restored = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public HostCredentialLifecycleResult build() {
             return new HostCredentialLifecycleResult(transactionId, registrationId, authInfo, reusingSessionRegistration, committed, restored,
                     WireJson.explicitNulls($explicitNulls::contains, "registrationId", "authInfo"));
@@ -1711,15 +1477,11 @@ record HostCredentialsParams(
     @JsonProperty("callback") Boolean callback
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code action}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1734,10 +1496,7 @@ record HostCredentialsParams(
         private Boolean callback;
 
         /**
-         * Sets the {@code action} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code action}: Credential lifecycle transition or host-owned credential observation.
          */
         public Builder action(HostCredentialLifecycleAction value) {
             this.action = value;
@@ -1745,10 +1504,7 @@ record HostCredentialsParams(
         }
 
         /**
-         * Sets the {@code transactionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code transactionId}: Opaque runtime transaction capability returned by begin.
          */
         public Builder transactionId(String value) {
             this.transactionId = value;
@@ -1756,10 +1512,8 @@ record HostCredentialsParams(
         }
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code connectionId}: Original callback connection. The runtime verifies that it belongs to this
+         * host's engine.
          */
         public Builder connectionId(Long value) {
             this.connectionId = value;
@@ -1767,10 +1521,7 @@ record HostCredentialsParams(
         }
 
         /**
-         * Sets the {@code registrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code registrationId}: Existing credential registration, never a bearer token.
          */
         public Builder registrationId(String value) {
             this.registrationId = value;
@@ -1778,10 +1529,7 @@ record HostCredentialsParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Session resolved by the original host lifecycle.
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1789,10 +1537,7 @@ record HostCredentialsParams(
         }
 
         /**
-         * Sets the {@code previousRegistrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code previousRegistrationId}: Registration retained by a resident ambient-auth rollback.
          */
         public Builder previousRegistrationId(String value) {
             this.previousRegistrationId = value;
@@ -1800,10 +1545,7 @@ record HostCredentialsParams(
         }
 
         /**
-         * Sets the {@code resume} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resume}: Whether begin resumes an existing session.
          */
         public Builder resume(Boolean value) {
             this.resume = value;
@@ -1811,22 +1553,15 @@ record HostCredentialsParams(
         }
 
         /**
-         * Sets the {@code callback} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code callback}: Whether the original connection owns a renewable SDK callback rather than a static
+         * token context.
          */
         public Builder callback(Boolean value) {
             this.callback = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostCredentialsParams build() {
             return new HostCredentialsParams(WireJson.required(action, "action"), transactionId, connectionId, registrationId, sessionId, previousRegistrationId, resume, callback);
         }
@@ -1855,16 +1590,12 @@ record HostEnvironmentCredentials(
     @JsonProperty("missionControlUrl") String missionControlUrl
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code token, gitHubHost, gitHubApiUrl, missionControlUrl}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1876,10 +1607,7 @@ record HostEnvironmentCredentials(
         private String missionControlUrl;
 
         /**
-         * Sets the {@code token} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code token}: Current bearer token for the authenticated GitHub identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder token(String value) {
@@ -1888,10 +1616,7 @@ record HostEnvironmentCredentials(
         }
 
         /**
-         * Sets the {@code githubHost} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code githubHost}: Hostname of the authenticated GitHub service.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder gitHubHost(String value) {
@@ -1900,10 +1625,7 @@ record HostEnvironmentCredentials(
         }
 
         /**
-         * Sets the {@code githubApiUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code githubApiUrl}: GitHub API base URL for the authenticated service.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder gitHubApiUrl(String value) {
@@ -1912,10 +1634,8 @@ record HostEnvironmentCredentials(
         }
 
         /**
-         * Sets the {@code missionControlUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code missionControlUrl}: Mission Control API origin for environment registration and
+         * management.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder missionControlUrl(String value) {
@@ -1923,12 +1643,7 @@ record HostEnvironmentCredentials(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostEnvironmentCredentials build() {
             return new HostEnvironmentCredentials(WireJson.required(token, "token"), WireJson.required(gitHubHost, "githubHost"), WireJson.required(gitHubApiUrl, "githubApiUrl"),
                     WireJson.required(missionControlUrl, "missionControlUrl"));
@@ -1956,16 +1671,12 @@ record HostForegroundSessionPublication(
     @JsonProperty("sessionGeneration") Long sessionGeneration
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId, selectionId, sessionGeneration}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1976,10 +1687,7 @@ record HostForegroundSessionPublication(
         private Long sessionGeneration;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session displayed by this view.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1988,10 +1696,8 @@ record HostForegroundSessionPublication(
         }
 
         /**
-         * Sets the {@code selectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code selectionId}: Identity of this publication, including repeated selection of the
+         * same session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder selectionId(Long value) {
@@ -2000,10 +1706,7 @@ record HostForegroundSessionPublication(
         }
 
         /**
-         * Sets the {@code sessionGeneration} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionGeneration}: Canonical session incarnation admitted by this publication.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionGeneration(Long value) {
@@ -2011,12 +1714,7 @@ record HostForegroundSessionPublication(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostForegroundSessionPublication build() {
             return new HostForegroundSessionPublication(WireJson.required(sessionId, "sessionId"), WireJson.required(selectionId, "selectionId"),
                     WireJson.required(sessionGeneration, "sessionGeneration"));
@@ -2042,16 +1740,12 @@ record HostForegroundSessionUpdate(
     @JsonProperty("publication") HostForegroundSessionPublication publication
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code applied}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2061,10 +1755,7 @@ record HostForegroundSessionUpdate(
         private HostForegroundSessionPublication publication;
 
         /**
-         * Sets the {@code applied} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code applied}: False when the expected publication or session incarnation has changed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder applied(Boolean value) {
@@ -2073,10 +1764,7 @@ record HostForegroundSessionUpdate(
         }
 
         /**
-         * Sets the {@code publication} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code publication}: New identity when returnPublication is enabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder publication(HostForegroundSessionPublication value) {
@@ -2084,12 +1772,7 @@ record HostForegroundSessionUpdate(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostForegroundSessionUpdate build() {
             return new HostForegroundSessionUpdate(WireJson.required(applied, "applied"), publication);
         }
@@ -2119,15 +1802,11 @@ record HostGetOrCreateComputeIdParams(
      */
     HostGetOrCreateComputeIdParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2136,22 +1815,15 @@ record HostGetOrCreateComputeIdParams(
         private String configDir;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Explicit Copilot configuration directory; omission uses the SDK server's
+         * configured home.
          */
         public Builder configDir(String value) {
             this.configDir = WireJson.trackNull(this.$explicitNulls, "configDir", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public HostGetOrCreateComputeIdParams build() {
             return new HostGetOrCreateComputeIdParams(configDir, $explicitNulls);
         }
@@ -2196,16 +1868,12 @@ record HostLocalServerConfiguration(
     @JsonProperty("requireConnectionToken") Boolean requireConnectionToken
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostname, port, requireConnectionToken}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2217,10 +1885,7 @@ record HostLocalServerConfiguration(
         private Boolean requireConnectionToken;
 
         /**
-         * Sets the {@code hostname} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostname}: Hostname or IP address to bind.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder hostname(String value) {
@@ -2229,10 +1894,7 @@ record HostLocalServerConfiguration(
         }
 
         /**
-         * Sets the {@code port} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code port}: Port to bind, with zero requesting OS allocation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder port(Long value) {
@@ -2241,10 +1903,7 @@ record HostLocalServerConfiguration(
         }
 
         /**
-         * Sets the {@code token} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code token}: Secret connection token, absent when authentication is disabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder token(String value) {
@@ -2253,10 +1912,7 @@ record HostLocalServerConfiguration(
         }
 
         /**
-         * Sets the {@code requireConnectionToken} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requireConnectionToken}: Whether the listener requires token authentication.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requireConnectionToken(Boolean value) {
@@ -2264,12 +1920,7 @@ record HostLocalServerConfiguration(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostLocalServerConfiguration build() {
             return new HostLocalServerConfiguration(WireJson.required(hostname, "hostname"), WireJson.required(port, "port"), token,
                     WireJson.required(requireConnectionToken, "requireConnectionToken"));
@@ -2293,16 +1944,12 @@ record HostPrepareMcpGitHubAuthResult(
     @JsonProperty("additionalConfigJson") String additionalConfigJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code additionalConfigJson}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2311,10 +1958,8 @@ record HostPrepareMcpGitHubAuthResult(
         private String additionalConfigJson;
 
         /**
-         * Sets the {@code additionalConfigJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code additionalConfigJson}: Explicit MCP configuration after approved servers move into
+         * native grant storage.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder additionalConfigJson(String value) {
@@ -2322,12 +1967,7 @@ record HostPrepareMcpGitHubAuthResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostPrepareMcpGitHubAuthResult build() {
             return new HostPrepareMcpGitHubAuthResult(WireJson.required(additionalConfigJson, "additionalConfigJson"));
         }
@@ -2351,16 +1991,12 @@ record HostPrepareMcpGithubAuthParams(
     @JsonProperty("additionalConfigJson") String additionalConfigJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code specifications, additionalConfigJson}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2370,10 +2006,8 @@ record HostPrepareMcpGithubAuthParams(
         private String additionalConfigJson;
 
         /**
-         * Sets the {@code specifications} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code specifications}: Explicit server-name and approved-origin pairs from the
+         * application.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder specifications(List<String> value) {
@@ -2382,10 +2016,8 @@ record HostPrepareMcpGithubAuthParams(
         }
 
         /**
-         * Sets the {@code additionalConfigJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code additionalConfigJson}: Unprepared explicit MCP server configuration, serialized as
+         * JSON.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder additionalConfigJson(String value) {
@@ -2393,12 +2025,7 @@ record HostPrepareMcpGithubAuthParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostPrepareMcpGithubAuthParams build() {
             return new HostPrepareMcpGithubAuthParams(WireJson.required(specifications, "specifications"), WireJson.required(additionalConfigJson, "additionalConfigJson"));
         }
@@ -2426,16 +2053,12 @@ record HostReadyParams(
     @JsonProperty("environmentId") String environmentId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2447,10 +2070,8 @@ record HostReadyParams(
         private String environmentId;
 
         /**
-         * Sets the {@code encryptionKeys} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code encryptionKeys}: Current backend public sealing keys, supplied only for opted-in
+         * direct-listener discovery.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder encryptionKeys(List<HostSealingKey> value) {
@@ -2459,10 +2080,7 @@ record HostReadyParams(
         }
 
         /**
-         * Sets the {@code address} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code address}: Actual bound WebSocket URL.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder address(String value) {
@@ -2471,10 +2089,7 @@ record HostReadyParams(
         }
 
         /**
-         * Sets the {@code token} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code token}: Configured secret token, absent when authentication is disabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder token(String value) {
@@ -2483,10 +2098,8 @@ record HostReadyParams(
         }
 
         /**
-         * Sets the {@code environmentId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code environmentId}: Registered environment ID, reported only once the relay transport is
+         * connected.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder environmentId(String value) {
@@ -2494,12 +2107,7 @@ record HostReadyParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public HostReadyParams build() {
             return new HostReadyParams(encryptionKeys, address, token, environmentId);
         }
@@ -2521,16 +2129,12 @@ record HostReleaseSessionParams(
     @JsonProperty("handoffId") String handoffId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code handoffId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2539,10 +2143,8 @@ record HostReleaseSessionParams(
         private String handoffId;
 
         /**
-         * Sets the {@code handoffId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code handoffId}: Identity of the participation to release without destroying the
+         * session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder handoffId(String value) {
@@ -2550,12 +2152,7 @@ record HostReleaseSessionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostReleaseSessionParams build() {
             return new HostReleaseSessionParams(WireJson.required(handoffId, "handoffId"));
         }
@@ -2579,16 +2176,12 @@ record HostReleaseSessionRetentionParams(
     @JsonProperty("retentionId") Long retentionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId, retentionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2598,10 +2191,7 @@ record HostReleaseSessionRetentionParams(
         private Long retentionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session associated with the lease.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -2610,10 +2200,7 @@ record HostReleaseSessionRetentionParams(
         }
 
         /**
-         * Sets the {@code retentionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code retentionId}: Runtime lease identifier from host.retainSession.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder retentionId(Long value) {
@@ -2621,12 +2208,7 @@ record HostReleaseSessionRetentionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostReleaseSessionRetentionParams build() {
             return new HostReleaseSessionRetentionParams(WireJson.required(sessionId, "sessionId"), WireJson.required(retentionId, "retentionId"));
         }
@@ -2649,16 +2231,12 @@ record HostReleaseSessionRetentionResult(
     @JsonProperty("released") Boolean released
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code released}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2667,10 +2245,7 @@ record HostReleaseSessionRetentionResult(
         private Boolean released;
 
         /**
-         * Sets the {@code released} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code released}: False for an unknown, foreign, or already released lease.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder released(Boolean value) {
@@ -2678,12 +2253,7 @@ record HostReleaseSessionRetentionResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostReleaseSessionRetentionResult build() {
             return new HostReleaseSessionRetentionResult(WireJson.required(released, "released"));
         }
@@ -2705,16 +2275,12 @@ record HostRetainSessionParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2723,10 +2289,7 @@ record HostRetainSessionParams(
         private String sessionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Existing local session to retain independently of foreground selection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -2734,12 +2297,7 @@ record HostRetainSessionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostRetainSessionParams build() {
             return new HostRetainSessionParams(WireJson.required(sessionId, "sessionId"));
         }
@@ -2762,16 +2320,12 @@ record HostRetainSessionResult(
     @JsonProperty("retentionId") Long retentionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code retentionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2780,10 +2334,8 @@ record HostRetainSessionResult(
         private Long retentionId;
 
         /**
-         * Sets the {@code retentionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code retentionId}: Runtime lease identifier, released automatically when its connection
+         * closes.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder retentionId(Long value) {
@@ -2791,12 +2343,7 @@ record HostRetainSessionResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostRetainSessionResult build() {
             return new HostRetainSessionResult(WireJson.required(retentionId, "retentionId"));
         }
@@ -2819,16 +2366,12 @@ record HostSessionCreateResult(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2837,10 +2380,7 @@ record HostSessionCreateResult(
         private String sessionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Runtime session UUID materialized on the application's SDK connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -2848,12 +2388,7 @@ record HostSessionCreateResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostSessionCreateResult build() {
             return new HostSessionCreateResult(WireJson.required(sessionId, "sessionId"));
         }
@@ -2880,16 +2415,12 @@ record HostSetForegroundSessionParams(
     @JsonProperty("expectedPublication") HostForegroundSessionPublication expectedPublication
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2901,10 +2432,8 @@ record HostSetForegroundSessionParams(
         private HostForegroundSessionPublication expectedPublication;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code sessionId}, even if null: Existing local session, or null to clear the
+         * foreground selection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -2914,10 +2443,8 @@ record HostSetForegroundSessionParams(
         }
 
         /**
-         * Sets the {@code returnPublication} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code returnPublication}: Return a new publication identity for conditional cleanup. Requires a
+         * non-null sessionId. Defaults to false.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder returnPublication(Boolean value) {
@@ -2926,10 +2453,8 @@ record HostSetForegroundSessionParams(
         }
 
         /**
-         * Sets the {@code expectedPublication} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expectedPublication}: Clear only this matching publication and session incarnation. Requires
+         * a null sessionId.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder expectedPublication(HostForegroundSessionPublication value) {
@@ -2937,12 +2462,7 @@ record HostSetForegroundSessionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public HostSetForegroundSessionParams build() {
             return new HostSetForegroundSessionParams(WireJson.required(sessionId, "sessionId", $presence0), returnPublication, expectedPublication);
         }
@@ -2974,15 +2494,14 @@ record HostTelemetryOptions(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code clientType, serverMode, hasCustomProvider, configStaff,
+     * streamerMode}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2995,10 +2514,8 @@ record HostTelemetryOptions(
         private Boolean streamerMode;
 
         /**
-         * Sets the {@code clientType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code clientType}: First-party client type: cli-interactive, cli-prompt, cli-acp, or
+         * cli-server.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder clientType(String value) {
@@ -3007,10 +2524,7 @@ record HostTelemetryOptions(
         }
 
         /**
-         * Sets the {@code serverMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverMode}: Whether this application runs in server mode.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder serverMode(Boolean value) {
@@ -3019,10 +2533,7 @@ record HostTelemetryOptions(
         }
 
         /**
-         * Sets the {@code hasCustomProvider} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasCustomProvider}: Whether a custom model provider disables first-party uploads.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder hasCustomProvider(Boolean value) {
@@ -3031,10 +2542,7 @@ record HostTelemetryOptions(
         }
 
         /**
-         * Sets the {@code configStaff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code configStaff}: Whether this application has staff configuration.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configStaff(Boolean value) {
@@ -3043,10 +2551,7 @@ record HostTelemetryOptions(
         }
 
         /**
-         * Sets the {@code streamerMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code streamerMode}: Whether streamer mode disables sensitive diagnostics.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder streamerMode(Boolean value) {
@@ -3054,12 +2559,7 @@ record HostTelemetryOptions(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostTelemetryOptions build() {
             return new HostTelemetryOptions(WireJson.required(clientType, "clientType"), WireJson.required(serverMode, "serverMode"), WireJson.required(hasCustomProvider, "hasCustomProvider"),
                     WireJson.required(configStaff, "configStaff"), WireJson.required(streamerMode, "streamerMode"));
@@ -3087,16 +2587,12 @@ record RuntimeHostExpAudience(
     @JsonProperty("firstLaunchAtMillis") Double firstLaunchAtMillis
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code isExperimental, streamerMode}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -3107,10 +2603,7 @@ record RuntimeHostExpAudience(
         private Double firstLaunchAtMillis;
 
         /**
-         * Sets the {@code isExperimental} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isExperimental}: Whether the host enables experimental features.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isExperimental(Boolean value) {
@@ -3119,10 +2612,7 @@ record RuntimeHostExpAudience(
         }
 
         /**
-         * Sets the {@code streamerMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code streamerMode}: Whether the host enables streamer mode.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder streamerMode(Boolean value) {
@@ -3131,10 +2621,7 @@ record RuntimeHostExpAudience(
         }
 
         /**
-         * Sets the {@code firstLaunchAtMillis} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code firstLaunchAtMillis}: Time of the first launch, in milliseconds since the Unix epoch.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder firstLaunchAtMillis(Double value) {
@@ -3142,12 +2629,7 @@ record RuntimeHostExpAudience(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RuntimeHostExpAudience build() {
             return new RuntimeHostExpAudience(WireJson.required(isExperimental, "isExperimental"), WireJson.required(streamerMode, "streamerMode"), firstLaunchAtMillis);
         }

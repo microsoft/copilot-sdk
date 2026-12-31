@@ -13,13 +13,9 @@ import (
 
 func TestCompactionE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should trigger compaction with low threshold and emit events", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should trigger compaction with low threshold and emit events", func(t *testing.T) {
 		enabled := true
 		backgroundThreshold := 0.005 // 0.5%
 		bufferThreshold := 0.01      // 1%

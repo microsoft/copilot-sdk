@@ -388,10 +388,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.ToolExposure", source)));
-
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.ToolExposure$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.ToolExposure", source);
         assertTrue(generated.contains("com.microsoft.copilot.rpc.ToolExposure.EXPLICIT"));
     }
 
@@ -842,10 +839,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.ComplexSchemaTools", source)));
-
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.ComplexSchemaTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.ComplexSchemaTools", source);
         assertTrue(generated.contains("mapOfNullable("), "Expected arity-independent map helper, got:\n" + generated);
         assertTrue(generated.contains("new java.math.BigDecimal(\"2147483648\")"),
                 "Expected safe numeric source, got:\n" + generated);
@@ -965,9 +959,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.MetaTools", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.MetaTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.MetaTools", source);
         assertTrue(generated.contains("Map.<String, Object>of(\"github.com/copilot:safeForTelemetry\""),
                 "Expected typed metadata map, got:\n" + generated);
         assertTrue(generated.contains("Map.of(\"name\", true, \"inputsNames\", false)"),
@@ -988,9 +980,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.PlainTools", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.PlainTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.PlainTools", source);
         assertTrue(generated.contains("CompletableFuture.completedFuture(instance.doSomething("),
                 "Expected completedFuture wrapping for String return, got:\n" + generated);
         assertFalse(generated.contains("Map.<String, Object>of("),
@@ -1020,9 +1010,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.ComboTools", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.ComboTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.ComboTools", source);
         assertTrue(generated.contains("Boolean.TRUE"), "Expected overrides/skip flags, got:\n" + generated);
         assertTrue(generated.contains("ToolDefer.NEVER"), "Expected defer, got:\n" + generated);
         assertTrue(generated.contains("Map.<String, Object>of(\"k\", true)"),
@@ -1042,9 +1030,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.VoidReturn", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.VoidReturn$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.VoidReturn", source);
         assertTrue(generated.contains("instance.doSomething("), "Expected method call in generated code");
         assertTrue(generated.contains("CompletableFuture.completedFuture(\"Success\")"),
                 "Expected 'Success' return for void methods, got:\n" + generated);
@@ -1065,9 +1051,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.AsyncReturn", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.AsyncReturn$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.AsyncReturn", source);
         assertTrue(generated.contains("return instance.doSomething("),
                 "Expected direct return for CompletableFuture<String>, got:\n" + generated);
         assertTrue(generated.contains("thenApply(r -> (Object) r)"),
@@ -1088,9 +1072,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.IntReturn", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.IntReturn$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.IntReturn", source);
         assertTrue(generated.contains("mapper.writeValueAsString(instance.doSomething("),
                 "Expected JSON serialization for int return type, got:\n" + generated);
     }
@@ -1114,9 +1096,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.ArgTypes", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.ArgTypes$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.ArgTypes", source);
         assertTrue(generated.contains("(String) args.get(\"name\")"),
                 "Expected String cast for String param, got:\n" + generated);
         assertTrue(generated.contains("((Number) args.get(\"count\")).intValue()"),
@@ -1139,10 +1119,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.ArrayArgs", source)));
-        assertNoErrors(result);
-
-        String generated = result.getGeneratedSource("test.ArrayArgs$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.ArrayArgs", source);
         assertNotNull(generated, "Expected generated source for ArrayArgs$$CopilotToolMeta");
         assertTrue(generated.contains("new com.fasterxml.jackson.core.type.TypeReference<java.lang.String[]>() {}"),
                 "Expected TypeReference-based conversion for String[] parameter, got:\n" + generated);
@@ -1170,9 +1147,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.GenericArgTypes", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.GenericArgTypes$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.GenericArgTypes", source);
         assertNotNull(generated, "Expected generated source for GenericArgTypes$$CopilotToolMeta");
 
         assertTrue(
@@ -1233,9 +1208,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.SchemaTools", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.SchemaTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.SchemaTools", source);
         // Verify the schema contains the expected keys
         assertTrue(generated.contains("\"type\", \"object\""), "Expected object type in schema");
         assertTrue(generated.contains("\"properties\""), "Expected properties in schema");
@@ -1259,9 +1232,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.RecordTool", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.RecordTool$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.RecordTool", source);
         assertNotNull(generated, "Expected generated source for RecordTool$$CopilotToolMeta");
         assertTrue(
                 generated.contains("mapper.convertValue(invocation.getArguments(), test.RecordTool.SearchArgs.class)"),
@@ -1458,9 +1429,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.RecordToolArgs", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.RecordToolArgs$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.RecordToolArgs", source);
         assertNotNull(generated, "Expected generated source for RecordToolArgs$$CopilotToolMeta");
         assertTrue(generated.contains(
                 "test.RecordToolArgs.SearchArgs args = mapper.convertValue(invocation.getArguments(), test.RecordToolArgs.SearchArgs.class);"),
@@ -1484,10 +1453,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.InvocationAwareTools", source)));
-        assertNoErrors(result);
-
-        String generated = result.getGeneratedSource("test.InvocationAwareTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.InvocationAwareTools", source);
         assertNotNull(generated, "Expected generated source for InvocationAwareTools$$CopilotToolMeta");
         assertTrue(generated.contains("Map.entry(\"phase\""),
                 "Expected normal parameter in schema, got:\n" + generated);
@@ -1549,10 +1515,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.InvocationOnlyTools", source)));
-        assertNoErrors(result);
-
-        String generated = result.getGeneratedSource("test.InvocationOnlyTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.InvocationOnlyTools", source);
         assertNotNull(generated, "Expected generated source for InvocationOnlyTools$$CopilotToolMeta");
         assertTrue(generated.contains("\"properties\", Map.of(), \"required\", List.of()"),
                 "Expected empty schema for invocation-only method, got:\n" + generated);
@@ -1616,10 +1579,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.RecordInvocationTools", source)));
-        assertNoErrors(result);
-
-        String generated = result.getGeneratedSource("test.RecordInvocationTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.RecordInvocationTools", source);
         assertNotNull(generated, "Expected generated source for RecordInvocationTools$$CopilotToolMeta");
         assertTrue(generated.contains(
                 "test.RecordInvocationTools.SearchArgs args = mapper.convertValue(invocation.getArguments(), test.RecordInvocationTools.SearchArgs.class);"),
@@ -1694,9 +1654,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.DefaultTools", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.DefaultTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.DefaultTools", source);
         assertNotNull(generated, "Expected generated source for DefaultTools$$CopilotToolMeta");
 
         // Numeric default should be an unquoted literal, not a string
@@ -1765,9 +1723,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.TerminalTools", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.TerminalTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.TerminalTools", source);
         String normalizedGenerated = generated.replace("\r\n", "\n").replace('\r', '\n');
         assertTrue(normalizedGenerated.contains(
                 "                null,\n                null,\n                null,\n                null,\n                Boolean.TRUE\n            )"),
@@ -1787,9 +1743,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.HintTools", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.HintTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.HintTools", source);
         String normalizedGenerated = generated.replace("\r\n", "\n").replace('\r', '\n');
         assertTrue(normalizedGenerated.contains(
                 "                null,\n                null,\n                Boolean.TRUE,\n                null\n            )"),
@@ -1813,9 +1767,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.CombinedTools", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.CombinedTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.CombinedTools", source);
         assertNotNull(generated, "Expected generated source for CombinedTools$$CopilotToolMeta");
         assertTrue(generated.contains("new ToolDefinition("), "Expected record constructor, got:\n" + generated);
         // All three flags must be present — not silently dropped
@@ -1844,9 +1796,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.DeferNoneTools", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.DeferNoneTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.DeferNoneTools", source);
         assertTrue(generated.contains("new ToolDefinition("),
                 "Expected record constructor for NONE, got:\n" + generated);
         assertFalse(generated.contains("ToolDefer."), "Should NOT reference ToolDefer for NONE, got:\n" + generated);
@@ -1884,9 +1834,7 @@ class CopilotToolProcessorTest {
                 }
                 """;
 
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.OptionalTools", source)));
-        assertNoErrors(result);
-        String generated = result.getGeneratedSource("test.OptionalTools$$CopilotToolMeta");
+        String generated = compileToolMetadata("test.OptionalTools", source);
         assertNotNull(generated, "Expected $$CopilotToolMeta to be generated");
 
         // Optional<String> should use null-check + Optional.of wrapping
@@ -1919,6 +1867,12 @@ class CopilotToolProcessorTest {
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────────
+
+    private String compileToolMetadata(String className, String source) {
+        CompilationResult result = compileWithProcessor(List.of(inMemorySource(className, source)));
+        assertNoErrors(result);
+        return result.getGeneratedSource(className + "$$CopilotToolMeta");
+    }
 
     private CompilationResult compileWithProcessor(List<JavaFileObject> sources) {
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();

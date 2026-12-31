@@ -4,9 +4,9 @@
 
 using Microsoft.Copilot.Rpc;
 using Microsoft.Copilot.Test.Harness;
-using System.Text.Json;
 using Xunit;
 using Xunit.Abstractions;
+using static Microsoft.Copilot.Test.E2E.ScenarioTestingTestCli;
 
 namespace Microsoft.Copilot.Test.E2E;
 
@@ -57,14 +57,8 @@ public class ScenarioTestingCloudE2ETests(E2ETestFixture fixture, ITestOutputHel
         var (cliPath, capturePath) = await ScenarioTestingTestCli.CreateAsync(Ctx);
         var firstEvent = new TaskCompletionSource<SessionEvent>(
             TaskCreationOptions.RunContinuationsAsynchronously);
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--behavior", "cloud-assigned-event"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--behavior", "cloud-assigned-event");
 
         await using var session = await Ctx.CreateSessionAsync(client, new CreateSessionOptions
         { Cloud = new CloudSessionOptions { Repository = new CloudSessionRepository { Owner = "github", Name = "copilot-sdk", Branch = "main", }, }, Events = new SessionEventOptions { OnEvent = evt => firstEvent.TrySetResult(evt) } });
@@ -87,14 +81,8 @@ public class ScenarioTestingCloudE2ETests(E2ETestFixture fixture, ITestOutputHel
     public async Task Should_Resume_Using_Runtime_Id_Returned_By_Cloud_Connect()
     {
         var (cliPath, capturePath) = await CreateFakeCloudRuntimeAsync();
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--resource-id", "github/copilot-sdk#123"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--resource-id", "github/copilot-sdk#123");
         await client.StartAsync();
 
         var connection = await client.Rpc.Sessions.ConnectAsync("cloud-control-session");
@@ -105,9 +93,11 @@ public class ScenarioTestingCloudE2ETests(E2ETestFixture fixture, ITestOutputHel
         await using var resumed = await Ctx.ResumeSessionAsync(client, connection.SessionId);
         Assert.Equal(connection.SessionId, resumed.SessionId);
 
-        using var capture = await WaitForCaptureAsync(
+        using var capture = await ScenarioTestingTestCli.WaitForCaptureAsync(
             capturePath,
-            root => GetRequests(root, "session.resume").Count == 1);
+            TestTimeout,
+            root => GetRequests(root, "session.resume").Count == 1,
+            source: "fake cloud runtime");
         var connectRequest = Assert.Single(GetRequests(capture.RootElement, "sessions.connect"))
             .GetProperty("params");
         var resumeRequest = Assert.Single(GetRequests(capture.RootElement, "session.resume"))
@@ -122,49 +112,6 @@ public class ScenarioTestingCloudE2ETests(E2ETestFixture fixture, ITestOutputHel
         var capturePath = Path.Join(Ctx.WorkDir, $"scenario-client-cloud-{Guid.NewGuid():N}.json");
         await File.WriteAllTextAsync(cliPath, FakeCloudRuntimeScript);
         return (cliPath, capturePath);
-    }
-
-    private static List<JsonElement> GetRequests(JsonElement root, string method) =>
-        root.GetProperty("requests")
-            .EnumerateArray()
-            .Where(item => item.GetProperty("method").GetString() == method)
-            .ToList();
-
-    private static async Task<JsonDocument> WaitForCaptureAsync(
-        string path,
-        Func<JsonElement, bool> predicate)
-    {
-        JsonDocument? result = null;
-        await TestHelper.WaitForConditionAsync(
-            async () =>
-            {
-                try
-                {
-                    using var stream = new FileStream(
-                        path,
-                        FileMode.Open,
-                        FileAccess.Read,
-                        FileShare.ReadWrite | FileShare.Delete);
-                    using var reader = new StreamReader(stream);
-                    var document = JsonDocument.Parse(await reader.ReadToEndAsync());
-                    if (!predicate(document.RootElement))
-                    {
-                        document.Dispose();
-                        return false;
-                    }
-
-                    result = document;
-                    return true;
-                }
-                catch (Exception ex) when (ex is IOException or JsonException)
-                {
-                    return false;
-                }
-            },
-            timeout: TestTimeout,
-            pollInterval: TimeSpan.FromMilliseconds(50),
-            timeoutMessage: $"Timed out waiting for fake cloud runtime capture at {path}.");
-        return result!;
     }
 
     private const string FakeCloudRuntimeScript = """
@@ -247,29 +194,7 @@ public class ScenarioTestingCloudE2ETests(E2ETestFixture fixture, ITestOutputHel
 
           respond(message.id, { success: true });
         }
-
-        process.stdin.on("data", chunk => {
-          buffer = Buffer.concat([buffer, chunk]);
-          while (true) {
-            const headerEnd = buffer.indexOf("\r\n\r\n");
-            if (headerEnd < 0) return;
-            const header = buffer.subarray(0, headerEnd).toString("utf8");
-            const match = /Content-Length:\s*(\d+)/i.exec(header);
-            if (!match) throw new Error("Missing Content-Length");
-            const length = Number(match[1]);
-            const bodyStart = headerEnd + 4;
-            const bodyEnd = bodyStart + length;
-            if (buffer.length < bodyEnd) return;
-            const body = buffer.subarray(bodyStart, bodyEnd).toString("utf8");
-            buffer = buffer.subarray(bodyEnd);
-            handle(JSON.parse(body));
-          }
-        });
-
-        process.stdin.resume();
-        saveCapture();
-        setInterval(() => {}, 1000);
-        """;
+        """ + "\n\n" + ScenarioTestingTestCli.CaptureLoop;
 }
 
 #pragma warning restore MCPSDK001

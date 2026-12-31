@@ -18,7 +18,8 @@ use parking_lot::Mutex;
 use serde_json::{Value, json};
 
 use super::support::{
-    DEFAULT_TEST_TOKEN, E2eContext, capi_meta_body, is_inference_url, with_e2e_context_no_snapshot,
+    DEFAULT_TEST_TOKEN, E2eContext, capi_meta_body, is_inference_url,
+    with_dedicated_e2e_context_no_snapshot,
 };
 
 static E2E: super::support::SharedE2eGroup =
@@ -56,72 +57,67 @@ fn assert_missing_trusted_root(error: copilot_sdk::Error, path: &std::path::Path
 
 #[tokio::test]
 async fn trusted_root_errors_survive_create_and_cold_resume() {
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let missing = ctx.work_dir().join("Session not found trusted root");
-            let client = ctx.start_client().await;
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let missing = ctx.work_dir().join("Session not found trusted root");
+        let client = ctx.start_client().await;
 
-            let create_error = match client
-                .create_session(
-                    ctx.approve_all_session_config()
-                        .with_filesystem(with_missing_trusted_root(missing.clone())),
-                )
-                .await
-            {
-                Ok(session) => {
-                    session
-                        .disconnect()
-                        .await
-                        .expect("disconnect unexpected session");
-                    panic!("missing trusted root must reject create");
-                }
-                Err(error) => error,
-            };
-            assert_missing_trusted_root(create_error, &missing);
+        let create_error = match client
+            .create_session(
+                ctx.approve_all_session_config()
+                    .with_filesystem(with_missing_trusted_root(missing.clone())),
+            )
+            .await
+        {
+            Ok(session) => {
+                session
+                    .disconnect()
+                    .await
+                    .expect("disconnect unexpected session");
+                panic!("missing trusted root must reject create");
+            }
+            Err(error) => error,
+        };
+        assert_missing_trusted_root(create_error, &missing);
 
-            let session = client
-                .create_session(
-                    ctx.approve_all_session_config()
-                        .with_name("Rust trusted roots cold resume fixture"),
-                )
-                .await
-                .expect("create persisted session");
-            let session_id = session.id().clone();
-            session.disconnect().await.expect("disconnect session");
-            client.stop().await.expect("stop client");
+        let session = client
+            .create_session(
+                ctx.approve_all_session_config()
+                    .with_name("Rust trusted roots cold resume fixture"),
+            )
+            .await
+            .expect("create persisted session");
+        let session_id = session.id().clone();
+        session.disconnect().await.expect("disconnect session");
+        client.stop().await.expect("stop client");
 
-            let resumed_client = ctx.start_client().await;
-            let resume_error = match resumed_client
-                .resume_session(
-                    ResumeSessionOptions::new(session_id)
-                        .with_working_directory(ctx.work_dir())
-                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                        .with_permissions(|group| {
-                            group.with_on_request(Arc::new(ApproveAllHandler))
-                        })
-                        .with_filesystem(|mut filesystem| {
-                            filesystem.trusted_roots = Some(vec![TrustedRoot {
-                                path: missing.clone(),
-                                scope: TrustedRootScope::Session,
-                            }]);
-                            filesystem
-                        }),
-                )
-                .await
-            {
-                Ok(session) => {
-                    session
-                        .disconnect()
-                        .await
-                        .expect("disconnect unexpected session");
-                    panic!("missing trusted root must reject cold resume");
-                }
-                Err(error) => error,
-            };
-            assert_missing_trusted_root(resume_error, &missing);
-            resumed_client.stop().await.expect("stop resumed client");
-        })
+        let resumed_client = ctx.start_client().await;
+        let resume_error = match resumed_client
+            .resume_session(
+                ResumeSessionOptions::new(session_id)
+                    .with_working_directory(ctx.work_dir())
+                    .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                    .with_permissions(|group| group.with_on_request(Arc::new(ApproveAllHandler)))
+                    .with_filesystem(|mut filesystem| {
+                        filesystem.trusted_roots = Some(vec![TrustedRoot {
+                            path: missing.clone(),
+                            scope: TrustedRootScope::Session,
+                        }]);
+                        filesystem
+                    }),
+            )
+            .await
+        {
+            Ok(session) => {
+                session
+                    .disconnect()
+                    .await
+                    .expect("disconnect unexpected session");
+                panic!("missing trusted root must reject cold resume");
+            }
+            Err(error) => error,
+        };
+        assert_missing_trusted_root(resume_error, &missing);
+        resumed_client.stop().await.expect("stop resumed client");
     })
     .await;
 }
@@ -222,33 +218,22 @@ fn task_agent_types(exchange: &Value) -> Vec<String> {
 
 #[tokio::test]
 async fn should_apply_session_limits_on_create() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "session_config",
+    E2E.run(
         "should_apply_session_limits_on_create",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        ctx.approve_all_session_config()
-                            .with_execution(|group| group.with_limits(session_limits(30.0))),
-                    )
-                    .await
-                    .expect("create session");
-
-                send_and_get_next_exchange(
-                    ctx,
-                    &session,
-                    "Acknowledge the current session limits.",
+        async |ctx, client| {
+            let session = client
+                .create_session(
+                    ctx.approve_all_session_config()
+                        .with_execution(|group| group.with_limits(session_limits(30.0))),
                 )
-                .await;
-                assert_session_limits_applied(&session, 30.0).await;
+                .await
+                .expect("create session");
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            send_and_get_next_exchange(ctx, &session, "Acknowledge the current session limits.")
+                .await;
+            assert_session_limits_applied(&session, 30.0).await;
+
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -256,48 +241,37 @@ async fn should_apply_session_limits_on_create() {
 
 #[tokio::test]
 async fn should_apply_session_limits_on_resume() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "session_config",
+    E2E.run(
         "should_apply_session_limits_on_resume",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session1 = client
-                    .create_session(ctx.approve_all_session_config())
-                    .await
-                    .expect("create session");
-                let session2 = client
-                    .resume_session(
-                        ResumeSessionOptions::new(session1.id().clone())
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_execution(|group| group.with_limits(session_limits(30.0))),
-                    )
-                    .await
-                    .expect("resume session");
-
-                send_and_get_next_exchange(
-                    ctx,
-                    &session2,
-                    "Acknowledge the current session limits.",
+        async |ctx, client| {
+            let session1 = client
+                .create_session(ctx.approve_all_session_config())
+                .await
+                .expect("create session");
+            let session2 = client
+                .resume_session(
+                    ResumeSessionOptions::new(session1.id().clone())
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_execution(|group| group.with_limits(session_limits(30.0))),
                 )
-                .await;
-                assert_session_limits_applied(&session2, 30.0).await;
+                .await
+                .expect("resume session");
 
-                session2
-                    .disconnect()
-                    .await
-                    .expect("disconnect resumed session");
-                session1
-                    .disconnect()
-                    .await
-                    .expect("disconnect original session");
-                client.stop().await.expect("stop client");
-            })
+            send_and_get_next_exchange(ctx, &session2, "Acknowledge the current session limits.")
+                .await;
+            assert_session_limits_applied(&session2, 30.0).await;
+
+            session2
+                .disconnect()
+                .await
+                .expect("disconnect resumed session");
+            session1
+                .disconnect()
+                .await
+                .expect("disconnect original session");
         },
     )
     .await;
@@ -305,53 +279,45 @@ async fn should_apply_session_limits_on_resume() {
 
 #[tokio::test]
 async fn should_apply_excluded_built_in_agents_on_create() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "session_config",
+    E2E.run(
         "should_apply_excluded_built_in_agents_on_create",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
+        async |ctx, client| {
+            let baseline = client
+                .create_session(ctx.approve_all_session_config())
+                .await
+                .expect("create baseline session");
+            let baseline_exchange =
+                send_and_get_next_exchange(ctx, &baseline, "What is 1+1?").await;
+            let baseline_agents = task_agent_types(&baseline_exchange);
+            assert!(
+                baseline_agents.iter().any(|agent| agent == "explore"),
+                "expected baseline task agents to include explore, got {baseline_agents:?}"
+            );
+            baseline
+                .disconnect()
+                .await
+                .expect("disconnect baseline session");
 
-                let baseline = client
-                    .create_session(ctx.approve_all_session_config())
-                    .await
-                    .expect("create baseline session");
-                let baseline_exchange =
-                    send_and_get_next_exchange(ctx, &baseline, "What is 1+1?").await;
-                let baseline_agents = task_agent_types(&baseline_exchange);
-                assert!(
-                    baseline_agents.iter().any(|agent| agent == "explore"),
-                    "expected baseline task agents to include explore, got {baseline_agents:?}"
-                );
-                baseline
-                    .disconnect()
-                    .await
-                    .expect("disconnect baseline session");
+            let excluded = client
+                .create_session(
+                    ctx.approve_all_session_config()
+                        .with_agents(|group| group.with_excluded_builtin_agents(["explore"])),
+                )
+                .await
+                .expect("create excluded-agent session");
+            let excluded_exchange =
+                send_and_get_next_exchange(ctx, &excluded, "What is 1+1?").await;
+            let excluded_agents = task_agent_types(&excluded_exchange);
+            assert!(!excluded_agents.is_empty());
+            assert!(
+                !excluded_agents.iter().any(|agent| agent == "explore"),
+                "expected task agents not to include explore, got {excluded_agents:?}"
+            );
 
-                let excluded = client
-                    .create_session(
-                        ctx.approve_all_session_config()
-                            .with_agents(|group| group.with_excluded_builtin_agents(["explore"])),
-                    )
-                    .await
-                    .expect("create excluded-agent session");
-                let excluded_exchange =
-                    send_and_get_next_exchange(ctx, &excluded, "What is 1+1?").await;
-                let excluded_agents = task_agent_types(&excluded_exchange);
-                assert!(!excluded_agents.is_empty());
-                assert!(
-                    !excluded_agents.iter().any(|agent| agent == "explore"),
-                    "expected task agents not to include explore, got {excluded_agents:?}"
-                );
-
-                excluded
-                    .disconnect()
-                    .await
-                    .expect("disconnect excluded-agent session");
-                client.stop().await.expect("stop client");
-            })
+            excluded
+                .disconnect()
+                .await
+                .expect("disconnect excluded-agent session");
         },
     )
     .await;
@@ -359,48 +325,41 @@ async fn should_apply_excluded_built_in_agents_on_create() {
 
 #[tokio::test]
 async fn should_apply_excluded_built_in_agents_on_resume() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "session_config",
+    E2E.run(
         "should_apply_excluded_built_in_agents_on_resume",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session1 = client
-                    .create_session(ctx.approve_all_session_config())
-                    .await
-                    .expect("create session");
-                let session2 = client
-                    .resume_session(
-                        ResumeSessionOptions::new(session1.id().clone())
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_agents(|group| group.with_excluded_builtin_agents(["explore"])),
-                    )
-                    .await
-                    .expect("resume session");
+        async |ctx, client| {
+            let session1 = client
+                .create_session(ctx.approve_all_session_config())
+                .await
+                .expect("create session");
+            let session2 = client
+                .resume_session(
+                    ResumeSessionOptions::new(session1.id().clone())
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_agents(|group| group.with_excluded_builtin_agents(["explore"])),
+                )
+                .await
+                .expect("resume session");
 
-                let exchange = send_and_get_next_exchange(ctx, &session2, "What is 1+1?").await;
-                let agent_types = task_agent_types(&exchange);
-                assert!(!agent_types.is_empty());
-                assert!(
-                    !agent_types.iter().any(|agent| agent == "explore"),
-                    "expected task agents not to include explore, got {agent_types:?}"
-                );
+            let exchange = send_and_get_next_exchange(ctx, &session2, "What is 1+1?").await;
+            let agent_types = task_agent_types(&exchange);
+            assert!(!agent_types.is_empty());
+            assert!(
+                !agent_types.iter().any(|agent| agent == "explore"),
+                "expected task agents not to include explore, got {agent_types:?}"
+            );
 
-                session2
-                    .disconnect()
-                    .await
-                    .expect("disconnect resumed session");
-                session1
-                    .disconnect()
-                    .await
-                    .expect("disconnect original session");
-                client.stop().await.expect("stop client");
-            })
+            session2
+                .disconnect()
+                .await
+                .expect("disconnect resumed session");
+            session1
+                .disconnect()
+                .await
+                .expect("disconnect original session");
         },
     )
     .await;
@@ -653,45 +612,40 @@ async fn should_enable_citations_for_anthropic_file_attachments_on_create() {
     if super::support::skip_inprocess("LLM inference providers are process-global in-process") {
         return;
     }
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let handler = RecordingHandler::default();
-            let client = ctx.start_llm_client(handler.clone()).await;
-            let session = client
-                .create_session(
-                    CreateSessionOptions::default()
-                        .with_permissions(|group| {
-                            group.with_on_request(Arc::new(ApproveAllHandler))
-                        })
-                        .with_model("claude-sonnet-5")
-                        .with_inference(|group| group.with_enable_citations(true))
-                        .with_inference(|group| byok::inference(group, anthropic_provider()))
-                        .with_github(|group| {
-                            group.with_capi(
-                                copilot_sdk::CapiSessionOptions::default().with_enabled(false),
-                            )
-                        }),
-                )
-                .await
-                .expect("create session");
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let handler = RecordingHandler::default();
+        let client = ctx.start_llm_client(handler.clone()).await;
+        let session = client
+            .create_session(
+                CreateSessionOptions::default()
+                    .with_permissions(|group| group.with_on_request(Arc::new(ApproveAllHandler)))
+                    .with_model("claude-sonnet-5")
+                    .with_inference(|group| group.with_enable_citations(true))
+                    .with_inference(|group| byok::inference(group, anthropic_provider()))
+                    .with_github(|group| {
+                        group.with_capi(
+                            copilot_sdk::CapiSessionOptions::default().with_enabled(false),
+                        )
+                    }),
+            )
+            .await
+            .expect("create session");
 
-            session
-                .send_and_wait(
-                    MessageOptions::new(CITATION_PROMPT)
-                        .with_wait_timeout(Duration::from_secs(120))
-                        .with_attachments(vec![pdf_attachment()]),
-                )
-                .await
-                .expect("send_and_wait");
+        session
+            .send_and_wait(
+                MessageOptions::new(CITATION_PROMPT)
+                    .with_wait_timeout(Duration::from_secs(120))
+                    .with_attachments(vec![pdf_attachment()]),
+            )
+            .await
+            .expect("send_and_wait");
 
-            let inference_records = handler.inference_records();
-            assert_eq!(inference_records.len(), 1);
-            assert_anthropic_document_citations_enabled(&inference_records[0].body);
+        let inference_records = handler.inference_records();
+        assert_eq!(inference_records.len(), 1);
+        assert_anthropic_document_citations_enabled(&inference_records[0].body);
 
-            session.disconnect().await.expect("disconnect session");
-            client.stop().await.expect("stop client");
-        })
+        session.disconnect().await.expect("disconnect session");
+        client.stop().await.expect("stop client");
     })
     .await;
 }
@@ -701,79 +655,74 @@ async fn should_enable_citations_for_anthropic_file_attachments_on_resume() {
     if super::support::skip_inprocess("LLM inference providers are process-global in-process") {
         return;
     }
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let handler = RecordingHandler::default();
-            let port = free_tcp_port();
-            let token = "rust-citation-resume-token".to_string();
-            let server = Client::start(
-                ctx.client_options_with_transport(RuntimeConnection::SpawnedTcp(
-                    SpawnedTcpRuntimeOptions {
-                        process: Default::default(),
-                        port,
-                        connection_token: Some(token.clone()),
-                    },
-                ))
-                .with_models(|group| group.with_request_handler(handler.clone())),
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let handler = RecordingHandler::default();
+        let port = free_tcp_port();
+        let token = "rust-citation-resume-token".to_string();
+        let server = Client::start(
+            ctx.client_options_with_transport(RuntimeConnection::SpawnedTcp(
+                SpawnedTcpRuntimeOptions {
+                    process: Default::default(),
+                    port,
+                    connection_token: Some(token.clone()),
+                },
+            ))
+            .with_models(|group| group.with_request_handler(handler.clone())),
+        )
+        .await
+        .expect("start TCP server client");
+        let session1 = server
+            .create_session(ctx.approve_all_session_config())
+            .await
+            .expect("create session");
+        let resume_client = Client::start(ctx.client_options_with_transport(
+            RuntimeConnection::Tcp(TcpRuntimeOptions {
+                host: "127.0.0.1".to_string(),
+                port,
+                connection_token: Some(token),
+            }),
+        ))
+        .await
+        .expect("start external client");
+        let session2 = resume_client
+            .resume_session(
+                ResumeSessionOptions::new(session1.id().clone())
+                    .with_permissions(|group| group.with_on_request(Arc::new(ApproveAllHandler)))
+                    .with_model("claude-sonnet-5")
+                    .with_inference(|group| group.with_enable_citations(true))
+                    .with_inference(|group| byok::inference(group, anthropic_provider()))
+                    .with_github(|group| {
+                        group.with_capi(
+                            copilot_sdk::CapiSessionOptions::default().with_enabled(false),
+                        )
+                    }),
             )
             .await
-            .expect("start TCP server client");
-            let session1 = server
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
-            let resume_client = Client::start(ctx.client_options_with_transport(
-                RuntimeConnection::Tcp(TcpRuntimeOptions {
-                    host: "127.0.0.1".to_string(),
-                    port,
-                    connection_token: Some(token),
-                }),
-            ))
+            .expect("resume session");
+
+        session2
+            .send_and_wait(
+                MessageOptions::new(CITATION_PROMPT)
+                    .with_wait_timeout(Duration::from_secs(120))
+                    .with_attachments(vec![pdf_attachment()]),
+            )
             .await
-            .expect("start external client");
-            let session2 = resume_client
-                .resume_session(
-                    ResumeSessionOptions::new(session1.id().clone())
-                        .with_permissions(|group| {
-                            group.with_on_request(Arc::new(ApproveAllHandler))
-                        })
-                        .with_model("claude-sonnet-5")
-                        .with_inference(|group| group.with_enable_citations(true))
-                        .with_inference(|group| byok::inference(group, anthropic_provider()))
-                        .with_github(|group| {
-                            group.with_capi(
-                                copilot_sdk::CapiSessionOptions::default().with_enabled(false),
-                            )
-                        }),
-                )
-                .await
-                .expect("resume session");
+            .expect("send_and_wait");
 
-            session2
-                .send_and_wait(
-                    MessageOptions::new(CITATION_PROMPT)
-                        .with_wait_timeout(Duration::from_secs(120))
-                        .with_attachments(vec![pdf_attachment()]),
-                )
-                .await
-                .expect("send_and_wait");
+        let inference_records = handler.inference_records();
+        assert_eq!(inference_records.len(), 1);
+        assert_anthropic_document_citations_enabled(&inference_records[0].body);
 
-            let inference_records = handler.inference_records();
-            assert_eq!(inference_records.len(), 1);
-            assert_anthropic_document_citations_enabled(&inference_records[0].body);
-
-            session2
-                .disconnect()
-                .await
-                .expect("disconnect resumed session");
-            session1
-                .disconnect()
-                .await
-                .expect("disconnect original session");
-            resume_client.stop().await.expect("stop external client");
-            server.stop().await.expect("stop TCP server client");
-        })
+        session2
+            .disconnect()
+            .await
+            .expect("disconnect resumed session");
+        session1
+            .disconnect()
+            .await
+            .expect("disconnect original session");
+        resume_client.stop().await.expect("stop external client");
+        server.stop().await.expect("stop TCP server client");
     })
     .await;
 }

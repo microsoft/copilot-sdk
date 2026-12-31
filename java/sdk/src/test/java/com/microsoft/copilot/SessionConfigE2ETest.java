@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -56,18 +56,12 @@ public class SessionConfigE2ETest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @Test
@@ -221,8 +215,7 @@ public class SessionConfigE2ETest {
         ctx.configureForTest("session_config", "should_apply_session_limits_on_resume");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session1 = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session1 = client.createSession(ctx.newApproveAllSessionConfig()).get();
             CopilotSession session2 = client.resumeSession(session1.getSessionId(),
                     new ResumeSessionOptions()
                             .setExecution(new SessionExecutionOptions()
@@ -252,8 +245,7 @@ public class SessionConfigE2ETest {
         final String prompt = "What is 1+1?";
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession baselineSession = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession baselineSession = client.createSession(ctx.newApproveAllSessionConfig()).get();
             try {
                 Map<String, Object> baselineExchange = sendAndGetNextExchange(baselineSession, prompt);
                 assertTrue(getTaskAgentTypes(baselineExchange).contains(excludedAgent));
@@ -285,8 +277,7 @@ public class SessionConfigE2ETest {
         final String excludedAgent = "explore";
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session1 = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session1 = client.createSession(ctx.newApproveAllSessionConfig()).get();
             CopilotSession session2 = client
                     .resumeSession(session1.getSessionId(), new ResumeSessionOptions()
                             .setAgents(new SessionAgentOptions().setExcludedBuiltInAgents(List.of(excludedAgent)))
@@ -336,8 +327,7 @@ public class SessionConfigE2ETest {
         var handler = new CopilotRequestTestSupport.RecordingRequestHandler(SYNTHETIC_TEXT);
 
         try (CopilotClient client = newLlmClient(ctx, handler)) {
-            CopilotSession session1 = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session1 = client.createSession(ctx.newApproveAllSessionConfig()).get();
             CopilotSession session2 = client
                     .resumeSession(session1.getSessionId(), new ResumeSessionOptions().setModel("claude-sonnet-5")
                             .setInference(ByokTestOptions.inference(

@@ -12,13 +12,12 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.microsoft.copilot.generated.AssistantMessageEvent;
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 import com.microsoft.copilot.rpc.ToolDefinition;
 import com.microsoft.copilot.rpc.ToolSet;
 
@@ -29,6 +28,7 @@ import com.microsoft.copilot.rpc.ToolSet;
  */
 class LowLevelToolDefinitionIT {
 
+    @AutoClose
     private static E2ETestContext ctx;
     private String currentPhase;
 
@@ -38,13 +38,6 @@ class LowLevelToolDefinitionIT {
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @Test
@@ -84,11 +77,11 @@ class LowLevelToolDefinitionIT {
                 });
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig()
-                    .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
-                    .setTools(ctx.newSessionConfig().getTools()
-                            .setAvailableTools(new ToolSet().addCustom("*").addBuiltIn("web_fetch"))
-                            .setDefinitions(List.of(setPhaseTool, searchTool, grepOverrideTool))))
+            CopilotSession session = client
+                    .createSession(ctx.newApproveAllSessionConfig()
+                            .setTools(ctx.newSessionConfig().getTools()
+                                    .setAvailableTools(new ToolSet().addCustom("*").addBuiltIn("web_fetch"))
+                                    .setDefinitions(List.of(setPhaseTool, searchTool, grepOverrideTool))))
                     .get(30, TimeUnit.SECONDS);
 
             try {

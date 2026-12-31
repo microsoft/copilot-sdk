@@ -16,15 +16,11 @@ import (
 // wire model and headers.
 func TestMultiProviderRegistryE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
 	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
-	t.Run("should register multiple providers with custom agents bound to their models", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should register multiple providers with custom agents bound to their models", func(t *testing.T) {
 		// A heterogeneous registry: two providers of different types, with
 		// multiple models each. Provider-qualified selection ids are
 		// alpha/sonnet, alpha/haiku, beta/opus, beta/haiku.

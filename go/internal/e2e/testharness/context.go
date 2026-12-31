@@ -184,19 +184,44 @@ func defaultCopilotUser(proxyURL string) map[string]interface{} {
 	}
 }
 
-// ConfigureForTest configures the proxy for a specific subtest.
-// Call this at the start of each t.Run subtest.
+// NewTestContextWithClient stops the default client before closing its proxy and directories.
+func NewTestContextWithClient(t *testing.T) (*TestContext, *Client) {
+	t.Helper()
+	ctx := NewTestContext(t)
+	client := ctx.NewClient()
+	t.Cleanup(func() { client.ForceStop() })
+	return ctx, client
+}
+
+// RunReplay configures the subtest's snapshot before any model traffic.
+func (c *TestContext) RunReplay(t *testing.T, name string, test func(*testing.T)) {
+	t.Helper()
+	// Capture the declaring file here, before t.Run starts a separate goroutine.
+	file := replaySource(t)
+	t.Run(name, func(t *testing.T) {
+		t.Helper()
+		c.configureForTest(t, file)
+		test(t)
+	})
+}
+
+// ConfigureForTest is for subtests that must do setup or skip before selecting a snapshot.
 func (c *TestContext) ConfigureForTest(t *testing.T) {
 	t.Helper()
+	c.configureForTest(t, replaySource(t))
+}
 
-	// Format: test/snapshots/<testFile>/<testName>.yaml
-	// e.g., test/snapshots/session/should_have_stateful_conversation.yaml
-
-	// Get the test file name from the caller's file path
-	_, callerFile, _, ok := runtime.Caller(1)
+func replaySource(t *testing.T) string {
+	t.Helper()
+	_, file, _, ok := runtime.Caller(2) // caller of RunReplay or ConfigureForTest
 	if !ok {
 		t.Fatal("Failed to get caller information")
 	}
+	return file
+}
+
+func (c *TestContext) configureForTest(t *testing.T, callerFile string) {
+	t.Helper()
 
 	// Extract test file name: ask_user_test.go -> ask_user, ask_user_e2e_test.go -> ask_user
 	testFile := strings.TrimSuffix(filepath.Base(callerFile), "_test.go")

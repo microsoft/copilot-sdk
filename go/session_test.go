@@ -821,10 +821,7 @@ func TestSession_SetToolsSendsPayloadAndInstallsHandlers(t *testing.T) {
 		},
 	}
 
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- session.SetTools(context.Background(), tools)
-	}()
+	errCh := beginSetTools(context.Background(), session, tools)
 
 	request := server.expectRequest(t, "session.tools.set")
 	if request.Params["sessionId"] != "session-1" {
@@ -894,18 +891,9 @@ func TestSession_SetToolsSendsPayloadAndInstallsHandlers(t *testing.T) {
 
 func TestSession_SetToolsSwitchesHandlersAfterAccepted(t *testing.T) {
 	session, server := newSetToolsTestSession(t)
-	oldHandler := func(_ ToolInvocation) (ToolResult, error) {
-		return ToolResult{TextResultForLLM: "old"}, nil
-	}
-	newHandler := func(_ ToolInvocation) (ToolResult, error) {
-		return ToolResult{TextResultForLLM: "new"}, nil
-	}
-	session.registerTools([]Tool{{Name: "lookup", Handler: oldHandler}})
+	session.registerTools([]Tool{toolReturning("lookup", "old")})
 
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- session.SetTools(context.Background(), []Tool{{Name: "lookup", Handler: newHandler}})
-	}()
+	errCh := beginSetTools(context.Background(), session, []Tool{toolReturning("lookup", "new")})
 	request := server.expectRequest(t, "session.tools.set")
 
 	handler, ok := session.getToolHandler("lookup")
@@ -938,9 +926,6 @@ func TestSession_SetToolsRunningCallsFinishOnOriginalHandler(t *testing.T) {
 		<-release
 		return ToolResult{TextResultForLLM: "old"}, nil
 	}
-	newHandler := func(_ ToolInvocation) (ToolResult, error) {
-		return ToolResult{TextResultForLLM: "new"}, nil
-	}
 	session.registerTools([]Tool{{Name: "lookup", Handler: oldHandler}})
 	session.startExternalTool(&ExternalToolRequestedData{
 		RequestID:  "request-1",
@@ -954,10 +939,7 @@ func TestSession_SetToolsRunningCallsFinishOnOriginalHandler(t *testing.T) {
 		t.Fatal("tool handler did not start")
 	}
 
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- session.SetTools(context.Background(), []Tool{{Name: "lookup", Handler: newHandler}})
-	}()
+	errCh := beginSetTools(context.Background(), session, []Tool{toolReturning("lookup", "new")})
 	request := server.expectRequest(t, "session.tools.set")
 	server.respond(t, request.ID, map[string]any{})
 	requireNoError(t, awaitSetTools(t, errCh), "SetTools failed")
@@ -1003,18 +985,9 @@ func TestSession_ToolInvocationReportProgressSendsRequest(t *testing.T) {
 
 func TestSession_SetToolsRejectionLeavesHandlersUnchanged(t *testing.T) {
 	session, server := newSetToolsTestSession(t)
-	oldHandler := func(_ ToolInvocation) (ToolResult, error) {
-		return ToolResult{TextResultForLLM: "old"}, nil
-	}
-	newHandler := func(_ ToolInvocation) (ToolResult, error) {
-		return ToolResult{TextResultForLLM: "new"}, nil
-	}
-	session.registerTools([]Tool{{Name: "lookup", Handler: oldHandler}})
+	session.registerTools([]Tool{toolReturning("lookup", "old")})
 
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- session.SetTools(context.Background(), []Tool{{Name: "lookup", Handler: newHandler}})
-	}()
+	errCh := beginSetTools(context.Background(), session, []Tool{toolReturning("lookup", "new")})
 	request := server.expectRequest(t, "session.tools.set")
 	server.respondError(t, request.ID, -32602, "invalid tool name")
 	if err := awaitSetTools(t, errCh); err == nil {
@@ -1033,14 +1006,9 @@ func TestSession_SetToolsRejectionLeavesHandlersUnchanged(t *testing.T) {
 
 func TestSession_SetToolsEmptySetRemovesHandlers(t *testing.T) {
 	session, server := newSetToolsTestSession(t)
-	session.registerTools([]Tool{{Name: "lookup", Handler: func(_ ToolInvocation) (ToolResult, error) {
-		return ToolResult{TextResultForLLM: "old"}, nil
-	}}})
+	session.registerTools([]Tool{toolReturning("lookup", "old")})
 
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- session.SetTools(context.Background(), []Tool{})
-	}()
+	errCh := beginSetTools(context.Background(), session, []Tool{})
 	request := server.expectRequest(t, "session.tools.set")
 	wireTools, ok := request.Params["tools"].([]any)
 	if !ok || len(wireTools) != 0 {
@@ -1056,20 +1024,10 @@ func TestSession_SetToolsEmptySetRemovesHandlers(t *testing.T) {
 func TestSession_SetToolsConcurrentCallsAreSerialized(t *testing.T) {
 	session, server := newSetToolsTestSession(t)
 
-	firstErr := make(chan error, 1)
-	go func() {
-		firstErr <- session.SetTools(context.Background(), []Tool{{Name: "first", Handler: func(_ ToolInvocation) (ToolResult, error) {
-			return ToolResult{}, nil
-		}}})
-	}()
+	firstErr := beginSetTools(context.Background(), session, []Tool{toolReturning("first", "")})
 	first := server.expectRequest(t, "session.tools.set")
 
-	secondErr := make(chan error, 1)
-	go func() {
-		secondErr <- session.SetTools(context.Background(), []Tool{{Name: "second", Handler: func(_ ToolInvocation) (ToolResult, error) {
-			return ToolResult{}, nil
-		}}})
-	}()
+	secondErr := beginSetTools(context.Background(), session, []Tool{toolReturning("second", "")})
 
 	server.expectNoRequest(t)
 	server.respondError(t, first.ID, -32602, "first rejected")
@@ -1090,19 +1048,10 @@ func TestSession_SetToolsConcurrentCallsAreSerialized(t *testing.T) {
 
 func TestSession_SetToolsCancelledAfterSendStillInstallsAcceptedHandlers(t *testing.T) {
 	session, server := newSetToolsTestSession(t)
-	oldHandler := func(_ ToolInvocation) (ToolResult, error) {
-		return ToolResult{TextResultForLLM: "old"}, nil
-	}
-	newHandler := func(_ ToolInvocation) (ToolResult, error) {
-		return ToolResult{TextResultForLLM: "new"}, nil
-	}
-	session.registerTools([]Tool{{Name: "lookup", Handler: oldHandler}})
+	session.registerTools([]Tool{toolReturning("lookup", "old")})
 
 	ctx, cancel := context.WithCancel(context.Background())
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- session.SetTools(ctx, []Tool{{Name: "lookup", Handler: newHandler}})
-	}()
+	errCh := beginSetTools(ctx, session, []Tool{toolReturning("lookup", "new")})
 	request := server.expectRequest(t, "session.tools.set")
 	cancel()
 	if err := awaitSetTools(t, errCh); !errors.Is(err, context.Canceled) {
@@ -1123,21 +1072,11 @@ func TestSession_SetToolsCancelledAfterSendStillInstallsAcceptedHandlers(t *test
 
 func TestSession_SetToolsAlreadyCancelledWhileBlockedDoesNotSend(t *testing.T) {
 	session, server := newSetToolsTestSession(t)
-	firstErr := make(chan error, 1)
-	go func() {
-		firstErr <- session.SetTools(context.Background(), []Tool{{Name: "first", Handler: func(_ ToolInvocation) (ToolResult, error) {
-			return ToolResult{}, nil
-		}}})
-	}()
+	firstErr := beginSetTools(context.Background(), session, []Tool{toolReturning("first", "")})
 	first := server.expectRequest(t, "session.tools.set")
 
 	ctx, cancel := context.WithCancel(context.Background())
-	secondErr := make(chan error, 1)
-	go func() {
-		secondErr <- session.SetTools(ctx, []Tool{{Name: "second", Handler: func(_ ToolInvocation) (ToolResult, error) {
-			return ToolResult{}, nil
-		}}})
-	}()
+	secondErr := beginSetTools(ctx, session, []Tool{toolReturning("second", "")})
 	cancel()
 	if err := awaitSetTools(t, secondErr); !errors.Is(err, context.Canceled) {
 		t.Fatalf("blocked SetTools error = %v, want context.Canceled", err)
@@ -1147,12 +1086,7 @@ func TestSession_SetToolsAlreadyCancelledWhileBlockedDoesNotSend(t *testing.T) {
 	requireNoError(t, awaitSetTools(t, firstErr), "first SetTools failed")
 	// SetTools requests are sent in call order, so a request the cancelled call
 	// sent, or is still queued to send, would arrive before this later one.
-	thirdErr := make(chan error, 1)
-	go func() {
-		thirdErr <- session.SetTools(context.Background(), []Tool{{Name: "third", Handler: func(_ ToolInvocation) (ToolResult, error) {
-			return ToolResult{}, nil
-		}}})
-	}()
+	thirdErr := beginSetTools(context.Background(), session, []Tool{toolReturning("third", "")})
 	third := server.expectRequest(t, "session.tools.set")
 	var thirdName any
 	if wireTools, ok := third.Params["tools"].([]any); ok && len(wireTools) == 1 {
@@ -1787,6 +1721,18 @@ func (s *setToolsTestServer) writeResponse(t *testing.T, response map[string]any
 	if _, err := fmt.Fprintf(s.stdoutW, "Content-Length: %d\r\n\r\n%s", len(data), data); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func toolReturning(name, text string) Tool {
+	return Tool{Name: name, Handler: func(ToolInvocation) (ToolResult, error) {
+		return ToolResult{TextResultForLLM: text}, nil
+	}}
+}
+
+func beginSetTools(ctx context.Context, session *Session, tools []Tool) <-chan error {
+	done := make(chan error, 1)
+	go func() { done <- session.SetTools(ctx, tools) }()
+	return done
 }
 
 func awaitSetTools(t *testing.T, errCh <-chan error) error {

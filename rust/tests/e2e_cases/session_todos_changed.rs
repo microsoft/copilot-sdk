@@ -14,48 +14,40 @@ const PROMPT: &str = concat!(
 
 #[tokio::test]
 async fn fires_session_todos_changed_and_exposes_rows_and_dependencies() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "session_todos_changed",
+    E2E.run(
         "fires_session_todos_changed_and_exposes_rows_and_dependencies",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(ctx.approve_all_session_config())
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let session = client
+                .create_session(ctx.approve_all_session_config())
+                .await
+                .expect("create session");
 
-                let todos_changed = wait_for_event(session.subscribe(), "todos changed", |event| {
-                    event.parsed_type() == SessionEventType::SessionTodosChanged
-                });
+            let todos_changed = wait_for_event(session.subscribe(), "todos changed", |event| {
+                event.parsed_type() == SessionEventType::SessionTodosChanged
+            });
 
-                session.send_and_wait(PROMPT).await.expect("send");
-                todos_changed.await;
+            session.send_and_wait(PROMPT).await.expect("send");
+            todos_changed.await;
 
-                let result = session
-                    .rpc()
-                    .plan()
-                    .read_sql_todos_with_dependencies()
-                    .await
-                    .expect("read SQL todos with dependencies");
+            let result = session
+                .rpc()
+                .plan()
+                .read_sql_todos_with_dependencies()
+                .await
+                .expect("read SQL todos with dependencies");
 
-                let mut ids: Vec<String> =
-                    result.rows.into_iter().filter_map(|row| row.id).collect();
-                ids.sort();
-                assert_eq!(ids, ["alpha", "beta"]);
-                assert!(
-                    result
-                        .dependencies
-                        .iter()
-                        .any(|dependency| dependency.todo_id == "beta"
-                            && dependency.depends_on == "alpha")
-                );
+            let mut ids: Vec<String> = result.rows.into_iter().filter_map(|row| row.id).collect();
+            ids.sort();
+            assert_eq!(ids, ["alpha", "beta"]);
+            assert!(
+                result
+                    .dependencies
+                    .iter()
+                    .any(|dependency| dependency.todo_id == "beta"
+                        && dependency.depends_on == "alpha")
+            );
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;

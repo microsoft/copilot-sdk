@@ -4,12 +4,12 @@
 
 using System.Collections.Concurrent;
 using System.ComponentModel;
-using System.Text.Json;
 using Microsoft.Copilot.Rpc;
 using Microsoft.Copilot.Test.Harness;
 using Microsoft.Extensions.AI;
 using Xunit;
 using Xunit.Abstractions;
+using static Microsoft.Copilot.Test.E2E.ScenarioTestingTestCli;
 
 namespace Microsoft.Copilot.Test.E2E;
 
@@ -25,14 +25,8 @@ public class ScenarioTestingSessionSetupE2ETests(E2ETestFixture fixture, ITestOu
     public async Task Should_Round_Trip_Full_Composed_Scenario_Session_Config()
     {
         var (cliPath, capturePath) = await CreateFakeRuntimeAsync("capture");
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--behavior", "capture"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--behavior", "capture");
 
         var sessionId = $"scenario-client-composed-{Guid.NewGuid():N}";
         await using var session = await Ctx.CreateSessionAsync(client, new CreateSessionOptions
@@ -67,8 +61,9 @@ public class ScenarioTestingSessionSetupE2ETests(E2ETestFixture fixture, ITestOu
             Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll }
         });
 
-        using var capture = await WaitForCaptureAsync(
+        using var capture = await ScenarioTestingTestCli.WaitForCaptureAsync(
             capturePath,
+            TestTimeout,
             root => GetRequests(root, "session.create").Count == 1
                 && GetRequests(root, "session.options.update").Count == 1);
         var request = Assert.Single(GetRequests(capture.RootElement, "session.create")).GetProperty("params");
@@ -133,22 +128,17 @@ public class ScenarioTestingSessionSetupE2ETests(E2ETestFixture fixture, ITestOu
     public async Task Should_Preserve_Omitted_Versus_Disabled_Scenario_Semantics()
     {
         var (cliPath, capturePath) = await CreateFakeRuntimeAsync("capture");
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--behavior", "capture"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--behavior", "capture");
 
         await using var sparse = await Ctx.CreateSessionAsync(client, new CreateSessionOptions
         { SessionId = "scenario-sparse", Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
         await using var disabled = await Ctx.CreateSessionAsync(client, new CreateSessionOptions
         { SessionId = "scenario-disabled", GitHub = new SessionGitHubOptions { TelemetryEnabled = false }, Experiments = new SessionExperimentOptions { EnableExperimentalMode = false }, Instructions = new CreateSessionInstructionOptions { SkipCustomInstructions = false, OnDemandDiscovery = false }, Agents = new SessionAgentOptions { LocalDiscoveryOnly = false }, Git = new SessionGitOptions { CoauthorEnabled = false, EnableHostGitOperations = false }, Tools = new SessionToolOptions { ManageScheduleEnabled = false }, EnableConfigDiscovery = false, State = new SessionStateOptions { SkipEmbeddingRetrieval = false, EnableCrossSessionStore = false }, Hooks = new SessionHookOptions { EnableRepositoryHooks = false }, Skills = new SessionSkillOptions { Enabled = false }, Canvases = new SessionCanvasOptions { RequestRenderer = false }, Extensions = new SessionExtensionOptions { Enabled = false }, Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
 
-        using var capture = await WaitForCaptureAsync(
+        using var capture = await ScenarioTestingTestCli.WaitForCaptureAsync(
             capturePath,
+            TestTimeout,
             root => GetRequests(root, "session.create").Count == 2
                 && GetRequests(root, "session.options.update").Count == 1);
         var requests = GetRequests(capture.RootElement, "session.create")
@@ -217,14 +207,8 @@ public class ScenarioTestingSessionSetupE2ETests(E2ETestFixture fixture, ITestOu
             }
         }
 
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--behavior", "callbacks"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--behavior", "callbacks");
         await using var session = await Ctx.CreateSessionAsync(client, new CreateSessionOptions
         {
             SessionId = "scenario-handler-session",
@@ -307,8 +291,9 @@ public class ScenarioTestingSessionSetupE2ETests(E2ETestFixture fixture, ITestOu
             expected.OrderBy(value => value, StringComparer.Ordinal),
             observed.Keys.OrderBy(value => value, StringComparer.Ordinal));
 
-        using var capture = await WaitForCaptureAsync(
+        using var capture = await ScenarioTestingTestCli.WaitForCaptureAsync(
             capturePath,
+            TestTimeout,
             root => root.GetProperty("clientResponses").GetArrayLength() == 5
                 && GetRequests(root, "session.permissions.handlePendingPermissionRequest").Count == 1
                 && GetRequests(root, "session.ui.handlePendingElicitation").Count == 1
@@ -346,49 +331,6 @@ public class ScenarioTestingSessionSetupE2ETests(E2ETestFixture fixture, ITestOu
         var capturePath = Path.Join(Ctx.WorkDir, $"scenario-client-session-{behavior}-{Guid.NewGuid():N}.json");
         await File.WriteAllTextAsync(cliPath, FakeRuntimeScript);
         return (cliPath, capturePath);
-    }
-
-    private static List<JsonElement> GetRequests(JsonElement root, string method) =>
-        root.GetProperty("requests")
-            .EnumerateArray()
-            .Where(item => item.GetProperty("method").GetString() == method)
-            .ToList();
-
-    private static async Task<JsonDocument> WaitForCaptureAsync(
-        string path,
-        Func<JsonElement, bool> predicate)
-    {
-        JsonDocument? result = null;
-        await TestHelper.WaitForConditionAsync(
-            async () =>
-            {
-                try
-                {
-                    using var stream = new FileStream(
-                        path,
-                        FileMode.Open,
-                        FileAccess.Read,
-                        FileShare.ReadWrite | FileShare.Delete);
-                    using var reader = new StreamReader(stream);
-                    var document = JsonDocument.Parse(await reader.ReadToEndAsync());
-                    if (!predicate(document.RootElement))
-                    {
-                        document.Dispose();
-                        return false;
-                    }
-
-                    result = document;
-                    return true;
-                }
-                catch (Exception ex) when (ex is IOException or JsonException)
-                {
-                    return false;
-                }
-            },
-            timeout: TestTimeout,
-            pollInterval: TimeSpan.FromMilliseconds(50),
-            timeoutMessage: $"Timed out waiting for fake runtime capture at {path}.");
-        return result!;
     }
 
     private sealed class NoOpCanvasHandler : CanvasHandlerBase
@@ -607,29 +549,7 @@ public class ScenarioTestingSessionSetupE2ETests(E2ETestFixture fixture, ITestOu
 
           respond(message.id, { success: true });
         }
-
-        process.stdin.on("data", chunk => {
-          buffer = Buffer.concat([buffer, chunk]);
-          while (true) {
-            const headerEnd = buffer.indexOf("\r\n\r\n");
-            if (headerEnd < 0) return;
-            const header = buffer.subarray(0, headerEnd).toString("utf8");
-            const match = /Content-Length:\s*(\d+)/i.exec(header);
-            if (!match) throw new Error("Missing Content-Length");
-            const length = Number(match[1]);
-            const bodyStart = headerEnd + 4;
-            const bodyEnd = bodyStart + length;
-            if (buffer.length < bodyEnd) return;
-            const body = buffer.subarray(bodyStart, bodyEnd).toString("utf8");
-            buffer = buffer.subarray(bodyEnd);
-            handle(JSON.parse(body));
-          }
-        });
-
-        process.stdin.resume();
-        saveCapture();
-        setInterval(() => {}, 1000);
-        """;
+        """ + "\n\n" + ScenarioTestingTestCli.CaptureLoop;
 }
 
 #pragma warning restore MCPSDK001

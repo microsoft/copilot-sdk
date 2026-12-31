@@ -62,16 +62,12 @@ record McpComputerUseApplyConfigurationParams(
     @JsonProperty("enabledServers") List<String> enabledServers
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code servers, disabledServers, enabledServers}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -83,10 +79,8 @@ record McpComputerUseApplyConfigurationParams(
         private List<String> enabledServers;
 
         /**
-         * Sets the {@code servers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code servers}, even if null: Complete server map, including provenance and fields
+         * unknown to older clients.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder servers(Object value) {
@@ -96,10 +90,7 @@ record McpComputerUseApplyConfigurationParams(
         }
 
         /**
-         * Sets the {@code disabledServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disabledServers}: Disabled servers after invocation precedence.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disabledServers(List<String> value) {
@@ -108,10 +99,7 @@ record McpComputerUseApplyConfigurationParams(
         }
 
         /**
-         * Sets the {@code enabledServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enabledServers}: Explicitly enabled servers.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder enabledServers(List<String> value) {
@@ -119,12 +107,7 @@ record McpComputerUseApplyConfigurationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpComputerUseApplyConfigurationParams build() {
             return new McpComputerUseApplyConfigurationParams(WireJson.required(servers, "servers", $presence0), WireJson.required(disabledServers, "disabledServers"),
                     WireJson.required(enabledServers, "enabledServers"));
@@ -151,16 +134,12 @@ record McpComputerUseApplyConfigurationResult(
     @JsonProperty("disabledServers") List<String> disabledServers
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code servers, disabledServers}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -171,10 +150,7 @@ record McpComputerUseApplyConfigurationResult(
         private List<String> disabledServers;
 
         /**
-         * Sets the {@code servers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code servers}, even if null: Server map with only the platform overlay's changes.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder servers(Object value) {
@@ -184,10 +160,7 @@ record McpComputerUseApplyConfigurationResult(
         }
 
         /**
-         * Sets the {@code disabledServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disabledServers}: Effective disabled server names.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disabledServers(List<String> value) {
@@ -195,12 +168,7 @@ record McpComputerUseApplyConfigurationResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpComputerUseApplyConfigurationResult build() {
             return new McpComputerUseApplyConfigurationResult(WireJson.required(servers, "servers", $presence0), WireJson.required(disabledServers, "disabledServers"));
         }

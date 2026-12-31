@@ -16,9 +16,7 @@ import (
 
 func TestCanvasE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	_, client := testharness.NewTestContextWithClient(t)
 
 	handler := &testCanvasHandler{}
 	canvasDecl := copilot.CanvasDeclaration{
@@ -169,9 +167,7 @@ func (h *liveContextCanvasHandler) OnClose(ctx context.Context, c copilot.Canvas
 
 func TestCanvasSessionContextResumeE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
 	sessionID := uuid.NewString()
 	startID := uuid.NewString()

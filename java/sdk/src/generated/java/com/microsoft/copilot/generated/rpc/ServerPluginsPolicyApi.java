@@ -85,15 +85,14 @@ record PluginPolicyResolveInvocationResult(
     PluginPolicyResolveInvocationResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code serverFetchFailed, serverTokenUnavailable,
+     * serverForcedRefreshFailure, policyHelperLoadFailed, policyHelperFailClosed, policyHelperConfigured, diagnostics}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -112,10 +111,7 @@ record PluginPolicyResolveInvocationResult(
         private List<PluginPolicyDiagnostic> diagnostics;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: Effective device, server, and helper settings when available.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder settings(Object value) {
@@ -124,10 +120,7 @@ record PluginPolicyResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code serverResponse} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverResponse}: Raw server policy for hosts that inspect the account layer alone.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder serverResponse(Object value) {
@@ -136,10 +129,7 @@ record PluginPolicyResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code serverFetchFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverFetchFailed}: Whether the server policy could not be resolved.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder serverFetchFailed(Boolean value) {
@@ -148,10 +138,7 @@ record PluginPolicyResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code serverTokenUnavailable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverTokenUnavailable}: Whether no usable credential was available.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder serverTokenUnavailable(Boolean value) {
@@ -160,10 +147,8 @@ record PluginPolicyResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code serverForcedRefreshFailure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverForcedRefreshFailure}: Whether required fresh confirmation failed and the
+         * caller must refuse.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder serverForcedRefreshFailure(Boolean value) {
@@ -172,10 +157,7 @@ record PluginPolicyResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code serverFetchError} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverFetchError}: Server resolution error, when present.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder serverFetchError(String value) {
@@ -184,10 +166,7 @@ record PluginPolicyResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code policyHelperLoadFailed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyHelperLoadFailed}: Whether the helper failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder policyHelperLoadFailed(Boolean value) {
@@ -196,10 +175,7 @@ record PluginPolicyResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code policyHelperFailClosed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyHelperFailClosed}: Whether helper failure requires refusal.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder policyHelperFailClosed(Boolean value) {
@@ -208,10 +184,7 @@ record PluginPolicyResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code policyHelperConfigured} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyHelperConfigured}: Whether this host has a configured helper.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder policyHelperConfigured(Boolean value) {
@@ -220,10 +193,7 @@ record PluginPolicyResolveInvocationResult(
         }
 
         /**
-         * Sets the {@code diagnostics} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code diagnostics}: Resolution diagnostics in source order.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder diagnostics(List<PluginPolicyDiagnostic> value) {
@@ -231,12 +201,7 @@ record PluginPolicyResolveInvocationResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginPolicyResolveInvocationResult build() {
             return new PluginPolicyResolveInvocationResult(settings, serverResponse, WireJson.required(serverFetchFailed, "serverFetchFailed"),
                     WireJson.required(serverTokenUnavailable, "serverTokenUnavailable"), WireJson.required(serverForcedRefreshFailure, "serverForcedRefreshFailure"), serverFetchError,
@@ -297,15 +262,14 @@ record PluginsPolicyResolveForInvocationParams(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code workingDirectory, policyHelperEnabled, cacheOnly, strict,
+     * clientName, userAgent, platform, homeDirectory}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -323,10 +287,7 @@ record PluginsPolicyResolveForInvocationParams(
         private AuthIdentity authInfo;
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Working directory used by a directory-sensitive policy helper.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workingDirectory(String value) {
@@ -335,10 +296,7 @@ record PluginsPolicyResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code policyHelperEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyHelperEnabled}: Whether a configured policy helper may run.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder policyHelperEnabled(Boolean value) {
@@ -347,10 +305,8 @@ record PluginsPolicyResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code cacheOnly} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cacheOnly}: Reads account and server policy from local caches without network
+         * access.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cacheOnly(Boolean value) {
@@ -359,10 +315,7 @@ record PluginsPolicyResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code retainPolicy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code retainPolicy}: Retains authoritative source layers for subsequent guarded mutations.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder retainPolicy(Boolean value) {
@@ -371,10 +324,7 @@ record PluginsPolicyResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code strict} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code strict}: Stops on ingestion exceptions instead of reloading the device layer.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder strict(Boolean value) {
@@ -383,10 +333,7 @@ record PluginsPolicyResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code clientName}: Host client identity supplied to the policy helper.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder clientName(String value) {
@@ -395,10 +342,7 @@ record PluginsPolicyResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code userAgent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userAgent}: Host user agent supplied to policy retrieval.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder userAgent(String value) {
@@ -407,10 +351,7 @@ record PluginsPolicyResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code platform} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code platform}: Host platform in Node platform spelling.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder platform(String value) {
@@ -419,10 +360,7 @@ record PluginsPolicyResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: Host home directory for policy and cache locations.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder homeDirectory(String value) {
@@ -431,10 +369,8 @@ record PluginsPolicyResolveForInvocationParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: Optional active account identity; credentials still resolve through the original
+         * owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(AuthIdentity value) {
@@ -442,12 +378,7 @@ record PluginsPolicyResolveForInvocationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginsPolicyResolveForInvocationParams build() {
             return new PluginsPolicyResolveForInvocationParams(WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(policyHelperEnabled, "policyHelperEnabled"),
                     WireJson.required(cacheOnly, "cacheOnly"), retainPolicy, WireJson.required(strict, "strict"), WireJson.required(clientName, "clientName"),

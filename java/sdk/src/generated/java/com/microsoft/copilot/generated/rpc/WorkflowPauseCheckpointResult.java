@@ -19,15 +19,11 @@ record WorkflowPauseCheckpointResult(
     @JsonProperty("action") WorkflowPauseCheckpointAction action
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code action}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -35,22 +31,14 @@ record WorkflowPauseCheckpointResult(
         private WorkflowPauseCheckpointAction action;
 
         /**
-         * Sets the {@code action} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code action}: Whether this execution attempt must pause or may continue.
          */
         public Builder action(WorkflowPauseCheckpointAction value) {
             this.action = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public WorkflowPauseCheckpointResult build() {
             return new WorkflowPauseCheckpointResult(WireJson.required(action, "action"));
         }

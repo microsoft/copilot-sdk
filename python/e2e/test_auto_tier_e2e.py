@@ -44,10 +44,9 @@ def create_auto_client(ctx: E2ETestContext) -> CopilotClient:
 
 class TestAutoTier:
     async def test_should_stage_and_reset_auto_tier_preference(self, ctx: E2ETestContext):
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             model="auto", permissions={"on_request": PermissionHandler.approve_all}
-        )
-        try:
+        ) as session:
             assert await pending_auto_tier(session) is None
 
             staged = await session.set_auto_tier("efficiency")
@@ -75,14 +74,11 @@ class TestAutoTier:
             assert reset.status == ModelSwitchAutoTierStatus.UNCHANGED
             assert reset.superseded_auto_tier == AutoTier.INTELLIGENCE
             assert await pending_auto_tier(session) is None
-        finally:
-            await session.disconnect()
 
     async def test_should_preserve_auto_tier_when_set_model_omits_it(self, ctx: E2ETestContext):
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             model="auto", permissions={"on_request": PermissionHandler.approve_all}
-        )
-        try:
+        ) as session:
             await session.set_auto_tier("balance")
             assert await pending_auto_tier(session) == AutoTier.BALANCE
 
@@ -98,8 +94,6 @@ class TestAutoTier:
             # outcomes, which is why the argument cannot collapse to a plain optional.
             await session.set_model("auto", auto_tier=None)
             assert await pending_auto_tier(session) is None
-        finally:
-            await session.disconnect()
 
     async def test_should_restore_and_override_fast_auto_tier_on_cold_resume(
         self, ctx: E2ETestContext

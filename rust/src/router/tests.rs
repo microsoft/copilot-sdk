@@ -1481,3 +1481,120 @@ fn overlapping_rejected_terminal_attachments_do_not_restore_a_rejected_predecess
         ["resident-after-both-rejections"]
     );
 }
+
+#[cfg(feature = "local-runtime")]
+fn assert_terminal_attachment_rollback_skips_dropped_predecessor(
+    drop_current: bool,
+    close_predecessor_channels: bool,
+) {
+    let router = SessionRouter::new();
+    let id = session_id();
+    let mut resident = router.register(&id);
+    resident.state.mark_ready();
+    let (first, replaced) = router.replace(&id);
+    first.state.mark_ready();
+    first
+        .state
+        .retain_terminal_attachment("first".into(), replaced);
+    let (second, replaced) = router.replace(&id);
+    second.state.mark_ready();
+    second
+        .state
+        .retain_terminal_attachment("second".into(), replaced);
+
+    assert!(!router.unregister_owned(&id, first.token));
+    assert!(router.is_registered_owner(&id, second.token));
+    let _channels = if close_predecessor_channels {
+        drop(first.channels);
+        None
+    } else {
+        Some(first.channels)
+    };
+
+    if drop_current {
+        assert!(router.unregister_owned(&id, second.token));
+    } else {
+        router.complete_terminal_attachment(&id, "second", false);
+    }
+    router
+        .event_sink()
+        .route(session_event(id.as_str(), "after-rollback"));
+    assert!(router.is_registered_owner(&id, resident.token));
+    assert_eq!(
+        drain(&mut resident.channels.notifications),
+        ["after-rollback"]
+    );
+}
+
+#[cfg(feature = "local-runtime")]
+#[test]
+fn terminal_attachment_rollback_restores_resident_after_abandoning_both_handles() {
+    assert_terminal_attachment_rollback_skips_dropped_predecessor(true, true);
+}
+
+#[cfg(feature = "local-runtime")]
+#[test]
+fn terminal_attachment_rollback_restores_resident_after_abandoning_then_rejecting() {
+    assert_terminal_attachment_rollback_skips_dropped_predecessor(false, true);
+}
+
+#[cfg(feature = "local-runtime")]
+#[test]
+fn terminal_attachment_rollback_skips_a_dropped_handle_before_its_channels_close() {
+    assert_terminal_attachment_rollback_skips_dropped_predecessor(false, false);
+}
+
+#[cfg(feature = "local-runtime")]
+#[test]
+fn terminal_attachment_rollback_restores_a_live_speculative_predecessor() {
+    let router = SessionRouter::new();
+    let id = session_id();
+    let resident = router.register(&id);
+    resident.state.mark_ready();
+    let (mut first, replaced) = router.replace(&id);
+    first.state.mark_ready();
+    first
+        .state
+        .retain_terminal_attachment("first".into(), replaced);
+    let (second, replaced) = router.replace(&id);
+    second
+        .state
+        .retain_terminal_attachment("second".into(), replaced);
+
+    router.complete_terminal_attachment(&id, "second", false);
+    router
+        .event_sink()
+        .route(session_event(id.as_str(), "after-rejection"));
+    assert!(router.is_registered_owner(&id, first.token));
+    assert_eq!(
+        drain(&mut first.channels.notifications),
+        ["after-rejection"]
+    );
+}
+
+#[cfg(feature = "local-runtime")]
+#[test]
+fn terminal_attachment_rollback_does_not_cross_an_accepted_predecessor() {
+    let router = SessionRouter::new();
+    let id = session_id();
+    let resident = router.register(&id);
+    resident.state.mark_ready();
+    let (first, replaced) = router.replace(&id);
+    first.state.mark_ready();
+    first
+        .state
+        .retain_terminal_attachment("first".into(), replaced);
+    let (second, replaced) = router.replace(&id);
+    second.state.mark_ready();
+    second
+        .state
+        .retain_terminal_attachment("second".into(), replaced);
+
+    assert!(!router.unregister_owned(&id, first.token));
+    drop(first.channels);
+    router.complete_terminal_attachment(&id, "first", true);
+    assert!(router.is_registered_owner(&id, second.token));
+
+    router.complete_terminal_attachment(&id, "second", false);
+    assert!(router.session_ids().is_empty());
+}

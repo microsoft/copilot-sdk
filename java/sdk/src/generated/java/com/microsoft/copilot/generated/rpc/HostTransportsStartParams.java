@@ -195,16 +195,12 @@ record HostJsonRpcBootstrapOptions(
     @JsonProperty("managedSession") HostManagedSessionOptions managedSession
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -220,10 +216,8 @@ record HostJsonRpcBootstrapOptions(
         private HostManagedSessionOptions managedSession;
 
         /**
-         * Sets the {@code newSessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code newSessionId}: Reserve unused local storage and use this default ID for standard-stream
+         * session creation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder newSessionId(String value) {
@@ -232,10 +226,8 @@ record HostJsonRpcBootstrapOptions(
         }
 
         /**
-         * Sets the {@code resume} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resume}: Resolve and preload a local session or a hostable remote task before accepting
+         * connections.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resume(String value) {
@@ -244,10 +236,7 @@ record HostJsonRpcBootstrapOptions(
         }
 
         /**
-         * Sets the {@code providerContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code providerContextId}: Provider configuration used to preload a session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder providerContextId(String value) {
@@ -256,10 +245,7 @@ record HostJsonRpcBootstrapOptions(
         }
 
         /**
-         * Sets the {@code remote} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remote}: Enable remote task hosting and steering.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder remote(Boolean value) {
@@ -268,10 +254,7 @@ record HostJsonRpcBootstrapOptions(
         }
 
         /**
-         * Sets the {@code remoteExport} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remoteExport}: Host preference for session export.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder remoteExport(Boolean value) {
@@ -280,10 +263,7 @@ record HostJsonRpcBootstrapOptions(
         }
 
         /**
-         * Sets the {@code syncSession} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code syncSession}: Explicit session synchronization preference.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder syncSession(Boolean value) {
@@ -292,10 +272,7 @@ record HostJsonRpcBootstrapOptions(
         }
 
         /**
-         * Sets the {@code remoteSessions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remoteSessions}: Whether this host allows remote sessions.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder remoteSessions(Boolean value) {
@@ -304,10 +281,8 @@ record HostJsonRpcBootstrapOptions(
         }
 
         /**
-         * Sets the {@code managedSession} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedSession}: Create a foreground session and publish local discovery until this transport
+         * stops.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder managedSession(HostManagedSessionOptions value) {
@@ -315,12 +290,7 @@ record HostJsonRpcBootstrapOptions(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public HostJsonRpcBootstrapOptions build() {
             return new HostJsonRpcBootstrapOptions(newSessionId, resume, providerContextId, remote, remoteExport, syncSession, remoteSessions, managedSession);
         }
@@ -367,16 +337,12 @@ record HostManagedSessionOptions(
     @JsonProperty("version") String version
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code startedAt, workingDirectory, homeDirectory, version}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -397,10 +363,7 @@ record HostManagedSessionOptions(
         private String version;
 
         /**
-         * Sets the {@code startedAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code startedAt}: Application launch identity used by ownership-checked exit cleanup.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder startedAt(String value) {
@@ -409,10 +372,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code model} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code model}: Initial model selection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder model(String value) {
@@ -421,10 +381,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code limits} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code limits}: Initial execution limits.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder limits(SessionLimitsConfig value) {
@@ -433,10 +390,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code agent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code agent}: Custom agent selected before discovery publication.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder agent(String value) {
@@ -445,10 +399,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code name}: Initial friendly session name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder name(String value) {
@@ -457,10 +408,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Working directory for the foreground session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workingDirectory(String value) {
@@ -469,10 +417,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code allowAll} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowAll}: Approve tools and allow unrestricted paths and URLs.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowAll(Boolean value) {
@@ -481,10 +426,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code allowAllTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowAllTools}: Approve tool requests without an interactive prompt.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowAllTools(Boolean value) {
@@ -493,10 +435,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code allowAllPaths} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowAllPaths}: Allow unrestricted paths.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowAllPaths(Boolean value) {
@@ -505,10 +444,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code allowAllUrls} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowAllUrls}: Allow unrestricted URLs.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowAllUrls(Boolean value) {
@@ -517,10 +453,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: Operating-system home directory used for local discovery.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder homeDirectory(String value) {
@@ -529,10 +462,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code copilotHome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code copilotHome}: Optional application state root used for local discovery.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder copilotHome(String value) {
@@ -541,10 +471,7 @@ record HostManagedSessionOptions(
         }
 
         /**
-         * Sets the {@code version} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code version}: Application version recorded in discovery.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder version(String value) {
@@ -552,12 +479,7 @@ record HostManagedSessionOptions(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public HostManagedSessionOptions build() {
             return new HostManagedSessionOptions(WireJson.required(startedAt, "startedAt"), model, limits, agent, name, WireJson.required(workingDirectory, "workingDirectory"), allowAll,
                     allowAllTools, allowAllPaths, allowAllUrls, WireJson.required(homeDirectory, "homeDirectory"), copilotHome, WireJson.required(version, "version"));

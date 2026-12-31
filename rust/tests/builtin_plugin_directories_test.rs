@@ -1,32 +1,14 @@
 #![allow(clippy::unwrap_used)]
 
+mod framing;
+use framing::{read_framed, write_framed};
+
 use copilot_sdk::{RuntimeConnection, SpawnedProcessOptions, TcpRuntimeOptions};
 use std::path::PathBuf;
 
 use copilot_sdk::{CliProgram, Client, ClientOptions, ErrorKind};
-use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
+use tokio::io::AsyncWrite;
 use tokio::net::TcpListener;
-
-async fn read_framed(reader: &mut (impl AsyncRead + Unpin)) -> serde_json::Value {
-    let mut header = String::new();
-    loop {
-        let mut byte = [0u8; 1];
-        reader.read_exact(&mut byte).await.unwrap();
-        header.push(byte[0] as char);
-        if header.ends_with("\r\n\r\n") {
-            break;
-        }
-    }
-    let length = header
-        .trim()
-        .strip_prefix("Content-Length: ")
-        .unwrap()
-        .parse()
-        .unwrap();
-    let mut body = vec![0; length];
-    reader.read_exact(&mut body).await.unwrap();
-    serde_json::from_slice(&body).unwrap()
-}
 
 async fn write_result(
     writer: &mut (impl AsyncWrite + Unpin),
@@ -39,12 +21,7 @@ async fn write_result(
         "result": result,
     }))
     .unwrap();
-    writer
-        .write_all(format!("Content-Length: {}\r\n\r\n", body.len()).as_bytes())
-        .await
-        .unwrap();
-    writer.write_all(&body).await.unwrap();
-    writer.flush().await.unwrap();
+    write_framed(writer, &body).await;
 }
 
 async fn run_start(paths: Option<Vec<PathBuf>>) -> Vec<serde_json::Value> {

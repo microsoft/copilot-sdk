@@ -26,15 +26,11 @@ record SessionAuthState(
     @JsonProperty("authInfo") AuthIdentity authInfo
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code selectionId, authInfo}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -43,10 +39,8 @@ record SessionAuthState(
         private AuthIdentity authInfo;
 
         /**
-         * Sets the {@code selectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code selectionId}: Opaque credential-source identity, independent of Copilot user
+         * metadata.
          */
         public Builder selectionId(String value) {
             this.selectionId = value;
@@ -54,22 +48,14 @@ record SessionAuthState(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code authInfo}: Public identity from the same resolved account. Contains no credential.
          */
         public Builder authInfo(AuthIdentity value) {
             this.authInfo = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionAuthState build() {
             return new SessionAuthState(WireJson.required(selectionId, "selectionId"), WireJson.required(authInfo, "authInfo"));
         }

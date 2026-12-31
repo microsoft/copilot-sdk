@@ -84,14 +84,7 @@ public sealed partial class ClientSessionLifetimeTests
             case "tool handler result":
                 {
                     await using var session = await client.CreateSessionAsync(new CreateSessionOptions { Tools = new SessionToolOptions { Definitions = [new ToolResultFunction(value)] } });
-                    await server.SendSessionEventAsync(session.SessionId, "external_tool.requested", new()
-                    {
-                        ["requestId"] = "result-request",
-                        ["sessionId"] = session.SessionId,
-                        ["toolCallId"] = "result-call",
-                        ["toolName"] = "record_note",
-                        ["arguments"] = new Dictionary<string, object?>(),
-                    });
+                    await server.RequestToolWithoutArgumentsAsync(session.SessionId, "result-request", "result-call", "record_note");
                     var request = await WaitForRequestAsync(server, "session.tools.handlePendingToolCall");
                     return request.Params.GetProperty("result").Clone();
                 }

@@ -206,15 +206,11 @@ record GitHubMcpOptions(
     @JsonProperty("copilotIntegrationId") String copilotIntegrationId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -230,10 +226,7 @@ record GitHubMcpOptions(
         private String copilotIntegrationId;
 
         /**
-         * Sets the {@code enableAllTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableAllTools}: Expose all supported tools.
          */
         public Builder enableAllTools(Boolean value) {
             this.enableAllTools = value;
@@ -241,10 +234,7 @@ record GitHubMcpOptions(
         }
 
         /**
-         * Sets the {@code additionalToolsets} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalToolsets}: Additional toolsets to expose.
          */
         public Builder additionalToolsets(List<String> value) {
             this.additionalToolsets = value;
@@ -252,10 +242,7 @@ record GitHubMcpOptions(
         }
 
         /**
-         * Sets the {@code additionalTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalTools}: Additional tools to expose.
          */
         public Builder additionalTools(List<String> value) {
             this.additionalTools = value;
@@ -263,10 +250,7 @@ record GitHubMcpOptions(
         }
 
         /**
-         * Sets the {@code excludeGhReplaceableTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code excludeGhReplaceableTools}: Exclude tools that the host's gh CLI can replace.
          */
         public Builder excludeGhReplaceableTools(Boolean value) {
             this.excludeGhReplaceableTools = value;
@@ -274,10 +258,7 @@ record GitHubMcpOptions(
         }
 
         /**
-         * Sets the {@code enableInsidersMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableInsidersMode}: Enable insiders mode.
          */
         public Builder enableInsidersMode(Boolean value) {
             this.enableInsidersMode = value;
@@ -285,10 +266,7 @@ record GitHubMcpOptions(
         }
 
         /**
-         * Sets the {@code enableFidesIfc} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableFidesIfc}: Enable FIDES tools.
          */
         public Builder enableFidesIfc(Boolean value) {
             this.enableFidesIfc = value;
@@ -296,10 +274,7 @@ record GitHubMcpOptions(
         }
 
         /**
-         * Sets the {@code enableMcpApps} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableMcpApps}: Enable MCP app responses.
          */
         public Builder enableMcpApps(Boolean value) {
             this.enableMcpApps = value;
@@ -307,10 +282,7 @@ record GitHubMcpOptions(
         }
 
         /**
-         * Sets the {@code disableFormDeferral} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code disableFormDeferral}: Disable deferred form loading.
          */
         public Builder disableFormDeferral(Boolean value) {
             this.disableFormDeferral = value;
@@ -318,22 +290,14 @@ record GitHubMcpOptions(
         }
 
         /**
-         * Sets the {@code copilotIntegrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code copilotIntegrationId}: Integration attribution for requests.
          */
         public Builder copilotIntegrationId(String value) {
             this.copilotIntegrationId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GitHubMcpOptions build() {
             return new GitHubMcpOptions(enableAllTools, additionalToolsets, additionalTools, excludeGhReplaceableTools, enableInsidersMode, enableFidesIfc, enableMcpApps, disableFormDeferral,
                     copilotIntegrationId);
@@ -361,14 +325,13 @@ record McpGitHubWorkspace(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code hasAzureDevOps, hasGitHub, userConfiguredGitHubMcp,
+     * alreadyDisabled}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -379,10 +342,7 @@ record McpGitHubWorkspace(
         private List<String> alreadyDisabled;
 
         /**
-         * Sets the {@code hasAzureDevOps} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasAzureDevOps}: The repository has an Azure DevOps remote.
          */
         public Builder hasAzureDevOps(Boolean value) {
             this.hasAzureDevOps = value;
@@ -390,10 +350,7 @@ record McpGitHubWorkspace(
         }
 
         /**
-         * Sets the {@code hasGithub} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasGithub}: The repository has a GitHub remote.
          */
         public Builder hasGitHub(Boolean value) {
             this.hasGitHub = value;
@@ -401,10 +358,7 @@ record McpGitHubWorkspace(
         }
 
         /**
-         * Sets the {@code userConfiguredGithubMcp} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userConfiguredGithubMcp}: A user configured the GitHub MCP server.
          */
         public Builder userConfiguredGitHubMcp(Boolean value) {
             this.userConfiguredGitHubMcp = value;
@@ -412,22 +366,14 @@ record McpGitHubWorkspace(
         }
 
         /**
-         * Sets the {@code alreadyDisabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code alreadyDisabled}: Server names already disabled by the host.
          */
         public Builder alreadyDisabled(List<String> value) {
             this.alreadyDisabled = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpGitHubWorkspace build() {
             return new McpGitHubWorkspace(WireJson.required(hasAzureDevOps, "hasAzureDevOps"), WireJson.required(hasGitHub, "hasGithub"),
                     WireJson.required(userConfiguredGitHubMcp, "userConfiguredGithubMcp"), WireJson.required(alreadyDisabled, "alreadyDisabled"));
@@ -451,16 +397,12 @@ record McpListBuiltinServerNamesResult(
     @JsonProperty("names") List<String> names
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code names}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -469,10 +411,8 @@ record McpListBuiltinServerNamesResult(
         private List<String> names;
 
         /**
-         * Sets the {@code names} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code names}: Every built-in server name. A host disabling the built-ins wholesale
+         * suppresses exactly this set.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder names(List<String> value) {
@@ -480,12 +420,7 @@ record McpListBuiltinServerNamesResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpListBuiltinServerNamesResult build() {
             return new McpListBuiltinServerNamesResult(WireJson.required(names, "names"));
         }
@@ -533,15 +468,11 @@ record McpResolveGitHubConfigParams(
      */
     McpResolveGitHubConfigParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -559,10 +490,7 @@ record McpResolveGitHubConfigParams(
         private String authContextId;
 
         /**
-         * Sets the {@code flags} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code flags}: Invocation options, with precedence over settings.
          */
         public Builder flags(GitHubMcpOptions value) {
             this.flags = WireJson.trackNull(this.$explicitNulls, "flags", value);
@@ -570,10 +498,7 @@ record McpResolveGitHubConfigParams(
         }
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: Persisted user settings in their original shape.
          */
         public Builder settings(Object value) {
             this.settings = WireJson.trackNull(this.$explicitNulls, "settings", value);
@@ -581,10 +506,7 @@ record McpResolveGitHubConfigParams(
         }
 
         /**
-         * Sets the {@code session} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code session}: Session override to validate and merge after invocation options.
          */
         public Builder session(Object value) {
             this.session = WireJson.trackNull(this.$explicitNulls, "session", value);
@@ -592,10 +514,7 @@ record McpResolveGitHubConfigParams(
         }
 
         /**
-         * Sets the {@code fidesIfcEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code fidesIfcEnabled}: Enable the FIDES capability.
          */
         public Builder fidesIfcEnabled(Boolean value) {
             this.fidesIfcEnabled = value;
@@ -603,10 +522,7 @@ record McpResolveGitHubConfigParams(
         }
 
         /**
-         * Sets the {@code excludeGhReplaceableTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code excludeGhReplaceableTools}: The runtime's shell and gh availability decision.
          */
         public Builder excludeGhReplaceableTools(Boolean value) {
             this.excludeGhReplaceableTools = value;
@@ -614,10 +530,7 @@ record McpResolveGitHubConfigParams(
         }
 
         /**
-         * Sets the {@code workspace} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workspace}: Workspace state for automatic ADO restriction.
          */
         public Builder workspace(McpGitHubWorkspace value) {
             this.workspace = WireJson.trackNull(this.$explicitNulls, "workspace", value);
@@ -625,10 +538,7 @@ record McpResolveGitHubConfigParams(
         }
 
         /**
-         * Sets the {@code buildConfig} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code buildConfig}: Build a descriptor using the caller's current account.
          */
         public Builder buildConfig(Boolean value) {
             this.buildConfig = value;
@@ -636,10 +546,7 @@ record McpResolveGitHubConfigParams(
         }
 
         /**
-         * Sets the {@code options} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code options}: Explicit descriptor options, when the host already resolved exposure.
          */
         public Builder options(GitHubMcpOptions value) {
             this.options = WireJson.trackNull(this.$explicitNulls, "options", value);
@@ -647,10 +554,7 @@ record McpResolveGitHubConfigParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: Pinned identity metadata for a host-owned registration.
          */
         public Builder authInfo(Object value) {
             this.authInfo = WireJson.trackNull(this.$explicitNulls, "authInfo", value);
@@ -658,22 +562,14 @@ record McpResolveGitHubConfigParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Existing host auth context for an explicit session credential.
          */
         public Builder authContextId(String value) {
             this.authContextId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public McpResolveGitHubConfigParams build() {
             return new McpResolveGitHubConfigParams(flags, settings, session, fidesIfcEnabled, excludeGhReplaceableTools, workspace, buildConfig, options, authInfo, authContextId,
                     WireJson.explicitNulls($explicitNulls::contains, "flags", "settings", "session", "workspace", "options", "authInfo"));
@@ -729,15 +625,11 @@ record McpResolveGitHubConfigResult(
      */
     McpResolveGitHubConfigResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code options, userOverrode, source, restrictToAdoWebSearch}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -751,10 +643,7 @@ record McpResolveGitHubConfigResult(
         private String configJson;
 
         /**
-         * Sets the {@code options} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code options}: Effective options after source precedence and capability policy.
          */
         public Builder options(GitHubMcpOptions value) {
             this.options = value;
@@ -762,10 +651,7 @@ record McpResolveGitHubConfigResult(
         }
 
         /**
-         * Sets the {@code userOverrode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userOverrode}: True when a source explicitly widens exposure.
          */
         public Builder userOverrode(Boolean value) {
             this.userOverrode = value;
@@ -773,10 +659,7 @@ record McpResolveGitHubConfigResult(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code source}: Override attribution: none, flag, settings, or both.
          */
         public Builder source(String value) {
             this.source = value;
@@ -784,10 +667,7 @@ record McpResolveGitHubConfigResult(
         }
 
         /**
-         * Sets the {@code restrictToAdoWebSearch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code restrictToAdoWebSearch}: True when the workspace requires web_search-only exposure.
          */
         public Builder restrictToAdoWebSearch(Boolean value) {
             this.restrictToAdoWebSearch = value;
@@ -795,10 +675,7 @@ record McpResolveGitHubConfigResult(
         }
 
         /**
-         * Sets the {@code session} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code session}: Validated session options, if present.
          */
         public Builder session(Object value) {
             this.session = WireJson.trackNull(this.$explicitNulls, "session", value);
@@ -806,22 +683,14 @@ record McpResolveGitHubConfigResult(
         }
 
         /**
-         * Sets the {@code configJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configJson}: Secretless descriptor. Omitted when not requested or not authenticated.
          */
         public Builder configJson(String value) {
             this.configJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpResolveGitHubConfigResult build() {
             return new McpResolveGitHubConfigResult(WireJson.required(options, "options"), WireJson.required(userOverrode, "userOverrode"), WireJson.required(source, "source"),
                     WireJson.required(restrictToAdoWebSearch, "restrictToAdoWebSearch"), session, configJson, $explicitNulls);
@@ -872,16 +741,12 @@ record McpShouldExcludeGitHubToolsParams(
      */
     McpShouldExcludeGitHubToolsParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -893,10 +758,8 @@ record McpShouldExcludeGitHubToolsParams(
         private OptionsUpdateToolFilterPrecedence toolFilterPrecedence;
 
         /**
-         * Sets the {@code availableTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code availableTools}: The session's tool allowlist, when it set one. Omitted means the session
+         * constrains nothing this way.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder availableTools(List<String> value) {
@@ -905,10 +768,8 @@ record McpShouldExcludeGitHubToolsParams(
         }
 
         /**
-         * Sets the {@code excludedTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code excludedTools}: The session's tool denylist, when it set one. Omitted means the session
+         * constrains nothing this way.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder excludedTools(List<String> value) {
@@ -917,10 +778,8 @@ record McpShouldExcludeGitHubToolsParams(
         }
 
         /**
-         * Sets the {@code toolFilterPrecedence} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code toolFilterPrecedence}: How the allowlist and denylist combine when both are set. Omitted uses
+         * the default excluded precedence; supply the session's explicit Update selection when present.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder toolFilterPrecedence(OptionsUpdateToolFilterPrecedence value) {
@@ -928,12 +787,7 @@ record McpShouldExcludeGitHubToolsParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public McpShouldExcludeGitHubToolsParams build() {
             return new McpShouldExcludeGitHubToolsParams(availableTools, excludedTools, toolFilterPrecedence, $explicitNulls);
         }
@@ -972,16 +826,12 @@ record McpShouldExcludeGitHubToolsResult(
     @JsonProperty("excludeGhReplaceableTools") Boolean excludeGhReplaceableTools
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code excludeGhReplaceableTools}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -990,10 +840,9 @@ record McpShouldExcludeGitHubToolsResult(
         private Boolean excludeGhReplaceableTools;
 
         /**
-         * Sets the {@code excludeGhReplaceableTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code excludeGhReplaceableTools}: True only when both halves hold: the session's filters
+         * still reach the platform shell tool, and the host actually has the `gh` those tools would be replaced by.
+         * Feed it straight back as the `excludeGhReplaceableTools` build option.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder excludeGhReplaceableTools(Boolean value) {
@@ -1001,12 +850,7 @@ record McpShouldExcludeGitHubToolsResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpShouldExcludeGitHubToolsResult build() {
             return new McpShouldExcludeGitHubToolsResult(WireJson.required(excludeGhReplaceableTools, "excludeGhReplaceableTools"));
         }

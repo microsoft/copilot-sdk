@@ -10,35 +10,17 @@ import (
 	"time"
 
 	copilot "github.com/microsoft/copilot-sdk/go/v2"
-	"github.com/microsoft/copilot-sdk/go/v2/internal/e2e/testharness"
 	"github.com/microsoft/copilot-sdk/go/v2/rpc"
 )
 
 func TestMultiClientE2E(t *testing.T) {
 	t.Parallel()
-	// Use TCP mode so a second client can connect to the same CLI process
-	ctx := testharness.NewTestContext(t)
-	client1 := ctx.NewClient(func(opts *copilot.ClientOptions) {
-		useTCP(opts, 0, sharedTCPToken)
-	})
-	t.Cleanup(func() { client1.ForceStop() })
+	ctx, client1, runtimePort := startMultiClientRuntime(t)
 
-	// Trigger connection so we can read the port
-	initSession, err := client1.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
-	requireNoError(t, err, "Failed to create init session")
-	initSession.Disconnect()
-
-	runtimePort := client1.RuntimePort()
-	if runtimePort == 0 {
-		t.Fatalf("Expected non-zero port from TCP mode client")
-	}
-
-	client2 := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: copilot.TCPConnection{Host: "127.0.0.1", Port: runtimePort, ConnectionToken: sharedTCPToken}})
+	client2 := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: sharedTCPConnection(runtimePort)})
 	t.Cleanup(func() { client2.ForceStop() })
 
-	t.Run("both clients see tool request and completion events", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "both clients see tool request and completion events", func(t *testing.T) {
 		type SeedParams struct {
 			Seed string `json:"seed" jsonschema:"A seed value"`
 		}
@@ -57,39 +39,8 @@ func TestMultiClientE2E(t *testing.T) {
 		requireNoError(t, err, "Failed to resume session")
 
 		// Set up event waiters BEFORE sending the prompt to avoid race conditions
-		client1Requested := make(chan struct{}, 1)
-		client2Requested := make(chan struct{}, 1)
-		client1Completed := make(chan struct{}, 1)
-		client2Completed := make(chan struct{}, 1)
-
-		session1.On(func(event copilot.SessionEvent) {
-			switch event.Data.(type) {
-			case *copilot.ExternalToolRequestedData:
-				select {
-				case client1Requested <- struct{}{}:
-				default:
-				}
-			case *copilot.ExternalToolCompletedData:
-				select {
-				case client1Completed <- struct{}{}:
-				default:
-				}
-			}
-		})
-		session2.On(func(event copilot.SessionEvent) {
-			switch event.Data.(type) {
-			case *copilot.ExternalToolRequestedData:
-				select {
-				case client2Requested <- struct{}{}:
-				default:
-				}
-			case *copilot.ExternalToolCompletedData:
-				select {
-				case client2Completed <- struct{}{}:
-				default:
-				}
-			}
-		})
+		client1Requested, client1Completed := observeToolBroadcasts(session1)
+		client2Requested, client2Completed := observeToolBroadcasts(session2)
 
 		// Send a prompt that triggers the custom tool
 		response, err := session1.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
@@ -116,9 +67,7 @@ func TestMultiClientE2E(t *testing.T) {
 		session2.Disconnect()
 	})
 
-	t.Run("one client approves permission and both see the result", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "one client approves permission and both see the result", func(t *testing.T) {
 		var client1PermissionRequests []copilot.PermissionRequest
 		var mu sync.Mutex
 
@@ -213,9 +162,7 @@ func TestMultiClientE2E(t *testing.T) {
 		session2.Disconnect()
 	})
 
-	t.Run("one client rejects permission and both see the result", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "one client rejects permission and both see the result", func(t *testing.T) {
 		// Client 1 creates a session and denies all permission requests
 		session1, err := client1.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: func(request copilot.PermissionRequest, invocation copilot.PermissionInvocation) (rpc.PermissionDecision, error) {
 			return &rpc.PermissionDecisionReject{}, nil
@@ -300,9 +247,7 @@ func TestMultiClientE2E(t *testing.T) {
 		session2.Disconnect()
 	})
 
-	t.Run("disconnecting client removes its tools", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "disconnecting client removes its tools", func(t *testing.T) {
 		type InputParams struct {
 			Input string `json:"input" jsonschema:"Input string"`
 		}
@@ -370,7 +315,7 @@ func TestMultiClientE2E(t *testing.T) {
 		}
 
 		// Recreate client2 for cleanup (but don't rejoin the session)
-		client2 = copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: copilot.TCPConnection{Host: "127.0.0.1", Port: runtimePort, ConnectionToken: sharedTCPToken}})
+		client2 = copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: sharedTCPConnection(runtimePort)})
 
 		// Now only stable_tool should be available
 		afterResponse, err := session1.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
@@ -404,6 +349,25 @@ func TestMultiClientE2E(t *testing.T) {
 			t.Errorf("Expected only stable_tool from the clients after disconnect, got %v", toolNames)
 		}
 	})
+}
+
+func observeToolBroadcasts(session *copilot.Session) (chan struct{}, chan struct{}) {
+	requested, completed := make(chan struct{}, 1), make(chan struct{}, 1)
+	session.On(func(event copilot.SessionEvent) {
+		switch event.Data.(type) {
+		case *copilot.ExternalToolRequestedData:
+			select {
+			case requested <- struct{}{}:
+			default:
+			}
+		case *copilot.ExternalToolCompletedData:
+			select {
+			case completed <- struct{}{}:
+			default:
+			}
+		}
+	})
+	return requested, completed
 }
 
 func filterEventsByType(events []copilot.SessionEvent, eventType copilot.SessionEventType) []copilot.SessionEvent {

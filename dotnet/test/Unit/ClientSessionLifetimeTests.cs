@@ -1851,14 +1851,7 @@ public sealed partial class ClientSessionLifetimeTests
         await using var client = server.CreateCodingAgentClient();
         await using var session = await client.CreateSessionAsync(new CreateSessionOptions { Tools = new SessionToolOptions { Definitions = [new ThrowingFunction(new InvalidOperationException(message))] } });
 
-        await server.SendSessionEventAsync(session.SessionId, "external_tool.requested", new()
-        {
-            ["requestId"] = "throwing-request",
-            ["sessionId"] = session.SessionId,
-            ["toolCallId"] = "throwing-call",
-            ["toolName"] = "record_note",
-            ["arguments"] = new Dictionary<string, object?>(),
-        });
+        await server.RequestToolWithoutArgumentsAsync(session.SessionId, "throwing-request", "throwing-call", "record_note");
 
         var request = await WaitForRequestAsync(server, "session.tools.handlePendingToolCall");
         Assert.Equal(expectedError, request.Params.GetProperty("error").GetString());
@@ -4726,6 +4719,16 @@ public sealed partial class ClientSessionLifetimeTests
         public Task SendNotificationAsync(string method, Dictionary<string, object?> parameters) =>
             WriteMessageAsync(_stream ?? throw new InvalidOperationException("Client is not connected."),
                 new Dictionary<string, object?> { ["jsonrpc"] = "2.0", ["method"] = method, ["params"] = parameters }, _cts.Token);
+
+        public Task RequestToolWithoutArgumentsAsync(string sessionId, string requestId, string toolCallId, string toolName) =>
+            SendSessionEventAsync(sessionId, "external_tool.requested", new()
+            {
+                ["requestId"] = requestId,
+                ["sessionId"] = sessionId,
+                ["toolCallId"] = toolCallId,
+                ["toolName"] = toolName,
+                ["arguments"] = new Dictionary<string, object?>(),
+            });
 
         public Task SendSessionEventAsync(string sessionId, string type, Dictionary<string, object?> data, string? agentId = null)
         {

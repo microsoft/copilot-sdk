@@ -28,15 +28,11 @@ record ModelResolveSelectionCurrent(
     @JsonProperty("reasoningEffort") String reasoningEffort
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -46,10 +42,7 @@ record ModelResolveSelectionCurrent(
         private String reasoningEffort;
 
         /**
-         * Sets the {@code modelId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelId}: Selected model ID.
          */
         public Builder modelId(String value) {
             this.modelId = value;
@@ -57,10 +50,7 @@ record ModelResolveSelectionCurrent(
         }
 
         /**
-         * Sets the {@code providerId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code providerId}: Selected provider ID.
          */
         public Builder providerId(String value) {
             this.providerId = value;
@@ -68,22 +58,14 @@ record ModelResolveSelectionCurrent(
         }
 
         /**
-         * Sets the {@code reasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reasoningEffort}: Selected reasoning effort.
          */
         public Builder reasoningEffort(String value) {
             this.reasoningEffort = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ModelResolveSelectionCurrent build() {
             return new ModelResolveSelectionCurrent(modelId, providerId, reasoningEffort);
         }

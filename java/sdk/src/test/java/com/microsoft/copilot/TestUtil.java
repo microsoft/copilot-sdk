@@ -4,6 +4,9 @@
 
 package com.microsoft.copilot;
 
+import com.microsoft.copilot.rpc.CopilotClientMode;
+import com.microsoft.copilot.rpc.CopilotClientOptions;
+import com.microsoft.copilot.rpc.RuntimeConnection;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
@@ -19,6 +22,11 @@ import java.util.regex.Pattern;
 public final class TestUtil {
 
     private TestUtil() {
+    }
+
+    static CopilotClient loopbackCodingAgent(int port) {
+        return new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
+                .setRuntime(RuntimeConnection.forTcp("127.0.0.1", port)));
     }
 
     /**

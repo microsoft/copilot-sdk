@@ -263,15 +263,11 @@ record AccountDescribeAuthInfoParams(
     @JsonProperty("identity") AuthIdentity identity
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code identity}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -279,22 +275,14 @@ record AccountDescribeAuthInfoParams(
         private AuthIdentity identity;
 
         /**
-         * Sets the {@code identity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code identity}: Identity to describe.
          */
         public Builder identity(AuthIdentity value) {
             this.identity = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountDescribeAuthInfoParams build() {
             return new AccountDescribeAuthInfoParams(WireJson.required(identity, "identity"));
         }
@@ -316,15 +304,11 @@ record AccountDescribeAuthInfoResult(
     @JsonProperty("description") String description
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code message, description}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -333,10 +317,7 @@ record AccountDescribeAuthInfoResult(
         private String description;
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Sign-in banner announcing the authenticated user.
          */
         public Builder message(String value) {
             this.message = value;
@@ -344,22 +325,15 @@ record AccountDescribeAuthInfoResult(
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code description}: One-line description of the identity, suitable after a verb such as
+         * "Switched to".
          */
         public Builder description(String value) {
             this.description = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountDescribeAuthInfoResult build() {
             return new AccountDescribeAuthInfoResult(WireJson.required(message, "message"), WireJson.required(description, "description"));
         }
@@ -381,15 +355,11 @@ record AccountGetGistSupportParams(
     @JsonProperty("identity") AuthIdentity identity
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code identity}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -397,22 +367,14 @@ record AccountGetGistSupportParams(
         private AuthIdentity identity;
 
         /**
-         * Sets the {@code identity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code identity}: Identity to evaluate.
          */
         public Builder identity(AuthIdentity value) {
             this.identity = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountGetGistSupportParams build() {
             return new AccountGetGistSupportParams(WireJson.required(identity, "identity"));
         }
@@ -436,15 +398,11 @@ record AccountGetGistSupportResult(
     @JsonProperty("reason") String reason
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code supported}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -454,10 +412,7 @@ record AccountGetGistSupportResult(
         private String reason;
 
         /**
-         * Sets the {@code supported} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code supported}: True when the identity can create gists.
          */
         public Builder supported(Boolean value) {
             this.supported = value;
@@ -465,10 +420,7 @@ record AccountGetGistSupportResult(
         }
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code kind}: Machine-readable reason category when unsupported.
          */
         public Builder kind(String value) {
             this.kind = value;
@@ -476,22 +428,14 @@ record AccountGetGistSupportResult(
         }
 
         /**
-         * Sets the {@code reason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reason}: Human-readable explanation to show where the gist action would have been.
          */
         public Builder reason(String value) {
             this.reason = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountGetGistSupportResult build() {
             return new AccountGetGistSupportResult(WireJson.required(supported, "supported"), kind, reason);
         }
@@ -521,15 +465,11 @@ record AccountGetGitHubApiUrlIfAuthenticatedParams(
      */
     AccountGetGitHubApiUrlIfAuthenticatedParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -538,22 +478,15 @@ record AccountGetGitHubApiUrlIfAuthenticatedParams(
         private String sessionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: A session this connection owns. Its account supplies the credential. Omission
+         * selects the connection's account.
          */
         public Builder sessionId(String value) {
             this.sessionId = WireJson.trackNull(this.$explicitNulls, "sessionId", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public AccountGetGitHubApiUrlIfAuthenticatedParams build() {
             return new AccountGetGitHubApiUrlIfAuthenticatedParams(sessionId, $explicitNulls);
         }
@@ -593,15 +526,11 @@ record AccountGetHostUrlParams(
     @JsonProperty("ghHost") String ghHost
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -610,10 +539,8 @@ record AccountGetHostUrlParams(
         private String ghHost;
 
         /**
-         * Sets the {@code copilotGhHost} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code copilotGhHost}: Host from the Copilot-specific setting, which wins when both are set. A bare
+         * hostname is normalized to `https://`.
          */
         public Builder copilotGhHost(String value) {
             this.copilotGhHost = value;
@@ -621,22 +548,15 @@ record AccountGetHostUrlParams(
         }
 
         /**
-         * Sets the {@code ghHost} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code ghHost}: Host from the general GitHub CLI setting, used when the Copilot-specific one is
+         * absent.
          */
         public Builder ghHost(String value) {
             this.ghHost = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public AccountGetHostUrlParams build() {
             return new AccountGetHostUrlParams(copilotGhHost, ghHost);
         }
@@ -656,15 +576,11 @@ record AccountGetHostUrlResult(
     @JsonProperty("url") String url
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code url}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -672,22 +588,14 @@ record AccountGetHostUrlResult(
         private String url;
 
         /**
-         * Sets the {@code url} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code url}: Absolute base URL, for example `https://github.com`.
          */
         public Builder url(String value) {
             this.url = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountGetHostUrlResult build() {
             return new AccountGetHostUrlResult(WireJson.required(url, "url"));
         }
@@ -717,15 +625,11 @@ record AccountGetRelayBootstrapConfigParams(
      */
     AccountGetRelayBootstrapConfigParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -734,22 +638,15 @@ record AccountGetRelayBootstrapConfigParams(
         private String sessionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: A session this connection owns. Its account supplies the credential. Omission
+         * selects the connection's account.
          */
         public Builder sessionId(String value) {
             this.sessionId = WireJson.trackNull(this.$explicitNulls, "sessionId", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public AccountGetRelayBootstrapConfigParams build() {
             return new AccountGetRelayBootstrapConfigParams(sessionId, $explicitNulls);
         }
@@ -785,15 +682,11 @@ record AccountGetTokenEnvVarResult(
     @JsonProperty("name") String name
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -801,22 +694,15 @@ record AccountGetTokenEnvVarResult(
         private String name;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code name}: Variable name, for example `GH_TOKEN`. Absent when no classic token is present in the
+         * environment.
          */
         public Builder name(String value) {
             this.name = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public AccountGetTokenEnvVarResult build() {
             return new AccountGetTokenEnvVarResult(name);
         }
@@ -840,15 +726,11 @@ record AccountGetWebUrlParams(
     @JsonProperty("identity") AuthIdentity identity
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -857,10 +739,8 @@ record AccountGetWebUrlParams(
         private AuthIdentity identity;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Host-relative path, without a leading slash, for example
+         * `settings/copilot/features`.
          */
         public Builder path(String value) {
             this.path = value;
@@ -868,22 +748,15 @@ record AccountGetWebUrlParams(
         }
 
         /**
-         * Sets the {@code identity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code identity}: Identity whose host the path resolves against. Omit identity to use the public
+         * github.com host.
          */
         public Builder identity(AuthIdentity value) {
             this.identity = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountGetWebUrlParams build() {
             return new AccountGetWebUrlParams(WireJson.required(path, "path"), identity);
         }
@@ -903,15 +776,11 @@ record AccountGetWebUrlResult(
     @JsonProperty("url") String url
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code url}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -919,22 +788,14 @@ record AccountGetWebUrlResult(
         private String url;
 
         /**
-         * Sets the {@code url} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code url}: Absolute URL for the requested path.
          */
         public Builder url(String value) {
             this.url = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountGetWebUrlResult build() {
             return new AccountGetWebUrlResult(WireJson.required(url, "url"));
         }
@@ -2308,15 +2169,11 @@ record AccountRelayBootstrapConfig(
     @JsonProperty("tokenUpgradeable") Boolean tokenUpgradeable
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code relayHost, missionControlUrl, tokenUpgradeable}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2326,10 +2183,7 @@ record AccountRelayBootstrapConfig(
         private Boolean tokenUpgradeable;
 
         /**
-         * Sets the {@code relayHost} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code relayHost}: GitHub host of the active account.
          */
         public Builder relayHost(String value) {
             this.relayHost = value;
@@ -2337,10 +2191,8 @@ record AccountRelayBootstrapConfig(
         }
 
         /**
-         * Sets the {@code missionControlUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code missionControlUrl}: Mission Control endpoint, including a configured endpoint
+         * override.
          */
         public Builder missionControlUrl(String value) {
             this.missionControlUrl = value;
@@ -2348,22 +2200,14 @@ record AccountRelayBootstrapConfig(
         }
 
         /**
-         * Sets the {@code tokenUpgradeable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code tokenUpgradeable}: Whether an interactive flow can upgrade the active credential.
          */
         public Builder tokenUpgradeable(Boolean value) {
             this.tokenUpgradeable = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountRelayBootstrapConfig build() {
             return new AccountRelayBootstrapConfig(WireJson.required(relayHost, "relayHost"), WireJson.required(missionControlUrl, "missionControlUrl"),
                     WireJson.required(tokenUpgradeable, "tokenUpgradeable"));
@@ -2386,15 +2230,11 @@ record AccountSubscribeCopilotFreeParams(
     @JsonProperty("identity") AuthIdentity identity
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code identity}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2402,22 +2242,15 @@ record AccountSubscribeCopilotFreeParams(
         private AuthIdentity identity;
 
         /**
-         * Sets the {@code identity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code identity}: Identity to enroll, in the shape `session.gitHubAuth.getCurrentAuthInfo`
+         * returns. The runtime resolves the credential for it, so no credential is sent.
          */
         public Builder identity(AuthIdentity value) {
             this.identity = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountSubscribeCopilotFreeParams build() {
             return new AccountSubscribeCopilotFreeParams(WireJson.required(identity, "identity"));
         }
@@ -2441,15 +2274,11 @@ record AccountSubscribeCopilotFreeResult(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2459,10 +2288,10 @@ record AccountSubscribeCopilotFreeResult(
         private String message;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: `subscribed` when GitHub answered, and `status` then carries its answer.
+         * `no-token` when no credential could be resolved for the identity, which is the caller's cue to ask the user
+         * to sign in again rather than to report a failure. `failed` when the attempt itself errored, and `message`
+         * then explains it.
          */
         public Builder kind(String value) {
             this.kind = value;
@@ -2470,10 +2299,8 @@ record AccountSubscribeCopilotFreeResult(
         }
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code status}: GitHub's enrollment status when `kind` is `subscribed`, for example `subscribed` or
+         * `already_subscribed`. Absent otherwise.
          */
         public Builder status(String value) {
             this.status = value;
@@ -2481,22 +2308,15 @@ record AccountSubscribeCopilotFreeResult(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code message}: Explanation to show the user. Present on `failed`, and optionally alongside a
+         * `subscribed` status.
          */
         public Builder message(String value) {
             this.message = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountSubscribeCopilotFreeResult build() {
             return new AccountSubscribeCopilotFreeResult(WireJson.required(kind, "kind"), status, message);
         }
@@ -2522,15 +2342,11 @@ record ProcessLoginAccount(
     @JsonProperty("kind") String kind
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code selectionId, host, login, kind}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2541,10 +2357,7 @@ record ProcessLoginAccount(
         private String kind;
 
         /**
-         * Sets the {@code selectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code selectionId}: The opaque account selector.
          */
         public Builder selectionId(String value) {
             this.selectionId = value;
@@ -2552,10 +2365,7 @@ record ProcessLoginAccount(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: The account host.
          */
         public Builder host(String value) {
             this.host = value;
@@ -2563,10 +2373,7 @@ record ProcessLoginAccount(
         }
 
         /**
-         * Sets the {@code login} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code login}: The account login.
          */
         public Builder login(String value) {
             this.login = value;
@@ -2574,22 +2381,14 @@ record ProcessLoginAccount(
         }
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: The account provider kind.
          */
         public Builder kind(String value) {
             this.kind = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ProcessLoginAccount build() {
             return new ProcessLoginAccount(WireJson.required(selectionId, "selectionId"), WireJson.required(host, "host"), WireJson.required(login, "login"), WireJson.required(kind, "kind"));
         }
@@ -2611,15 +2410,11 @@ record ProcessLoginContext(
     @JsonProperty("environment") Map<String, String> environment
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code environment}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2628,10 +2423,7 @@ record ProcessLoginContext(
         private Map<String, String> environment;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: The original configuration directory. Omission preserves the default root.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -2639,22 +2431,14 @@ record ProcessLoginContext(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code environment}: The host environment snapshot used throughout credential resolution.
          */
         public Builder environment(Map<String, String> value) {
             this.environment = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ProcessLoginContext build() {
             return new ProcessLoginContext(configDir, WireJson.required(environment, "environment"));
         }
@@ -2682,15 +2466,11 @@ record ProcessLoginPersistence(
     @JsonProperty("description") String description
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2702,10 +2482,8 @@ record ProcessLoginPersistence(
         private String description;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: The original completed, needs-plaintext-consent, needs-account-selection,
+         * or declined status.
          */
         public Builder status(String value) {
             this.status = value;
@@ -2713,10 +2491,7 @@ record ProcessLoginPersistence(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code host}: The authenticated host, when available.
          */
         public Builder host(String value) {
             this.host = value;
@@ -2724,10 +2499,7 @@ record ProcessLoginPersistence(
         }
 
         /**
-         * Sets the {@code login} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code login}: The authenticated login, when available.
          */
         public Builder login(String value) {
             this.login = value;
@@ -2735,10 +2507,7 @@ record ProcessLoginPersistence(
         }
 
         /**
-         * Sets the {@code accounts} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code accounts}: The offered accounts, when account selection is required.
          */
         public Builder accounts(List<ProcessLoginAccount> value) {
             this.accounts = value;
@@ -2746,22 +2515,14 @@ record ProcessLoginPersistence(
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code description}: The runtime's original user description, when host and login are available.
          */
         public Builder description(String value) {
             this.description = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ProcessLoginPersistence build() {
             return new ProcessLoginPersistence(WireJson.required(status, "status"), host, login, accounts, description);
         }
@@ -2787,15 +2548,11 @@ record ProcessLoginPolicyContext(
     @JsonProperty("processVersion") String processVersion
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code environment, platform, homeDirectory, processVersion}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2806,10 +2563,8 @@ record ProcessLoginPolicyContext(
         private String processVersion;
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code environment}: The current host environment, including policy provenance
+         * restrictions.
          */
         public Builder environment(Map<String, String> value) {
             this.environment = value;
@@ -2817,10 +2572,7 @@ record ProcessLoginPolicyContext(
         }
 
         /**
-         * Sets the {@code platform} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code platform}: The original host platform, such as win32, darwin, or linux.
          */
         public Builder platform(String value) {
             this.platform = value;
@@ -2828,10 +2580,7 @@ record ProcessLoginPolicyContext(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: The original user's home directory.
          */
         public Builder homeDirectory(String value) {
             this.homeDirectory = value;
@@ -2839,22 +2588,15 @@ record ProcessLoginPolicyContext(
         }
 
         /**
-         * Sets the {@code processVersion} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code processVersion}: The original host's Node.js version for the existing policy user
+         * agent.
          */
         public Builder processVersion(String value) {
             this.processVersion = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ProcessLoginPolicyContext build() {
             return new ProcessLoginPolicyContext(WireJson.required(environment, "environment"), WireJson.required(platform, "platform"), WireJson.required(homeDirectory, "homeDirectory"),
                     WireJson.required(processVersion, "processVersion"));

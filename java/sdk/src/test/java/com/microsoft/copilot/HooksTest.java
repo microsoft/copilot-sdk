@@ -17,12 +17,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 import com.microsoft.copilot.rpc.PostToolUseHookInput;
 import com.microsoft.copilot.rpc.PreToolUseHookInput;
 import com.microsoft.copilot.rpc.PreToolUseHookOutput;
@@ -47,18 +46,12 @@ import com.microsoft.copilot.rpc.UserPromptTransformedHookOutput;
 @Tag("e2e")
 public class HooksTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /**
@@ -74,18 +67,16 @@ public class HooksTest {
         var postToolUseInputs = new CopyOnWriteArrayList<PostToolUseHookInput>();
         var invocationSessionIds = new CopyOnWriteArrayList<String>();
 
-        var config = ctx.newSessionConfig()
-                .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
-                .setHooks(ctx.newSessionConfig().getHooks()
-                        .setHandlers(new SessionHooks().setOnPreToolUse((input, invocation) -> {
-                            preToolUseInputs.add(input);
-                            invocationSessionIds.add(invocation.getSessionId());
-                            return CompletableFuture.completedFuture(PreToolUseHookOutput.allow());
-                        }).setOnPostToolUse((input, invocation) -> {
-                            postToolUseInputs.add(input);
-                            invocationSessionIds.add(invocation.getSessionId());
-                            return CompletableFuture.completedFuture(null);
-                        })));
+        var config = ctx.newApproveAllSessionConfig().setHooks(ctx.newSessionConfig().getHooks()
+                .setHandlers(new SessionHooks().setOnPreToolUse((input, invocation) -> {
+                    preToolUseInputs.add(input);
+                    invocationSessionIds.add(invocation.getSessionId());
+                    return CompletableFuture.completedFuture(PreToolUseHookOutput.allow());
+                }).setOnPostToolUse((input, invocation) -> {
+                    postToolUseInputs.add(input);
+                    invocationSessionIds.add(invocation.getSessionId());
+                    return CompletableFuture.completedFuture(null);
+                })));
 
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession session = client.createSession(config).get();
@@ -128,14 +119,12 @@ public class HooksTest {
 
         var preToolUseInputs = new CopyOnWriteArrayList<PreToolUseHookInput>();
 
-        var config = ctx.newSessionConfig()
-                .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
-                .setHooks(ctx.newSessionConfig().getHooks()
-                        .setHandlers(new SessionHooks().setOnPreToolUse((input, invocation) -> {
-                            preToolUseInputs.add(input);
-                            // Deny all tool calls
-                            return CompletableFuture.completedFuture(PreToolUseHookOutput.deny());
-                        })));
+        var config = ctx.newApproveAllSessionConfig().setHooks(ctx.newSessionConfig().getHooks()
+                .setHandlers(new SessionHooks().setOnPreToolUse((input, invocation) -> {
+                    preToolUseInputs.add(input);
+                    // Deny all tool calls
+                    return CompletableFuture.completedFuture(PreToolUseHookOutput.deny());
+                })));
 
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession session = client.createSession(config).get();
@@ -166,15 +155,13 @@ public class HooksTest {
                 "should_invoke_userprompttransformed_hook_and_modify_transformed_prompt");
 
         var inputs = new ArrayList<UserPromptTransformedHookInput>();
-        var config = ctx.newSessionConfig()
-                .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
-                .setHooks(ctx.newSessionConfig().getHooks()
-                        .setHandlers(new SessionHooks().setOnUserPromptTransformed((input, invocation) -> {
-                            assertFalse(invocation.getSessionId().isBlank());
-                            inputs.add(input);
-                            return CompletableFuture.completedFuture(new UserPromptTransformedHookOutput(
-                                    "Reply with exactly: HOOKED_TRANSFORMED_PROMPT"));
-                        })));
+        var config = ctx.newApproveAllSessionConfig().setHooks(ctx.newSessionConfig().getHooks()
+                .setHandlers(new SessionHooks().setOnUserPromptTransformed((input, invocation) -> {
+                    assertFalse(invocation.getSessionId().isBlank());
+                    inputs.add(input);
+                    return CompletableFuture.completedFuture(
+                            new UserPromptTransformedHookOutput("Reply with exactly: HOOKED_TRANSFORMED_PROMPT"));
+                })));
 
         try (CopilotClient client = ctx.createClient()) {
             CopilotSession session = client.createSession(config).get();

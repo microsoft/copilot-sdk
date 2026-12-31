@@ -55,15 +55,11 @@ record McpGitHubAuthPrepareResult(
     @JsonProperty("additionalConfigJson") String additionalConfigJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code additionalConfigJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -71,22 +67,15 @@ record McpGitHubAuthPrepareResult(
         private String additionalConfigJson;
 
         /**
-         * Sets the {@code additionalConfigJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code additionalConfigJson}: Remaining ordinary MCP configuration. Approval grants never
+         * leave the engine.
          */
         public Builder additionalConfigJson(String value) {
             this.additionalConfigJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpGitHubAuthPrepareResult build() {
             return new McpGitHubAuthPrepareResult(WireJson.required(additionalConfigJson, "additionalConfigJson"));
         }
@@ -110,15 +99,11 @@ record McpSourcePrepareGitHubAuthParams(
     @JsonProperty("additionalConfigJson") String additionalConfigJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code specifications, additionalConfigJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -127,10 +112,8 @@ record McpSourcePrepareGitHubAuthParams(
         private String additionalConfigJson;
 
         /**
-         * Sets the {@code specifications} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code specifications}: Explicit server-name and exact-origin approvals from the host
+         * command line.
          */
         public Builder specifications(List<String> value) {
             this.specifications = value;
@@ -138,22 +121,15 @@ record McpSourcePrepareGitHubAuthParams(
         }
 
         /**
-         * Sets the {@code additionalConfigJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code additionalConfigJson}: Additional MCP configuration before approved servers leave
+         * ordinary configuration.
          */
         public Builder additionalConfigJson(String value) {
             this.additionalConfigJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpSourcePrepareGitHubAuthParams build() {
             return new McpSourcePrepareGitHubAuthParams(WireJson.required(specifications, "specifications"), WireJson.required(additionalConfigJson, "additionalConfigJson"));
         }

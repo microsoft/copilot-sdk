@@ -43,16 +43,12 @@ record AgentMetadataModel(
     @JsonProperty("adaptiveThinking") AdaptiveThinkingSupport adaptiveThinking
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code id, name}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -68,10 +64,7 @@ record AgentMetadataModel(
         private AdaptiveThinkingSupport adaptiveThinking;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: The model identifier from the caller's displayed model list.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder id(String value) {
@@ -80,10 +73,7 @@ record AgentMetadataModel(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: The model display name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder name(String value) {
@@ -92,10 +82,7 @@ record AgentMetadataModel(
         }
 
         /**
-         * Sets the {@code billingMultiplier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code billingMultiplier}: The billing multiplier, when the catalog supplies one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder billingMultiplier(Double value) {
@@ -104,10 +91,7 @@ record AgentMetadataModel(
         }
 
         /**
-         * Sets the {@code family} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code family}: The model family reported by the catalog.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder family(String value) {
@@ -116,10 +100,7 @@ record AgentMetadataModel(
         }
 
         /**
-         * Sets the {@code vendor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code vendor}: The catalog vendor used to interpret local reasoning capabilities.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder vendor(String value) {
@@ -128,10 +109,8 @@ record AgentMetadataModel(
         }
 
         /**
-         * Sets the {@code supportedEndpoints} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code supportedEndpoints}: The supported provider endpoints used to interpret reasoning
+         * capabilities.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder supportedEndpoints(List<String> value) {
@@ -140,10 +119,7 @@ record AgentMetadataModel(
         }
 
         /**
-         * Sets the {@code reasoningEfforts} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reasoningEfforts}: The reasoning effort levels reported by the catalog.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder reasoningEfforts(List<String> value) {
@@ -152,10 +128,7 @@ record AgentMetadataModel(
         }
 
         /**
-         * Sets the {@code adaptiveThinking} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code adaptiveThinking}: The catalog's resolved adaptive thinking capability.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder adaptiveThinking(AdaptiveThinkingSupport value) {
@@ -163,12 +136,7 @@ record AgentMetadataModel(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentMetadataModel build() {
             return new AgentMetadataModel(WireJson.required(id, "id"), WireJson.required(name, "name"), billingMultiplier, family, vendor, supportedEndpoints, reasoningEfforts, adaptiveThinking);
         }

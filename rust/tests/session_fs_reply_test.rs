@@ -12,6 +12,8 @@
 //! parallel threads, so the counting case is `#[serial]` and every other case
 //! `#[parallel]`: nothing else runs while it counts.
 
+mod duplex_client;
+
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -263,15 +265,8 @@ impl Server {
 
 /// A session with `provider` installed, the test answering `session.create`.
 async fn start(provider: Arc<dyn SessionFsProvider>) -> (Session, Server) {
-    let (client_write, server_read) = duplex(64 * 1024);
-    let (server_write, client_read) = duplex(64 * 1024);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .expect("a client over the streams");
+    let (client, server_read, server_write) =
+        duplex_client::coding_agent(64 * 1024, std::env::temp_dir());
     let mut server = Server {
         read: server_read,
         write: server_write,

@@ -16,14 +16,13 @@ import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 
 import com.microsoft.copilot.generated.AssistantMessageEvent;
 import com.microsoft.copilot.generated.ToolExecutionCompleteEvent;
-import com.microsoft.copilot.rpc.PermissionHandler;
 import com.microsoft.copilot.rpc.PermissionRequest;
 import com.microsoft.copilot.rpc.PermissionRequestResult;
 import com.microsoft.copilot.rpc.PermissionRequestResultKind;
@@ -41,18 +40,12 @@ import com.microsoft.copilot.rpc.MessageOptions;
 @Tag("e2e")
 public class PermissionsTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /**
@@ -188,8 +181,7 @@ public class PermissionsTest {
         ctx.configureForTest("permissions", "should_deny_tool_operations_when_handler_explicitly_denies_after_resume");
 
         try (CopilotClient client = ctx.createClient()) {
-            var config = ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL));
+            var config = ctx.newApproveAllSessionConfig();
             CopilotSession session1 = client.createSession(config).get();
             String sessionId = session1.getSessionId();
             session1.sendAndWait(new MessageOptions().setPrompt("What is 1+1?")).get(60, TimeUnit.SECONDS);

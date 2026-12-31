@@ -6441,6 +6441,12 @@ export interface FusionCompletedData {
    */
   fusionId: string;
   /**
+   * True when a person rejected a tool call and stopped the phase selected for this commit. This does not imply a degraded route. A permission reply labelled decisionContext.source "human_response", or carrying no label, counts. A reply labelled with another source, such as an unattended fallback, and a declined plan do not, so absence does not show the phase ran uninterrupted.
+   *
+   * @experimental
+   */
+  haltedByUser?: boolean;
+  /**
    * Total input tokens consumed by the turn.
    */
   inputTokens: number;
@@ -7497,6 +7503,12 @@ export interface FusionPhaseCompletedData {
    * Identifier of the HydraFusion turn containing the phase.
    */
   fusionId: string;
+  /**
+   * True when a person rejected a tool call and stopped this phase; its work can still be committed. A permission reply labelled decisionContext.source "human_response", or carrying no label, counts. A reply labelled with another source, such as an unattended fallback, and a declined plan do not, so absence does not show the phase ran uninterrupted.
+   *
+   * @experimental
+   */
+  haltedByUser?: boolean;
   /**
    * Concrete model that executed the phase.
    */

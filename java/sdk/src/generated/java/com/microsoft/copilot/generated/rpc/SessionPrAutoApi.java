@@ -180,16 +180,12 @@ record PrAutoStatusResult(
     @JsonProperty("instructions") String instructions
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code active, state}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -208,10 +204,7 @@ record PrAutoStatusResult(
         private String instructions;
 
         /**
-         * Sets the {@code active} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code active}: Whether a pull request automation controller is currently active.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder active(Boolean value) {
@@ -220,10 +213,7 @@ record PrAutoStatusResult(
         }
 
         /**
-         * Sets the {@code state} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code state}: Current lifecycle state of the controller.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder state(PrAutoState value) {
@@ -232,10 +222,7 @@ record PrAutoStatusResult(
         }
 
         /**
-         * Sets the {@code owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code owner}: Repository owner for the watched pull request, when configured.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder owner(String value) {
@@ -244,10 +231,7 @@ record PrAutoStatusResult(
         }
 
         /**
-         * Sets the {@code repo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repo}: Repository name for the watched pull request, when configured.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repo(String value) {
@@ -256,10 +240,7 @@ record PrAutoStatusResult(
         }
 
         /**
-         * Sets the {@code number} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code number}: Pull request number, when configured.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder number(Long value) {
@@ -268,10 +249,7 @@ record PrAutoStatusResult(
         }
 
         /**
-         * Sets the {@code goal} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code goal}: Target goal for the watched pull request, when configured.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder goal(PrAutoGoal value) {
@@ -280,10 +258,7 @@ record PrAutoStatusResult(
         }
 
         /**
-         * Sets the {@code headSha} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code headSha}: Most recently observed pull request head commit SHA.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder headSha(String value) {
@@ -292,10 +267,7 @@ record PrAutoStatusResult(
         }
 
         /**
-         * Sets the {@code transportMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code transportMode}: Current wake transport mode.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder transportMode(PrAutoTransportMode value) {
@@ -304,10 +276,7 @@ record PrAutoStatusResult(
         }
 
         /**
-         * Sets the {@code blockedReason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code blockedReason}: Reason the controller is blocked, when state is blocked.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder blockedReason(String value) {
@@ -316,10 +285,7 @@ record PrAutoStatusResult(
         }
 
         /**
-         * Sets the {@code summary} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code summary}: Concise human-readable status summary.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder summary(String value) {
@@ -328,10 +294,8 @@ record PrAutoStatusResult(
         }
 
         /**
-         * Sets the {@code instructions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code instructions}: Configured user prompt or extra instructions for the active controller, when
+         * provided.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder instructions(String value) {
@@ -339,12 +303,7 @@ record PrAutoStatusResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PrAutoStatusResult build() {
             return new PrAutoStatusResult(WireJson.required(active, "active"), WireJson.required(state, "state"), owner, repo, number, goal, headSha, transportMode, blockedReason, summary,
                     instructions);
@@ -370,16 +329,12 @@ record PrAutoStopResult(
     @JsonProperty("status") PrAutoStatusResult status
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code stopped, status}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -389,10 +344,7 @@ record PrAutoStopResult(
         private PrAutoStatusResult status;
 
         /**
-         * Sets the {@code stopped} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code stopped}: Whether an active controller was running and stopped by this call.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder stopped(Boolean value) {
@@ -401,10 +353,7 @@ record PrAutoStopResult(
         }
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: Controller status after stop.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder status(PrAutoStatusResult value) {
@@ -412,12 +361,7 @@ record PrAutoStopResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PrAutoStopResult build() {
             return new PrAutoStopResult(WireJson.required(stopped, "stopped"), WireJson.required(status, "status"));
         }
@@ -478,16 +422,12 @@ record SessionPrAutoStartParams(
     @JsonProperty("instructions") String instructions
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code owner, repo, number, goal}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -502,10 +442,7 @@ record SessionPrAutoStartParams(
         private String instructions;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -514,10 +451,7 @@ record SessionPrAutoStartParams(
         }
 
         /**
-         * Sets the {@code owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code owner}: GitHub repository owner (organization or user login).
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder owner(String value) {
@@ -526,10 +460,7 @@ record SessionPrAutoStartParams(
         }
 
         /**
-         * Sets the {@code repo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repo}: GitHub repository name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repo(String value) {
@@ -538,10 +469,7 @@ record SessionPrAutoStartParams(
         }
 
         /**
-         * Sets the {@code number} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code number}: Pull request number.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder number(Long value) {
@@ -550,10 +478,7 @@ record SessionPrAutoStartParams(
         }
 
         /**
-         * Sets the {@code goal} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code goal}: Target goal for the pull request automation loop.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder goal(PrAutoGoal value) {
@@ -562,10 +487,7 @@ record SessionPrAutoStartParams(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code host}: Optional GitHub host name (defaults to github.com).
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder host(String value) {
@@ -574,10 +496,7 @@ record SessionPrAutoStartParams(
         }
 
         /**
-         * Sets the {@code instructions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code instructions}: Optional additional user instructions carried into bounded action turns.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder instructions(String value) {
@@ -585,12 +504,7 @@ record SessionPrAutoStartParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionPrAutoStartParams build() {
             return new SessionPrAutoStartParams(sessionId, WireJson.required(owner, "owner"), WireJson.required(repo, "repo"), WireJson.required(number, "number"), WireJson.required(goal, "goal"),
                     host, instructions);
@@ -615,16 +529,12 @@ record SessionPrAutoStopParams(
     @JsonProperty("expectedGoal") PrAutoGoal expectedGoal
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -634,10 +544,7 @@ record SessionPrAutoStopParams(
         private PrAutoGoal expectedGoal;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -646,10 +553,8 @@ record SessionPrAutoStopParams(
         }
 
         /**
-         * Sets the {@code expectedGoal} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expectedGoal}: Optional target goal that must match the active controller for stop to detach
+         * it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder expectedGoal(PrAutoGoal value) {
@@ -657,12 +562,7 @@ record SessionPrAutoStopParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionPrAutoStopParams build() {
             return new SessionPrAutoStopParams(sessionId, expectedGoal);
         }

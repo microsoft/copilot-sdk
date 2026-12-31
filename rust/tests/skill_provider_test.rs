@@ -2,6 +2,8 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod framing;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
@@ -11,44 +13,20 @@ use copilot_sdk::skill_provider::{SkillProvider, SkillProviderDescriptor};
 use copilot_sdk::types::{CloudSessionOptions, CreateSessionOptions, SessionId, Tool};
 use copilot_sdk::{Client, ClientMode, Error, ErrorKind, ResumeSessionOptions};
 use serde_json::{Value, json};
-use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, DuplexStream, duplex};
+use tokio::io::{AsyncRead, AsyncWrite, DuplexStream, duplex};
 use tokio::sync::Notify;
 use tokio::time::timeout;
 
 const TIMEOUT: Duration = Duration::from_secs(2);
 
 async fn write_framed(writer: &mut (impl AsyncWrite + Unpin), value: &Value) {
-    let body = serde_json::to_vec(value).unwrap();
-    let header = format!("Content-Length: {}\r\n\r\n", body.len());
-    writer.write_all(header.as_bytes()).await.unwrap();
-    writer.write_all(&body).await.unwrap();
-    writer.flush().await.unwrap();
+    framing::write_framed(writer, &serde_json::to_vec(value).unwrap()).await;
 }
 
 async fn read_framed(reader: &mut (impl AsyncRead + Unpin)) -> Value {
-    timeout(TIMEOUT, read_framed_untimed(reader)).await.unwrap()
-}
-
-async fn read_framed_untimed(reader: &mut (impl AsyncRead + Unpin)) -> Value {
-    let mut header = String::new();
-    loop {
-        let mut byte = [0u8; 1];
-        reader.read_exact(&mut byte).await.unwrap();
-        header.push(byte[0] as char);
-        if header.ends_with("\r\n\r\n") {
-            break;
-        }
-    }
-
-    let length: usize = header
-        .trim()
-        .strip_prefix("Content-Length: ")
+    timeout(TIMEOUT, framing::read_framed(reader))
+        .await
         .unwrap()
-        .parse()
-        .unwrap();
-    let mut body = vec![0; length];
-    reader.read_exact(&mut body).await.unwrap();
-    serde_json::from_slice(&body).unwrap()
 }
 
 fn make_client() -> (Client, FakeServer) {

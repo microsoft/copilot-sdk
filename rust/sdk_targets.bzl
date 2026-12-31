@@ -369,7 +369,7 @@ _LOCAL_RUNTIME_DEPS = [
     "@vendor__parking_lot-0.12.5//:parking_lot",
     "@vendor__regex-1.13.2//:regex",
     "@vendor__serde-1.0.230//:serde",
-    "@vendor__serde_json-1.0.157//:serde_json",
+    "@vendor//serde_json",
     "@vendor//tokio",
     "@vendor__tokio-stream-0.1.19//:tokio_stream",
     "@vendor__tokio-util-0.7.20//:tokio_util",
@@ -494,7 +494,7 @@ def sdk_targets(name = "platform_dirs_srcs"):
     wire_tests = ["api_types", "session_events"]
     wire_deps = [
         ":copilot-sdk-local-runtime",
-        "@vendor__serde_json-1.0.157//:serde_json",
+        "@vendor//serde_json",
     ]
     copilot_rust_test(
         name = "sdk_wire_compatibility_binary",
@@ -524,6 +524,6 @@ def sdk_targets(name = "platform_dirs_srcs"):
         deps = [
             ":copilot-sdk-local-runtime",
             "@vendor//tokio",
-            "@vendor__serde_json-1.0.157//:serde_json",
+            "@vendor//serde_json",
         ],
     )

@@ -343,13 +343,7 @@ internal sealed record InterceptedRequest(
     string Body);
 
 #if NET
-/// <summary>
-/// A loopback HTTP/1.1 upstream that answers each request with
-/// <see cref="RecordingRequestHandler.BuildUpstreamResponse"/>, so a real
-/// <see cref="HttpClient"/> (and its trace context propagation) sits between the
-/// handler and the upstream.
-/// </summary>
-internal sealed class LoopbackModelUpstream : IAsyncDisposable
+internal abstract class LoopbackUpstream : IAsyncDisposable
 {
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     private readonly CancellationTokenSource _cts = new();
@@ -358,7 +352,7 @@ internal sealed class LoopbackModelUpstream : IAsyncDisposable
 
     public Uri BaseUri { get; }
 
-    public LoopbackModelUpstream()
+    protected LoopbackUpstream()
     {
         _listener.Start();
         BaseUri = new Uri($"http://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}/");
@@ -387,29 +381,63 @@ internal sealed class LoopbackModelUpstream : IAsyncDisposable
         }
     }
 
-    private async Task HandleConnectionAsync(TcpClient client, CancellationToken ct)
+    protected abstract Task HandleConnectionAsync(TcpClient client, CancellationToken ct);
+
+    protected static async Task<(string[] Lines, Dictionary<string, string> Headers)> ReadHeadAsync(
+        NetworkStream stream, CancellationToken ct)
+    {
+        var head = new StringBuilder();
+        var next = new byte[1];
+        // Do not read ahead into the first WebSocket frame or HTTP request body.
+        while (head.Length < 4 ||
+            head[head.Length - 4] != '\r' || head[head.Length - 3] != '\n' ||
+            head[head.Length - 2] != '\r' || head[head.Length - 1] != '\n')
+        {
+            if (await stream.ReadAsync(next, ct).ConfigureAwait(false) == 0)
+            {
+                throw new EndOfStreamException("Upstream request ended before its headers.");
+            }
+
+            head.Append((char)next[0]);
+        }
+
+        var lines = head.ToString().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        var headers = lines.Skip(1).Select(line => line.Split(':', 2))
+            .ToDictionary(parts => parts[0], parts => parts[1].Trim(), StringComparer.OrdinalIgnoreCase);
+        return (lines, headers);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _cts.Cancel();
+        _listener.Stop();
+        try
+        {
+            await _loop.ConfigureAwait(false);
+            await Task.WhenAll(_connections).ConfigureAwait(false);
+        }
+        finally
+        {
+            _cts.Dispose();
+        }
+    }
+}
+
+/// <summary>
+/// A loopback HTTP/1.1 upstream that answers each request with
+/// <see cref="RecordingRequestHandler.BuildUpstreamResponse"/>, so a real
+/// <see cref="HttpClient"/> (and its trace context propagation) sits between the
+/// handler and the upstream.
+/// </summary>
+internal sealed class LoopbackModelUpstream : LoopbackUpstream
+{
+    protected override async Task HandleConnectionAsync(TcpClient client, CancellationToken ct)
     {
         using var connection = client;
         try
         {
             var stream = client.GetStream();
-            var head = new StringBuilder();
-            var next = new byte[1];
-            while (head.Length < 4 ||
-                head[head.Length - 4] != '\r' || head[head.Length - 3] != '\n' ||
-                head[head.Length - 2] != '\r' || head[head.Length - 1] != '\n')
-            {
-                if (await stream.ReadAsync(next, ct).ConfigureAwait(false) == 0)
-                {
-                    throw new EndOfStreamException("Upstream request ended before its headers.");
-                }
-
-                head.Append((char)next[0]);
-            }
-
-            var lines = head.ToString().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-            var headers = lines.Skip(1).Select(line => line.Split(':', 2))
-                .ToDictionary(parts => parts[0], parts => parts[1].Trim(), StringComparer.OrdinalIgnoreCase);
+            var (lines, headers) = await ReadHeadAsync(stream, ct).ConfigureAwait(false);
             if (headers.ContainsKey("Transfer-Encoding"))
             {
                 throw new InvalidDataException("The upstream fixture requires a fixed-length request body.");
@@ -441,21 +469,6 @@ internal sealed class LoopbackModelUpstream : IAsyncDisposable
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        _cts.Cancel();
-        _listener.Stop();
-        try
-        {
-            await _loop.ConfigureAwait(false);
-            await Task.WhenAll(_connections).ConfigureAwait(false);
-        }
-        finally
-        {
-            _cts.Dispose();
         }
     }
 }

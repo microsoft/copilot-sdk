@@ -11,14 +11,10 @@ import (
 
 func TestAbortE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
 	// Verifies that Abort cleanly interrupts an active turn during tool execution.
-	t.Run("should abort during active tool execution", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should abort during active tool execution", func(t *testing.T) {
 		type ValueParams struct {
 			Value string `json:"value" jsonschema:"Value to analyze"`
 		}

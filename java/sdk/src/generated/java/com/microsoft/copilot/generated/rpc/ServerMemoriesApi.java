@@ -84,15 +84,11 @@ record MemoriesImportSemanticParams(
      */
     MemoriesImportSemanticParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code jsonl, workingDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -105,10 +101,7 @@ record MemoriesImportSemanticParams(
         private SemanticMemoryConflictPolicy onConflict;
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: Runtime settings overrides, with the original caller's configuration root.
          */
         public Builder settings(Object value) {
             this.settings = WireJson.trackNull(this.$explicitNulls, "settings", value);
@@ -116,10 +109,7 @@ record MemoriesImportSemanticParams(
         }
 
         /**
-         * Sets the {@code jsonl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code jsonl}: Semantic memory JSONL.
          */
         public Builder jsonl(String value) {
             this.jsonl = value;
@@ -127,10 +117,7 @@ record MemoriesImportSemanticParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Working directory for temporary, scoped memory sessions.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -138,10 +125,7 @@ record MemoriesImportSemanticParams(
         }
 
         /**
-         * Sets the {@code dryRun} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code dryRun}: Validate without authentication, network access, or writes.
          */
         public Builder dryRun(Boolean value) {
             this.dryRun = value;
@@ -149,22 +133,14 @@ record MemoriesImportSemanticParams(
         }
 
         /**
-         * Sets the {@code onConflict} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code onConflict}: Conflict policy, defaulting to error.
          */
         public Builder onConflict(SemanticMemoryConflictPolicy value) {
             this.onConflict = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public MemoriesImportSemanticParams build() {
             return new MemoriesImportSemanticParams(settings, WireJson.required(jsonl, "jsonl"), WireJson.required(workingDirectory, "workingDirectory"), dryRun, onConflict, $explicitNulls);
         }
@@ -212,15 +188,11 @@ record MemoriesImportSemanticResult(
     @JsonProperty("records") List<SemanticMemoryImportItemResult> records
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code ok, code, message, dryRun, imported, diagnostics, records}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -234,10 +206,7 @@ record MemoriesImportSemanticResult(
         private List<SemanticMemoryImportItemResult> records;
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether every record succeeded or was skipped.
          */
         public Builder ok(Boolean value) {
             this.ok = value;
@@ -245,10 +214,7 @@ record MemoriesImportSemanticResult(
         }
 
         /**
-         * Sets the {@code code} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code code}: Stable aggregate result code.
          */
         public Builder code(String value) {
             this.code = value;
@@ -256,10 +222,7 @@ record MemoriesImportSemanticResult(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Human-readable aggregate result.
          */
         public Builder message(String value) {
             this.message = value;
@@ -267,10 +230,7 @@ record MemoriesImportSemanticResult(
         }
 
         /**
-         * Sets the {@code dryRun} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code dryRun}: Whether the call only validated input.
          */
         public Builder dryRun(Boolean value) {
             this.dryRun = value;
@@ -278,10 +238,7 @@ record MemoriesImportSemanticResult(
         }
 
         /**
-         * Sets the {@code imported} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code imported}: Record outcome counts.
          */
         public Builder imported(SemanticMemoryImportCounts value) {
             this.imported = value;
@@ -289,10 +246,7 @@ record MemoriesImportSemanticResult(
         }
 
         /**
-         * Sets the {@code diagnostics} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code diagnostics}: Input validation diagnostics.
          */
         public Builder diagnostics(List<SemanticImportDiagnostic> value) {
             this.diagnostics = value;
@@ -300,22 +254,14 @@ record MemoriesImportSemanticResult(
         }
 
         /**
-         * Sets the {@code records} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code records}: Individual record outcomes, in input order.
          */
         public Builder records(List<SemanticMemoryImportItemResult> value) {
             this.records = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public MemoriesImportSemanticResult build() {
             return new MemoriesImportSemanticResult(WireJson.required(ok, "ok"), WireJson.required(code, "code"), WireJson.required(message, "message"), WireJson.required(dryRun, "dryRun"),
                     WireJson.required(imported, "imported"), WireJson.required(diagnostics, "diagnostics"), WireJson.required(records, "records"));
@@ -364,15 +310,11 @@ record SemanticMemoryImportCounts(
     @JsonProperty("failed") Long failed
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code total, imported, skipped, failed}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -383,10 +325,7 @@ record SemanticMemoryImportCounts(
         private Long failed;
 
         /**
-         * Sets the {@code total} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code total}: Total validated input records.
          */
         public Builder total(Long value) {
             this.total = value;
@@ -394,10 +333,7 @@ record SemanticMemoryImportCounts(
         }
 
         /**
-         * Sets the {@code imported} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code imported}: Successfully stored records.
          */
         public Builder imported(Long value) {
             this.imported = value;
@@ -405,10 +341,7 @@ record SemanticMemoryImportCounts(
         }
 
         /**
-         * Sets the {@code skipped} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code skipped}: Duplicate or conflicting records skipped by policy.
          */
         public Builder skipped(Long value) {
             this.skipped = value;
@@ -416,22 +349,14 @@ record SemanticMemoryImportCounts(
         }
 
         /**
-         * Sets the {@code failed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code failed}: Failed records.
          */
         public Builder failed(Long value) {
             this.failed = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SemanticMemoryImportCounts build() {
             return new SemanticMemoryImportCounts(WireJson.required(total, "total"), WireJson.required(imported, "imported"), WireJson.required(skipped, "skipped"),
                     WireJson.required(failed, "failed"));
@@ -460,15 +385,11 @@ record SemanticMemoryImportItemResult(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code line, status, code, message}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -480,10 +401,7 @@ record SemanticMemoryImportItemResult(
         private String message;
 
         /**
-         * Sets the {@code line} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code line}: One-based input line.
          */
         public Builder line(Long value) {
             this.line = value;
@@ -491,10 +409,7 @@ record SemanticMemoryImportItemResult(
         }
 
         /**
-         * Sets the {@code externalId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code externalId}: External record identifier, when present.
          */
         public Builder externalId(String value) {
             this.externalId = value;
@@ -502,10 +417,7 @@ record SemanticMemoryImportItemResult(
         }
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: Outcome: imported, skipped, failed, or validated.
          */
         public Builder status(SemanticMemoryImportItemStatus value) {
             this.status = value;
@@ -513,10 +425,7 @@ record SemanticMemoryImportItemResult(
         }
 
         /**
-         * Sets the {@code code} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code code}: Stable operation code.
          */
         public Builder code(String value) {
             this.code = value;
@@ -524,22 +433,14 @@ record SemanticMemoryImportItemResult(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Human-readable operation result.
          */
         public Builder message(String value) {
             this.message = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SemanticMemoryImportItemResult build() {
             return new SemanticMemoryImportItemResult(WireJson.required(line, "line"), externalId, WireJson.required(status, "status"), WireJson.required(code, "code"),
                     WireJson.required(message, "message"));

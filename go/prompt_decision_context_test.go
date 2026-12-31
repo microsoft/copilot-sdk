@@ -369,13 +369,7 @@ func TestPromptHandlersFromSessionConfig(t *testing.T) {
 			{name: "both", plain: true, attributed: true},
 		} {
 			t.Run(fmt.Sprintf("%s/resume=%t", tc.name, resume), func(t *testing.T) {
-				rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-				t.Cleanup(server.Stop)
-				client := &Client{
-					client:   rpcClient,
-					RPC:      rpc.NewServerRPC(rpcClient),
-					sessions: make(map[string]*Session),
-				}
+				client, server := newTestRPCClient(t)
 				client.setupNotificationHandler()
 
 				openParams := make(chan json.RawMessage, 1)

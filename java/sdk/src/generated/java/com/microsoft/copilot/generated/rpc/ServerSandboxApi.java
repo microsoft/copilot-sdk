@@ -290,15 +290,11 @@ record SandboxCheckEnforcementCommandParams(
     @JsonProperty("args") List<String> args
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code commandName, args}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -307,10 +303,8 @@ record SandboxCheckEnforcementCommandParams(
         private List<String> args;
 
         /**
-         * Sets the {@code commandName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code commandName}: The command name as the user typed it, with or without its leading
+         * slash.
          */
         public Builder commandName(String value) {
             this.commandName = value;
@@ -318,22 +312,15 @@ record SandboxCheckEnforcementCommandParams(
         }
 
         /**
-         * Sets the {@code args} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code args}: The command's arguments, in order. Pass an empty array for a bare command:
+         * several entries in the allowlist admit the bare form and refuse every argument.
          */
         public Builder args(List<String> value) {
             this.args = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxCheckEnforcementCommandParams build() {
             return new SandboxCheckEnforcementCommandParams(WireJson.required(commandName, "commandName"), WireJson.required(args, "args"));
         }
@@ -365,15 +352,11 @@ record SandboxConfigsEqualParams(
      */
     SandboxConfigsEqualParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -383,10 +366,7 @@ record SandboxConfigsEqualParams(
         private Object b;
 
         /**
-         * Sets the {@code a} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code a}: Previous configuration. Absent means no sandbox.
          */
         public Builder a(Object value) {
             this.a = WireJson.trackNull(this.$explicitNulls, "a", value);
@@ -394,22 +374,14 @@ record SandboxConfigsEqualParams(
         }
 
         /**
-         * Sets the {@code b} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code b}: New configuration. Absent means no sandbox.
          */
         public Builder b(Object value) {
             this.b = WireJson.trackNull(this.$explicitNulls, "b", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxConfigsEqualParams build() {
             return new SandboxConfigsEqualParams(a, b, WireJson.explicitNulls($explicitNulls::contains, "a", "b"));
         }
@@ -451,15 +423,11 @@ record SandboxConsumeOnboardingParams(
     @JsonProperty("environment") Map<String, Object> environment
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code homeDirectory, environment}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -469,10 +437,8 @@ record SandboxConsumeOnboardingParams(
         private Map<String, Object> environment;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: The Copilot configuration directory, when the host set one. Takes precedence over
+         * `COPILOT_HOME` and the home directory.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -480,10 +446,8 @@ record SandboxConsumeOnboardingParams(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: The user's home directory, used when neither a configuration
+         * directory nor `COPILOT_HOME` is set.
          */
         public Builder homeDirectory(String value) {
             this.homeDirectory = value;
@@ -491,22 +455,15 @@ record SandboxConsumeOnboardingParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code environment}: The host's environment variables. `COPILOT_HOME` is read from here,
+         * as are the variables a settings hook may expand.
          */
         public Builder environment(Map<String, Object> value) {
             this.environment = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxConsumeOnboardingParams build() {
             return new SandboxConsumeOnboardingParams(configDir, WireJson.required(homeDirectory, "homeDirectory"), WireJson.required(environment, "environment"));
         }
@@ -526,15 +483,11 @@ record SandboxConsumeOnboardingResult(
     @JsonProperty("firstEnable") Boolean firstEnable
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code firstEnable}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -542,22 +495,15 @@ record SandboxConsumeOnboardingResult(
         private Boolean firstEnable;
 
         /**
-         * Sets the {@code firstEnable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code firstEnable}: True only when this call first records that the user saw sandbox
+         * onboarding. False when a previous call or sandbox enable command already recorded the marker.
          */
         public Builder firstEnable(Boolean value) {
             this.firstEnable = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxConsumeOnboardingResult build() {
             return new SandboxConsumeOnboardingResult(WireJson.required(firstEnable, "firstEnable"));
         }
@@ -577,15 +523,11 @@ record SandboxDocsUrlResult(
     @JsonProperty("url") String url
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code url}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -593,22 +535,14 @@ record SandboxDocsUrlResult(
         private String url;
 
         /**
-         * Sets the {@code url} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code url}: Documentation URL describing the sandbox and the settings that control it.
          */
         public Builder url(String value) {
             this.url = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxDocsUrlResult build() {
             return new SandboxDocsUrlResult(WireJson.required(url, "url"));
         }
@@ -629,15 +563,11 @@ record SandboxEffectiveForOptionalResult(
     @JsonProperty("sandboxJson") Object sandboxJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sandboxJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -646,10 +576,8 @@ record SandboxEffectiveForOptionalResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code sandboxJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code sandboxJson}, even if null: The effective sandbox config for the requested
+         * feature, or a disabled sandbox when the feature is routed out of it.
          */
         public Builder sandboxJson(Object value) {
             this.sandboxJson = value;
@@ -657,12 +585,7 @@ record SandboxEffectiveForOptionalResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public SandboxEffectiveForOptionalResult build() {
             return new SandboxEffectiveForOptionalResult(WireJson.required(sandboxJson, "sandboxJson", $presence0));
         }
@@ -696,15 +619,11 @@ record SandboxFilterPickerCandidatesParams(
      */
     SandboxFilterPickerCandidatesParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code candidates, cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -715,10 +634,7 @@ record SandboxFilterPickerCandidatesParams(
         private Object sandbox;
 
         /**
-         * Sets the {@code candidates} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code candidates}: The candidates to check, in the order the answers are returned.
          */
         public Builder candidates(List<SandboxPickerCandidate> value) {
             this.candidates = value;
@@ -726,10 +642,8 @@ record SandboxFilterPickerCandidatesParams(
         }
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: The session's working directory, matching the one the policy was prepared
+         * from.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -737,22 +651,15 @@ record SandboxFilterPickerCandidatesParams(
         }
 
         /**
-         * Sets the {@code sandbox} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandbox}: The policy returned by `sandbox.preparePickerPolicy`. Omitted keeps every
+         * candidate.
          */
         public Builder sandbox(Object value) {
             this.sandbox = WireJson.trackNull(this.$explicitNulls, "sandbox", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxFilterPickerCandidatesParams build() {
             return new SandboxFilterPickerCandidatesParams(WireJson.required(candidates, "candidates"), WireJson.required(cwd, "cwd"), sandbox, $explicitNulls);
         }
@@ -788,15 +695,11 @@ record SandboxFilterPickerCandidatesResult(
     @JsonProperty("allowed") List<Boolean> allowed
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code allowed}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -804,22 +707,15 @@ record SandboxFilterPickerCandidatesResult(
         private List<Boolean> allowed;
 
         /**
-         * Sets the {@code allowed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allowed}: One decision per candidate, in the same order. Always the same length as
+         * the request's `candidates`.
          */
         public Builder allowed(List<Boolean> value) {
             this.allowed = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxFilterPickerCandidatesResult build() {
             return new SandboxFilterPickerCandidatesResult(WireJson.required(allowed, "allowed"));
         }
@@ -852,15 +748,11 @@ record SandboxGetLearningModeStartParams(
      */
     SandboxGetLearningModeStartParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code config}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -871,10 +763,7 @@ record SandboxGetLearningModeStartParams(
         private Object managedSandbox;
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code config}, even if null: Effective sandbox configuration.
          */
         public Builder config(Object value) {
             this.config = value;
@@ -883,22 +772,14 @@ record SandboxGetLearningModeStartParams(
         }
 
         /**
-         * Sets the {@code managedSandbox} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedSandbox}: Authoritative managed sandbox floor.
          */
         public Builder managedSandbox(Object value) {
             this.managedSandbox = WireJson.trackNull(this.$explicitNulls, "managedSandbox", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public SandboxGetLearningModeStartParams build() {
             return new SandboxGetLearningModeStartParams(WireJson.required(config, "config", $presence0), managedSandbox, $explicitNulls);
         }
@@ -938,15 +819,11 @@ record SandboxGetPathGrantWarningParams(
     @JsonProperty("readOnly") Boolean readOnly
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code resolvedPath}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -955,10 +832,8 @@ record SandboxGetPathGrantWarningParams(
         private Boolean readOnly;
 
         /**
-         * Sets the {@code resolvedPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code resolvedPath}: The grant as it will reach the sandbox: unquoted, anchored to the
+         * session's working directory and normalized. A relative path can give a false negative.
          */
         public Builder resolvedPath(String value) {
             this.resolvedPath = value;
@@ -966,22 +841,15 @@ record SandboxGetPathGrantWarningParams(
         }
 
         /**
-         * Sets the {@code readOnly} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code readOnly}: Whether the grant is read-only. Omitted means read/write, which gets the stricter
+         * advice.
          */
         public Builder readOnly(Boolean value) {
             this.readOnly = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxGetPathGrantWarningParams build() {
             return new SandboxGetPathGrantWarningParams(WireJson.required(resolvedPath, "resolvedPath"), readOnly);
         }
@@ -1016,15 +884,11 @@ record SandboxGetPolicyPresentationParams(
     @JsonProperty("allowBypass") Boolean allowBypass
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code config}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1039,10 +903,8 @@ record SandboxGetPolicyPresentationParams(
         private Boolean allowBypass;
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code config}, even if null: Effective sandbox configuration, after managed
+         * composition.
          */
         public Builder config(Object value) {
             this.config = value;
@@ -1051,10 +913,7 @@ record SandboxGetPolicyPresentationParams(
         }
 
         /**
-         * Sets the {@code sandboxFlag} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandboxFlag}: Explicit sandbox flag, before feature gating.
          */
         public Builder sandboxFlag(Boolean value) {
             this.sandboxFlag = value;
@@ -1062,10 +921,7 @@ record SandboxGetPolicyPresentationParams(
         }
 
         /**
-         * Sets the {@code userSandboxEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code userSandboxEnabled}: Saved user preference before the managed floor applies.
          */
         public Builder userSandboxEnabled(Boolean value) {
             this.userSandboxEnabled = value;
@@ -1073,10 +929,7 @@ record SandboxGetPolicyPresentationParams(
         }
 
         /**
-         * Sets the {@code managedRequiresSandbox} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedRequiresSandbox}: Whether managed policy requires the sandbox.
          */
         public Builder managedRequiresSandbox(Boolean value) {
             this.managedRequiresSandbox = value;
@@ -1084,10 +937,8 @@ record SandboxGetPolicyPresentationParams(
         }
 
         /**
-         * Sets the {@code enabledByUndeterminedPolicy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enabledByUndeterminedPolicy}: Whether unresolved policy enabled the fail-closed sandbox
+         * floor.
          */
         public Builder enabledByUndeterminedPolicy(Boolean value) {
             this.enabledByUndeterminedPolicy = value;
@@ -1095,10 +946,7 @@ record SandboxGetPolicyPresentationParams(
         }
 
         /**
-         * Sets the {@code policyUndetermined} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code policyUndetermined}: Whether the managed policy remains unresolved.
          */
         public Builder policyUndetermined(Boolean value) {
             this.policyUndetermined = value;
@@ -1106,22 +954,14 @@ record SandboxGetPolicyPresentationParams(
         }
 
         /**
-         * Sets the {@code allowBypass} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowBypass}: Whether managed policy allows an individual command bypass.
          */
         public Builder allowBypass(Boolean value) {
             this.allowBypass = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public SandboxGetPolicyPresentationParams build() {
             return new SandboxGetPolicyPresentationParams(WireJson.required(config, "config", $presence0), sandboxFlag, userSandboxEnabled, managedRequiresSandbox, enabledByUndeterminedPolicy,
                     policyUndetermined, allowBypass);
@@ -1154,15 +994,11 @@ record SandboxGetUnsupportedStartupNoticeParams(
      */
     SandboxGetUnsupportedStartupNoticeParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1172,10 +1008,9 @@ record SandboxGetUnsupportedStartupNoticeParams(
         private Boolean enabledByUndeterminedPolicy;
 
         /**
-         * Sets the {@code managedSandbox} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedSandbox}: The managed `sandbox` slice, when a policy supplies one. The notice treats
+         * the sandbox as enforced only when this both enables it and sets `failIfUnavailable`, because a managed
+         * sandbox that tolerates being unavailable still leaves the user able to turn it off.
          */
         public Builder managedSandbox(Object value) {
             this.managedSandbox = WireJson.trackNull(this.$explicitNulls, "managedSandbox", value);
@@ -1183,22 +1018,17 @@ record SandboxGetUnsupportedStartupNoticeParams(
         }
 
         /**
-         * Sets the {@code enabledByUndeterminedPolicy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enabledByUndeterminedPolicy}: True when the sandbox stayed on only because the managed policy
+         * could not be determined. Distinguishes a policy that positively enforces the sandbox from one that merely
+         * failed to resolve, which is the difference between telling the user to contact an administrator and telling
+         * them to wait. Defaults to false.
          */
         public Builder enabledByUndeterminedPolicy(Boolean value) {
             this.enabledByUndeterminedPolicy = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxGetUnsupportedStartupNoticeParams build() {
             return new SandboxGetUnsupportedStartupNoticeParams(managedSandbox, enabledByUndeterminedPolicy, $explicitNulls);
         }
@@ -1260,15 +1090,11 @@ record SandboxLearningModeStartResult(
     @JsonProperty("notice") String notice
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code relaxed}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1277,10 +1103,7 @@ record SandboxLearningModeStartResult(
         private String notice;
 
         /**
-         * Sets the {@code relaxed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code relaxed}: Whether the host can allow and record denials.
          */
         public Builder relaxed(Boolean value) {
             this.relaxed = value;
@@ -1288,22 +1111,14 @@ record SandboxLearningModeStartResult(
         }
 
         /**
-         * Sets the {@code notice} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code notice}: Explanation when the host cannot apply the managed learning policy.
          */
         public Builder notice(String value) {
             this.notice = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxLearningModeStartResult build() {
             return new SandboxLearningModeStartResult(WireJson.required(relaxed, "relaxed"), notice);
         }
@@ -1327,15 +1142,11 @@ record SandboxNormalizeInputParams(
     @JsonProperty("value") String value
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind, value}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1344,10 +1155,7 @@ record SandboxNormalizeInputParams(
         private String value;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Runtime rule to apply.
          */
         public Builder kind(SandboxInputKind value) {
             this.kind = value;
@@ -1355,22 +1163,14 @@ record SandboxNormalizeInputParams(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code value}: User-entered value.
          */
         public Builder value(String value) {
             this.value = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxNormalizeInputParams build() {
             return new SandboxNormalizeInputParams(WireJson.required(kind, "kind"), WireJson.required(value, "value"));
         }
@@ -1390,15 +1190,11 @@ record SandboxNormalizeInputResult(
     @JsonProperty("value") String value
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1406,22 +1202,14 @@ record SandboxNormalizeInputResult(
         private String value;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: Accepted value. Invalid host patterns produce a request error.
          */
         public Builder value(String value) {
             this.value = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxNormalizeInputResult build() {
             return new SandboxNormalizeInputResult(value);
         }
@@ -1441,15 +1229,11 @@ record SandboxPathGrantWarningResult(
     @JsonProperty("warning") String warning
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1457,22 +1241,15 @@ record SandboxPathGrantWarningResult(
         private String warning;
 
         /**
-         * Sets the {@code warning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code warning}: The user-facing warning. Absent when the grant needs none, so a host can call
+         * unconditionally and show only what it gets.
          */
         public Builder warning(String value) {
             this.warning = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxPathGrantWarningResult build() {
             return new SandboxPathGrantWarningResult(warning);
         }
@@ -1494,15 +1271,11 @@ record SandboxPickerCandidate(
     @JsonProperty("isDirectory") Boolean isDirectory
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path, isDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1511,10 +1284,7 @@ record SandboxPickerCandidate(
         private Boolean isDirectory;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Absolute path the suggestion would attach.
          */
         public Builder path(String value) {
             this.path = value;
@@ -1522,22 +1292,15 @@ record SandboxPickerCandidate(
         }
 
         /**
-         * Sets the {@code isDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isDirectory}: Whether the suggestion is a directory. A directory the policy does
+         * not itself allow may still be needed as a waypoint to an allowed subtree.
          */
         public Builder isDirectory(Boolean value) {
             this.isDirectory = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxPickerCandidate build() {
             return new SandboxPickerCandidate(WireJson.required(path, "path"), WireJson.required(isDirectory, "isDirectory"));
         }
@@ -1563,15 +1326,11 @@ record SandboxPolicyPresentationResult(
     @JsonProperty("managedFloorNotice") String managedFloorNotice
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code allowsOptOut, advisoryFloorDeclinedNotice}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1582,10 +1341,7 @@ record SandboxPolicyPresentationResult(
         private String managedFloorNotice;
 
         /**
-         * Sets the {@code allowsOptOut} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allowsOptOut}: Whether the effective policy permits a session opt-out.
          */
         public Builder allowsOptOut(Boolean value) {
             this.allowsOptOut = value;
@@ -1593,10 +1349,8 @@ record SandboxPolicyPresentationResult(
         }
 
         /**
-         * Sets the {@code advisoryFloorDeclinedNotice} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code advisoryFloorDeclinedNotice}: Notice used when the user declines an advisory
+         * managed floor.
          */
         public Builder advisoryFloorDeclinedNotice(String value) {
             this.advisoryFloorDeclinedNotice = value;
@@ -1604,10 +1358,7 @@ record SandboxPolicyPresentationResult(
         }
 
         /**
-         * Sets the {@code flagOverriddenByPolicyNotice} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code flagOverriddenByPolicyNotice}: Notice when managed policy overrides an explicit flag.
          */
         public Builder flagOverriddenByPolicyNotice(String value) {
             this.flagOverriddenByPolicyNotice = value;
@@ -1615,22 +1366,14 @@ record SandboxPolicyPresentationResult(
         }
 
         /**
-         * Sets the {@code managedFloorNotice} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedFloorNotice}: Notice when managed policy enables the sandbox.
          */
         public Builder managedFloorNotice(String value) {
             this.managedFloorNotice = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxPolicyPresentationResult build() {
             return new SandboxPolicyPresentationResult(WireJson.required(allowsOptOut, "allowsOptOut"), WireJson.required(advisoryFloorDeclinedNotice, "advisoryFloorDeclinedNotice"),
                     flagOverriddenByPolicyNotice, managedFloorNotice);
@@ -1663,15 +1406,11 @@ record SandboxPreparePickerPolicyParams(
      */
     SandboxPreparePickerPolicyParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1681,10 +1420,8 @@ record SandboxPreparePickerPolicyParams(
         private Object sandbox;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: The session's working directory. Git discovery and grant canonicalization are
+         * resolved against it.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -1692,22 +1429,15 @@ record SandboxPreparePickerPolicyParams(
         }
 
         /**
-         * Sets the {@code sandbox} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandbox}: The session's resolved `sandbox` slice. Omitted, or disabled, yields no policy and
+         * every candidate is kept.
          */
         public Builder sandbox(Object value) {
             this.sandbox = WireJson.trackNull(this.$explicitNulls, "sandbox", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxPreparePickerPolicyParams build() {
             return new SandboxPreparePickerPolicyParams(WireJson.required(cwd, "cwd"), sandbox, $explicitNulls);
         }
@@ -1751,15 +1481,11 @@ record SandboxPreparePickerPolicyResult(
      */
     SandboxPreparePickerPolicyResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1768,22 +1494,15 @@ record SandboxPreparePickerPolicyResult(
         private Object sandboxJson;
 
         /**
-         * Sets the {@code sandboxJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandboxJson}: The prepared policy to pass back to `sandbox.filterPickerCandidates`. Absent
+         * when the sandbox is disabled or absent, in which case filtering keeps every candidate.
          */
         public Builder sandboxJson(Object value) {
             this.sandboxJson = WireJson.trackNull(this.$explicitNulls, "sandboxJson", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxPreparePickerPolicyResult build() {
             return new SandboxPreparePickerPolicyResult(sandboxJson, $explicitNulls);
         }
@@ -1831,15 +1550,11 @@ record SandboxResolveFlooredConfigParams(
      */
     SandboxResolveFlooredConfigParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1849,10 +1564,8 @@ record SandboxResolveFlooredConfigParams(
         private Object managedSandbox;
 
         /**
-         * Sets the {@code userSandbox} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code userSandbox}: The user's own `sandbox` settings slice. Omitted when the user has configured
+         * none, which still yields the managed floor rather than a disabled sandbox.
          */
         public Builder userSandbox(Object value) {
             this.userSandbox = WireJson.trackNull(this.$explicitNulls, "userSandbox", value);
@@ -1860,22 +1573,15 @@ record SandboxResolveFlooredConfigParams(
         }
 
         /**
-         * Sets the {@code managedSandbox} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedSandbox}: The effective managed `sandbox` slice acting as a floor. Omitted when no
+         * administrator policy applies, in which case the user's own settings stand unchanged.
          */
         public Builder managedSandbox(Object value) {
             this.managedSandbox = WireJson.trackNull(this.$explicitNulls, "managedSandbox", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxResolveFlooredConfigParams build() {
             return new SandboxResolveFlooredConfigParams(userSandbox, managedSandbox, WireJson.explicitNulls($explicitNulls::contains, "userSandbox", "managedSandbox"));
         }
@@ -1912,15 +1618,11 @@ record SandboxResolveFlooredConfigResult(
     @JsonProperty("sandboxJson") Object sandboxJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sandboxJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1929,10 +1631,8 @@ record SandboxResolveFlooredConfigResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code sandboxJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code sandboxJson}, even if null: The floored sandbox config, normalized through
+         * the declared sandbox shape so only declared fields in a fixed order are present.
          */
         public Builder sandboxJson(Object value) {
             this.sandboxJson = value;
@@ -1940,12 +1640,7 @@ record SandboxResolveFlooredConfigResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public SandboxResolveFlooredConfigResult build() {
             return new SandboxResolveFlooredConfigResult(WireJson.required(sandboxJson, "sandboxJson", $presence0));
         }
@@ -1977,15 +1672,11 @@ record SandboxResolveForOptionalParams(
      */
     SandboxResolveForOptionalParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code routingFlag}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1995,10 +1686,8 @@ record SandboxResolveForOptionalParams(
         private String routingFlag;
 
         /**
-         * Sets the {@code sandbox} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandbox}: The session's resolved `sandbox` slice. Omitted when the host has none, which
+         * yields a disabled sandbox rather than an error.
          */
         public Builder sandbox(Object value) {
             this.sandbox = WireJson.trackNull(this.$explicitNulls, "sandbox", value);
@@ -2006,22 +1695,15 @@ record SandboxResolveForOptionalParams(
         }
 
         /**
-         * Sets the {@code routingFlag} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code routingFlag}: The routing flag naming the feature being launched, such as
+         * `sandboxMcpServers` or `sandboxLspServers`.
          */
         public Builder routingFlag(String value) {
             this.routingFlag = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SandboxResolveForOptionalParams build() {
             return new SandboxResolveForOptionalParams(sandbox, WireJson.required(routingFlag, "routingFlag"), $explicitNulls);
         }
@@ -2057,15 +1739,11 @@ record SandboxUnsupportedStartupNoticeResult(
     @JsonProperty("notice") String notice
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2073,22 +1751,16 @@ record SandboxUnsupportedStartupNoticeResult(
         private String notice;
 
         /**
-         * Sets the {@code notice} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code notice}: The user-facing warning, carrying the platform remedy and the recovery the policy in
+         * force actually allows. Absent when this machine supports a sandbox, so a host can call unconditionally and
+         * print only what it gets.
          */
         public Builder notice(String value) {
             this.notice = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SandboxUnsupportedStartupNoticeResult build() {
             return new SandboxUnsupportedStartupNoticeResult(notice);
         }

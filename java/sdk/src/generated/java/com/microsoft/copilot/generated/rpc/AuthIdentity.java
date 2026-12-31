@@ -34,15 +34,11 @@ record AuthIdentity(
     @JsonProperty("copilotUser") CopilotUserResponse copilotUser
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code type, host}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -55,10 +51,7 @@ record AuthIdentity(
         private CopilotUserResponse copilotUser;
 
         /**
-         * Sets the {@code type} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code type}: Authentication type
          */
         public Builder type(AuthInfoType value) {
             this.type = value;
@@ -66,10 +59,7 @@ record AuthIdentity(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: Authentication host
          */
         public Builder host(String value) {
             this.host = value;
@@ -77,10 +67,7 @@ record AuthIdentity(
         }
 
         /**
-         * Sets the {@code login} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code login}: Authenticated login, when available
          */
         public Builder login(String value) {
             this.login = value;
@@ -88,10 +75,7 @@ record AuthIdentity(
         }
 
         /**
-         * Sets the {@code envVar} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code envVar}: Name of the environment variable that supplied the credential, when applicable
          */
         public Builder envVar(String value) {
             this.envVar = value;
@@ -99,10 +83,8 @@ record AuthIdentity(
         }
 
         /**
-         * Sets the {@code registrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code registrationId}: Opaque SDK GitHub credential registration backing this identity. Routing
+         * metadata only; never a credential.
          */
         public Builder registrationId(String value) {
             this.registrationId = value;
@@ -110,22 +92,14 @@ record AuthIdentity(
         }
 
         /**
-         * Sets the {@code copilotUser} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code copilotUser}: Snapshot of the authenticated user's Copilot subscription info, if known
          */
         public Builder copilotUser(CopilotUserResponse value) {
             this.copilotUser = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AuthIdentity build() {
             return new AuthIdentity(WireJson.required(type, "type"), WireJson.required(host, "host"), login, envVar, registrationId, copilotUser);
         }

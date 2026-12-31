@@ -245,16 +245,12 @@ record CloudTasksAssembleSessionEventsParams(
     @JsonProperty("sessions") List<CloudTasksSessionLogsInput> sessions
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessions}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -263,10 +259,8 @@ record CloudTasksAssembleSessionEventsParams(
         private List<CloudTasksSessionLogsInput> sessions;
 
         /**
-         * Sets the {@code sessions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessions}: Ordered sessions. Sessions with empty logs contribute no events or
+         * prompt.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessions(List<CloudTasksSessionLogsInput> value) {
@@ -274,12 +268,7 @@ record CloudTasksAssembleSessionEventsParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksAssembleSessionEventsParams build() {
             return new CloudTasksAssembleSessionEventsParams(WireJson.required(sessions, "sessions"));
         }
@@ -302,16 +291,12 @@ record CloudTasksAssembleSessionEventsResult(
     @JsonProperty("eventsJson") String eventsJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code eventsJson}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -320,10 +305,8 @@ record CloudTasksAssembleSessionEventsResult(
         private String eventsJson;
 
         /**
-         * Sets the {@code eventsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code eventsJson}: JSON event array with one session.start, followed by ordered prompts
+         * and converted logs. Empty when no logs produce events.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder eventsJson(String value) {
@@ -331,12 +314,7 @@ record CloudTasksAssembleSessionEventsResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksAssembleSessionEventsResult build() {
             return new CloudTasksAssembleSessionEventsResult(WireJson.required(eventsJson, "eventsJson"));
         }
@@ -363,16 +341,12 @@ record CloudTasksBuildSessionMetadataParams(
     @JsonProperty("repository") RemoteSessionRepository repository
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code task}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -384,10 +358,8 @@ record CloudTasksBuildSessionMetadataParams(
         private RemoteSessionRepository repository;
 
         /**
-         * Sets the {@code task} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code task}, even if null: Task record returned by Mission Control; service-owned
+         * fields remain unrestricted.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder task(Object value) {
@@ -397,10 +369,7 @@ record CloudTasksBuildSessionMetadataParams(
         }
 
         /**
-         * Sets the {@code owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code owner}: Account owner used when the repository has no nonempty owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder owner(String value) {
@@ -409,10 +378,7 @@ record CloudTasksBuildSessionMetadataParams(
         }
 
         /**
-         * Sets the {@code repository} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repository}: Repository supplied when the host created the task.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repository(RemoteSessionRepository value) {
@@ -420,12 +386,7 @@ record CloudTasksBuildSessionMetadataParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public CloudTasksBuildSessionMetadataParams build() {
             return new CloudTasksBuildSessionMetadataParams(WireJson.required(task, "task", $presence0), owner, repository);
         }
@@ -458,16 +419,12 @@ record CloudTasksBuildSessionMetadataResult(
      */
     CloudTasksBuildSessionMetadataResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code metadata}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -478,10 +435,7 @@ record CloudTasksBuildSessionMetadataResult(
         private String environmentId;
 
         /**
-         * Sets the {@code metadata} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code metadata}: Metadata the host registers for the new remote session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder metadata(RemoteSessionMetadataValue value) {
@@ -490,10 +444,7 @@ record CloudTasksBuildSessionMetadataResult(
         }
 
         /**
-         * Sets the {@code environmentId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code environmentId}: Environment id from the task's sessions, or null when none is present.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder environmentId(String value) {
@@ -501,12 +452,7 @@ record CloudTasksBuildSessionMetadataResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksBuildSessionMetadataResult build() {
             return new CloudTasksBuildSessionMetadataResult(WireJson.required(metadata, "metadata"), environmentId, $explicitNulls);
         }
@@ -559,16 +505,12 @@ record CloudTasksCreateParams(
     @JsonProperty("owner") String owner
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo, integrationId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -585,10 +527,8 @@ record CloudTasksCreateParams(
         private String owner;
 
         /**
-         * Sets the {@code baseUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseUrl}: Explicit Mission Control endpoint selected by the host. Omission derives it from
+         * the identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder baseUrl(String value) {
@@ -597,10 +537,9 @@ record CloudTasksCreateParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the task is created under, carried
+         * opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from
+         * it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -610,10 +549,8 @@ record CloudTasksCreateParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Selects which stored credential to resolve when the host holds more than one.
+         * Omit it to resolve the default for the supplied `authInfo`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -622,10 +559,8 @@ record CloudTasksCreateParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Name of the embedding client, reported to the service so it can
+         * attribute the request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -634,10 +569,8 @@ record CloudTasksCreateParams(
         }
 
         /**
-         * Sets the {@code repositoryOwner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repositoryOwner}: Account or organization owning the repository the task runs against. Supply
+         * it together with `repositoryName`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryOwner(String value) {
@@ -646,10 +579,8 @@ record CloudTasksCreateParams(
         }
 
         /**
-         * Sets the {@code repositoryName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repositoryName}: Name of the repository the task runs against. Supply it together with
+         * `repositoryOwner`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryName(String value) {
@@ -658,10 +589,7 @@ record CloudTasksCreateParams(
         }
 
         /**
-         * Sets the {@code multiplayer} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code multiplayer}: Creates an organization-owned, unlisted multiplayer task when true.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder multiplayer(Boolean value) {
@@ -670,10 +598,8 @@ record CloudTasksCreateParams(
         }
 
         /**
-         * Sets the {@code owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code owner}: Account the task is created for when it is not tied to a repository. Supply it only
+         * when `repositoryOwner` and `repositoryName` are omitted.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder owner(String value) {
@@ -681,12 +607,7 @@ record CloudTasksCreateParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksCreateParams build() {
             return new CloudTasksCreateParams(baseUrl, WireJson.required(authInfo, "authInfo", $presence1), authContextId, WireJson.required(integrationId, "integrationId"), repositoryOwner,
                     repositoryName, multiplayer, owner);
@@ -722,16 +643,12 @@ record CloudTasksCreateResult(
     @JsonProperty("errorPayloadJson") String errorPayloadJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code ok}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -746,10 +663,7 @@ record CloudTasksCreateResult(
         private String errorPayloadJson;
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether the task was created.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ok(Boolean value) {
@@ -758,10 +672,8 @@ record CloudTasksCreateResult(
         }
 
         /**
-         * Sets the {@code responseJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code responseJson}: The created task record, as returned by the service. Present only when `ok` is
+         * true; a caller parses it itself because the runtime does not narrow the service's own shape.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder responseJson(String value) {
@@ -770,10 +682,10 @@ record CloudTasksCreateResult(
         }
 
         /**
-         * Sets the {@code reason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reason}: Why the request was declined, when it was. Carried as a free-form string rather than
+         * a fixed set because the vocabulary is the service's and grows with it; `policy_blocked`, `validation`,
+         * `rate_limited` and `error` are the values seen so far, and a caller should treat an unrecognised one as a
+         * generic failure rather than rejecting the response.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder reason(String value) {
@@ -782,10 +694,8 @@ record CloudTasksCreateResult(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code message}: The explanation to show for a declined request, when the service supplied one. This
+         * describes the rejection itself, unlike `errorMessage`, which describes a failed HTTP call.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder message(String value) {
@@ -794,10 +704,7 @@ record CloudTasksCreateResult(
         }
 
         /**
-         * Sets the {@code statusCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code statusCode}: HTTP status code of the response, when one was received.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder statusCode(Long value) {
@@ -806,10 +713,7 @@ record CloudTasksCreateResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Human-readable explanation of a failed HTTP call, when one failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -818,10 +722,8 @@ record CloudTasksCreateResult(
         }
 
         /**
-         * Sets the {@code errorPayloadJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorPayloadJson}: The error body the service returned, preserved verbatim so a host can
+         * surface the service's own message.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorPayloadJson(String value) {
@@ -829,12 +731,7 @@ record CloudTasksCreateResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksCreateResult build() {
             return new CloudTasksCreateResult(WireJson.required(ok, "ok"), responseJson, reason, message, statusCode, errorMessage, errorPayloadJson);
         }
@@ -867,16 +764,12 @@ record CloudTasksDeleteParams(
     @JsonProperty("taskId") String taskId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo, integrationId, taskId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -891,10 +784,8 @@ record CloudTasksDeleteParams(
         private String taskId;
 
         /**
-         * Sets the {@code baseUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseUrl}: Explicit Mission Control endpoint selected by the host. Omission derives it from
+         * the identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder baseUrl(String value) {
@@ -903,10 +794,10 @@ record CloudTasksDeleteParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the deletion is performed under,
+         * carried opaquely because its shape is the host's own and the runtime only resolves a token and an API
+         * endpoint from it. Required: the task endpoint is per-account, so there is no unauthenticated form of this
+         * call.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -916,10 +807,8 @@ record CloudTasksDeleteParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Selects which stored credential to resolve when the host holds more than one.
+         * Omit it to resolve the default for the supplied `authInfo`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -928,10 +817,9 @@ record CloudTasksDeleteParams(
         }
 
         /**
-         * Sets the {@code requireCredential} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code requireCredential}: When true, stop without an HTTP request if the identity has no nonempty
+         * GitHub credential. Omission preserves the existing request behavior, including the Mission Control
+         * access-token override.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requireCredential(Boolean value) {
@@ -940,10 +828,8 @@ record CloudTasksDeleteParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Name of the embedding client, reported to Mission Control so the
+         * service can attribute the request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -952,10 +838,7 @@ record CloudTasksDeleteParams(
         }
 
         /**
-         * Sets the {@code taskId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code taskId}: Identifier of the cloud task to delete.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskId(String value) {
@@ -963,12 +846,7 @@ record CloudTasksDeleteParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksDeleteParams build() {
             return new CloudTasksDeleteParams(baseUrl, WireJson.required(authInfo, "authInfo", $presence1), authContextId, requireCredential, WireJson.required(integrationId, "integrationId"),
                     WireJson.required(taskId, "taskId"));
@@ -1000,16 +878,12 @@ record CloudTasksDeleteResult(
     @JsonProperty("errorPayloadJson") String errorPayloadJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code ok}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1022,10 +896,7 @@ record CloudTasksDeleteResult(
         private String errorPayloadJson;
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether the service accepted the deletion.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ok(Boolean value) {
@@ -1034,10 +905,8 @@ record CloudTasksDeleteResult(
         }
 
         /**
-         * Sets the {@code credentialResolved} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code credentialResolved}: Present when requireCredential is true. False means no credential was
+         * resolved and no HTTP request was made.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder credentialResolved(Boolean value) {
@@ -1046,10 +915,7 @@ record CloudTasksDeleteResult(
         }
 
         /**
-         * Sets the {@code statusCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code statusCode}: HTTP status code of the response, when one was received.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder statusCode(Long value) {
@@ -1058,10 +924,7 @@ record CloudTasksDeleteResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Human-readable failure explanation, when the call failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -1070,10 +933,8 @@ record CloudTasksDeleteResult(
         }
 
         /**
-         * Sets the {@code errorPayloadJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorPayloadJson}: The error body the service returned, preserved verbatim so a host can
+         * surface the service's own message.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorPayloadJson(String value) {
@@ -1081,12 +942,7 @@ record CloudTasksDeleteResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksDeleteResult build() {
             return new CloudTasksDeleteResult(WireJson.required(ok, "ok"), credentialResolved, statusCode, errorMessage, errorPayloadJson);
         }
@@ -1119,16 +975,12 @@ record CloudTasksGetMultiplayerEligibilityParams(
     @JsonProperty("repositoryName") String repositoryName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo, integrationId, repositoryOwner, repositoryName}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1143,10 +995,8 @@ record CloudTasksGetMultiplayerEligibilityParams(
         private String repositoryName;
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the repository lookup and Mission
+         * Control request use, carried opaquely so no raw token crosses the SDK boundary.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -1156,10 +1006,7 @@ record CloudTasksGetMultiplayerEligibilityParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Selects which stored credential to resolve when the host holds more than one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -1168,10 +1015,7 @@ record CloudTasksGetMultiplayerEligibilityParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Name of the embedding client, reported to Mission Control.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -1180,10 +1024,8 @@ record CloudTasksGetMultiplayerEligibilityParams(
         }
 
         /**
-         * Sets the {@code baseUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseUrl}: Optional Mission Control base URL override. When omitted, the runtime selects the
+         * credential owner's route, including any configured staging override.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder baseUrl(String value) {
@@ -1192,10 +1034,7 @@ record CloudTasksGetMultiplayerEligibilityParams(
         }
 
         /**
-         * Sets the {@code repositoryOwner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repositoryOwner}: GitHub repository owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryOwner(String value) {
@@ -1204,10 +1043,7 @@ record CloudTasksGetMultiplayerEligibilityParams(
         }
 
         /**
-         * Sets the {@code repositoryName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repositoryName}: GitHub repository name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryName(String value) {
@@ -1215,12 +1051,7 @@ record CloudTasksGetMultiplayerEligibilityParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksGetMultiplayerEligibilityParams build() {
             return new CloudTasksGetMultiplayerEligibilityParams(WireJson.required(authInfo, "authInfo", $presence0), authContextId, WireJson.required(integrationId, "integrationId"), baseUrl,
                     WireJson.required(repositoryOwner, "repositoryOwner"), WireJson.required(repositoryName, "repositoryName"));
@@ -1254,16 +1085,12 @@ record CloudTasksGetMultiplayerEligibilityResult(
     @JsonProperty("errorMessage") String errorMessage
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repositoryFound, ok}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1277,10 +1104,8 @@ record CloudTasksGetMultiplayerEligibilityResult(
         private String errorMessage;
 
         /**
-         * Sets the {@code repositoryFound} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repositoryFound}: Whether the supplied GitHub credential can resolve the
+         * repository.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryFound(Boolean value) {
@@ -1289,10 +1114,8 @@ record CloudTasksGetMultiplayerEligibilityResult(
         }
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether the Mission Control request succeeded. Meaningful only when
+         * `repositoryFound` is true.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ok(Boolean value) {
@@ -1301,10 +1124,8 @@ record CloudTasksGetMultiplayerEligibilityResult(
         }
 
         /**
-         * Sets the {@code eligible} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code eligible}: Whether Mission Control allows multiplayer for the repository. Absent when the
+         * request failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder eligible(Boolean value) {
@@ -1313,10 +1134,8 @@ record CloudTasksGetMultiplayerEligibilityResult(
         }
 
         /**
-         * Sets the {@code reason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reason}: The service-provided eligibility reason, or `repository_required` when the
+         * repository is unavailable to this credential.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder reason(String value) {
@@ -1325,10 +1144,7 @@ record CloudTasksGetMultiplayerEligibilityResult(
         }
 
         /**
-         * Sets the {@code statusCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code statusCode}: HTTP status code when the Mission Control request failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder statusCode(Long value) {
@@ -1337,10 +1153,7 @@ record CloudTasksGetMultiplayerEligibilityResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Human-readable explanation when the Mission Control request failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -1348,12 +1161,7 @@ record CloudTasksGetMultiplayerEligibilityResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksGetMultiplayerEligibilityResult build() {
             return new CloudTasksGetMultiplayerEligibilityResult(WireJson.required(repositoryFound, "repositoryFound"), WireJson.required(ok, "ok"), eligible, reason, statusCode, errorMessage);
         }
@@ -1382,16 +1190,12 @@ record CloudTasksGetParams(
     @JsonProperty("taskId") String taskId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo, integrationId, taskId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1404,10 +1208,9 @@ record CloudTasksGetParams(
         private String taskId;
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the read is performed under, carried
+         * opaquely because its shape is the host's own and the runtime only resolves a token from it. Required: the
+         * task endpoint is per-account, so there is no unauthenticated form of this read.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -1417,10 +1220,8 @@ record CloudTasksGetParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Selects which stored credential to resolve when the host holds more than one.
+         * Omit it to resolve the default for the supplied `authInfo`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -1429,10 +1230,8 @@ record CloudTasksGetParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Name of the embedding client, reported to the task API so the
+         * service can attribute the request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -1441,10 +1240,7 @@ record CloudTasksGetParams(
         }
 
         /**
-         * Sets the {@code taskId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code taskId}: Identifier of the cloud task to read.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskId(String value) {
@@ -1452,12 +1248,7 @@ record CloudTasksGetParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksGetParams build() {
             return new CloudTasksGetParams(WireJson.required(authInfo, "authInfo", $presence0), authContextId, WireJson.required(integrationId, "integrationId"), WireJson.required(taskId, "taskId"));
         }
@@ -1490,16 +1281,12 @@ record CloudTasksGetResult(
     @JsonProperty("errorPayloadJson") String errorPayloadJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code ok}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1513,10 +1300,7 @@ record CloudTasksGetResult(
         private String errorPayloadJson;
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether the API returned the task successfully.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ok(Boolean value) {
@@ -1525,10 +1309,8 @@ record CloudTasksGetResult(
         }
 
         /**
-         * Sets the {@code payloadJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code payloadJson}: The task record, as returned by the API. Present only when `ok` is true; a
+         * caller parses it itself because the runtime does not narrow the API's own shape.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder payloadJson(String value) {
@@ -1537,10 +1319,7 @@ record CloudTasksGetResult(
         }
 
         /**
-         * Sets the {@code statusCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code statusCode}: HTTP status code of the response, when one was received.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder statusCode(Long value) {
@@ -1549,10 +1328,7 @@ record CloudTasksGetResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Human-readable failure explanation, when the call failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -1561,10 +1337,7 @@ record CloudTasksGetResult(
         }
 
         /**
-         * Sets the {@code errorKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorKind}: Categorised failure kind, when the call failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorKind(String value) {
@@ -1573,10 +1346,8 @@ record CloudTasksGetResult(
         }
 
         /**
-         * Sets the {@code errorPayloadJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorPayloadJson}: The error body the API returned, preserved verbatim so a host can surface
+         * the service's own message.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorPayloadJson(String value) {
@@ -1584,12 +1355,7 @@ record CloudTasksGetResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksGetResult build() {
             return new CloudTasksGetResult(WireJson.required(ok, "ok"), payloadJson, statusCode, errorMessage, errorKind, errorPayloadJson);
         }
@@ -1616,16 +1382,12 @@ record CloudTasksGetSessionLogsParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo, sessionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1637,10 +1399,9 @@ record CloudTasksGetSessionLogsParams(
         private String sessionId;
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the read is performed under, carried
+         * opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from
+         * it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -1650,10 +1411,8 @@ record CloudTasksGetSessionLogsParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Selects which stored credential to resolve when the host holds more than one.
+         * Omit it to resolve the default for the supplied `authInfo`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -1662,10 +1421,7 @@ record CloudTasksGetSessionLogsParams(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Identifier of the cloud session whose logs are read.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1673,12 +1429,7 @@ record CloudTasksGetSessionLogsParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksGetSessionLogsParams build() {
             return new CloudTasksGetSessionLogsParams(WireJson.required(authInfo, "authInfo", $presence0), authContextId, WireJson.required(sessionId, "sessionId"));
         }
@@ -1717,16 +1468,12 @@ record CloudTasksGetSessionLogsResult(
     @JsonProperty("errorPayloadJson") String errorPayloadJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code resolved, ok}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1743,10 +1490,9 @@ record CloudTasksGetSessionLogsResult(
         private String errorPayloadJson;
 
         /**
-         * Sets the {@code resolved} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code resolved}: Whether a Copilot API endpoint could be resolved for the credential at
+         * all. When false no request was attempted and every other field is absent or empty, which a caller must not
+         * report as a transport failure.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resolved(Boolean value) {
@@ -1755,10 +1501,8 @@ record CloudTasksGetSessionLogsResult(
         }
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether the API returned the logs successfully. Meaningful only when
+         * `resolved` is true.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ok(Boolean value) {
@@ -1767,10 +1511,8 @@ record CloudTasksGetSessionLogsResult(
         }
 
         /**
-         * Sets the {@code logsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code logsJson}: The logs, as returned by the API. Absent when none were returned; a caller that
+         * wants a list should treat absence as empty.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder logsJson(String value) {
@@ -1779,10 +1521,8 @@ record CloudTasksGetSessionLogsResult(
         }
 
         /**
-         * Sets the {@code debugMessages} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code debugMessages}: Diagnostics the retrieval produced, in order. Worth logging whatever the
+         * outcome, because they explain a partial or empty result that is otherwise reported as success.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder debugMessages(List<String> value) {
@@ -1791,10 +1531,8 @@ record CloudTasksGetSessionLogsResult(
         }
 
         /**
-         * Sets the {@code errorString} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorString}: A retrieval fault that is not an HTTP status, such as a malformed response
+         * body.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorString(String value) {
@@ -1803,10 +1541,7 @@ record CloudTasksGetSessionLogsResult(
         }
 
         /**
-         * Sets the {@code statusCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code statusCode}: HTTP status code of the response, when one was received.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder statusCode(Long value) {
@@ -1815,10 +1550,7 @@ record CloudTasksGetSessionLogsResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Human-readable failure explanation, when the call failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -1827,10 +1559,7 @@ record CloudTasksGetSessionLogsResult(
         }
 
         /**
-         * Sets the {@code errorKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorKind}: Categorised failure kind, when the call failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorKind(String value) {
@@ -1839,10 +1568,8 @@ record CloudTasksGetSessionLogsResult(
         }
 
         /**
-         * Sets the {@code errorPayloadJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorPayloadJson}: The error body the API returned, preserved verbatim so a host can surface
+         * the service's own message.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorPayloadJson(String value) {
@@ -1850,12 +1577,7 @@ record CloudTasksGetSessionLogsResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksGetSessionLogsResult build() {
             return new CloudTasksGetSessionLogsResult(WireJson.required(resolved, "resolved"), WireJson.required(ok, "ok"), logsJson, debugMessages, errorString, statusCode, errorMessage, errorKind,
                     errorPayloadJson);
@@ -1887,16 +1609,12 @@ The identity must match that session. Cannot be combined with authContextId. */
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo, integrationId, sessionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1909,10 +1627,8 @@ The identity must match that session. Cannot be combined with authContextId. */
         private String sessionId;
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code authInfo}: Identity whose credential and Copilot endpoint the runtime resolves for
+         * this request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(AuthIdentity value) {
@@ -1921,10 +1637,7 @@ The identity must match that session. Cannot be combined with authContextId. */
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Registered credential owner, when the host uses one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -1933,10 +1646,8 @@ The identity must match that session. Cannot be combined with authContextId. */
         }
 
         /**
-         * Sets the {@code credentialSessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code credentialSessionId}: Live session owned by this SDK server whose retained credential
+         * authenticates the lookup. The identity must match that session. Cannot be combined with authContextId.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder credentialSessionId(String value) {
@@ -1945,10 +1656,7 @@ The identity must match that session. Cannot be combined with authContextId. */
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Integration identifier sent to Mission Control.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -1957,10 +1665,7 @@ The identity must match that session. Cannot be combined with authContextId. */
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Remote Mission Control session identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1968,12 +1673,7 @@ The identity must match that session. Cannot be combined with authContextId. */
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksGetSessionParams build() {
             return new CloudTasksGetSessionParams(WireJson.required(authInfo, "authInfo"), authContextId, credentialSessionId, WireJson.required(integrationId, "integrationId"),
                     WireJson.required(sessionId, "sessionId"));
@@ -2005,16 +1705,12 @@ record CloudTasksGetSessionReplayParams(
     @JsonProperty("taskId") String taskId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo, integrationId, taskId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2028,10 +1724,8 @@ record CloudTasksGetSessionReplayParams(
         private String taskId;
 
         /**
-         * Sets the {@code baseUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseUrl}: Explicit Mission Control endpoint selected by the host. Omission derives it from
+         * the identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder baseUrl(String value) {
@@ -2040,10 +1734,9 @@ record CloudTasksGetSessionReplayParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the read is performed under, carried
+         * opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from
+         * it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -2053,10 +1746,8 @@ record CloudTasksGetSessionReplayParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Selects which stored credential to resolve when the host holds more than one.
+         * Omit it to resolve the default for the supplied `authInfo`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -2065,10 +1756,8 @@ record CloudTasksGetSessionReplayParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Name of the embedding client, reported to the service so it can
+         * attribute the request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -2077,10 +1766,7 @@ record CloudTasksGetSessionReplayParams(
         }
 
         /**
-         * Sets the {@code taskId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code taskId}: Identifier of the cloud task whose recorded events are replayed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskId(String value) {
@@ -2088,12 +1774,7 @@ record CloudTasksGetSessionReplayParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksGetSessionReplayParams build() {
             return new CloudTasksGetSessionReplayParams(baseUrl, WireJson.required(authInfo, "authInfo", $presence1), authContextId, WireJson.required(integrationId, "integrationId"),
                     WireJson.required(taskId, "taskId"));
@@ -2121,16 +1802,12 @@ record CloudTasksGetSessionReplayResult(
     @JsonProperty("preStart") Boolean preStart
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code replayEventsJson, observedEventsJson, preStart}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2141,10 +1818,9 @@ record CloudTasksGetSessionReplayResult(
         private Boolean preStart;
 
         /**
-         * Sets the {@code replayEventsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code replayEventsJson}: The events to replay in order to reconstruct the session, as a
+         * JSON array. Empty when `preStart` is true, because a session that has not started has nothing to reconstruct
+         * and replaying its pending events would invent a history it never had.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder replayEventsJson(String value) {
@@ -2153,10 +1829,9 @@ record CloudTasksGetSessionReplayResult(
         }
 
         /**
-         * Sets the {@code observedEventsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code observedEventsJson}: Every recorded event in the same replay order, as a JSON
+         * array, whether or not the session has started. This is the list to hand to a subsequent ingress so it can
+         * tell which events it has already seen, and unlike `replayEventsJson` it is never emptied.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder observedEventsJson(String value) {
@@ -2165,10 +1840,9 @@ record CloudTasksGetSessionReplayResult(
         }
 
         /**
-         * Sets the {@code preStart} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code preStart}: True when the task has recorded events but the session has not started
+         * yet, so only queued work exists. A started session is anchored by either `session.start` or, for a resumed
+         * one, `session.resume`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder preStart(Boolean value) {
@@ -2176,12 +1850,7 @@ record CloudTasksGetSessionReplayResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksGetSessionReplayResult build() {
             return new CloudTasksGetSessionReplayResult(WireJson.required(replayEventsJson, "replayEventsJson"), WireJson.required(observedEventsJson, "observedEventsJson"),
                     WireJson.required(preStart, "preStart"));
@@ -2213,16 +1882,12 @@ record CloudTasksGetSharingStatusParams(
     @JsonProperty("taskId") String taskId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo, integrationId, taskId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2236,10 +1901,8 @@ record CloudTasksGetSharingStatusParams(
         private String taskId;
 
         /**
-         * Sets the {@code baseUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseUrl}: Explicit Mission Control endpoint selected by the host. Omission derives it from
+         * the identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder baseUrl(String value) {
@@ -2248,10 +1911,9 @@ record CloudTasksGetSharingStatusParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the read is performed under, carried
+         * opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from
+         * it. The token itself is never carried across the door.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -2261,10 +1923,8 @@ record CloudTasksGetSharingStatusParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Selects which stored credential to resolve when the host holds more than one.
+         * Omit it to resolve the default for the supplied `authInfo`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -2273,10 +1933,8 @@ record CloudTasksGetSharingStatusParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Name of the embedding client, reported to the service so it can
+         * attribute the request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -2285,10 +1943,7 @@ record CloudTasksGetSharingStatusParams(
         }
 
         /**
-         * Sets the {@code taskId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code taskId}: Identifier of the cloud task whose sharing status is read.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskId(String value) {
@@ -2296,12 +1951,7 @@ record CloudTasksGetSharingStatusParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksGetSharingStatusParams build() {
             return new CloudTasksGetSharingStatusParams(baseUrl, WireJson.required(authInfo, "authInfo", $presence1), authContextId, WireJson.required(integrationId, "integrationId"),
                     WireJson.required(taskId, "taskId"));
@@ -2348,15 +1998,14 @@ record CloudTasksListParams(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code authInfo, integrationId, includeArchived, limit, allPages,
+     * taskCatalog, timeoutMs}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2377,10 +2026,7 @@ record CloudTasksListParams(
         private Double timeoutMs;
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: Account whose remote tasks are listed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -2390,10 +2036,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Retained credential context for the account, when supplied by the host.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -2402,10 +2045,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Embedding client attribution sent to Mission Control.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -2414,10 +2054,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code includeArchived} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code includeArchived}: Include archived tasks as well as active tasks.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder includeArchived(Boolean value) {
@@ -2426,10 +2063,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code limit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code limit}: Maximum tasks requested per service page.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder limit(Double value) {
@@ -2438,10 +2072,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code allPages} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allPages}: Fetch all numbered pages instead of only the first page.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allPages(Boolean value) {
@@ -2450,10 +2081,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code page} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code page}: Positive numbered page to fetch; cannot be combined with allPages.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder page(Long value) {
@@ -2462,10 +2090,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code maxRecords} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code maxRecords}: Maximum raw records to read before filtering and deduplication.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder maxRecords(Long value) {
@@ -2474,10 +2099,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code taskCatalog} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code taskCatalog}: Preserve all tasks instead of only resumable remote sessions.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskCatalog(Boolean value) {
@@ -2486,10 +2108,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code joined} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code joined}: List the multiplayer tasks the user created or joined instead of the tasks they own.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder joined(Boolean value) {
@@ -2498,10 +2117,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code debugGithubApiUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code debugGithubApiUrl}: GitHub repository-enrichment endpoint override.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder debugGitHubApiUrl(String value) {
@@ -2510,10 +2126,7 @@ record CloudTasksListParams(
         }
 
         /**
-         * Sets the {@code timeoutMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code timeoutMs}: Overall listing deadline in milliseconds.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder timeoutMs(Double value) {
@@ -2521,12 +2134,7 @@ record CloudTasksListParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksListParams build() {
             return new CloudTasksListParams(WireJson.required(authInfo, "authInfo", $presence0), authContextId, WireJson.required(integrationId, "integrationId"),
                     WireJson.required(includeArchived, "includeArchived"), WireJson.required(limit, "limit"), WireJson.required(allPages, "allPages"), page, maxRecords,
@@ -2571,16 +2179,12 @@ record CloudTasksListResult(
     @JsonProperty("errorPayloadJson") String errorPayloadJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code ok, hasMore, recordCount, timedOut}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2599,10 +2203,7 @@ record CloudTasksListResult(
         private String errorPayloadJson;
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether the active task listing succeeded.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ok(Boolean value) {
@@ -2611,10 +2212,7 @@ record CloudTasksListResult(
         }
 
         /**
-         * Sets the {@code hasMore} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasMore}: Whether raw task pages indicate more records may remain.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder hasMore(Boolean value) {
@@ -2623,10 +2221,7 @@ record CloudTasksListResult(
         }
 
         /**
-         * Sets the {@code recordCount} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code recordCount}: Raw task records read before filtering and deduplication.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder recordCount(Long value) {
@@ -2635,10 +2230,7 @@ record CloudTasksListResult(
         }
 
         /**
-         * Sets the {@code retryAfterMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code retryAfterMs}: Server-requested cooldown in milliseconds.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder retryAfterMs(Double value) {
@@ -2647,10 +2239,7 @@ record CloudTasksListResult(
         }
 
         /**
-         * Sets the {@code sessionsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionsJson}: JSON array of remote session metadata on success.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionsJson(String value) {
@@ -2659,10 +2248,7 @@ record CloudTasksListResult(
         }
 
         /**
-         * Sets the {@code archivedFailure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code archivedFailure}: Archived-task failure accompanying a successful active listing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder archivedFailure(String value) {
@@ -2671,10 +2257,7 @@ record CloudTasksListResult(
         }
 
         /**
-         * Sets the {@code timedOut} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code timedOut}: Whether the overall listing deadline expired.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder timedOut(Boolean value) {
@@ -2683,10 +2266,7 @@ record CloudTasksListResult(
         }
 
         /**
-         * Sets the {@code statusCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code statusCode}: HTTP status for a failed listing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder statusCode(Long value) {
@@ -2695,10 +2275,7 @@ record CloudTasksListResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Explanation of a failed listing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -2707,10 +2284,7 @@ record CloudTasksListResult(
         }
 
         /**
-         * Sets the {@code errorKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorKind}: Service failure classification.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorKind(String value) {
@@ -2719,10 +2293,7 @@ record CloudTasksListResult(
         }
 
         /**
-         * Sets the {@code errorPayloadJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorPayloadJson}: Original service error payload serialized as JSON.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorPayloadJson(String value) {
@@ -2730,12 +2301,7 @@ record CloudTasksListResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksListResult build() {
             return new CloudTasksListResult(WireJson.required(ok, "ok"), WireJson.required(hasMore, "hasMore"), WireJson.required(recordCount, "recordCount"), retryAfterMs, sessionsJson,
                     archivedFailure, WireJson.required(timedOut, "timedOut"), statusCode, errorMessage, errorKind, errorPayloadJson);
@@ -2769,16 +2335,12 @@ record CloudTasksLookupCloudHistoryIdParams(
     @JsonProperty("copilotApiUrl") String copilotApiUrl
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId, authInfo, integrationId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2793,10 +2355,7 @@ record CloudTasksLookupCloudHistoryIdParams(
         private String copilotApiUrl;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Cloud history session UUID to look up.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -2805,10 +2364,8 @@ record CloudTasksLookupCloudHistoryIdParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: Account identity used to resolve the current
+         * credential and Copilot endpoint.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -2818,10 +2375,9 @@ record CloudTasksLookupCloudHistoryIdParams(
         }
 
         /**
-         * Sets the {@code authSessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authSessionId}: Local credential-owning session attached to this connection on this SDK
+         * engine. This routes to the session's current auth owner; it grants no access. Its identity must match
+         * authInfo. Never supply the target cloud UUID. Omit for the connection's default credential owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authSessionId(String value) {
@@ -2830,10 +2386,7 @@ record CloudTasksLookupCloudHistoryIdParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Retained credential owner used to renew credentials for this request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -2842,10 +2395,7 @@ record CloudTasksLookupCloudHistoryIdParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Client integration identifier sent with the history request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -2854,10 +2404,8 @@ record CloudTasksLookupCloudHistoryIdParams(
         }
 
         /**
-         * Sets the {@code copilotApiUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code copilotApiUrl}: Expected Copilot API endpoint. When supplied, it must match the credential
+         * owner's configured endpoint.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder copilotApiUrl(String value) {
@@ -2865,12 +2413,7 @@ record CloudTasksLookupCloudHistoryIdParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksLookupCloudHistoryIdParams build() {
             return new CloudTasksLookupCloudHistoryIdParams(WireJson.required(sessionId, "sessionId"), WireJson.required(authInfo, "authInfo", $presence1), authSessionId, authContextId,
                     WireJson.required(integrationId, "integrationId"), copilotApiUrl);
@@ -2900,16 +2443,12 @@ record CloudTasksLookupCloudHistoryIdResult(
     @JsonProperty("diagnostic") String diagnostic
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind, sessionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -2921,10 +2460,7 @@ record CloudTasksLookupCloudHistoryIdResult(
         private String diagnostic;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Outcome: task-id, cloud-only, ambiguous, not-found, or unavailable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder kind(String value) {
@@ -2933,10 +2469,7 @@ record CloudTasksLookupCloudHistoryIdResult(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Canonical session UUID, or the unchanged input when it is not a UUID.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -2945,10 +2478,7 @@ record CloudTasksLookupCloudHistoryIdResult(
         }
 
         /**
-         * Sets the {@code taskId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code taskId}: Unique mapped task identifier when the outcome is task-id.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskId(String value) {
@@ -2957,10 +2487,7 @@ record CloudTasksLookupCloudHistoryIdResult(
         }
 
         /**
-         * Sets the {@code diagnostic} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code diagnostic}: Failure detail when cloud history is unavailable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder diagnostic(String value) {
@@ -2968,12 +2495,7 @@ record CloudTasksLookupCloudHistoryIdResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksLookupCloudHistoryIdResult build() {
             return new CloudTasksLookupCloudHistoryIdResult(WireJson.required(kind, "kind"), WireJson.required(sessionId, "sessionId"), taskId, diagnostic);
         }
@@ -3000,16 +2522,12 @@ record CloudTasksPlanSessionLogsParams(
     @JsonProperty("resourceId") String resourceId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code task, resourceId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -3021,10 +2539,8 @@ record CloudTasksPlanSessionLogsParams(
         private String resourceId;
 
         /**
-         * Sets the {@code task} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code task}, even if null: Service-owned task record, or null when the task lookup
+         * produced no record.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder task(Object value) {
@@ -3034,10 +2550,7 @@ record CloudTasksPlanSessionLogsParams(
         }
 
         /**
-         * Sets the {@code sessionIds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionIds}: Explicit session order. An empty list falls back to the task's sessions.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionIds(List<String> value) {
@@ -3046,10 +2559,7 @@ record CloudTasksPlanSessionLogsParams(
         }
 
         /**
-         * Sets the {@code resourceId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code resourceId}: Remote resource identifier included in the diagnostic result.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resourceId(String value) {
@@ -3057,12 +2567,7 @@ record CloudTasksPlanSessionLogsParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksPlanSessionLogsParams build() {
             return new CloudTasksPlanSessionLogsParams(WireJson.required(task, "task", $presence0), sessionIds, WireJson.required(resourceId, "resourceId"));
         }
@@ -3101,16 +2606,12 @@ record CloudTasksPlanSessionLogsResult(
      */
     CloudTasksPlanSessionLogsResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code found, sessionIds, sessionLogs}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -3124,10 +2625,7 @@ record CloudTasksPlanSessionLogsResult(
         private String debugMessage;
 
         /**
-         * Sets the {@code found} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code found}: Whether at least one underlying session was selected.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder found(Boolean value) {
@@ -3136,10 +2634,7 @@ record CloudTasksPlanSessionLogsResult(
         }
 
         /**
-         * Sets the {@code sessionIds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionIds}: Explicit caller order, or task sessions ordered by creation time.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionIds(List<String> value) {
@@ -3148,10 +2643,7 @@ record CloudTasksPlanSessionLogsResult(
         }
 
         /**
-         * Sets the {@code sessionName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionName}: Task name, then the first task-session name, or null when neither exists.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionName(String value) {
@@ -3160,10 +2652,7 @@ record CloudTasksPlanSessionLogsResult(
         }
 
         /**
-         * Sets the {@code sessionLogs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionLogs}: Session identifiers and prompts in the selected order.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionLogs(List<CloudTasksSessionLog> value) {
@@ -3172,10 +2661,7 @@ record CloudTasksPlanSessionLogsResult(
         }
 
         /**
-         * Sets the {@code debugMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code debugMessage}: Diagnostic for the selected sessions, or null when no diagnostic exists.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder debugMessage(String value) {
@@ -3183,12 +2669,7 @@ record CloudTasksPlanSessionLogsResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksPlanSessionLogsResult build() {
             return new CloudTasksPlanSessionLogsResult(WireJson.required(found, "found"), WireJson.required(sessionIds, "sessionIds"), sessionName, WireJson.required(sessionLogs, "sessionLogs"),
                     debugMessage, WireJson.explicitNulls($explicitNulls::contains, "sessionName", "debugMessage"));
@@ -3227,16 +2708,12 @@ record CloudTasksReplaySessionEventsParams(
     @JsonProperty("eventsJson") String eventsJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code eventsJson}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -3245,10 +2722,8 @@ record CloudTasksReplaySessionEventsParams(
         private String eventsJson;
 
         /**
-         * Sets the {@code eventsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code eventsJson}: JSON event array, as cloudTasks.assembleSessionEvents returns in
+         * eventsJson or cloudTasks.getSessionReplay returns in replayEventsJson.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder eventsJson(String value) {
@@ -3256,12 +2731,7 @@ record CloudTasksReplaySessionEventsParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksReplaySessionEventsParams build() {
             return new CloudTasksReplaySessionEventsParams(WireJson.required(eventsJson, "eventsJson"));
         }
@@ -3284,16 +2754,12 @@ record CloudTasksReplaySessionEventsResult(
     @JsonProperty("events") List<SessionEvent> events
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code events}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -3302,10 +2768,8 @@ record CloudTasksReplaySessionEventsResult(
         private List<SessionEvent> events;
 
         /**
-         * Sets the {@code events} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code events}: Every event, in order, as session.eventLog.read returns it for the resumed
+         * session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder events(List<SessionEvent> value) {
@@ -3313,12 +2777,7 @@ record CloudTasksReplaySessionEventsResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksReplaySessionEventsResult build() {
             return new CloudTasksReplaySessionEventsResult(WireJson.required(events, "events"));
         }
@@ -3371,15 +2830,14 @@ record CloudTasksResolveResumeTargetParams(
     CloudTasksResolveResumeTargetParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code id, integrationId, allowEmptyCliTask, hasRemoteSessionManager,
+     * skipExactLocal, skipTaskLocal, ignoredLocalSessionIds}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -3400,10 +2858,8 @@ record CloudTasksResolveResumeTargetParams(
         private List<String> ignoredLocalSessionIds;
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: The resume value to resolve: a local session identifier or prefix, or a cloud
+         * task identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder id(String value) {
@@ -3412,10 +2868,8 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authInfo}: Account identity for the Mission Control steps. The runtime resolves the current
+         * token for each request. Omit it to run only the local lookups.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -3424,10 +2878,8 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Retained credential owner used to renew credentials for this request. Omit it
+         * to resolve the default credential for `authInfo`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -3436,10 +2888,8 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Name of the embedding client, reported to Mission Control so the
+         * service can attribute the request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -3448,10 +2898,8 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code debugGithubApiUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code debugGithubApiUrl}: Overrides the GitHub API base URL the task lookup goes to. Intended for
+         * testing against a non-production service; omit it in normal use.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder debugGitHubApiUrl(String value) {
@@ -3460,10 +2908,8 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code sessionsHome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionsHome}: Directory holding persisted session state to scan for a local match. Omit it
+         * to use the default session home.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionsHome(String value) {
@@ -3472,10 +2918,8 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code allowEmptyCliTask} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allowEmptyCliTask}: Whether a task with no recorded CLI run can be hosted locally.
+         * Set it when the caller resumes with a remote session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowEmptyCliTask(Boolean value) {
@@ -3484,10 +2928,8 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code hasRemoteSessionManager} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasRemoteSessionManager}: Whether the caller can open a cloud session. When false,
+         * a task that resolves only to a remote run is reported as unresumable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder hasRemoteSessionManager(Boolean value) {
@@ -3496,10 +2938,8 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workingDirectory}: Working-directory repository context used to check whether a remote
+         * session can be hosted here. Omit it when the caller has no context.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workingDirectory(CloudTasksResumeWorkingDirectory value) {
@@ -3508,10 +2948,8 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code skipExactLocal} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code skipExactLocal}: Skip the exact and prefix local-session lookups, because the
+         * caller already rejected their candidate.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder skipExactLocal(Boolean value) {
@@ -3520,10 +2958,8 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code skipTaskLocal} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code skipTaskLocal}: Skip the local lookup by task identifier, because the caller
+         * already rejected its candidate.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder skipTaskLocal(Boolean value) {
@@ -3532,10 +2968,9 @@ record CloudTasksResolveResumeTargetParams(
         }
 
         /**
-         * Sets the {@code ignoredLocalSessionIds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ignoredLocalSessionIds}: Local session identifiers the caller has already rejected,
+         * so resolution skips them and returns the next candidate. Pass the identifiers accumulated across earlier
+         * calls.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ignoredLocalSessionIds(List<String> value) {
@@ -3543,12 +2978,7 @@ record CloudTasksResolveResumeTargetParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksResolveResumeTargetParams build() {
             return new CloudTasksResolveResumeTargetParams(WireJson.required(id, "id"), authInfo, authContextId, WireJson.required(integrationId, "integrationId"), debugGitHubApiUrl, sessionsHome,
                     WireJson.required(allowEmptyCliTask, "allowEmptyCliTask"), WireJson.required(hasRemoteSessionManager, "hasRemoteSessionManager"), workingDirectory,
@@ -3620,16 +3050,12 @@ record CloudTasksResolveResumeTargetResult(
     @JsonProperty("errorPayloadJson") String errorPayloadJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind, createLocal, resolvedToExisting}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -3653,10 +3079,9 @@ record CloudTasksResolveResumeTargetResult(
         private String errorPayloadJson;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Outcome: `session` when a session to open matched, `handoff` when the remote
+         * session must be handed off, `repo-mismatch` when the remote session belongs to another repository, and
+         * `not-found` when nothing matched.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder kind(String value) {
@@ -3665,10 +3090,7 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Identifier of the session to open. Present only when `kind` is `session`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -3677,10 +3099,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code sessionSource} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionSource}: Where the session candidate came from: `exact-local`, `task-local`,
+         * `task-api-local`, or `hosted-remote`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionSource(String value) {
@@ -3689,10 +3109,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code createLocal} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code createLocal}: True when the caller must create a local session that hosts the
+         * remote session, instead of resuming a persisted one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder createLocal(Boolean value) {
@@ -3701,10 +3119,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code resolvedToExisting} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code resolvedToExisting}: True when the value resolved to an existing local session,
+         * remote session, or known but unresumable task.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resolvedToExisting(Boolean value) {
@@ -3713,10 +3129,7 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code warning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code warning}: Warning to show before the caller hosts the remote session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder warning(String value) {
@@ -3725,10 +3138,7 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code mcTaskId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mcTaskId}: Mission Control task identifier for a hosted remote session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder mcTaskId(String value) {
@@ -3737,10 +3147,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code existingMcSessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code existingMcSessionId}: Existing Mission Control session identifier for a hosted remote
+         * session, when the task already has one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder existingMcSessionId(String value) {
@@ -3749,10 +3157,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code metadataJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code metadataJson}: The remote session record, serialized. Present only when `kind` is `handoff`.
+         * It is carried as text because its shape is the service's own.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder metadataJson(String value) {
@@ -3761,10 +3167,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code expected} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expected}: Repository the remote session expects. Present only when `kind` is
+         * `repo-mismatch`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder expected(String value) {
@@ -3773,10 +3177,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code current} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code current}: Repository of the current working directory. Present only when `kind` is
+         * `repo-mismatch`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder current(String value) {
@@ -3785,10 +3187,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code diagnostic} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code diagnostic}: Why the cloud lookup produced less than it could have, for logging. It can
+         * accompany a successful outcome, so it is not a failure signal.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder diagnostic(String value) {
@@ -3797,10 +3197,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Human-readable explanation of a failed Mission Control call. Resolution still
+         * reports its outcome.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -3809,10 +3207,7 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code errorStatusCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorStatusCode}: HTTP status code of the failed call, when one was received.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorStatusCode(Long value) {
@@ -3821,10 +3216,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code errorKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorKind}: Machine-readable classification of the failure, when the service supplied one.
+         * Treat an unrecognized value as a generic failure.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorKind(String value) {
@@ -3833,10 +3226,8 @@ record CloudTasksResolveResumeTargetResult(
         }
 
         /**
-         * Sets the {@code errorPayloadJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorPayloadJson}: The error body the service returned, preserved verbatim so a host can
+         * surface the service's own message.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorPayloadJson(String value) {
@@ -3844,12 +3235,7 @@ record CloudTasksResolveResumeTargetResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksResolveResumeTargetResult build() {
             return new CloudTasksResolveResumeTargetResult(WireJson.required(kind, "kind"), sessionId, sessionSource, WireJson.required(createLocal, "createLocal"),
                     WireJson.required(resolvedToExisting, "resolvedToExisting"), warning, mcTaskId, existingMcSessionId, metadataJson, expected, current, diagnostic, errorMessage, errorStatusCode,
@@ -3885,16 +3271,12 @@ record CloudTasksResolveSessionFacetsParams(
      */
     CloudTasksResolveSessionFacetsParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -3906,10 +3288,7 @@ record CloudTasksResolveSessionFacetsParams(
         private String state;
 
         /**
-         * Sets the {@code task} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code task}: Mission Control task record, with its service-owned fields preserved.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder task(Object value) {
@@ -3918,10 +3297,7 @@ record CloudTasksResolveSessionFacetsParams(
         }
 
         /**
-         * Sets the {@code taskType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code taskType}: Explicit task type that takes precedence over the task's collaborators.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskType(String value) {
@@ -3930,10 +3306,7 @@ record CloudTasksResolveSessionFacetsParams(
         }
 
         /**
-         * Sets the {@code state} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code state}: Explicit session state that takes precedence over the task's state.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder state(String value) {
@@ -3941,12 +3314,7 @@ record CloudTasksResolveSessionFacetsParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public CloudTasksResolveSessionFacetsParams build() {
             return new CloudTasksResolveSessionFacetsParams(task, taskType, state, $explicitNulls);
         }
@@ -3989,16 +3357,12 @@ record CloudTasksResolveSessionFacetsResult(
     @JsonProperty("state") String state
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -4009,10 +3373,7 @@ record CloudTasksResolveSessionFacetsResult(
         private String state;
 
         /**
-         * Sets the {@code taskType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code taskType}: Resolved task type, absent when neither a task nor an override exists.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskType(String value) {
@@ -4021,10 +3382,7 @@ record CloudTasksResolveSessionFacetsResult(
         }
 
         /**
-         * Sets the {@code staleAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staleAt}: Nonempty task expiration timestamp; the host retains its own Date override.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder staleAt(String value) {
@@ -4033,10 +3391,7 @@ record CloudTasksResolveSessionFacetsResult(
         }
 
         /**
-         * Sets the {@code state} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code state}: Resolved session state, including an explicit empty-string override.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder state(String value) {
@@ -4044,12 +3399,7 @@ record CloudTasksResolveSessionFacetsResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public CloudTasksResolveSessionFacetsResult build() {
             return new CloudTasksResolveSessionFacetsResult(taskType, staleAt, state);
         }
@@ -4089,15 +3439,14 @@ record CloudTasksResolveTaskIdParams(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code taskId, authInfo, integrationId, allowEmptyCliTask,
+     * hasRemoteSessionManager, ignoredLocalSessionIds}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -4115,10 +3464,7 @@ record CloudTasksResolveTaskIdParams(
         private List<String> ignoredLocalSessionIds;
 
         /**
-         * Sets the {@code taskId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code taskId}: Identifier of the cloud task to resolve.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskId(String value) {
@@ -4127,10 +3473,10 @@ record CloudTasksResolveTaskIdParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the lookup is performed under,
+         * carried opaquely because its shape is the host's own and the runtime only resolves a token and an API
+         * endpoint from it. Required: the task endpoint is per-account, so there is no unauthenticated form of this
+         * call.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -4140,10 +3486,8 @@ record CloudTasksResolveTaskIdParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Selects which stored credential to resolve when the host holds more than one.
+         * Omit it to resolve the default for the supplied `authInfo`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -4152,10 +3496,8 @@ record CloudTasksResolveTaskIdParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Name of the embedding client, reported to Mission Control so the
+         * service can attribute the request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -4164,10 +3506,8 @@ record CloudTasksResolveTaskIdParams(
         }
 
         /**
-         * Sets the {@code debugGithubApiUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code debugGithubApiUrl}: Overrides the GitHub API base URL the task lookup goes to. Intended for
+         * testing against a non-production service; omit it in normal use.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder debugGitHubApiUrl(String value) {
@@ -4176,10 +3516,8 @@ record CloudTasksResolveTaskIdParams(
         }
 
         /**
-         * Sets the {@code sessionsHome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionsHome}: Directory holding persisted session state to scan for a local match. Omit it
+         * to use the default session home.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionsHome(String value) {
@@ -4188,10 +3526,8 @@ record CloudTasksResolveTaskIdParams(
         }
 
         /**
-         * Sets the {@code allowEmptyCliTask} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allowEmptyCliTask}: Whether a task carrying no recorded CLI run still counts as a
+         * match. Set it when the caller wants the task itself, not only a run that already produced a session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder allowEmptyCliTask(Boolean value) {
@@ -4200,10 +3536,9 @@ record CloudTasksResolveTaskIdParams(
         }
 
         /**
-         * Sets the {@code hasRemoteSessionManager} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasRemoteSessionManager}: Whether the caller can open a cloud session. When false,
+         * a task that resolves only to a remote run is reported as unresumable instead, because the caller could not
+         * act on it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder hasRemoteSessionManager(Boolean value) {
@@ -4212,10 +3547,9 @@ record CloudTasksResolveTaskIdParams(
         }
 
         /**
-         * Sets the {@code ignoredLocalSessionIds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ignoredLocalSessionIds}: Local session identifiers the caller has already rejected,
+         * so resolution skips them and returns the next candidate. Pass the identifiers accumulated across earlier
+         * calls, not only the last one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ignoredLocalSessionIds(List<String> value) {
@@ -4223,12 +3557,7 @@ record CloudTasksResolveTaskIdParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksResolveTaskIdParams build() {
             return new CloudTasksResolveTaskIdParams(WireJson.required(taskId, "taskId"), WireJson.required(authInfo, "authInfo", $presence1), authContextId,
                     WireJson.required(integrationId, "integrationId"), debugGitHubApiUrl, sessionsHome, WireJson.required(allowEmptyCliTask, "allowEmptyCliTask"),
@@ -4267,16 +3596,12 @@ record CloudTasksResolveTaskIdResult(
     @JsonProperty("errorPayloadJson") String errorPayloadJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -4292,10 +3617,9 @@ record CloudTasksResolveTaskIdResult(
         private String errorPayloadJson;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Outcome of the resolution: `local-session` when a persisted session matched,
+         * `remote-session` when only a cloud run did, `unresumable-task` when the task exists but cannot be continued,
+         * `none` when nothing matched, and `error` when the service call failed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder kind(String value) {
@@ -4304,10 +3628,8 @@ record CloudTasksResolveTaskIdResult(
         }
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Identifier of the matched local session. Present only when `kind` is
+         * `local-session`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -4316,10 +3638,9 @@ record CloudTasksResolveTaskIdResult(
         }
 
         /**
-         * Sets the {@code metadataJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code metadataJson}: The cloud session record, serialized, describing the run to open. Present only
+         * when `kind` is `remote-session`. It is carried as text because its shape is the service's own and the runtime
+         * does not narrow it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder metadataJson(String value) {
@@ -4328,10 +3649,8 @@ record CloudTasksResolveTaskIdResult(
         }
 
         /**
-         * Sets the {@code diagnostic} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code diagnostic}: Why the cloud lookup produced less than it could have, for logging. It
+         * accompanies a successful outcome as well, so it is not a failure signal.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder diagnostic(String value) {
@@ -4340,10 +3659,8 @@ record CloudTasksResolveTaskIdResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Human-readable explanation of a failed service call. Present only when `kind`
+         * is `error`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorMessage(String value) {
@@ -4352,10 +3669,7 @@ record CloudTasksResolveTaskIdResult(
         }
 
         /**
-         * Sets the {@code errorStatusCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorStatusCode}: HTTP status code of the failed call, when one was received.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorStatusCode(Long value) {
@@ -4364,10 +3678,8 @@ record CloudTasksResolveTaskIdResult(
         }
 
         /**
-         * Sets the {@code errorKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorKind}: Machine-readable classification of the failure, when the service supplied one.
+         * The vocabulary is the service's and grows with it, so treat an unrecognized value as a generic failure.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorKind(String value) {
@@ -4376,10 +3688,8 @@ record CloudTasksResolveTaskIdResult(
         }
 
         /**
-         * Sets the {@code errorPayloadJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorPayloadJson}: The error body the service returned, preserved verbatim so a host can
+         * surface the service's own message.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder errorPayloadJson(String value) {
@@ -4387,12 +3697,7 @@ record CloudTasksResolveTaskIdResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksResolveTaskIdResult build() {
             return new CloudTasksResolveTaskIdResult(WireJson.required(kind, "kind"), sessionId, metadataJson, diagnostic, errorMessage, errorStatusCode, errorKind, errorPayloadJson);
         }
@@ -4419,16 +3724,12 @@ record CloudTasksResumeWorkingDirectory(
     @JsonProperty("branch") String branch
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -4439,10 +3740,7 @@ record CloudTasksResumeWorkingDirectory(
         private String branch;
 
         /**
-         * Sets the {@code hostType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hostType}: Repository host type, for example `github`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder hostType(String value) {
@@ -4451,10 +3749,7 @@ record CloudTasksResumeWorkingDirectory(
         }
 
         /**
-         * Sets the {@code repository} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repository}: Repository in `owner/name` form.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repository(String value) {
@@ -4463,10 +3758,7 @@ record CloudTasksResumeWorkingDirectory(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code branch}: Checked-out branch.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder branch(String value) {
@@ -4474,12 +3766,7 @@ record CloudTasksResumeWorkingDirectory(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public CloudTasksResumeWorkingDirectory build() {
             return new CloudTasksResumeWorkingDirectory(hostType, repository, branch);
         }
@@ -4512,16 +3799,12 @@ record CloudTasksSessionLog(
      */
     CloudTasksSessionLog { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -4532,10 +3815,7 @@ record CloudTasksSessionLog(
         private String prompt;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session whose logs the host reads.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -4544,10 +3824,7 @@ record CloudTasksSessionLog(
         }
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code prompt}: Task-session prompt, or null when that session has no recorded prompt.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prompt(String value) {
@@ -4555,12 +3832,7 @@ record CloudTasksSessionLog(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksSessionLog build() {
             return new CloudTasksSessionLog(WireJson.required(sessionId, "sessionId"), prompt, $explicitNulls);
         }
@@ -4609,16 +3881,12 @@ record CloudTasksSessionLogsInput(
      */
     CloudTasksSessionLogsInput { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code logsJson}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -4629,10 +3897,8 @@ record CloudTasksSessionLogsInput(
         private String logsJson;
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code prompt}: Prompt to insert before this session's events. Missing, null, or empty inserts no
+         * prompt.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prompt(String value) {
@@ -4641,10 +3907,8 @@ record CloudTasksSessionLogsInput(
         }
 
         /**
-         * Sets the {@code logsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code logsJson}: JSON array of Mission Control logs, as returned by
+         * cloudTasks.getSessionLogs. Use [] for absent logs.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder logsJson(String value) {
@@ -4652,12 +3916,7 @@ record CloudTasksSessionLogsInput(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksSessionLogsInput build() {
             return new CloudTasksSessionLogsInput(prompt, WireJson.required(logsJson, "logsJson"), $explicitNulls);
         }
@@ -4706,16 +3965,12 @@ record CloudTasksSetSharingStatusParams(
     @JsonProperty("sharingStatus") String sharingStatus
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo, integrationId, taskId, sharingStatus}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -4730,10 +3985,8 @@ record CloudTasksSetSharingStatusParams(
         private String sharingStatus;
 
         /**
-         * Sets the {@code baseUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseUrl}: Explicit Mission Control endpoint selected by the host. Omission derives it from
+         * the identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder baseUrl(String value) {
@@ -4742,10 +3995,9 @@ record CloudTasksSetSharingStatusParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the change is performed under,
+         * carried opaquely because its shape is the host's own and the runtime only resolves a token and an API
+         * endpoint from it. The token itself is never carried across the door.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -4755,10 +4007,8 @@ record CloudTasksSetSharingStatusParams(
         }
 
         /**
-         * Sets the {@code authContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authContextId}: Selects which stored credential to resolve when the host holds more than one.
+         * Omit it to resolve the default for the supplied `authInfo`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authContextId(String value) {
@@ -4767,10 +4017,8 @@ record CloudTasksSetSharingStatusParams(
         }
 
         /**
-         * Sets the {@code integrationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code integrationId}: Name of the embedding client, reported to the service so it can
+         * attribute the request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder integrationId(String value) {
@@ -4779,10 +4027,7 @@ record CloudTasksSetSharingStatusParams(
         }
 
         /**
-         * Sets the {@code taskId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code taskId}: Identifier of the cloud task whose sharing status is changed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder taskId(String value) {
@@ -4791,10 +4036,9 @@ record CloudTasksSetSharingStatusParams(
         }
 
         /**
-         * Sets the {@code sharingStatus} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sharingStatus}: The sharing status to set, sent to the service verbatim. It is a
+         * free-form string rather than a closed set because the service owns these values and may add one; narrowing it
+         * here would reject a status the service accepts.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sharingStatus(String value) {
@@ -4802,12 +4046,7 @@ record CloudTasksSetSharingStatusParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksSetSharingStatusParams build() {
             return new CloudTasksSetSharingStatusParams(baseUrl, WireJson.required(authInfo, "authInfo", $presence1), authContextId, WireJson.required(integrationId, "integrationId"),
                     WireJson.required(taskId, "taskId"), WireJson.required(sharingStatus, "sharingStatus"));
@@ -4835,16 +4074,12 @@ record CloudTasksSharingStatusResult(
     @JsonProperty("sharingStatus") String sharingStatus
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code credentialResolved, ok}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -4855,10 +4090,9 @@ record CloudTasksSharingStatusResult(
         private String sharingStatus;
 
         /**
-         * Sets the {@code credentialResolved} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code credentialResolved}: Whether a credential could be resolved for the supplied
+         * `authInfo` at all. When false no request was attempted and every other field is absent, which a caller must
+         * not report as a transport failure: the account simply has no usable credential.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder credentialResolved(Boolean value) {
@@ -4867,10 +4101,8 @@ record CloudTasksSharingStatusResult(
         }
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether the service returned the task successfully. Meaningful only when
+         * `credentialResolved` is true.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ok(Boolean value) {
@@ -4879,10 +4111,10 @@ record CloudTasksSharingStatusResult(
         }
 
         /**
-         * Sets the {@code sharingStatus} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sharingStatus}: The task's sharing status, as the service reported it. Absent when the call
+         * did not succeed, and also when the service returned a task that carries no sharing status at all. It is a
+         * free-form string rather than a closed set because the service owns these values; a caller that only
+         * understands some of them should treat an unrecognized one as unknown rather than as an error.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sharingStatus(String value) {
@@ -4890,12 +4122,7 @@ record CloudTasksSharingStatusResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public CloudTasksSharingStatusResult build() {
             return new CloudTasksSharingStatusResult(WireJson.required(credentialResolved, "credentialResolved"), WireJson.required(ok, "ok"), sharingStatus);
         }

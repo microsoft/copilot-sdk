@@ -59,17 +59,13 @@ type SessionEventType string
 const (
 	SessionEventTypeAbort            SessionEventType = "abort"
 	SessionEventTypeAgentInterrupted SessionEventType = "agent.interrupted"
-	// Experimental: SessionEventTypeAssistantFusionPhaseActivity identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeAssistantFusionPhaseActivity SessionEventType = "assistant.fusion_phase_activity"
-	// Experimental: SessionEventTypeAssistantFusionPhaseCompleted identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeAssistantFusionPhaseCompleted SessionEventType = "assistant.fusion_phase_completed"
-	// Experimental: SessionEventTypeAssistantFusionPhaseFailed identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeAssistantFusionPhaseFailed SessionEventType = "assistant.fusion_phase_failed"
-	// Experimental: SessionEventTypeAssistantFusionPhaseStarted identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeAssistantFusionPhaseStarted SessionEventType = "assistant.fusion_phase_started"
 	SessionEventTypeAssistantIdle               SessionEventType = "assistant.idle"
 	SessionEventTypeAssistantIntent             SessionEventType = "assistant.intent"
@@ -79,8 +75,7 @@ const (
 	SessionEventTypeAssistantReasoning          SessionEventType = "assistant.reasoning"
 	SessionEventTypeAssistantReasoningDelta     SessionEventType = "assistant.reasoning_delta"
 	SessionEventTypeAssistantServerToolProgress SessionEventType = "assistant.server_tool_progress"
-	// Experimental: SessionEventTypeAssistantServiceTierWait identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeAssistantServiceTierWait         SessionEventType = "assistant.service_tier_wait"
 	SessionEventTypeAssistantStreamingDelta          SessionEventType = "assistant.streaming_delta"
 	SessionEventTypeAssistantToolCallDelta           SessionEventType = "assistant.tool_call_delta"
@@ -126,107 +121,80 @@ const (
 	SessionEventTypeModelCallFinalResult             SessionEventType = "model.call_final_result"
 	SessionEventTypeModelCallFinished                SessionEventType = "model.call_finished"
 	SessionEventTypeModelCallStart                   SessionEventType = "model.call_start"
-	// Experimental: SessionEventTypeNextActionPredictionChanged identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeNextActionPredictionChanged SessionEventType = "next_action_prediction.changed"
 	SessionEventTypePendingMessagesModified     SessionEventType = "pending_messages.modified"
-	// Experimental: SessionEventTypePermissionAssentDetected identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypePermissionAssentDetected SessionEventType = "permission.assentDetected"
-	// Experimental: SessionEventTypePermissionCarriedForward identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypePermissionCarriedForward SessionEventType = "permission.carriedForward"
 	SessionEventTypePermissionCompleted      SessionEventType = "permission.completed"
-	// Experimental: SessionEventTypePermissionContextualAuthorization identifies an
-	// experimental event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypePermissionContextualAuthorization SessionEventType = "permission.contextualAuthorization"
-	// Experimental: SessionEventTypePermissionMessageAuthorization identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypePermissionMessageAuthorization SessionEventType = "permission.messageAuthorization"
-	// Experimental: SessionEventTypePermissionMessageAuthorizationDegraded identifies an
-	// experimental event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypePermissionMessageAuthorizationDegraded SessionEventType = "permission.messageAuthorizationDegraded"
-	// Experimental: SessionEventTypePermissionMessageAuthorizationRead identifies an
-	// experimental event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypePermissionMessageAuthorizationRead SessionEventType = "permission.messageAuthorizationRead"
 	SessionEventTypePermissionRequested                SessionEventType = "permission.requested"
 	SessionEventTypePromptCacheBreak                   SessionEventType = "prompt_cache_break"
 	SessionEventTypeSamplingCompleted                  SessionEventType = "sampling.completed"
 	SessionEventTypeSamplingRequested                  SessionEventType = "sampling.requested"
 	SessionEventTypeSandboxDecision                    SessionEventType = "sandbox.decision"
-	// Experimental: SessionEventTypeSessionAutoModeResolved identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionAutoModeResolved          SessionEventType = "session.auto_mode_resolved"
 	SessionEventTypeSessionAutopilotObjectiveChanged SessionEventType = "session.autopilot_objective_changed"
 	SessionEventTypeSessionAutopilotStopped          SessionEventType = "session.autopilot_stopped"
-	// Experimental: SessionEventTypeSessionAutoTierRecommendation identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionAutoTierRecommendation SessionEventType = "session.auto_tier_recommendation"
 	SessionEventTypeSessionAutoTierSwitchFailed   SessionEventType = "session.auto_tier_switch_failed"
 	SessionEventTypeSessionBackgroundTasksChanged SessionEventType = "session.background_tasks_changed"
-	// Experimental: SessionEventTypeSessionBinaryAsset identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionBinaryAsset SessionEventType = "session.binary_asset"
-	// Experimental: SessionEventTypeSessionCanvasClosed identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionCanvasClosed SessionEventType = "session.canvas.closed"
-	// Experimental: SessionEventTypeSessionCanvasOpened identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionCanvasOpened SessionEventType = "session.canvas.opened"
-	// Experimental: SessionEventTypeSessionCanvasRecorded identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionCanvasRecorded SessionEventType = "session.canvas.recorded"
-	// Experimental: SessionEventTypeSessionCanvasRegistryChanged identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionCanvasRegistryChanged SessionEventType = "session.canvas.registry_changed"
-	// Experimental: SessionEventTypeSessionCanvasRemoved identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionCanvasRemoved SessionEventType = "session.canvas.removed"
-	// Experimental: SessionEventTypeSessionCanvasUnavailable identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionCanvasUnavailable    SessionEventType = "session.canvas.unavailable"
 	SessionEventTypeSessionCompactionComplete   SessionEventType = "session.compaction_complete"
 	SessionEventTypeSessionCompactionStart      SessionEventType = "session.compaction_start"
 	SessionEventTypeSessionCompactionSummarized SessionEventType = "session.compaction_summarized"
-	// Experimental: SessionEventTypeSessionCompletionReceipt identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionCompletionReceipt   SessionEventType = "session.completion_receipt"
 	SessionEventTypeSessionContextChanged      SessionEventType = "session.context_changed"
 	SessionEventTypeSessionContextCleared      SessionEventType = "session.context_cleared"
 	SessionEventTypeSessionCustomAgentsUpdated SessionEventType = "session.custom_agents_updated"
 	SessionEventTypeSessionCustomNotification  SessionEventType = "session.custom_notification"
 	SessionEventTypeSessionError               SessionEventType = "session.error"
-	// Experimental: SessionEventTypeSessionEscalated identifies an experimental event that may
-	// change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionEscalated SessionEventType = "session.escalated"
-	// Experimental: SessionEventTypeSessionEscalationReset identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionEscalationReset             SessionEventType = "session.escalation_reset"
 	SessionEventTypeSessionExtensionsAttachmentsPushed SessionEventType = "session.extensions.attachments_pushed"
 	SessionEventTypeSessionExtensionsLoaded            SessionEventType = "session.extensions_loaded"
-	// Experimental: SessionEventTypeSessionFeedbackNudge identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionFeedbackNudge SessionEventType = "session.feedback_nudge"
-	// Experimental: SessionEventTypeSessionFusionCompleted identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionFusionCompleted SessionEventType = "session.fusion_completed"
-	// Experimental: SessionEventTypeSessionFusionFeedbackCompleted identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionFusionFeedbackCompleted SessionEventType = "session.fusion_feedback_completed"
-	// Experimental: SessionEventTypeSessionFusionFeedbackDetailSubmitted identifies an
-	// experimental event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionFusionFeedbackDetailSubmitted SessionEventType = "session.fusion_feedback_detail_submitted"
-	// Experimental: SessionEventTypeSessionFusionFeedbackRequested identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionFusionFeedbackRequested SessionEventType = "session.fusion_feedback_requested"
-	// Experimental: SessionEventTypeSessionFusionResolved identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionFusionResolved SessionEventType = "session.fusion_resolved"
-	// Experimental: SessionEventTypeSessionFusionRouteFailed identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionFusionRouteFailed SessionEventType = "session.fusion_route_failed"
-	// Experimental: SessionEventTypeSessionFusionRouteStarted identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionFusionRouteStarted       SessionEventType = "session.fusion_route_started"
 	SessionEventTypeSessionHandoff                  SessionEventType = "session.handoff"
 	SessionEventTypeSessionIdle                     SessionEventType = "session.idle"
@@ -235,14 +203,11 @@ const (
 	SessionEventTypeSessionJournalLink              SessionEventType = "session.journal_link"
 	SessionEventTypeSessionLimitsExhaustedCompleted SessionEventType = "session_limits_exhausted.completed"
 	SessionEventTypeSessionLimitsExhaustedRequested SessionEventType = "session_limits_exhausted.requested"
-	// Experimental: SessionEventTypeSessionManagedPluginProgress identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionManagedPluginProgress SessionEventType = "session.managed_plugin_progress"
-	// Experimental: SessionEventTypeSessionManagedSettingsEnforced identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionManagedSettingsEnforced SessionEventType = "session.managed_settings_enforced"
-	// Experimental: SessionEventTypeSessionManagedSettingsResolved identifies an experimental
-	// event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionManagedSettingsResolved SessionEventType = "session.managed_settings_resolved"
 	SessionEventTypeSessionMCPServerNeedsReconnect SessionEventType = "session.mcp_server_needs_reconnect"
 	SessionEventTypeSessionMCPServerRemoved        SessionEventType = "session.mcp_server_removed"
@@ -254,8 +219,7 @@ const (
 	SessionEventTypeSessionModelDeselected         SessionEventType = "session.model_deselected"
 	SessionEventTypeSessionModeNoticeDelivered     SessionEventType = "session.mode_notice_delivered"
 	SessionEventTypeSessionPermissionRecovery      SessionEventType = "session.permission_recovery"
-	// Experimental: SessionEventTypeSessionPermissionsChanged identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionPermissionsChanged     SessionEventType = "session.permissions_changed"
 	SessionEventTypeSessionPlanChanged            SessionEventType = "session.plan_changed"
 	SessionEventTypeSessionRemoteSteerableChanged SessionEventType = "session.remote_steerable_changed"
@@ -264,11 +228,9 @@ const (
 	SessionEventTypeSessionScheduleCancelled      SessionEventType = "session.schedule_cancelled"
 	SessionEventTypeSessionScheduleCreated        SessionEventType = "session.schedule_created"
 	SessionEventTypeSessionScheduleRearmed        SessionEventType = "session.schedule_rearmed"
-	// Experimental: SessionEventTypeSessionSensitivityLabelObservation identifies an
-	// experimental event that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionSensitivityLabelObservation SessionEventType = "session.sensitivity_label_observation"
-	// Experimental: SessionEventTypeSessionServiceTierChanged identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSessionServiceTierChanged   SessionEventType = "session.service_tier_changed"
 	SessionEventTypeSessionSessionLimitsChanged SessionEventType = "session.session_limits_changed"
 	SessionEventTypeSessionShutdown             SessionEventType = "session.shutdown"
@@ -284,15 +246,12 @@ const (
 	SessionEventTypeSessionUsageInfo            SessionEventType = "session.usage_info"
 	SessionEventTypeSessionWarning              SessionEventType = "session.warning"
 	SessionEventTypeSessionWorkspaceFileChanged SessionEventType = "session.workspace_file_changed"
-	// Experimental: SessionEventTypeSkillContextDelivered identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSkillContextDelivered SessionEventType = "skill.context_delivered"
-	// Experimental: SessionEventTypeSkillContextDeliveredRef identifies an experimental event
-	// that may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSkillContextDeliveredRef SessionEventType = "skill.context_delivered_ref"
 	SessionEventTypeSkillInvoked             SessionEventType = "skill.invoked"
-	// Experimental: SessionEventTypeSkillInvokedRef identifies an experimental event that may
-	// change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeSkillInvokedRef       SessionEventType = "skill.invoked_ref"
 	SessionEventTypeSubagentCompleted     SessionEventType = "subagent.completed"
 	SessionEventTypeSubagentConfigured    SessionEventType = "subagent.configured"
@@ -308,20 +267,16 @@ const (
 	SessionEventTypeToolSearchActivated   SessionEventType = "tool_search.activated"
 	SessionEventTypeToolShellOutput       SessionEventType = "tool.shell_output"
 	SessionEventTypeToolUserRequested     SessionEventType = "tool.user_requested"
-	// Experimental: SessionEventTypeUIEphemeralQuery identifies an experimental event that may
-	// change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeUIEphemeralQuery   SessionEventType = "ui.ephemeral_query"
 	SessionEventTypeUserInputCompleted SessionEventType = "user_input.completed"
 	SessionEventTypeUserInputRequested SessionEventType = "user_input.requested"
 	SessionEventTypeUserMessage        SessionEventType = "user.message"
-	// Experimental: SessionEventTypeWorkflowRunSettled identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeWorkflowRunSettled SessionEventType = "workflow.run_settled"
-	// Experimental: SessionEventTypeWorkflowRunStarted identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeWorkflowRunStarted SessionEventType = "workflow.run_started"
-	// Experimental: SessionEventTypeWorkflowRunUpdated identifies an experimental event that
-	// may change or be removed.
+	// Experimental: This event may change or be removed.
 	SessionEventTypeWorkflowRunUpdated SessionEventType = "workflow.run_updated"
 )
 
@@ -351,100 +306,100 @@ func (*SessionCompactionSummarizedData) Type() SessionEventType {
 // A detected loss of a previously cached prompt prefix
 type PromptCacheBreakData struct {
 	// Request state whose cached prefix fell short
-	// Internal: AfterRequest is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AfterRequest any `json:"afterRequest,omitempty"`
 	// Name of the sub-agent whose conversation broke, stamped by the parent bridge
-	// Internal: AgentName is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AgentName *string `json:"agentName,omitempty"`
 	// Request state that established the prior cache frontier
-	// Internal: BeforeRequest is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	BeforeRequest any `json:"beforeRequest,omitempty"`
 	// Names of the cache-configuration fields that changed
-	// Internal: CacheConfigChangedFields is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	CacheConfigChangedFields []string `json:"cacheConfigChangedFields,omitzero"`
 	// All reasons that contributed to the cache break, ordered by precedence
 	ContributingReasons []string `json:"contributingReasons"`
 	// Tokens the provider re-processed that the previous request had cached and this request still sent: the frontier capped at this prompt, less the tokens that survived
-	// Internal: ExcessTokens is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ExcessTokens *int64 `json:"excessTokens,omitempty"`
 	// Prior cached prompt frontier in tokens
 	FrontierTokens int64 `json:"frontierTokens"`
 	// Model that held the prior cache frontier, when the call changed models
-	// Internal: ModelFrom is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ModelFrom *string `json:"modelFrom,omitempty"`
 	// Model this call targeted, when the call changed models
-	// Internal: ModelTo is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ModelTo *string `json:"modelTo,omitempty"`
 	// The highest-precedence reason for the cache break
 	PrimaryReason string `json:"primaryReason"`
 	// Fraction of the prior cache frontier that survived
 	RetentionRatio float64 `json:"retentionRatio"`
 	// Field groups of the first rewritten message that changed: role, content, tool_calls, reasoning, or other
-	// Internal: RewriteChangedFields is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewriteChangedFields []string `json:"rewriteChangedFields,omitzero"`
 	// Whether the surviving cached tokens reach at least half of rewriteTokenOffset; false means the cache was lost before the rewrite point
-	// Internal: RewriteExplainsShortfall is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewriteExplainsShortfall *bool `json:"rewriteExplainsShortfall,omitempty"`
 	// Whether rewriteMessageIndex is the exact first rewritten message rather than an upper bound
-	// Internal: RewriteIndexExact is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewriteIndexExact *bool `json:"rewriteIndexExact,omitempty"`
 	// Every conversation message before this index is unchanged; equals rewriteMessageIndex when the rewrite position is exact
-	// Internal: RewriteIndexLowerBound is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewriteIndexLowerBound *int64 `json:"rewriteIndexLowerBound,omitempty"`
 	// Whether the rewrite inserted a message in front of the previous one rather than editing it
-	// Internal: RewriteIsInsertion is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewriteIsInsertion *bool `json:"rewriteIsInsertion,omitempty"`
 	// Index of the first conversation message whose content changed
-	// Internal: RewriteMessageIndex is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewriteMessageIndex *int64 `json:"rewriteMessageIndex,omitempty"`
 	// Part kinds of the first rewritten message, for example text, image, or tool_call
-	// Internal: RewritePartKinds is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewritePartKinds []string `json:"rewritePartKinds,omitzero"`
 	// Part kinds the first rewritten message had in the previous request
-	// Internal: RewritePreviousPartKinds is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewritePreviousPartKinds []string `json:"rewritePreviousPartKinds,omitzero"`
 	// Role of the first rewritten message, when its position is exact
-	// Internal: RewriteRole is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewriteRole *string `json:"rewriteRole,omitempty"`
 	// Shape of the history rewrite, for example whether the history grew or shrank
-	// Internal: RewriteShape is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewriteShape *string `json:"rewriteShape,omitempty"`
 	// Subsystems that announced a history rewrite before this call, for example compaction or truncation
-	// Internal: RewriteSource is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewriteSource []string `json:"rewriteSource,omitzero"`
 	// Estimated prompt tokens before the earliest possible rewrite position
-	// Internal: RewriteTokenOffset is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RewriteTokenOffset *int64 `json:"rewriteTokenOffset,omitempty"`
 	// Cached prefix tokens lost since the prior call
 	ShortfallTokens int64 `json:"shortfallTokens"`
 	// Number of cached prefix tokens that survived
 	SurvivedTokens int64 `json:"survivedTokens"`
 	// Names of the system-prompt segments whose content changed
-	// Internal: SystemSegmentsChanged is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	SystemSegmentsChanged []string `json:"systemSegmentsChanged,omitzero"`
 	// Telemetry-safe names of tools added since the prior call
-	// Internal: ToolsAdded is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolsAdded []string `json:"toolsAdded,omitzero"`
 	// Raw names of tools added since the prior call, restricted because a tool name can be user-authored
-	// Internal: ToolsAddedRaw is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolsAddedRaw []string `json:"toolsAddedRaw,omitzero"`
 	// Telemetry-safe names of tools whose definition changed since the prior call
-	// Internal: ToolsRedefined is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolsRedefined []string `json:"toolsRedefined,omitzero"`
 	// Changed definition parts of redefined tools, as `tool:part` entries; property-level parts only for telemetry-safe tools, whose other names are hashed
-	// Internal: ToolsRedefinedParts is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolsRedefinedParts []string `json:"toolsRedefinedParts,omitzero"`
 	// Raw names of tools redefined since the prior call, restricted because a tool name can be user-authored
-	// Internal: ToolsRedefinedRaw is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolsRedefinedRaw []string `json:"toolsRedefinedRaw,omitzero"`
 	// Telemetry-safe names of tools removed since the prior call
-	// Internal: ToolsRemoved is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolsRemoved []string `json:"toolsRemoved,omitzero"`
 	// Raw names of tools removed since the prior call, restricted because a tool name can be user-authored
-	// Internal: ToolsRemovedRaw is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolsRemovedRaw []string `json:"toolsRemovedRaw,omitzero"`
 	// Whether the tool list kept its members but changed their order
-	// Internal: ToolsReordered is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolsReordered *bool `json:"toolsReordered,omitempty"`
 }
 
@@ -452,7 +407,7 @@ func (*PromptCacheBreakData) sessionEventData()      {}
 func (*PromptCacheBreakData) Type() SessionEventType { return SessionEventTypePromptCacheBreak }
 
 // A provider-reported sensitivity label observation for one model request. Each observation describes only its own request; it neither sets nor clears a session-level label.
-// Experimental: SessionSensitivityLabelObservationData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionSensitivityLabelObservationData struct {
 	// Why the label could not be determined. Present only when `outcome` is `indeterminate` and the provider described the failure.
 	Failure *SensitivityLabelFailure `json:"failure,omitempty"`
@@ -554,7 +509,7 @@ type InstructionUpdateData struct {
 	// Optional stable source name for diagnostics and future host-authored updates.
 	Name *string `json:"name,omitempty"`
 	// No longer emitted. Older events may still record whether this update was recorded after the conversation's initial user message.
-	// Internal: PostInitial is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	PostInitial *bool `json:"postInitial,omitempty"`
 }
 
@@ -593,7 +548,7 @@ type AssistantReasoningData struct {
 	// The complete extended thinking text from the model
 	Content string `json:"content"`
 	// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Whether the model call that produced this reasoning used a user-managed provider or an on-device model
 	IsByok *bool `json:"isByok,omitempty"`
@@ -619,7 +574,7 @@ type AssistantMessageData struct {
 	// Zero-based position of this message within its model call's response. Absent when the response was not split into chunks.
 	ChunkIndex *int64 `json:"chunkIndex,omitempty"`
 	// Provider-agnostic citations linking spans of this message's content to the sources that support them. Experimental; only populated when citation emission is enabled.
-	// Experimental: Citations is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Citations *Citations `json:"citations,omitempty"`
 	// Client-minted request id (x-request-id header) echoed by the server. Distinct from requestId (x-github-request-id) and serviceRequestId (x-copilot-service-request-id).
 	ClientRequestID *string `json:"clientRequestId,omitempty"`
@@ -630,7 +585,7 @@ type AssistantMessageData struct {
 	// Deprecated: EncryptedContent is deprecated.
 	EncryptedContent *string `json:"encryptedContent,omitempty"`
 	// Experimental HydraFusion source attribution for this ordinary authoritative assistant message.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// CAPI interaction ID for correlating this message with upstream telemetry
 	InteractionID *string `json:"interactionId,omitempty"`
@@ -746,7 +701,7 @@ func (*AutoModeSwitchRequestedData) Type() SessionEventType {
 }
 
 // Auto or Fusion Single resolution: the concrete model the session settled on, with an optional explanation. Published when routing selects a model that differs from the one last published in the current selection, or when a degraded Fusion fallback occurs (even if chosenModel matches the previously published model); selecting a model, switching Auto tiers, or returning to Auto starts a new selection. Does not change the user's selected model or tier. Lets SDK clients render the chosen model and its selection notice. The core selection fields (chosenModel/reasoningBucket/categoryScores) are stable; the routing-analytics fields (predictedLabel/confidence/candidateModels) mirror the upstream intent service and may evolve, hence the event's experimental stability.
-// Experimental: SessionAutoModeResolvedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionAutoModeResolvedData struct {
 	// The effective Auto routing preference at publication, including managed defaults. Recorded so resume can distinguish an unchanged preference from a tier switch. Absent when no preference is known or in older session histories.
 	AutoTier *AutoTier `json:"autoTier,omitempty"`
@@ -765,7 +720,7 @@ type SessionAutoModeResolvedData struct {
 	// End-to-end client wait time for the router request in milliseconds
 	EndToEndLatencyMs *float64 `json:"endToEndLatencyMs,omitempty"`
 	// Pre-minted escalation availability metadata for this routed turn, when supplied by CAPI.
-	// Experimental: Escalation is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Escalation *EscalationAvailability `json:"escalation,omitempty"`
 	// Whether routing fell back to the standard Auto selection or a degraded Fusion fallback model
 	Fallback *bool `json:"fallback,omitempty"`
@@ -808,7 +763,7 @@ func (*SessionAutopilotObjectiveChangedData) Type() SessionEventType {
 }
 
 // Behavior-neutral record of structured runtime facts present when an agent completion decision is accepted.
-// Experimental: SessionCompletionReceiptData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionCompletionReceiptData struct {
 	// One-based accepted completion receipt ordinal in the durable session history.
 	Attempt int64 `json:"attempt"`
@@ -863,21 +818,21 @@ type SessionCompactionStartData struct {
 	// Total context tokens (system + conversation + tool definitions) at compaction start, when known
 	CurrentTokens *int64 `json:"currentTokens,omitempty"`
 	// How the compaction ran relative to the conversation: "background" (alongside the turn), "turn_blocking" (the turn waited for it), "pre_prompt" (a non-interactive run waited before recording its prompt), or "direct" (an explicit compaction request). Open set; readers must tolerate other values.
-	// Internal: Execution is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	Execution *string `json:"execution,omitempty"`
 	// Whether the conversation was sent to the compaction model as a single transcript message, because the provider rejected a request for carrying too many messages. Omitted when the input kept its messages.
-	// Internal: InputCollapsed is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	InputCollapsed *bool `json:"inputCollapsed,omitempty"`
 	// Model identifier used for compaction, when known
 	Model *string `json:"model,omitempty"`
 	// For a context_limit_retry compaction, the client's estimate of the prompt tokens in the rejected request that forced it, when known
-	// Internal: RejectedRequestTokens is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RejectedRequestTokens *int64 `json:"rejectedRequestTokens,omitempty"`
 	// For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413), "context_window_exceeded" (a context-limit error message) or "message_count_exceeded" (too many messages). Open set; readers must tolerate other values.
-	// Internal: RejectionKind is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RejectionKind *string `json:"rejectionKind,omitempty"`
 	// Number of trailing conversation messages (the turn's not-yet-answered input) kept verbatim after the summary instead of being compacted. Omitted when every message at compaction start is summarized.
-	// Internal: RetainedInputMessages is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RetainedInputMessages *int64 `json:"retainedInputMessages,omitempty"`
 	// Destination model for a model-switch compaction when it differs from the compacting model; for a HydraFusion turn, the routed root model
 	SwitchTargetModel *string `json:"switchTargetModel,omitempty"`
@@ -914,10 +869,10 @@ func (*SessionContextClearedData) Type() SessionEventType {
 // Conversation compaction results including success status, metrics, and optional error details
 type SessionCompactionCompleteData struct {
 	// Authoritative active-workflow reminder appended to the compacted context
-	// Internal: ActiveWorkflowSummary is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ActiveWorkflowSummary *string `json:"activeWorkflowSummary,omitempty"`
 	// How long the compaction attempt took end to end, how long it blocked the user, and the configuration it ran under
-	// Internal: AttemptMetrics is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AttemptMetrics *CompactionCompleteAttemptMetrics `json:"attemptMetrics,omitempty"`
 	// Canonical model identifier used for model-specific behavior when replaying compaction
 	BehaviorModelID *string `json:"behaviorModelId,omitempty"`
@@ -926,7 +881,7 @@ type SessionCompactionCompleteData struct {
 	// File path where the checkpoint was stored
 	CheckpointPath *string `json:"checkpointPath,omitempty"`
 	// Client-generated request ID (X-Request-Id header) the runtime sent with the latest compaction LLM request. Present even when the request failed before any response arrived.
-	// Internal: ClientRequestID is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ClientRequestID *string `json:"clientRequestId,omitempty"`
 	// Identifier shared with the matching compaction start event
 	CompactionAttemptID *string `json:"compactionAttemptId,omitempty"`
@@ -939,15 +894,15 @@ type SessionCompactionCompleteData struct {
 	// Error message if compaction failed
 	Error *string `json:"error,omitempty"`
 	// How the compaction ran relative to the conversation: "background" (alongside the turn), "turn_blocking" (the turn waited for it), "pre_prompt" (a non-interactive run waited before recording its prompt), or "direct" (an explicit compaction request). Open set; readers must tolerate other values.
-	// Internal: Execution is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	Execution *string `json:"execution,omitempty"`
 	// Evidence about the summarizer's latest model call for a failed compaction, so a failure its reason alone does not explain can be diagnosed
-	// Internal: FailureDiagnostics is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	FailureDiagnostics *CompactionCompleteFailureDiagnostics `json:"failureDiagnostics,omitempty"`
 	// Bounded reason for a typed failed outcome. Unknown future values are preserved.
 	FailureReason *string `json:"failureReason,omitempty"`
 	// Experimental HydraFusion attribution for a compaction a HydraFusion turn ran before its first phase.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Model identifier at admission when routing later changed to the reported compaction model
 	InitialModel *string `json:"initialModel,omitempty"`
@@ -968,7 +923,7 @@ type SessionCompactionCompleteData struct {
 	// Reasoning effort level the compaction summarizer request used, if applicable (e.g. "none", "low", "medium", "high", "xhigh", "max")
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
 	// Reasoning in the retained tail was generated against the replaced prefix.
-	// Internal: ReasoningPruned is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ReasoningPruned *bool `json:"reasoningPruned,omitempty"`
 	// GitHub request tracing ID (x-github-request-id header) for the compaction LLM call
 	RequestID *string `json:"requestId,omitempty"`
@@ -981,7 +936,7 @@ type SessionCompactionCompleteData struct {
 	// Whether compaction completed successfully
 	Success bool `json:"success"`
 	// How far the summarizer model calls had progressed when the outcome was decided, so a stalled summarizer can be told from a slow one
-	// Internal: SummarizerProgress is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	SummarizerProgress *CompactionCompleteSummarizerProgress `json:"summarizerProgress,omitempty"`
 	// LLM-generated summary of the compacted conversation history
 	SummaryContent *string `json:"summaryContent,omitempty"`
@@ -1055,7 +1010,7 @@ func (*SessionUsageInfoData) sessionEventData()      {}
 func (*SessionUsageInfoData) Type() SessionEventType { return SessionEventTypeSessionUsageInfo }
 
 // Current memory-only suggestions; keep the snapshot with the highest (epoch, revision).
-// Experimental: NextActionPredictionChangedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type NextActionPredictionChangedData struct {
 	// Session incarnation; changes when the runtime owner is replaced.
 	Epoch int64 `json:"epoch"`
@@ -1084,7 +1039,7 @@ func (*SubagentSelectedData) sessionEventData()      {}
 func (*SubagentSelectedData) Type() SessionEventType { return SessionEventTypeSubagentSelected }
 
 // Durable record emitted when sticky user-triggered model escalation is cleared (for example by an explicit reset or a manual model/tier switch).
-// Experimental: SessionEscalationResetData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionEscalationResetData struct {
 	// Reason why sticky escalation was cleared (e.g. `model_switch`, `tier_switch`, `user_reset`).
 	Reason *string `json:"reason,omitempty"`
@@ -1096,7 +1051,7 @@ func (*SessionEscalationResetData) Type() SessionEventType {
 }
 
 // Durable record emitted when the user escalates a turn to a stronger model or Fusion plan (Escalate & Fix). Replayed on resume to preserve multi-turn stickiness until `session.escalation_reset` or a model switch.
-// Experimental: SessionEscalatedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionEscalatedData struct {
 	// Concrete model ID that was running before escalation.
 	FromModel string `json:"fromModel"`
@@ -1110,7 +1065,7 @@ func (*SessionEscalatedData) sessionEventData()      {}
 func (*SessionEscalatedData) Type() SessionEventType { return SessionEventTypeSessionEscalated }
 
 // Durable record that a canvas instance is open, used to restore open canvases on cold session resume. Intentionally omits the transient url and availability.
-// Experimental: SessionCanvasRecordedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionCanvasRecordedData struct {
 	// Provider-local canvas identifier
 	CanvasID string `json:"canvasId"`
@@ -1130,7 +1085,7 @@ func (*SessionCanvasRecordedData) Type() SessionEventType {
 }
 
 // Durable record that a canvas instance was closed, superseding a prior instance_recorded during resume replay.
-// Experimental: SessionCanvasRemovedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionCanvasRemovedData struct {
 	// Provider-local canvas identifier
 	CanvasID string `json:"canvasId"`
@@ -1148,7 +1103,7 @@ type HumanResponseRecordedData struct {
 	// Controlled actor provenance established at response ingress.
 	Actor HumanResponseActor `json:"actor"`
 	// True when Next Action Prediction answered for the user in autopilot mode, so a client can show the answer as its assistant's.
-	// Experimental: Predicted is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Predicted *bool `json:"predicted,omitempty"`
 	// Request ID of the runtime-owned question or plan review.
 	RequestID string `json:"requestId"`
@@ -1166,26 +1121,26 @@ func (*HumanResponseRecordedData) Type() SessionEventType {
 // Durable session usage checkpoint for reconstructing aggregate accounting on resume
 type SessionUsageCheckpointData struct {
 	// Complete accounting state captured atomically with the receipt watermarks.
-	// Internal: AccountingSnapshot is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AccountingSnapshot *UsageGetMetricsResult `json:"accountingSnapshot,omitempty"`
 	// Name-keyed launch counts kept outside the strict legacy accounting-snapshot DTO.
-	// Internal: AgentInvocationCounts is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AgentInvocationCounts map[string]int64 `json:"agentInvocationCounts,omitzero"`
 	// Internal per-model prompt-cache state used to restore expiration tracking on resume
-	// Internal: ModelCacheState is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ModelCacheState []UsageCheckpointModelCacheState `json:"modelCacheState,omitzero"`
 	// Internal per-conversation prompt-cache-break detector baselines restored on resume
-	// Internal: PromptCacheBreakState is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	PromptCacheBreakState []any `json:"promptCacheBreakState,omitzero"`
 	// Provider/model accounting snapshot that subsumes preceding usage receipts.
 	ProviderModelMetrics []UsageMetricsProviderModelMetric `json:"providerModelMetrics,omitzero"`
 	// Runtime tool-operation identities already included in this checkpoint. Prevents duplicate charges when an operation is delivered again with a newer sequence.
-	// Internal: ToolUsageRequestIDs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolUsageRequestIDs []string `json:"toolUsageRequestIds,omitzero"`
 	// Session-wide accumulated nano-AI units cost at checkpoint time
 	TotalNanoAiu float64 `json:"totalNanoAiu"`
 	// Total number of premium API requests used at checkpoint time
-	// Internal: TotalPremiumRequests is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	TotalPremiumRequests *float64 `json:"totalPremiumRequests,omitempty"`
 	// Highest accounted sequence per source session; no per-call deduplication history is retained.
 	UsageAccountingWatermarks map[string]int64 `json:"usageAccountingWatermarks,omitzero"`
@@ -1214,7 +1169,7 @@ func (*MCPHeadersRefreshRequiredData) Type() SessionEventType {
 }
 
 // Effective enterprise managed settings and contributing channels. Session events report applied policy; sessionless resolve reports an account/device snapshot, and compose reports a non-applying preview of candidate documents. Device values take precedence over server values, then the policy helper, per ordinary key, while permissions compose restrictively. Session-local SDK-client policy is included only in session results. Marked experimental while the managed-settings surface stabilizes.
-// Experimental: SessionManagedSettingsResolvedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionManagedSettingsResolvedData struct {
 	// Whether an explicit enterprise policy restriction disables bypass-permissions ("yolo") mode for this session. Deny-wins across layers; an unresolved policy does not force this on by itself.
 	BypassPermissionsDisabled bool `json:"bypassPermissionsDisabled"`
@@ -1319,7 +1274,7 @@ func (*PendingMessagesModifiedData) Type() SessionEventType {
 }
 
 // Ephemeral invalidation signal for a changed workflow run.
-// Experimental: WorkflowRunUpdatedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type WorkflowRunUpdatedData struct {
 	// Monotonic revision now available for the run.
 	Revision int64 `json:"revision"`
@@ -1342,7 +1297,7 @@ func (*HookProgressData) sessionEventData()      {}
 func (*HookProgressData) Type() SessionEventType { return SessionEventTypeHookProgress }
 
 // Ephemeral signal that a workflow run attempt began executing.
-// Experimental: WorkflowRunStartedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type WorkflowRunStartedData struct {
 	// Attempt number this start committed; a resumed run increments it.
 	Attempt int64 `json:"attempt"`
@@ -1356,7 +1311,7 @@ func (*WorkflowRunStartedData) sessionEventData()      {}
 func (*WorkflowRunStartedData) Type() SessionEventType { return SessionEventTypeWorkflowRunStarted }
 
 // Ephemeral signal that a workflow run reached a terminal status.
-// Experimental: WorkflowRunSettledData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type WorkflowRunSettledData struct {
 	// AI credits this run consumed, in nano-AIU.
 	ConsumedNanoAiu int64 `json:"consumedNanoAiu"`
@@ -1391,7 +1346,7 @@ func (*SkillContextDeliveredData) Type() SessionEventType {
 }
 
 // Experimental content-safe activity signal for a running HydraFusion phase.
-// Experimental: AssistantFusionPhaseActivityData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistantFusionPhaseActivityData struct {
 	// Kind of real activity observed.
 	Activity FusionPhaseActivityKind `json:"activity"`
@@ -1419,7 +1374,7 @@ func (*AssistantFusionPhaseActivityData) Type() SessionEventType {
 }
 
 // Experimental durable HydraFusion phase output and lossless replay checkpoint.
-// Experimental: AssistantFusionPhaseCompletedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistantFusionPhaseCompletedData struct {
 	// Provider-normalized textual output produced by the phase.
 	Content string `json:"content"`
@@ -1428,10 +1383,13 @@ type AssistantFusionPhaseCompletedData struct {
 	// Elapsed execution time for the phase in milliseconds.
 	DurationMs float64 `json:"durationMs"`
 	// True when a first pass (Cascade primary or Critique draft) ended with background work outstanding, whether or not the turn then committed it without review; absent otherwise.
-	// Experimental: EndedWithBackgroundWork is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	EndedWithBackgroundWork *bool `json:"endedWithBackgroundWork,omitempty"`
 	// Identifier of the HydraFusion turn containing the phase.
 	FusionID string `json:"fusionId"`
+	// True when a person rejected a tool call and stopped this phase; its work can still be committed. A permission reply labelled decisionContext.source "human_response", or carrying no label, counts. A reply labelled with another source, such as an unattended fallback, and a declined plan do not, so absence does not show the phase ran uninterrupted.
+	// Experimental: This API may change or be removed.
+	HaltedByUser *bool `json:"haltedByUser,omitempty"`
 	// Concrete model that executed the phase.
 	Model string `json:"model"`
 	// Stable identifier for the completed phase.
@@ -1439,21 +1397,21 @@ type AssistantFusionPhaseCompletedData struct {
 	// Kind of phase that completed.
 	PhaseKind FusionPhaseKind `json:"phaseKind"`
 	// Exact provider-normalized message used to reconstruct canonical model history.
-	// Internal: ProjectionMessage is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ProjectionMessage any `json:"projectionMessage,omitempty"`
 	// Projection action for the exact internal message.
-	// Internal: ProjectionMode is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ProjectionMode *FusionProjectionMode `json:"projectionMode,omitempty"`
 	// True when every tool a first pass (Cascade primary or Critique draft) called was read-only, whether or not the turn then committed it without review; absent otherwise.
-	// Experimental: ReadOnly is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ReadOnly *bool `json:"readOnly,omitempty"`
 	// Explicit reasoning effort selected for this phase, if supplied.
-	// Experimental: ReasoningEffort is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
 	// Semantic role assigned to the completed phase.
 	Role string `json:"role"`
 	// Terminal request held outside canonical state until selected by the final commit.
-	// Internal: StagedTerminal is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	StagedTerminal *FusionStagedTerminal `json:"stagedTerminal,omitempty"`
 	// Durable outcome status of the phase.
 	Status FusionPhaseStatus `json:"status"`
@@ -1469,7 +1427,7 @@ func (*AssistantFusionPhaseCompletedData) Type() SessionEventType {
 }
 
 // Experimental durable HydraFusion routing failure and the deterministic concrete fallback selected for the turn.
-// Experimental: SessionFusionRouteFailedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionFusionRouteFailedData struct {
 	// Identifier of the routing attempt that failed.
 	AttemptID string `json:"attemptId"`
@@ -1495,10 +1453,10 @@ func (*SessionFusionRouteFailedData) Type() SessionEventType {
 }
 
 // Experimental durable aggregate outcome of a HydraFusion turn. Phase-free Single reports completed, degraded, failed, or cancelled; staged patterns emit this event only on successful or degraded completion.
-// Experimental: SessionFusionCompletedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionFusionCompletedData struct {
 	// True when the committed first pass ended with background work outstanding, so that work's completion notifications continue the conversation; absent otherwise.
-	// Experimental: AwaitingBackgroundWork is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AwaitingBackgroundWork *bool `json:"awaitingBackgroundWork,omitempty"`
 	// Total cached input tokens reported by the turn.
 	CachedTokens int64 `json:"cachedTokens"`
@@ -1511,10 +1469,10 @@ type SessionFusionCompletedData struct {
 	// Total elapsed execution time for the HydraFusion turn in milliseconds.
 	DurationMs float64 `json:"durationMs"`
 	// Error reported by a failed ordinary Single turn, when available.
-	// Experimental: ErrorMessage is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ErrorMessage *string `json:"errorMessage,omitempty"`
 	// Failure category of an ordinary Single turn, which has no phase failure record.
-	// Experimental: FailureReason is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	FailureReason *string `json:"failureReason,omitempty"`
 	// Concrete model that supplied the authoritative final content.
 	FinalSourceModel *string `json:"finalSourceModel"`
@@ -1524,6 +1482,9 @@ type SessionFusionCompletedData struct {
 	FollowUpModel string `json:"followUpModel"`
 	// Stable identifier for the completed HydraFusion turn.
 	FusionID string `json:"fusionId"`
+	// True when a person rejected a tool call and stopped the phase selected for this commit. This does not imply a degraded route. A permission reply labelled decisionContext.source "human_response", or carrying no label, counts. A reply labelled with another source, such as an unattended fallback, and a declined plan do not, so absence does not show the phase ran uninterrupted.
+	// Experimental: This API may change or be removed.
+	HaltedByUser *bool `json:"haltedByUser,omitempty"`
 	// Total input tokens consumed by the turn.
 	InputTokens int64 `json:"inputTokens"`
 	// Stable aggregate outcome. Phase-free Single reports completed, degraded, failed, or cancelled; staged patterns emit this event only on successful or degraded completion.
@@ -1535,12 +1496,12 @@ type SessionFusionCompletedData struct {
 	// Number of concrete phases attempted by the turn.
 	PhaseCount int64 `json:"phaseCount"`
 	// Planned reasoning effort of an ordinary Single turn, which has no phase record.
-	// Experimental: ReasoningEffort is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
 	// Total concrete model requests made by the turn.
 	RequestCount int64 `json:"requestCount"`
 	// Why the committed first pass was not reviewed, when the turn skipped its judge or critic: user_halted, awaiting_background_work, selection_changed or read_only_first_pass; absent when the turn ran its review or had none to run.
-	// Experimental: ReviewSkippedReason is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ReviewSkippedReason *string `json:"reviewSkippedReason,omitempty"`
 	// Synthetic HydraFusion model selected for the session.
 	SyntheticModel string `json:"syntheticModel"`
@@ -1556,7 +1517,7 @@ func (*SessionFusionCompletedData) Type() SessionEventType {
 }
 
 // Experimental durable typed HydraFusion phase failure and degradation transition.
-// Experimental: AssistantFusionPhaseFailedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistantFusionPhaseFailedData struct {
 	// Conversation scope in which the phase executed.
 	ConversationScope FusionConversationScope `json:"conversationScope"`
@@ -1577,7 +1538,7 @@ type AssistantFusionPhaseFailedData struct {
 	// Stable machine-readable reason for the phase failure.
 	Reason string `json:"reason"`
 	// Explicit reasoning effort selected for this phase, if supplied.
-	// Experimental: ReasoningEffort is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
 	// Semantic role assigned to the failed phase.
 	Role string `json:"role"`
@@ -1593,15 +1554,15 @@ func (*AssistantFusionPhaseFailedData) Type() SessionEventType {
 }
 
 // Experimental durable validated HydraFusion route and turn policy. An empty phase plan with pattern single runs an ordinary streaming turn, without phase or commit events.
-// Experimental: SessionFusionResolvedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionFusionResolvedData struct {
 	// Version of the validated HydraFusion event contract.
 	ContractVersion int64 `json:"contractVersion"`
 	// Planned Critique phase identities, including independent critics with repeated model IDs. May be absent in older events; consumers then use secondaryModel for the legacy critic.
-	// Experimental: Critics is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Critics []FusionCritic `json:"critics,omitzero"`
 	// Pre-minted escalation availability metadata for this Fusion turn, when supplied by CAPI.
-	// Experimental: Escalation is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Escalation *EscalationAvailability `json:"escalation,omitempty"`
 	// Concrete model used when the planned primary model cannot execute.
 	FallbackModel string `json:"fallbackModel"`
@@ -1612,17 +1573,17 @@ type SessionFusionResolvedData struct {
 	// Stable identifier for the resolved HydraFusion turn.
 	FusionID string `json:"fusionId"`
 	// Short human-readable summary of the selected workflow, suitable for immediate client display after routing. May be absent in older durable events; omit the explanation or derive one from pattern and phasePlan. Display text, not a stable machine-readable value.
-	// Experimental: Hint is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Hint *string `json:"hint,omitempty"`
 	// Concrete model selected for Cascade escalation-gate calls, when required.
-	// Experimental: JudgeModel is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	JudgeModel *string `json:"judgeModel,omitempty"`
 	// Version of the executable model universe used for selection.
 	ModelUniverseVersion *string `json:"modelUniverseVersion,omitempty"`
 	// Validated orchestration pattern selected for the turn.
 	Pattern FusionPattern `json:"pattern"`
 	// Presentation-neutral phase plan for workflow progress. An empty plan with pattern single runs an ordinary streaming turn, without phase or commit events.
-	// Experimental: PhasePlan is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	PhasePlan []FusionPhasePlanStep `json:"phasePlan,omitzero"`
 	// Version of the validated execution-plan format.
 	PlanVersion *string `json:"planVersion,omitempty"`
@@ -1633,13 +1594,13 @@ type SessionFusionResolvedData struct {
 	// Concrete model selected for the primary solver phase.
 	PrimaryModel string `json:"primaryModel"`
 	// Reasoning effort the route planned for the primary solver phase, before it is normalized to a level the model supports. Absent when the route planned none.
-	// Experimental: PrimaryReasoningEffort is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	PrimaryReasoningEffort *string `json:"primaryReasoningEffort,omitempty"`
 	// Concrete model selected for Cascade repair, when required.
-	// Experimental: RepairModel is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	RepairModel *string `json:"repairModel,omitempty"`
 	// Router A/B/C arm CAPI reported routing the plan with: control (CAPI prod routing), decisions (the Decisions router) or rl (the RL router). Absent when CAPI did not report a known arm, for a route not planned by CAPI, and in older events.
-	// Experimental: RouterArm is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	RouterArm *string `json:"routerArm,omitempty"`
 	// Router implementation that supplied the plan.
 	RouteSource *string `json:"routeSource,omitempty"`
@@ -1656,7 +1617,7 @@ type SessionFusionResolvedData struct {
 	// Concrete model selected for Critique review, or the legacy Cascade judge/repair model when role-specific fields are absent.
 	SecondaryModel *string `json:"secondaryModel"`
 	// Identifier of the server policy rule whose workflow the plan's steps describe, when CAPI's sticky root routing replaced the workflow of `ruleId`'s rule to keep the previous turn's root model. Absent when no substitution occurred.
-	// Experimental: SelectedRuleID is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SelectedRuleID *string `json:"selectedRuleId,omitempty"`
 	// Synthetic HydraFusion model selected for the session.
 	SyntheticModel string `json:"syntheticModel"`
@@ -1670,7 +1631,7 @@ func (*SessionFusionResolvedData) Type() SessionEventType {
 }
 
 // Experimental transient HydraFusion phase/model/role signal.
-// Experimental: AssistantFusionPhaseStartedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistantFusionPhaseStartedData struct {
 	// Conversation scope in which the phase executes.
 	ConversationScope FusionConversationScope `json:"conversationScope"`
@@ -1685,7 +1646,7 @@ type AssistantFusionPhaseStartedData struct {
 	// Kind of phase being executed.
 	PhaseKind FusionPhaseKind `json:"phaseKind"`
 	// Explicit reasoning effort selected for this phase, if supplied.
-	// Experimental: ReasoningEffort is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
 	// Semantic role assigned to the phase.
 	Role string `json:"role"`
@@ -1697,7 +1658,7 @@ func (*AssistantFusionPhaseStartedData) Type() SessionEventType {
 }
 
 // Experimental transient presentation-neutral progress for organization-required plugin preparation. Clients should localize the phase copy and display plugin specs without translating them.
-// Experimental: SessionManagedPluginProgressData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionManagedPluginProgressData struct {
 	// Current preparation phase.
 	Phase ManagedPluginProgressPhase `json:"phase"`
@@ -1711,7 +1672,7 @@ func (*SessionManagedPluginProgressData) Type() SessionEventType {
 }
 
 // Experimental transient signal that HydraFusion routing has started for an eligible turn.
-// Experimental: SessionFusionRouteStartedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionFusionRouteStartedData struct {
 	// Identifier for this routing attempt before a durable Fusion turn exists.
 	AttemptID string `json:"attemptId"`
@@ -1744,7 +1705,7 @@ type ExternalToolRequestedData struct {
 	// Arguments to pass to the external tool
 	Arguments any `json:"arguments,omitempty"`
 	// Whether the tool definition had an SDK handler when this request was dispatched.
-	// Internal: HasHandler is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	HasHandler *bool `json:"hasHandler,omitempty"`
 	// Stable provider identity captured with an extension-owned tool definition; hosts use it to route the request to the same provider that was offered to the model
 	ProviderID *string `json:"providerId,omitempty"`
@@ -1790,7 +1751,7 @@ type ModelCallFailureData struct {
 	// Whether the failure originated from an API response or the request transport
 	FailureKind *ModelCallFailureKind `json:"failureKind,omitempty"`
 	// Experimental HydraFusion attribution for this failed concrete model call.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Why a chat-completions stream that the server ended could not be assembled into a response, as a fixed snake_case reason such as `missing_finish_reason`, `missing_tool_call_id` or `no_chunks`; absent for other failures. New reasons may be added
 	IncompleteStreamReason *string `json:"incompleteStreamReason,omitempty"`
@@ -1799,10 +1760,10 @@ type ModelCallFailureData struct {
 	// What initiated this failed API call, when reported (e.g., "sub-agent", "mcp-sampling"); absent for main-loop failures, whether user- or agent-initiated
 	Initiator *string `json:"initiator,omitempty"`
 	// No longer emitted. Older events may still contain this internal correlation identifier for the qualifying instruction-update delivery consumed by this failed model request.
-	// Internal: InstructionUpdateDeliveryID is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	InstructionUpdateDeliveryID *string `json:"instructionUpdateDeliveryId,omitempty"`
 	// No longer emitted. Older events may still contain this event identifier of the latest canonical instruction update included in this failed model request.
-	// Internal: InstructionUpdateLatestEventID is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	InstructionUpdateLatestEventID *string `json:"instructionUpdateLatestEventId,omitempty"`
 	// Authoritative interaction classification for the failed call, matching `assistant.usage.interactionType` (for example `conversation-agent`, `conversation-subagent`, or `conversation-sampling`). Absent when the producer cannot classify the interaction.
 	InteractionType *string `json:"interactionType,omitempty"`
@@ -1821,17 +1782,17 @@ type ModelCallFailureData struct {
 	// Parent task tool call ID when this failed model call belongs to a sub-agent
 	ParentToolCallID *string `json:"parentToolCallId,omitempty"`
 	// Bounded product-state failure classified before telemetry projection.
-	// Internal: ProductStateError is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ProductStateError *ModelCallProductStateError `json:"productStateError,omitempty"`
 	// GitHub request tracing ID (x-github-request-id header) for server-side log correlation
 	ProviderCallID *string `json:"providerCallId,omitempty"`
 	// Fixed-set configured provider type of the bring-your-own-key model for the failed call: "openai", "azure", "anthropic", "google", "local_model" (a user-configured local model), "winml" (a Copilot-managed Windows ML model), or "other". Never the caller-supplied provider name. Absent for Copilot-served models.
-	// Internal: ProviderType is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ProviderType *string `json:"providerType,omitempty"`
 	// Updated account quota after merging this failed response's quota information. Omitted when the response reports no quota.
 	Quota *Quota `json:"quota,omitempty"`
 	// Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.
-	// Internal: QuotaSnapshots is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	QuotaSnapshots map[string]AssistantUsageQuotaSnapshot `json:"quotaSnapshots,omitzero"`
 	// Reasoning effort level used for the failed model call, if applicable
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
@@ -1854,14 +1815,14 @@ type ModelCallFailureData struct {
 	// Content-free structural summary of the failing request. Contains only counts and shape flags (no prompt content), so it is safe for unrestricted telemetry. Populated only for client-error (4xx) failures.
 	RequestFingerprint *ModelCallFailureRequestFingerprint `json:"requestFingerprint,omitempty"`
 	// Whether the runtime received this transport failure's response identifiers directly from GitHub, without a caller-supplied request handler.
-	// Internal: ResponseIDsFromGitHub is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ResponseIDsFromGitHub *bool `json:"responseIdsFromGitHub,omitempty"`
 	// Zero-based orchestrator retry index of the failed attempt
 	RetryAttempt *int64 `json:"retryAttempt,omitempty"`
 	// Per-request treatment/eligibility signal returned by the Copilot API in the `X-GitHub-Copilot-Request-TE` response header for the associated model call; `false` when the header was absent or unparseable.
 	Rte *bool `json:"rte,omitempty"`
 	// Runtime-generated outgoing first-party request identifier for transport-failure telemetry. Never a configured client value or a response-header value.
-	// Internal: RuntimeRequestID is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RuntimeRequestID *string `json:"runtimeRequestId,omitempty"`
 	// Copilot service request ID (x-copilot-service-request-id header) for CAPI log correlation
 	ServiceRequestID *string `json:"serviceRequestId,omitempty"`
@@ -1938,34 +1899,34 @@ func (*ModelCallFinishedData) sessionEventData()      {}
 func (*ModelCallFinishedData) Type() SessionEventType { return SessionEventTypeModelCallFinished }
 
 // Historical decode-only claim from the retired Assisted Permissions authorization extractor. Current runtimes preserve the payload but do not establish authority from it.
-// Experimental: PermissionMessageAuthorizationData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PermissionMessageAuthorizationData struct {
 	// The kind of effect authorized, as an action-class identifier.
-	// Experimental: ActionClass is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ActionClass string `json:"actionClass"`
 	// Whether the claim granted or denied authority.
-	// Experimental: Polarity is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Polarity PermissionMessageAuthorizationPolarity `json:"polarity"`
 	// Deterministic identity of the record, derived from the turn and span offsets so re-extracting the same span mints nothing new.
-	// Experimental: RecordID is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	RecordID string `json:"recordId"`
 	// End byte offset of the authorizing span within the turn.
-	// Experimental: SpanEnd is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SpanEnd int64 `json:"spanEnd"`
 	// Start byte offset of the authorizing span within the turn.
-	// Experimental: SpanStart is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SpanStart int64 `json:"spanStart"`
 	// Concrete named targets that appear verbatim inside the span.
-	// Experimental: TargetMembers is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	TargetMembers []string `json:"targetMembers,omitzero"`
 	// The task the permission is scoped to, when the human named one.
-	// Experimental: Task is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Task *string `json:"task,omitempty"`
 	// The human turn the quoted span was read from.
-	// Experimental: TurnIndex is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	TurnIndex int64 `json:"turnIndex"`
 	// The trusted version discriminator, when one exists. Exact shell-command grants carry the byte-identical commands grounded in the human span; world-derived classes carry a file object, remote tip, or runner only when that state was captured safely. An opaque object mirroring the runtime's adjacently-tagged resolution.
-	// Experimental: World is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	World any `json:"world,omitempty"`
 }
 
@@ -1975,25 +1936,25 @@ func (*PermissionMessageAuthorizationData) Type() SessionEventType {
 }
 
 // Historical decode-only contextual authorization claim. Current runtimes preserve the payload but do not establish authority from it.
-// Experimental: PermissionContextualAuthorizationData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PermissionContextualAuthorizationData struct {
 	// Whether the contextual human span granted or denied authority.
-	// Experimental: Polarity is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Polarity PermissionMessageAuthorizationPolarity `json:"polarity"`
 	// Deterministic identity of the contextual message grant.
-	// Experimental: RecordID is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	RecordID string `json:"recordId"`
 	// Original blocked permission request selected by deterministic event ordering, never by the extraction model.
-	// Experimental: RequestID is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	RequestID string `json:"requestId"`
 	// End byte offset of the contextual decision span within the turn.
-	// Experimental: SpanEnd is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SpanEnd int64 `json:"spanEnd"`
 	// Start byte offset of the contextual decision span within the turn.
-	// Experimental: SpanStart is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SpanStart int64 `json:"spanStart"`
 	// Human turn containing the contextual decision.
-	// Experimental: TurnIndex is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	TurnIndex int64 `json:"turnIndex"`
 }
 
@@ -2003,13 +1964,13 @@ func (*PermissionContextualAuthorizationData) Type() SessionEventType {
 }
 
 // Historical decode-only contextual-assent marker. Current runtimes do not project it into the conversation or permission flow.
-// Experimental: PermissionAssentDetectedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PermissionAssentDetectedData struct {
 	// Permission request the likely assent may refer to. The runtime derives this from the preceding durable blocker; the human message and extraction model do not choose it.
-	// Experimental: RequestID is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	RequestID string `json:"requestId"`
 	// Human turn whose text triggered the deterministic assent recognizer.
-	// Experimental: TurnIndex is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	TurnIndex int64 `json:"turnIndex"`
 }
 
@@ -2019,10 +1980,10 @@ func (*PermissionAssentDetectedData) Type() SessionEventType {
 }
 
 // Historical decode-only degradation marker from the retired extractor. Current runtimes ignore it for permission decisions.
-// Experimental: PermissionMessageAuthorizationDegradedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PermissionMessageAuthorizationDegradedData struct {
 	// The human turn that could not be represented safely.
-	// Experimental: TurnIndex is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	TurnIndex int64 `json:"turnIndex"`
 }
 
@@ -2032,13 +1993,13 @@ func (*PermissionMessageAuthorizationDegradedData) Type() SessionEventType {
 }
 
 // Historical decode-only extractor progress marker. Current runtimes do not run or resume extraction from it.
-// Experimental: PermissionMessageAuthorizationReadData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PermissionMessageAuthorizationReadData struct {
 	// Whether this read activates ongoing message-backed extraction. False for a contextual-assent-only pass while auto-approval is off, so unrelated future messages remain outside extraction.
-	// Experimental: ActivatesExtraction is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ActivatesExtraction *bool `json:"activatesExtraction,omitempty"`
 	// The human turn that was read by the proposer.
-	// Experimental: TurnIndex is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	TurnIndex int64 `json:"turnIndex"`
 }
 
@@ -2048,19 +2009,19 @@ func (*PermissionMessageAuthorizationReadData) Type() SessionEventType {
 }
 
 // Historical decode-only receipt from the retired Assisted Permissions authorization extractor. Current runtimes ignore it for permission decisions.
-// Experimental: PermissionCarriedForwardData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PermissionCarriedForwardData struct {
 	// Always `authorization_carry_forward`. Stated explicitly so a consumer reading this event cannot mistake it for a human, host-policy, or assisted-approval decision.
-	// Experimental: DecisionSource is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	DecisionSource PermissionDecisionSource `json:"decisionSource"`
 	// Identity of the prior authorization record that contained the proposal.
-	// Experimental: RecordID is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	RecordID string `json:"recordId"`
 	// Authorization edge minted for this admission. Not a prompt id: no prompt was raised, so no client should expect a request with this id.
-	// Experimental: RequestID is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	RequestID string `json:"requestId"`
 	// Tool call this admission authorizes. Its execution receipts the prior grant, which is how a single-effect approval is spent rather than carried forward again.
-	// Experimental: ToolCallID is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ToolCallID string `json:"toolCallId"`
 }
 
@@ -2110,10 +2071,10 @@ type SessionInfoData struct {
 	// Human-readable informational message for display in the timeline
 	Message string `json:"message"`
 	// Credential-free provider routing policy applied at this configuration boundary.
-	// Internal: ProviderRouting is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ProviderRouting any `json:"providerRouting,omitempty"`
 	// Reasoning configuration consumed at this conversation boundary. Present on reasoning_effort updates; preserves the original request baseline and applied effort without creating a user message.
-	// Internal: ResponsesReasoning is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ResponsesReasoning *ResponsesReasoning `json:"responsesReasoning,omitempty"`
 	// Optional actionable tip displayed with this message
 	Tip *string `json:"tip,omitempty"`
@@ -2202,7 +2163,7 @@ type AssistantUsageData struct {
 	// Runtime-owned identity shared with the durable accounting receipt.
 	Accounting *UsageAccountingIdentity `json:"accounting,omitempty"`
 	// Whether the logical request was the first the session sent after a resume prepared its history
-	// Internal: AfterResume is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AfterResume *bool `json:"afterResume,omitempty"`
 	// Availability of this call's reported AI-credit amount. Missing billing is unavailable, not a zero charge.
 	AiCreditsStatus *AiCreditsStatus `json:"aiCreditsStatus,omitempty"`
@@ -2211,25 +2172,25 @@ type AssistantUsageData struct {
 	// API endpoint used for this model call, matching CAPI supported_endpoints vocabulary
 	APIEndpoint *AssistantUsageAPIEndpoint `json:"apiEndpoint,omitempty"`
 	// Zero-based index of the dispatched attempt of the logical request that produced this usage
-	// Internal: AttemptIndex is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AttemptIndex *int64 `json:"attemptIndex,omitempty"`
 	// Number of tools available to the model for this call
-	// Internal: AvailableToolCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AvailableToolCount *int64 `json:"availableToolCount,omitempty"`
 	// Where the bring-your-own-key model runs and who manages it: "local_managed" (on the device, managed by Copilot), "local_user" (on the device, managed by the user), or "remote_user" (off the device, managed by the user). Absent for Copilot-served models.
 	ByokKind *string `json:"byokKind,omitempty"`
 	// Whether the provider reported prompt-cache usage details for this call
-	// Internal: CacheDetailsReported is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	CacheDetailsReported *bool `json:"cacheDetailsReported,omitempty"`
 	// Updated prompt-cache expiration for this model call. Present only when the call establishes or refreshes known cache state.
 	CacheExpiresAt *time.Time `json:"cacheExpiresAt,omitempty"`
 	// Request-scoped prompt-cache policy lifetime in seconds; the shortest lifetime for mixed known policies. Does not establish or refresh cache state. Omitted when the policy is unknown.
-	// Internal: CachePolicyTtlSeconds is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	CachePolicyTtlSeconds *int64 `json:"cachePolicyTtlSeconds,omitempty"`
 	// Number of input tokens read from prompt cache; included in inputTokens
 	CacheReadTokens *int64 `json:"cacheReadTokens,omitempty"`
 	// Effective prompt-cache lifetime in seconds for this call
-	// Internal: CacheTtlSeconds is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	CacheTtlSeconds *int64 `json:"cacheTtlSeconds,omitempty"`
 	// Number of input tokens written to prompt cache; included in inputTokens
 	CacheWriteTokens *int64 `json:"cacheWriteTokens,omitempty"`
@@ -2238,20 +2199,20 @@ type AssistantUsageData struct {
 	// Per-request cost and usage data from the CAPI copilot_usage response field
 	CopilotUsage *AssistantUsageCopilotUsage `json:"copilotUsage,omitempty"`
 	// Model multiplier cost for billing purposes
-	// Experimental: Cost is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Cost *float64 `json:"cost,omitempty"`
 	// Free-form custom tool calls in the request history before request shaping, counted apart from named function calls
-	// Internal: CustomToolCallCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	CustomToolCallCount *int64 `json:"customToolCallCount,omitempty"`
 	// Duration of the API call in milliseconds
 	Duration *int64 `json:"duration,omitempty"`
 	// Finish reason reported by the model for this API call (e.g. "stop", "length", "tool_calls", "content_filter"). Normalized to OpenAI vocabulary; for Anthropic models a "refusal" stop reason maps to "content_filter".
 	FinishReason *string `json:"finishReason,omitempty"`
 	// How the prompt-cache frontier was determined for this call
-	// Internal: FrontierSource is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	FrontierSource *string `json:"frontierSource,omitempty"`
 	// Experimental HydraFusion attribution for this concrete model call's usage.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Whether this dispatched request selected the managed inference gateway. Absent for older producers or when no request was dispatched; not proof of gateway receipt.
 	InferenceGateway *bool `json:"inferenceGateway,omitempty"`
@@ -2260,10 +2221,10 @@ type AssistantUsageData struct {
 	// Total input tokens consumed, including cache-read and cache-write tokens
 	InputTokens *int64 `json:"inputTokens,omitempty"`
 	// No longer emitted. Older events may still contain this internal correlation identifier for the qualifying instruction-update delivery consumed by this model request.
-	// Internal: InstructionUpdateDeliveryID is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	InstructionUpdateDeliveryID *string `json:"instructionUpdateDeliveryId,omitempty"`
 	// No longer emitted. Older events may still contain this event identifier of the latest canonical instruction update included in this model request.
-	// Internal: InstructionUpdateLatestEventID is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	InstructionUpdateLatestEventID *string `json:"instructionUpdateLatestEventId,omitempty"`
 	// Coarse classification of the interaction that produced this call, mirroring the session's per-request agent context (e.g. `conversation-agent`, `conversation-subagent`, `conversation-sampling`, `conversation-background`, `conversation-compaction`, `conversation-user`). Non-billing; lets consumers attribute a model call to a call class (e.g. sub-agent/sidekick) independently of the billing initiator. Absent when the runtime did not classify the request.
 	InteractionType *string `json:"interactionType,omitempty"`
@@ -2274,7 +2235,7 @@ type AssistantUsageData struct {
 	// Whether this model call used a bring-your-own-key provider
 	IsByok *bool `json:"isByok,omitempty"`
 	// Identifier of the logical request this call answered, shared by the request's attempts and its `prompt_request_usage` telemetry
-	// Internal: LogicalRequestID is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	LogicalRequestID *string `json:"logicalRequestId,omitempty"`
 	// Requested maximum output tokens used for this model call
 	MaxOutputTokens *int64 `json:"maxOutputTokens,omitempty"`
@@ -2287,32 +2248,32 @@ type AssistantUsageData struct {
 	// Fixed-set provider family serving the bring-your-own-key model (for example "openai", "anthropic", "azure_openai", "ollama", "llama_cpp", or "other"). Never the caller-supplied provider name. Absent for Copilot-served models.
 	ModelProvider *string `json:"modelProvider,omitempty"`
 	// Number of tool calls returned by the model
-	// Internal: NumToolCalls is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	NumToolCalls *int64 `json:"numToolCalls,omitempty"`
 	// Tool calls in the request history before request shaping that no later tool result answers
-	// Internal: OrphanToolCallCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	OrphanToolCallCount *int64 `json:"orphanToolCallCount,omitempty"`
 	// Number of output tokens produced
 	OutputTokens *int64 `json:"outputTokens,omitempty"`
 	// Time to first observable model output in milliseconds. Includes text, reasoning, and tool-call output; only available for streaming requests that produce observable output.
 	OutputTtftMs *float64 `json:"outputTtftMs,omitempty"`
 	// Bucket of AI credits the session had billed before this call, for the adaptive Anthropic prompt-cache policy. Omitted when the policy does not choose the call's TTL.
-	// Internal: PromptCacheCreditsBucket is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	PromptCacheCreditsBucket *string `json:"promptCacheCreditsBucket,omitempty"`
 	// Why the adaptive Anthropic prompt-cache policy chose this call's TTL: warmup, l1_first, l1_lapsed, l1_hot, g_guard, or ineligible. Omitted when the policy does not choose the call's TTL.
-	// Internal: PromptCacheTtlReason is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	PromptCacheTtlReason *string `json:"promptCacheTtlReason,omitempty"`
 	// Provider identity and product label captured by the actual call's dispatch path.
 	Provider *ModelProviderRef `json:"provider,omitempty"`
 	// GitHub request tracing ID (x-github-request-id header) for server-side log correlation
 	ProviderCallID *string `json:"providerCallId,omitempty"`
 	// Fixed-set configured provider type of the bring-your-own-key model: "openai", "azure", "anthropic", "google", "local_model" (a user-configured local model), "winml" (a Copilot-managed Windows ML model), or "other". Never the caller-supplied provider name. Absent for Copilot-served models.
-	// Internal: ProviderType is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ProviderType *string `json:"providerType,omitempty"`
 	// Updated account quota after merging this response's quota information. Omitted when the response reports no quota.
 	Quota *Quota `json:"quota,omitempty"`
 	// Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.
-	// Internal: QuotaSnapshots is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	QuotaSnapshots map[string]AssistantUsageQuotaSnapshot `json:"quotaSnapshots,omitzero"`
 	// Reasoning effort level used for model calls, if applicable (e.g. "none", "low", "medium", "high", "xhigh", "max")
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
@@ -2341,36 +2302,36 @@ type AssistantUsageData struct {
 	// Model identifier returned by the provider, absent when the response does not identify it.
 	ResponseModel *string `json:"responseModel,omitempty"`
 	// Identifier of the `session.resume` event whose resume last prepared the session history in this process. Absent when no resume prepared it; random when that resume recorded no event
-	// Internal: ResumeGeneration is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ResumeGeneration *string `json:"resumeGeneration,omitempty"`
 	// Zero-based index of the retry the attempt that produced this usage belongs to
-	// Internal: RetryIndex is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RetryIndex *int64 `json:"retryIndex,omitempty"`
 	// Auto tier the Auto router routed this call on: the requested tier, or the default it applied when none was requested. Absent for non-Auto calls and when the router did not report one.
-	// Internal: RoutedAutoTier is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RoutedAutoTier *string `json:"routedAutoTier,omitempty"`
 	// Per-request treatment/eligibility signal returned by the Copilot API in the `X-GitHub-Copilot-Request-TE` response header for the associated model call; `false` when the header was absent or unparseable.
 	Rte *bool `json:"rte,omitempty"`
 	// Copilot service request ID (x-copilot-service-request-id header) for CAPI log correlation
 	ServiceRequestID *string `json:"serviceRequestId,omitempty"`
 	// Number of prior thinking blocks the provider dropped while transforming the request
-	// Internal: ThinkingDroppedBlocks is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ThinkingDroppedBlocks *int64 `json:"thinkingDroppedBlocks,omitempty"`
 	// Recognized provider-reported reasons for dropped thinking blocks, in response order
-	// Internal: ThinkingDroppedReasons is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ThinkingDroppedReasons []string `json:"thinkingDroppedReasons,omitzero"`
 	// Time to first token in milliseconds. Only available for streaming requests
 	TimeToFirstTokenMs *float64 `json:"timeToFirstTokenMs,omitempty"`
 	// Tool-call counts keyed by tool name
-	// Internal: ToolCounts is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolCounts map[string]int64 `json:"toolCounts,omitzero"`
 	// Number of tokens used by tool definitions for this call
-	// Internal: ToolTokenCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolTokenCount *int64 `json:"toolTokenCount,omitempty"`
 	// Transport used for this model call (http or websocket)
 	Transport *AssistantUsageTransport `json:"transport,omitempty"`
 	// Tool results in the request history before request shaping that answer no earlier unanswered tool call
-	// Internal: UnmatchedToolResultCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	UnmatchedToolResultCount *int64 `json:"unmatchedToolResultCount,omitempty"`
 	// Milliseconds spent on the WebSocket attempt before falling back to HTTP
 	WebsocketFallbackAfterMs *int64 `json:"websocketFallbackAfterMs,omitempty"`
@@ -2435,7 +2396,7 @@ func (*AssistantServerToolProgressData) Type() SessionEventType {
 // Live, append-only shell output. Not persisted or replayed to late subscribers. Text is decoded and redacted per chunk; chunks need not contain complete lines.
 type ToolShellOutputData struct {
 	// Experimental HydraFusion attribution of the staged phase whose tool call produced this output. Absent outside a staged phase.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Zero-based publication sequence across all output streams for this tool call. Not a byte offset or an OS write-order guarantee.
 	Sequence int64 `json:"sequence"`
@@ -2451,7 +2412,7 @@ func (*ToolShellOutputData) sessionEventData()      {}
 func (*ToolShellOutputData) Type() SessionEventType { return SessionEventTypeToolShellOutput }
 
 // Live-only Auto preference recommendation from Copilot API after a successful Auto model call.
-// Experimental: SessionAutoTierRecommendationData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionAutoTierRecommendationData struct {
 	// Recommended Auto preference.
 	RecommendedAutoTier RecommendedAutoTier `json:"recommendedAutoTier"`
@@ -2463,7 +2424,7 @@ func (*SessionAutoTierRecommendationData) Type() SessionEventType {
 }
 
 // Live-only accepted rating with the original request's authoritative context.
-// Experimental: SessionFusionFeedbackCompletedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionFusionFeedbackCompletedData struct {
 	// Auto tier after the change, when known.
 	AutoTier *string `json:"autoTier,omitempty"`
@@ -2490,7 +2451,7 @@ func (*SessionFusionFeedbackCompletedData) Type() SessionEventType {
 }
 
 // Live-only invitation to rate Fusion, not evidence that a client displayed it.
-// Experimental: SessionFusionFeedbackRequestedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionFusionFeedbackRequestedData struct {
 	// Auto tier after the change, when known.
 	AutoTier *string `json:"autoTier,omitempty"`
@@ -2515,7 +2476,7 @@ func (*SessionFusionFeedbackRequestedData) Type() SessionEventType {
 }
 
 // Live-only suggestion that the host invite the user to share the session as feedback, emitted at most once per session when online-eval signals show the user is clearly frustrated. The runtime also caps it per user across sessions and hosts (once every 30 days, 7 for staff), so hosts can show it as received.
-// Experimental: SessionFeedbackNudgeData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionFeedbackNudgeData struct {
 	// User aborts after the first frustrated message.
 	AbortCount int64 `json:"abortCount"`
@@ -2531,7 +2492,7 @@ func (*SessionFeedbackNudgeData) sessionEventData()      {}
 func (*SessionFeedbackNudgeData) Type() SessionEventType { return SessionEventTypeSessionFeedbackNudge }
 
 // Live-only written detail for an accepted negative rating; never persisted or replayed.
-// Experimental: SessionFusionFeedbackDetailSubmittedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionFusionFeedbackDetailSubmittedData struct {
 	// Auto tier after the change, when known.
 	AutoTier *string `json:"autoTier,omitempty"`
@@ -2655,14 +2616,14 @@ func (*AgentInterruptedData) Type() SessionEventType { return SessionEventTypeAg
 // Model API dispatch metadata for internal telemetry
 type ModelCallStartData struct {
 	// Experimental HydraFusion attribution for this concrete model call.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Model identifier used for this API call, when known
 	Model *string `json:"model,omitempty"`
 	// Parent task tool call ID when this model call belongs to a sub-agent
 	ParentToolCallID *string `json:"parentToolCallId,omitempty"`
 	// Previous response or interaction identifier included in the model request, when present
-	// Internal: PreviousResponseID is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	PreviousResponseID *string `json:"previousResponseId,omitempty"`
 	// Identifier of the assistant turn that initiated the model call
 	TurnID string `json:"turnId"`
@@ -2712,7 +2673,7 @@ type SessionModelChangeData struct {
 	// Reasoning summary mode after the model change, if applicable
 	ReasoningSummary *ReasoningSummary `json:"reasoningSummary,omitempty"`
 	// Service tier preference after the model configuration change. Omitted when the session has no preference or in older session histories.
-	// Experimental: ServiceTier is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ServiceTier *ServiceTierOptions `json:"serviceTier,omitempty"`
 	// Origin of the effective model change, when known.
 	Source *ModelChangeSource `json:"source,omitempty"`
@@ -2781,7 +2742,7 @@ func (*SessionCustomNotificationData) Type() SessionEventType {
 }
 
 // Ordered output and terminal state for a transient query that does not modify conversation history.
-// Experimental: UIEphemeralQueryData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type UIEphemeralQueryData struct {
 	// Full response text, present for the `completed` phase.
 	Answer *string `json:"answer,omitempty"`
@@ -2859,7 +2820,7 @@ func (*SandboxDecisionData) sessionEventData()      {}
 func (*SandboxDecisionData) Type() SessionEventType { return SessionEventTypeSandboxDecision }
 
 // Payload of `session.canvas.closed` with the closed canvas instance ID, provider ID, and canvas ID.
-// Experimental: SessionCanvasClosedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionCanvasClosedData struct {
 	// Provider-local canvas identifier
 	CanvasID string `json:"canvasId"`
@@ -2873,7 +2834,7 @@ func (*SessionCanvasClosedData) sessionEventData()      {}
 func (*SessionCanvasClosedData) Type() SessionEventType { return SessionEventTypeSessionCanvasClosed }
 
 // Payload of `session.canvas.opened` with canvas instance and provider IDs plus optional icon, title, status, URL, and input.
-// Experimental: SessionCanvasOpenedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionCanvasOpenedData struct {
 	// Provider-local canvas identifier
 	CanvasID string `json:"canvasId"`
@@ -2899,7 +2860,7 @@ func (*SessionCanvasOpenedData) sessionEventData()      {}
 func (*SessionCanvasOpenedData) Type() SessionEventType { return SessionEventTypeSessionCanvasOpened }
 
 // Payload of `session.canvas.registry_changed` listing the canvas declarations currently available.
-// Experimental: SessionCanvasRegistryChangedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionCanvasRegistryChangedData struct {
 	// Canvas declarations currently available
 	Canvases []CanvasRegistryChangedCanvas `json:"canvases"`
@@ -3090,7 +3051,7 @@ type PermissionCompletedData struct {
 	// Atomic structured blocked outcome when this permission response ended an Autopilot recovery episode unsuccessfully
 	Blocker *TaskBlocker `json:"blocker,omitempty"`
 	// Who decided this permission request. Absent on completions recorded before this field existed, which consumers must treat as "not a human decision" rather than assuming one. Authorization records are minted only for `human_response`; an assisted-approval verdict, a host policy, an unattended fallback, and a hook resolution all produce the same `result` a person does, so this is the only field that distinguishes them.
-	// Experimental: DecisionSource is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	DecisionSource *PermissionDecisionSource `json:"decisionSource,omitempty"`
 	// Permission-recovery episode settled by this response, when the request was escalated by Autopilot
 	RecoveryEpisodeID *string `json:"recoveryEpisodeId,omitempty"`
@@ -3112,13 +3073,13 @@ type PermissionRequestedData struct {
 	// Runtime-computed approval policy stating whether host auto-approval and/or accepting the Assisted Permissions recommendation are permitted for this request. Absent on older runtimes and historical events.
 	ApprovalPolicy *PermissionApprovalPolicy `json:"approvalPolicy,omitempty"`
 	// Canonical runtime-owned Assisted Permissions assessment. New runtimes emit this for every permission request; absence means the event predates this field. Consumers must use `permission.completed` for the final permission result.
-	// Experimental: AssistedApprovalAssessment is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApprovalAssessment AssistedApprovalAssessment `json:"assistedApprovalAssessment,omitempty"`
 	// Runtime-generated plain-language summary of detected shell command effects for interactive prompts. Display-only and heuristic: may be incomplete, is not a safety verdict or part of approval identity, and must not be parsed programmatically. Present only for qualifying interactive shell prompts.
-	// Experimental: CommandSummary is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	CommandSummary *string `json:"commandSummary,omitempty"`
 	// Experimental HydraFusion attribution of the staged phase whose tool call raised this request. Absent outside a staged phase.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Delegated agent that owns permission recovery when the owner session multiplexes remote agents. Absent otherwise.
 	OwnerAgentID *string `json:"ownerAgentId,omitempty"`
@@ -3146,16 +3107,16 @@ func (*PermissionRequestedData) sessionEventData()      {}
 func (*PermissionRequestedData) Type() SessionEventType { return SessionEventTypePermissionRequested }
 
 // Permission-mode transition details.
-// Experimental: SessionPermissionsChangedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionPermissionsChangedData struct {
 	// Explicit LLM judge model override used by assisted mode; omitted when the provider default applies
-	// Experimental: AssistedApprovalModel is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApprovalModel *string `json:"assistedApprovalModel,omitempty"`
 	// Permission mode after the change
-	// Experimental: Mode is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Mode *PermissionMode `json:"mode,omitempty"`
 	// Permission mode before the change
-	// Experimental: PreviousMode is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	PreviousMode *PermissionMode `json:"previousMode,omitempty"`
 }
 
@@ -3355,7 +3316,7 @@ func (*SubagentConfiguredData) sessionEventData()      {}
 func (*SubagentConfiguredData) Type() SessionEventType { return SessionEventTypeSubagentConfigured }
 
 // Runtime enforcement of enterprise managed settings: fires when the session blocks or caps a runtime action because enterprise policy governs it, so SDK clients can explain *why* an action was governed. Unlike `session.managed_settings_resolved` (which reports *what* is managed), this reports a concrete governed action — e.g. a user or host tried to turn on bypass permissions or Assisted Permissions while the corresponding policy disables it. Emitted live (not persisted to the session event log) on user/host-initiated attempts only, never for silent policy application. Marked experimental while the managed-settings surface stabilizes.
-// Experimental: SessionManagedSettingsEnforcedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionManagedSettingsEnforcedData struct {
 	// The category of runtime action that managed policy governed.
 	Action ManagedSettingsEnforcedAction `json:"action"`
@@ -3572,7 +3533,7 @@ type SessionStartData struct {
 	// Model selected at session creation time, if any
 	SelectedModel *string `json:"selectedModel,omitempty"`
 	// Service tier preference selected at session creation time. Omitted when no preference is set.
-	// Experimental: ServiceTier is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ServiceTier *ServiceTierOptions `json:"serviceTier,omitempty"`
 	// Unique identifier for the session
 	SessionID string `json:"sessionId"`
@@ -3673,7 +3634,7 @@ type SessionResumeData struct {
 	// Model currently selected at resume time
 	SelectedModel *string `json:"selectedModel,omitempty"`
 	// Service tier preference in effect at resume time. Omitted when no preference is set or in older session histories.
-	// Experimental: ServiceTier is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ServiceTier *ServiceTierOptions `json:"serviceTier,omitempty"`
 	// Session limits currently configured at resume time; null when no limits are active
 	SessionLimits *SessionLimitsConfig `json:"sessionLimits,omitempty"`
@@ -3704,10 +3665,10 @@ func (*SessionSnapshotRewindData) Type() SessionEventType {
 // Session termination metrics including usage statistics, code changes, and shutdown reason
 type SessionShutdownData struct {
 	// Complete accounting state captured atomically with receipt watermarks.
-	// Internal: AccountingSnapshot is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AccountingSnapshot *UsageGetMetricsResult `json:"accountingSnapshot,omitempty"`
 	// Name-keyed launch counts kept outside the strict legacy accounting-snapshot DTO.
-	// Internal: AgentInvocationCounts is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AgentInvocationCounts map[string]int64 `json:"agentInvocationCounts,omitzero"`
 	// Usage summed by configured agent name, not invocation ID. Plugin namespace separators `/` normalize to `:` before key escaping; `plugin/helper` uses `plugin:helper`. Reserved keys are `main` for the main conversation and `unknown` for unnamed subagents. After normalization, names equal to either reserved key or beginning with `agent:` are prefixed with `agent:`.
 	AgentMetrics map[string]ShutdownAgentMetric `json:"agentMetrics,omitzero"`
@@ -3738,15 +3699,15 @@ type SessionShutdownData struct {
 	// Tool definitions token count at shutdown
 	ToolDefinitionsTokens *int64 `json:"toolDefinitionsTokens,omitempty"`
 	// Runtime tool-operation identities already included in the final accounting snapshot.
-	// Internal: ToolUsageRequestIDs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ToolUsageRequestIDs []string `json:"toolUsageRequestIds,omitzero"`
 	// Cumulative time spent in API calls during the session, in milliseconds
 	TotalAPIDurationMs int64 `json:"totalApiDurationMs"`
 	// Session-wide accumulated nano-AI units cost
-	// Experimental: TotalNanoAiu is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	TotalNanoAiu *float64 `json:"totalNanoAiu,omitempty"`
 	// Total number of premium API requests used during the session
-	// Internal: TotalPremiumRequests is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	TotalPremiumRequests *float64 `json:"totalPremiumRequests,omitempty"`
 	// Per-source accounting sequence watermarks subsuming preceding usage receipts.
 	UsageAccountingWatermarks map[string]int64 `json:"usageAccountingWatermarks,omitzero"`
@@ -3813,7 +3774,7 @@ type AssistantMessageDeltaData struct {
 	// Incremental text chunk to append to the message content
 	DeltaContent string `json:"deltaContent"`
 	// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Message ID this delta belongs to, matching the corresponding assistant.message event
 	MessageID string `json:"messageId"`
@@ -3827,7 +3788,7 @@ func (*AssistantMessageDeltaData) Type() SessionEventType {
 // Streaming assistant message start metadata
 type AssistantMessageStartData struct {
 	// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Message ID this start event belongs to, matching subsequent deltas and assistant.message
 	MessageID string `json:"messageId"`
@@ -3845,7 +3806,7 @@ type AssistantReasoningDeltaData struct {
 	// Incremental text chunk to append to the reasoning content
 	DeltaContent string `json:"deltaContent"`
 	// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Reasoning block ID this delta belongs to, matching the corresponding assistant.reasoning event
 	ReasoningID string `json:"reasoningId"`
@@ -3870,7 +3831,7 @@ func (*AssistantStreamingDeltaData) Type() SessionEventType {
 // Streaming tool-call input delta for incremental tool-call updates
 type AssistantToolCallDeltaData struct {
 	// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Raw provider tool input fragment to append for this tool call. Function/tool-use providers stream serialized JSON argument text (so newlines inside JSON string values may appear as escaped `\n` until the accumulated JSON is parsed); custom tool calls stream raw custom input.
 	InputDelta string `json:"inputDelta"`
@@ -4097,7 +4058,7 @@ func (*SessionAutopilotStoppedData) Type() SessionEventType {
 }
 
 // The session service-tier preference changed. This durable event restores the preference on resume.
-// Experimental: SessionServiceTierChangedData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionServiceTierChangedData struct {
 	// The new service-tier preference.
 	ServiceTier ServiceTierOptions `json:"serviceTier"`
@@ -4115,17 +4076,17 @@ type ToolExecutionCompleteData struct {
 	// Error details when the tool execution failed
 	Error *ToolExecutionCompleteError `json:"error,omitempty"`
 	// Experimental. File mutations actually committed by a built-in file editing tool, in execution order. Present on successful edits and on partial failures when earlier mutations were committed. Paths are absolute in the session filesystem namespace.
-	// Experimental: FileEdits is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	FileEdits []ToolExecutionCompleteFileEdit `json:"fileEdits,omitzero"`
 	// Experimental HydraFusion attribution for this tool completion.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// CAPI interaction ID for correlating this tool execution with upstream telemetry
 	InteractionID *string `json:"interactionId,omitempty"`
 	// Whether this tool call was explicitly requested by the user rather than the assistant
 	IsUserRequested *bool `json:"isUserRequested,omitempty"`
 	// FIDES IFC label projected from tool ingress metadata (MCP `CallToolResult._meta` or synthesized built-in ingress labels). Persisted as `{ ifc: ... }` so the label survives session resume, including model-visible failure results. Experimental.
-	// Experimental: MCPMeta is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	MCPMeta any `json:"mcpMeta,omitempty"`
 	// Model identifier that generated this tool call
 	Model *string `json:"model,omitempty"`
@@ -4138,10 +4099,10 @@ type ToolExecutionCompleteData struct {
 	// Whether sandboxing was enabled for the session when this tool call completed. Describes the session, not this call: it does not mean the call ran in a sandbox. See `sandboxEnforcement` for what the call reported.
 	Sandboxed *bool `json:"sandboxed,omitempty"`
 	// Experimental. What this tool call reported to the sandbox decision stream. Present on live completions whenever the session's sandbox was enabled or the call reported a decision; absent when nothing observed the call, such as a completion recovered on resume.
-	// Experimental: SandboxEnforcement is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SandboxEnforcement *ToolExecutionCompleteSandboxEnforcement `json:"sandboxEnforcement,omitempty"`
 	// Experimental shell completion facts captured before the persisted result contents are stripped.
-	// Experimental: ShellExecution is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ShellExecution *ToolExecutionCompleteShellExecution `json:"shellExecution,omitempty"`
 	// Whether the tool execution completed successfully
 	Success bool `json:"success"`
@@ -4152,7 +4113,7 @@ type ToolExecutionCompleteData struct {
 	// Tool-specific telemetry data (e.g., CodeQL check counts, grep match counts)
 	ToolTelemetry map[string]any `json:"toolTelemetry,omitzero"`
 	// Provider-reported usage of a separately metered runtime-owned tool operation, independent of the conversation model. Present on success or failure when usage is known. Experimental.
-	// Experimental: ToolUsage is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ToolUsage *ToolExecutionUsage `json:"toolUsage,omitempty"`
 	// Identifier for the agent loop turn this tool was invoked in, matching the corresponding assistant.turn_start event
 	TurnID *string `json:"turnId,omitempty"`
@@ -4168,7 +4129,7 @@ type ToolExecutionProgressData struct {
 	// Human-readable progress status message (e.g., from an MCP server)
 	ProgressMessage string `json:"progressMessage"`
 	// Client-only structured progress metadata. Not model-facing tool output.
-	// Experimental: StructuredContent is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	StructuredContent any `json:"structuredContent,omitempty"`
 	// Tool call ID this progress notification belongs to
 	ToolCallID string `json:"toolCallId"`
@@ -4186,7 +4147,7 @@ type ToolExecutionStartData struct {
 	// When true, the tool output should be displayed expanded (verbatim) in the CLI timeline
 	DisplayVerbatim *bool `json:"displayVerbatim,omitempty"`
 	// Experimental HydraFusion attribution for this tool execution.
-	// Experimental: Fusion is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Fusion *FusionAttribution `json:"fusion,omitempty"`
 	// Configured MCP server key, retained for compatibility. New events write the same value as mcpServerName; on legacy events this field distinguishes the configured key from the display name in mcpServerName. Unrestricted provenance telemetry hashes this key to join with mcp_server_setup.
 	MCPConfigServerName *string `json:"mcpConfigServerName,omitempty"`
@@ -4235,7 +4196,7 @@ func (*SessionIndexedSearchData) sessionEventData()      {}
 func (*SessionIndexedSearchData) Type() SessionEventType { return SessionEventTypeSessionIndexedSearch }
 
 // Transient signal that an open canvas instance's provider has dropped (for example the extension is reloading mid-session). The host should keep the panel mounted and surface a reconnecting affordance rather than tearing it down; a subsequent `session.canvas.opened` for the same instanceId clears the affordance once the provider reconnects with a fresh url. Ephemeral and never persisted, so it is never replayed on cold resume.
-// Experimental: SessionCanvasUnavailableData is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SessionCanvasUnavailableData struct {
 	// Provider-local canvas identifier
 	CanvasID string `json:"canvasId"`
@@ -4398,7 +4359,7 @@ func (*SessionWorkspaceFileChangedData) Type() SessionEventType {
 }
 
 // Neutral provider-tagged reasoning content blocks preserved verbatim for round-tripping
-// Experimental: AssistantMessageReasoningBlocks is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistantMessageReasoningBlocks struct {
 	// Provider-native reasoning items or content blocks preserved verbatim, in order. A single response can carry several, and provider signatures or identifiers may depend on their exact content and ordering.
 	Blocks []any `json:"blocks,omitzero"`
@@ -4409,7 +4370,7 @@ type AssistantMessageReasoningBlocks struct {
 }
 
 // Neutral provider-tagged server-side tool-use payload (tool search, advisor) for verbatim round-tripping
-// Experimental: AssistantMessageServerTools is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistantMessageServerTools struct {
 	// Advisor model identifier associated with the server-tool payload.
 	AdvisorModel *string `json:"advisorModel,omitempty"`
@@ -4460,7 +4421,7 @@ type AssistantUsageCopilotUsage struct {
 	// Default billing model for token details that do not identify their own model
 	Model *string `json:"model,omitempty"`
 	// Itemized token usage breakdown
-	// Internal: TokenDetails is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	TokenDetails []AssistantUsageCopilotUsageTokenDetail `json:"tokenDetails,omitzero"`
 	// Total cost in nano-AI units for this request
 	TotalNanoAiu float64 `json:"totalNanoAiu"`
@@ -4481,45 +4442,45 @@ type AssistantUsageCopilotUsageTokenDetail struct {
 }
 
 // Internal per-quota snapshot for assistant usage, including entitlement, consumed requests, overage, reset date, and remaining quota.
-// Internal: AssistantUsageQuotaSnapshot is an internal SDK API and is not part of the public surface.
+// Internal: Not part of the public SDK. Do not use externally.
 type AssistantUsageQuotaSnapshot struct {
 	// Total requests allowed by the entitlement
-	// Internal: EntitlementRequests is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	EntitlementRequests int64 `json:"entitlementRequests"`
 	// Whether the user currently has quota available for use
-	// Internal: HasQuota is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	HasQuota *bool `json:"hasQuota,omitempty"`
 	// Whether the user has an unlimited usage entitlement
-	// Internal: IsUnlimitedEntitlement is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	IsUnlimitedEntitlement bool `json:"isUnlimitedEntitlement"`
 	// Number of additional usage requests made this period
-	// Internal: Overage is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	Overage float64 `json:"overage"`
 	// Whether additional usage is allowed when quota is exhausted
-	// Internal: OverageAllowedWithExhaustedQuota is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	OverageAllowedWithExhaustedQuota bool `json:"overageAllowedWithExhaustedQuota"`
 	// Pay-as-you-go additional-usage budget cap in AI credits (1 credit = $0.01); present only when CAPI emits a finite value
-	// Internal: OverageEntitlement is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	OverageEntitlement *float64 `json:"overageEntitlement,omitempty"`
 	// Percentage of quota remaining (0 to 100)
-	// Internal: RemainingPercentage is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RemainingPercentage float64 `json:"remainingPercentage"`
 	// Date when the quota resets
-	// Internal: ResetDate is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ResetDate *time.Time `json:"resetDate,omitempty"`
 	// Whether this snapshot uses token-based billing (AI-credits allocation)
-	// Internal: TokenBasedBilling is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	TokenBasedBilling *bool `json:"tokenBasedBilling,omitempty"`
 	// Whether usage is still permitted after quota exhaustion
-	// Internal: UsageAllowedWithExhaustedQuota is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	UsageAllowedWithExhaustedQuota bool `json:"usageAllowedWithExhaustedQuota"`
 	// Number of requests already consumed
-	// Internal: UsedRequests is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	UsedRequests int64 `json:"usedRequests"`
 }
 
 // Canonical runtime-owned Assisted Permissions assessment for one permission request. This assessment is advisory; `permission.completed` remains the authoritative final permission decision.
-// Experimental: AssistedApprovalAssessment is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistedApprovalAssessment interface {
 	assistedApprovalAssessment()
 	Status() AssistedApprovalAssessmentStatus
@@ -4593,7 +4554,7 @@ func (AssistedApprovalAssessmentUnavailable) Status() AssistedApprovalAssessment
 }
 
 // A single canvas declaration in `session.canvas.registry_changed`, including provider IDs, display metadata, input schema, and actions.
-// Experimental: CanvasRegistryChangedCanvas is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type CanvasRegistryChangedCanvas struct {
 	// Actions the agent or host may invoke
 	Actions []CanvasRegistryChangedCanvasAction `json:"actions,omitzero"`
@@ -4614,7 +4575,7 @@ type CanvasRegistryChangedCanvas struct {
 }
 
 // A single action within a canvas declaration, with its name, optional description, and optional input schema.
-// Experimental: CanvasRegistryChangedCanvasAction is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type CanvasRegistryChangedCanvasAction struct {
 	// Action description
 	Description *string `json:"description,omitempty"`
@@ -4637,7 +4598,7 @@ type CapabilitiesChangedUI struct {
 }
 
 // A source supplied by a tool that should be made available to the model as citable content.
-// Experimental: CitableSource is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type CitableSource struct {
 	// The source text made available to the model as citable content.
 	Content string `json:"content"`
@@ -4652,7 +4613,7 @@ type CitableSource struct {
 }
 
 // Location within a cited source (character, page, or content-block range) that supports a span.
-// Experimental: CitationLocation is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type CitationLocation interface {
 	citationLocation()
 	Type() CitationLocationType
@@ -4708,7 +4669,7 @@ func (CitationLocationPage) Type() CitationLocationType {
 }
 
 // A single citation occurrence linking a span of generated text to a supporting source.
-// Experimental: CitationReference is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type CitationReference struct {
 	// The exact text from the source that supports the cited span, when provided by the model.
 	CitedText *string `json:"citedText,omitempty"`
@@ -4721,7 +4682,7 @@ type CitationReference struct {
 }
 
 // Provider-agnostic citations linking spans of the assistant's response to their supporting sources.
-// Experimental: Citations is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type Citations struct {
 	// Deduplicated set of sources referenced by the citation spans.
 	Sources []CitationSource `json:"sources"`
@@ -4730,7 +4691,7 @@ type Citations struct {
 }
 
 // A source that backs one or more cited spans in the assistant's response.
-// Experimental: CitationSource is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type CitationSource struct {
 	// Stable, turn-scoped identifier for this source, referenced by CitationReference.sourceId.
 	ID string `json:"id"`
@@ -4745,7 +4706,7 @@ type CitationSource struct {
 }
 
 // A contiguous span of generated assistant text and the source references that support it.
-// Experimental: CitationSpan is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type CitationSpan struct {
 	// End offset of the cited span within the final assistant message content (UTF-16 code units, zero-based, exclusive).
 	EndIndex int64 `json:"endIndex"`
@@ -4764,94 +4725,94 @@ type CommandsChangedCommand struct {
 }
 
 // End-to-end timing of a compaction attempt and the configuration it ran under, measured from the start of the compaction to its terminal event.
-// Internal: CompactionCompleteAttemptMetrics is an internal SDK API and is not part of the public surface.
+// Internal: Not part of the public SDK. Do not use externally.
 type CompactionCompleteAttemptMetrics struct {
 	// Estimated input tokens evaluated by the final summarizer pre-dispatch admission check. Absent when no admission check ran.
-	// Internal: AdmissionInputTokens is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AdmissionInputTokens *float64 `json:"admissionInputTokens,omitempty"`
 	// Input token limit enforced by the final summarizer pre-dispatch admission check. Absent when no admission check ran.
-	// Internal: AdmissionLimitTokens is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AdmissionLimitTokens *float64 `json:"admissionLimitTokens,omitempty"`
 	// Output tokens reserved by the final summarizer pre-dispatch admission check. Absent when unavailable.
-	// Internal: AdmissionOutputReserveTokens is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AdmissionOutputReserveTokens *float64 `json:"admissionOutputReserveTokens,omitempty"`
 	// Time from the decision of the compaction's outcome to this event, in milliseconds. Absent when no outcome was decided.
-	// Internal: ApplyDelayMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ApplyDelayMs *int64 `json:"applyDelayMs,omitempty"`
 	// Time a turn, or a prompt-mode run's prompt, spent blocked waiting for this compaction, in milliseconds. Absent for compactions that block nothing.
-	// Internal: BlockingWaitMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	BlockingWaitMs *int64 `json:"blockingWaitMs,omitempty"`
 	// Summarizer requests cancelled while in flight, one per model call cancellation reported for this compaction. Not counted in failedRequestCount. Absent when none was cancelled.
-	// Internal: CancelledRequestCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	CancelledRequestCount *int64 `json:"cancelledRequestCount,omitempty"`
 	// Bounded outcome of the capacity catalog refresh: "not_applicable", "not_needed", "succeeded", "failed" or "capacity_unavailable".
-	// Internal: CapacityRefreshOutcome is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	CapacityRefreshOutcome *string `json:"capacityRefreshOutcome,omitempty"`
 	// How the summarizer's context capacity was established: "authoritative" or "threshold_inferred".
-	// Internal: CapacitySource is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	CapacitySource *string `json:"capacitySource,omitempty"`
 	// Older tool outputs replaced with a placeholder in a summarizer retry after a context-limit rejection. Absent unless any were.
-	// Internal: ContextLimitOmittedToolOutputs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ContextLimitOmittedToolOutputs *int64 `json:"contextLimitOmittedToolOutputs,omitempty"`
 	// Times a summarizer request rejected for exceeding the context limit was retried with a smaller history. Absent when none was.
-	// Internal: ContextLimitShrinkCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ContextLimitShrinkCount *int64 `json:"contextLimitShrinkCount,omitempty"`
 	// The deadline limit that ended the compaction, in milliseconds. Absent unless a deadline fired.
-	// Internal: DeadlineLimitMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	DeadlineLimitMs *int64 `json:"deadlineLimitMs,omitempty"`
 	// How long after its limit the deadline was observed to fire, in milliseconds. Absent unless a deadline fired.
-	// Internal: DeadlineOvershootMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	DeadlineOvershootMs *int64 `json:"deadlineOvershootMs,omitempty"`
 	// Deadline policy bounding the summarizer: "progress_aware". Events from older runtimes may report "fixed"
-	// Internal: DeadlinePolicy is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	DeadlinePolicy *string `json:"deadlinePolicy,omitempty"`
 	// Time a background compaction's summarizer was held for the turn's in-flight request to start responding before it was sent, in milliseconds. The compaction's deadline starts when the summarizer is sent. Absent when the summarizer was not held.
-	// Internal: DispatchWaitMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	DispatchWaitMs *int64 `json:"dispatchWaitMs,omitempty"`
 	// Time from the start of the compaction to this event, in milliseconds, whatever the outcome
-	// Internal: DurationMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	DurationMs int64 `json:"durationMs"`
 	// Summarizer requests that failed with a provider or transport error. Absent when none failed.
-	// Internal: FailedRequestCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	FailedRequestCount *int64 `json:"failedRequestCount,omitempty"`
 	// Sum of the sampled input token estimates of the summarizer requests that failed, whose usage the provider never reported. Absent when none failed.
-	// Internal: FailedRequestInputTokensEstimate is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	FailedRequestInputTokensEstimate *int64 `json:"failedRequestInputTokensEstimate,omitempty"`
 	// Step whose failure ended the compaction before or after its summarizer request: "session_read", "auth_hydration", "model_resolution", "context_breakdown", "token_limit", "start_publication", "pre_compact_hook", "output_hydration", "auth_missing", "agent_context_missing", "summarizer_setup", "summarizer_admission", "summary_parse", "plan_read", "history_write", "background_apply" or "checkpoint_boundary". Absent when the summarizer request itself failed, or nothing failed.
-	// Internal: FailureOperation is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	FailureOperation *string `json:"failureOperation,omitempty"`
 	// Conservative context limit inferred from current history and the automatic compaction threshold. Absent unless capacitySource is "threshold_inferred".
-	// Internal: InferredContextLimitTokens is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	InferredContextLimitTokens *float64 `json:"inferredContextLimitTokens,omitempty"`
 	// Retry-After of the latest failed summarizer request, in milliseconds. Absent when that request sent none.
-	// Internal: LastRetryAfterMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	LastRetryAfterMs *int64 `json:"lastRetryAfterMs,omitempty"`
 	// Output token limit of the latest summarizer request. Absent when no request was sent.
-	// Internal: MaxOutputTokens is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	MaxOutputTokens *float64 `json:"maxOutputTokens,omitempty"`
 	// Reasoning effort the summarizer would have used before any compaction-specific reduction
-	// Internal: RequestedReasoningEffort is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RequestedReasoningEffort *string `json:"requestedReasoningEffort,omitempty"`
 	// Total time from a failed summarizer request settling to the next one starting, which includes the retry backoff, in milliseconds. Absent when no request was retried.
-	// Internal: RetryWaitMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	RetryWaitMs *int64 `json:"retryWaitMs,omitempty"`
 	// Historical attachments removed from the summarizer input when it was shrunk. Absent unless the input was shrunk.
-	// Internal: ShrinkRemovedAttachments is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ShrinkRemovedAttachments *int64 `json:"shrinkRemovedAttachments,omitempty"`
 	// Historical reasoning items stripped from the summarizer input when it was shrunk. Absent unless the input was shrunk.
-	// Internal: ShrinkStrippedReasoning is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ShrinkStrippedReasoning *int64 `json:"shrinkStrippedReasoning,omitempty"`
 	// Reasoning effort the summarizer requests were sent with
-	// Internal: SummarizerReasoningEffort is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	SummarizerReasoningEffort *string `json:"summarizerReasoningEffort,omitempty"`
 	// Bounded stage of a failed local summarizer setup. Absent for other compaction outcomes.
-	// Internal: SummarizerSetupStage is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	SummarizerSetupStage *string `json:"summarizerSetupStage,omitempty"`
 	// Estimated time the machine spent suspended or asleep during the compaction, in milliseconds
-	// Internal: SuspendedMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	SuspendedMs *int64 `json:"suspendedMs,omitempty"`
 	// Context utilization threshold, as a fraction of the token limit, whose crossing started this compaction. Absent for compactions not started by a threshold.
-	// Internal: TriggerThreshold is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	TriggerThreshold *float64 `json:"triggerThreshold,omitempty"`
 }
 
@@ -4864,7 +4825,7 @@ type CompactionCompleteCompactionTokensUsed struct {
 	// Tokens written to prompt cache in the compaction LLM call
 	CacheWriteTokens *int64 `json:"cacheWriteTokens,omitempty"`
 	// Per-request cost and usage data from the CAPI copilot_usage response field
-	// Internal: CopilotUsage is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	CopilotUsage *CompactionCompleteCompactionTokensUsedCopilotUsage `json:"copilotUsage,omitempty"`
 	// Duration of the compaction LLM call in milliseconds
 	Duration *int64 `json:"duration,omitempty"`
@@ -4883,13 +4844,13 @@ type CompactionCompleteCompactionTokensUsed struct {
 }
 
 // Per-request cost and usage data from the CAPI copilot_usage response field
-// Internal: CompactionCompleteCompactionTokensUsedCopilotUsage is an internal SDK API and is not part of the public surface.
+// Internal: Not part of the public SDK. Do not use externally.
 type CompactionCompleteCompactionTokensUsedCopilotUsage struct {
 	// Default billing model for token details that do not identify their own model
-	// Internal: Model is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	Model *string `json:"model,omitempty"`
 	// Itemized token usage breakdown
-	// Internal: TokenDetails is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	TokenDetails []CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail `json:"tokenDetails,omitzero"`
 	// Total cost in nano-AI units for this request
 	TotalNanoAiu float64 `json:"totalNanoAiu"`
@@ -4910,78 +4871,78 @@ type CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail struct {
 }
 
 // Evidence about the summarizer's latest model call when a compaction failed. Every value is a string so that new values stay readable by older runtimes.
-// Internal: CompactionCompleteFailureDiagnostics is an internal SDK API and is not part of the public surface.
+// Internal: Not part of the public SDK. Do not use externally.
 type CompactionCompleteFailureDiagnostics struct {
 	// Finish reason of the summarizer's latest successful response, such as stop, length, or content_filter
-	// Internal: FinishReason is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	FinishReason *string `json:"finishReason,omitempty"`
 	// Failure reason of the summarizer's latest failed model call, kept when a later attempt or the compaction deadline ended the compaction. Uses the failureReason values.
-	// Internal: LastAttemptFailureReason is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	LastAttemptFailureReason *string `json:"lastAttemptFailureReason,omitempty"`
 	// Provider error code or type, refined to a bounded rejection category when the code is opaque
-	// Internal: ProviderErrorCode is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ProviderErrorCode *string `json:"providerErrorCode,omitempty"`
 	// Bounded kind of that call's transport failure, such as dns, tls, proxy, connection_refused, connection_reset, connect_timeout, or timeout
-	// Internal: TransportErrorKind is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	TransportErrorKind *string `json:"transportErrorKind,omitempty"`
 }
 
 // How far the compaction's summarizer model calls had progressed when the compaction's outcome was decided. Stream statistics describe the latest model request; durationMs and attemptCount cover every request.
-// Internal: CompactionCompleteSummarizerProgress is an internal SDK API and is not part of the public surface.
+// Internal: Not part of the public SDK. Do not use externally.
 type CompactionCompleteSummarizerProgress struct {
 	// Characters of reply text the latest request streamed, counted as received, so it measures output even when the request was cut off before reporting usage. Tool-call arguments and reasoning are not counted. Absent when no request was dispatched.
-	// Internal: AnswerChars is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AnswerChars *int64 `json:"answerChars,omitempty"`
 	// Time since the latest request was dispatched, whether or not it had finished, in milliseconds. Absent when no request was dispatched.
-	// Internal: AttemptAgeMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AttemptAgeMs *int64 `json:"attemptAgeMs,omitempty"`
 	// Number of summarizer model requests dispatched, including retries
-	// Internal: AttemptCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AttemptCount int64 `json:"attemptCount"`
 	// Whether the latest request had already returned a response or an error. False when it was still in flight, such as when the compaction deadline cut it off; absent when no request was dispatched.
-	// Internal: AttemptSettled is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	AttemptSettled *bool `json:"attemptSettled,omitempty"`
 	// Time from the start of the compaction to the decision of its outcome, in milliseconds
-	// Internal: DurationMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	DurationMs int64 `json:"durationMs"`
 	// Time since the latest request's last stream event, or since its dispatch if none arrived, in milliseconds. Absent when no request was dispatched.
-	// Internal: IdleMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	IdleMs *int64 `json:"idleMs,omitempty"`
 	// Whether historical attachments and reasoning were dropped from the compaction's input because the session's previous compaction ran out of time.
-	// Internal: InputShrunk is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	InputShrunk *bool `json:"inputShrunk,omitempty"`
 	// Sampled estimate of the input tokens the latest request sent, taken at dispatch, so it is known even when the request was cut off before reporting usage. Absent when no request was dispatched.
-	// Internal: InputTokensEstimate is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	InputTokensEstimate *int64 `json:"inputTokensEstimate,omitempty"`
 	// Longest gap between two consecutive outputs of the latest request after its first reply text or tool-call output, in milliseconds. Excludes the still-open gap reported as sinceLastOutputMs; absent without such a gap.
-	// Internal: MaxOutputGapAfterAnswerMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	MaxOutputGapAfterAnswerMs *int64 `json:"maxOutputGapAfterAnswerMs,omitempty"`
 	// Longest gap between two consecutive outputs of the latest request up to its first reply text or tool-call output, including the gap that ends there, in milliseconds. Excludes the still-open gap reported as sinceLastOutputMs; absent without such a gap.
-	// Internal: MaxOutputGapBeforeAnswerMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	MaxOutputGapBeforeAnswerMs *int64 `json:"maxOutputGapBeforeAnswerMs,omitempty"`
 	// Longest gap between two consecutive stream events of the latest request, in milliseconds. Excludes the still-open gap reported as idleMs; absent with fewer than two events.
-	// Internal: MaxStreamEventGapMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	MaxStreamEventGapMs *int64 `json:"maxStreamEventGapMs,omitempty"`
 	// Stream events of the latest request that carried observable output
-	// Internal: OutputEventCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	OutputEventCount int64 `json:"outputEventCount"`
 	// Characters of reasoning text, summarized or raw, the latest request streamed, counted as received. Encrypted reasoning is not counted. Absent when no request was dispatched.
-	// Internal: ReasoningChars is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	ReasoningChars *int64 `json:"reasoningChars,omitempty"`
 	// Time since the latest request's last observable output, in milliseconds. Unlike idleMs, keepalive deltas do not reset it. Absent when no output arrived.
-	// Internal: SinceLastOutputMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	SinceLastOutputMs *int64 `json:"sinceLastOutputMs,omitempty"`
 	// Token-bearing stream events the latest request received, keepalive deltas included
-	// Internal: StreamEventCount is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	StreamEventCount int64 `json:"streamEventCount"`
 	// Time from dispatching the latest request to its first reply text or tool-call output, in milliseconds. Reasoning does not count. Absent when no such output arrived.
-	// Internal: TimeToFirstAnswerOutputMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	TimeToFirstAnswerOutputMs *int64 `json:"timeToFirstAnswerOutputMs,omitempty"`
 	// Time from dispatching the latest request to its first observable text, reasoning, or tool-call output, in milliseconds. Absent when no output arrived.
-	// Internal: TimeToFirstOutputMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	TimeToFirstOutputMs *int64 `json:"timeToFirstOutputMs,omitempty"`
 	// Time from dispatching the latest request to its first token-bearing stream event, in milliseconds. Absent when no stream event arrived.
-	// Internal: TimeToFirstTokenMs is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	TimeToFirstTokenMs *int64 `json:"timeToFirstTokenMs,omitempty"`
 }
 
@@ -5042,7 +5003,7 @@ type ElicitationRequestedSchema struct {
 }
 
 // Whether the user can escalate the current Auto or Fusion turn to a stronger pre-minted model or plan.
-// Experimental: EscalationAvailability is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type EscalationAvailability struct {
 	// Whether escalation is available for this turn.
 	Available bool `json:"available"`
@@ -5065,7 +5026,7 @@ type ExtensionsLoadedExtension struct {
 }
 
 // Experimental attribution linking an ordinary event to the HydraFusion turn, phase, and concrete source that produced it.
-// Experimental: FusionAttribution is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionAttribution struct {
 	// Idempotency identifier for the authoritative commit, when the event belongs to the selected output.
 	CommitID *string `json:"commitId,omitempty"`
@@ -5097,21 +5058,21 @@ type FusionAttribution struct {
 	TurnID *string `json:"turnId,omitempty"`
 }
 
-// Experimental: FusionCritic is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionCritic struct {
 	// Concrete model selected for this critic.
-	// Experimental: Model is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Model string `json:"model"`
 	// Unique execution phase identifier for this critic.
-	// Experimental: PhaseID is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	PhaseID string `json:"phaseId"`
 	// Explicit reasoning effort selected for this critic, if supplied.
-	// Experimental: ReasoningEffort is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
 }
 
 // Durable server recommendation for subsequent HydraFusion turns.
-// Experimental: FusionFollowUpRecommendation is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionFollowUpRecommendation struct {
 	// Recommended routing action for the next compaction turn.
 	CompactionTurn FusionFollowUpAction `json:"compactionTurn"`
@@ -5120,7 +5081,7 @@ type FusionFollowUpRecommendation struct {
 }
 
 // Presentation-neutral phase planned for a HydraFusion turn.
-// Experimental: FusionPhasePlanStep is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionPhasePlanStep struct {
 	// Whether the phase executes only when an earlier phase requests it.
 	Conditional bool `json:"conditional"`
@@ -5133,7 +5094,7 @@ type FusionPhasePlanStep struct {
 }
 
 // Aggregate concrete-model usage for one HydraFusion phase.
-// Experimental: FusionPhaseUsage is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionPhaseUsage struct {
 	// Total cached input tokens reported for the phase.
 	CachedTokens int64 `json:"cachedTokens"`
@@ -5150,7 +5111,7 @@ type FusionPhaseUsage struct {
 }
 
 // Validated HydraFusion routing capability scores.
-// Experimental: FusionScores is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionScores struct {
 	// Code-generation capability score returned by the authenticated router.
 	CodeGen float64 `json:"codeGen"`
@@ -5163,8 +5124,8 @@ type FusionScores struct {
 }
 
 // Internal durable terminal request staged by a HydraFusion phase until an idempotent final commit selects it.
-// Experimental: FusionStagedTerminal is part of an experimental API and may change or be removed.
-// Internal: FusionStagedTerminal is an internal SDK API and is not part of the public surface.
+// Experimental: This API may change or be removed.
+// Internal: Not part of the public SDK. Do not use externally.
 type FusionStagedTerminal struct {
 	Arguments        string `json:"arguments"`
 	AssistantMessage any    `json:"assistantMessage"`
@@ -5426,7 +5387,7 @@ type ModelCallFailureRequestFingerprint struct {
 }
 
 // One open Next Action Prediction suggestion: the user's next message (`reply`) or a correction for the running agent (`steer`).
-// Experimental: NextActionSuggestion is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type NextActionSuggestion struct {
 	// For a reply to a pending question, a suggested answer to each of its questions.
 	Answers *NextActionSuggestionAnswers `json:"answers,omitempty"`
@@ -5445,7 +5406,7 @@ type NextActionSuggestion struct {
 }
 
 // A suggested answer to one question (one page) of a pending request.
-// Experimental: NextActionSuggestionAnswerField is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type NextActionSuggestionAnswerField struct {
 	// The form field it answers, absent for a legacy question or a plan review.
 	Field *string `json:"field,omitempty"`
@@ -5456,7 +5417,7 @@ type NextActionSuggestionAnswerField struct {
 }
 
 // Suggested answers for a pending question, one per page of the request.
-// Experimental: NextActionSuggestionAnswers is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type NextActionSuggestionAnswers struct {
 	// One per question.
 	Fields []NextActionSuggestionAnswerField `json:"fields"`
@@ -5465,7 +5426,7 @@ type NextActionSuggestionAnswers struct {
 }
 
 // The unsent input text a suggestion continues.
-// Experimental: NextActionSuggestionContinues is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type NextActionSuggestionContinues struct {
 	// As reported with `updateInput`.
 	InputID string `json:"inputId"`
@@ -5494,10 +5455,10 @@ type PermissionApprovalPolicy struct {
 }
 
 // Assisted-approval judge information attached to a permission request. Present only in assisted mode; its absence means the judge did not evaluate the request. The `recommendation` conveys the judge's disposition for this request.
-// Experimental: PermissionAssistedApproval is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PermissionAssistedApproval struct {
 	// Zero-based indexes into the shell request's `commandSegments` that a `requireApproval` recommendation identified as needing approval, validated by the runtime against that request. Absent when the recommendation did not attribute approval to specific segments; the whole command then needs approval.
-	// Experimental: ApprovalRequiredCommandSegments is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ApprovalRequiredCommandSegments []int64 `json:"approvalRequiredCommandSegments,omitzero"`
 	// Runtime reason and judge-call metadata. Absent on older events; missing metadata means unknown, not that the judge was skipped.
 	Evaluation *PermissionApprovalEvaluation `json:"evaluation,omitempty"`
@@ -5512,7 +5473,7 @@ type PermissionAssistedApproval struct {
 	// The assisted-approval safety judge's outcome for this request.
 	Recommendation AssistedApprovalRecommendation `json:"recommendation"`
 	// True when the runtime shares a note the user gives with their answer (`userFeedback` in the decision context) with GitHub through the feedback upload, after asking the user's consent, instead of restricted telemetry. Set only for GitHub staff whose account does not allow restricted telemetry. Hosts that collect Assisted Permissions feedback show their feedback field when this is true.
-	// Experimental: UserFeedbackUpload is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	UserFeedbackUpload *bool `json:"userFeedbackUpload,omitempty"`
 }
 
@@ -5535,7 +5496,7 @@ func (r RawPermissionPromptRequest) Kind() PermissionPromptRequestKind {
 // Shell command permission prompt
 type PermissionPromptRequestCommands struct {
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Whether the UI can offer session-wide approval for this command pattern
 	CanOfferSessionApproval bool `json:"canOfferSessionApproval"`
@@ -5556,7 +5517,7 @@ type PermissionPromptRequestCommands struct {
 	// True when the escalation is a permissive retry that keeps the sandbox and network policy attached while recording file and process accesses instead of blocking them.
 	RequestSandboxPermissive *bool `json:"requestSandboxPermissive,omitempty"`
 	// Sandbox policy edit that would let the command run inside the sandbox. Only present when requestSandboxBypass is true.
-	// Experimental: SandboxPathGrant is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SandboxPathGrant *PermissionSandboxPathGrant `json:"sandboxPathGrant,omitempty"`
 	// Tool call ID that triggered this permission request
 	ToolCallID *string `json:"toolCallId,omitempty"`
@@ -5574,7 +5535,7 @@ type PermissionPromptRequestCustomTool struct {
 	// Arguments to pass to the custom tool
 	Args any `json:"args,omitempty"`
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Tool call ID that triggered this permission request
 	ToolCallID *string `json:"toolCallId,omitempty"`
@@ -5592,7 +5553,7 @@ func (PermissionPromptRequestCustomTool) Kind() PermissionPromptRequestKind {
 // Extension sensitive environment variable access prompt
 type PermissionPromptRequestExtensionEnvAccess struct {
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Names of the sensitive environment variables the extension is requesting. Values never appear here.
 	EnvironmentVariables []string `json:"environmentVariables"`
@@ -5610,14 +5571,14 @@ func (PermissionPromptRequestExtensionEnvAccess) Kind() PermissionPromptRequestK
 // Approval to run extension code and access the session before its process starts.
 type PermissionPromptRequestExtensionLaunch struct {
 	// Assisted-approval information retained for this request, when present.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Contribution descriptions retained from historical capability-consent records, or permission-control capabilities ("handle permission requests", "observe permission requests") requiring fresh one-time confirmation during session join. Hosts should not offer persistent approval for permission-control prompts; the runtime treats session, location, or permanent approvals of them as approve-once.
 	Capabilities []string `json:"capabilities,omitzero"`
 	// Source-qualified identity of the extension to launch.
 	ExtensionName string `json:"extensionName"`
 	// True when the runtime verified that a remembered consent covers this extension's current installation and requested access, but did not apply it because the session is unattended. Absent otherwise.
-	// Experimental: RememberedConsent is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	RememberedConsent *bool `json:"rememberedConsent,omitempty"`
 	// Tool call that initiated the launch, when applicable.
 	ToolCallID *string `json:"toolCallId,omitempty"`
@@ -5631,7 +5592,7 @@ func (PermissionPromptRequestExtensionLaunch) Kind() PermissionPromptRequestKind
 // Extension management permission prompt
 type PermissionPromptRequestExtensionManagement struct {
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Name of the extension being managed
 	ExtensionName *string `json:"extensionName,omitempty"`
@@ -5649,7 +5610,7 @@ func (PermissionPromptRequestExtensionManagement) Kind() PermissionPromptRequest
 // Hook confirmation permission prompt
 type PermissionPromptRequestHook struct {
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Optional message from the hook explaining why confirmation is needed
 	HookMessage *string `json:"hookMessage,omitempty"`
@@ -5671,12 +5632,12 @@ type PermissionPromptRequestMCP struct {
 	// Arguments to pass to the MCP tool
 	Args any `json:"args,omitempty"`
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Whether the host may offer a server-wide "approve all tools from this server" blanket. Absent is treated as true; the runtime sends false when managed policy disables bypass-permissions mode, which forbids the server-wide escalation while still allowing per-tool approval.
 	CanOfferServerWideApproval *bool `json:"canOfferServerWideApproval,omitempty"`
 	// Advisory runtime permission recommendation. The host remains responsible for deciding the request and may reject it.
-	// Experimental: PermissionRecommendation is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	PermissionRecommendation *PermissionRecommendation `json:"permissionRecommendation,omitempty"`
 	// Display label for a Connector-owned MCP server, from the trusted Connector catalog; absent for other servers. `serverName` stays the identity for approvals and rules.
 	ServerDisplayName *string `json:"serverDisplayName,omitempty"`
@@ -5700,7 +5661,7 @@ type PermissionPromptRequestMemory struct {
 	// Whether this is a store or vote memory operation
 	Action *PermissionRequestMemoryAction `json:"action,omitempty"`
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Source references for the stored fact (store only)
 	Citations *string `json:"citations,omitempty"`
@@ -5726,7 +5687,7 @@ type PermissionPromptRequestPath struct {
 	// Underlying permission kind that needs path approval
 	AccessKind PermissionPromptRequestPathAccessKind `json:"accessKind"`
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Complete shell command text that triggered this path prompt. Present only for shell path prompts.
 	FullCommandText *string `json:"fullCommandText,omitempty"`
@@ -5735,7 +5696,7 @@ type PermissionPromptRequestPath struct {
 	// File paths that require explicit approval
 	Paths []string `json:"paths"`
 	// Canonical directory candidates that can be granted for file-tool read access in this logical session. Present only for read path prompts.
-	// Experimental: ReadOnlyDirectories is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ReadOnlyDirectories []string `json:"readOnlyDirectories,omitzero"`
 	// Tool call ID that triggered this permission request
 	ToolCallID *string `json:"toolCallId,omitempty"`
@@ -5749,7 +5710,7 @@ func (PermissionPromptRequestPath) Kind() PermissionPromptRequestKind {
 // File read permission prompt
 type PermissionPromptRequestRead struct {
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Human-readable description of why the file is being read
 	Intention string `json:"intention"`
@@ -5758,7 +5719,7 @@ type PermissionPromptRequestRead struct {
 	// Path of the file or directory being read
 	Path string `json:"path"`
 	// Runtime-resolved canonical path used for authorization identity checks. Internal and experimental; clients should continue to display path.
-	// Experimental: ResolvedPath is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ResolvedPath *string `json:"resolvedPath,omitempty"`
 	// Tool call ID that triggered this permission request
 	ToolCallID *string `json:"toolCallId,omitempty"`
@@ -5772,7 +5733,7 @@ func (PermissionPromptRequestRead) Kind() PermissionPromptRequestKind {
 // URL access permission prompt
 type PermissionPromptRequestURL struct {
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Human-readable description of why the URL is being accessed
 	Intention string `json:"intention"`
@@ -5804,7 +5765,7 @@ type PermissionPromptRequestWorkflow struct {
 	// Validated arguments supplied to the workflow run; omitted when none were supplied
 	Args any `json:"args,omitempty"`
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Whether this workflow is eligible for persistent approval
 	CanPersistApproval bool `json:"canPersistApproval"`
@@ -5846,7 +5807,7 @@ func (PermissionPromptRequestWorkflow) Kind() PermissionPromptRequestKind {
 // File write permission prompt
 type PermissionPromptRequestWrite struct {
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Whether the UI can offer session-wide approval for file write operations
 	CanOfferSessionApproval bool `json:"canOfferSessionApproval"`
@@ -5863,7 +5824,7 @@ type PermissionPromptRequestWrite struct {
 	// Complete new file contents for newly created files
 	NewFileContents *string `json:"newFileContents,omitempty"`
 	// Runtime-resolved canonical path used for authorization identity checks. Internal and experimental; clients should continue to display fileName.
-	// Experimental: ResolvedPath is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ResolvedPath *string `json:"resolvedPath,omitempty"`
 	// Tool call ID that triggered this permission request
 	ToolCallID *string `json:"toolCallId,omitempty"`
@@ -5989,7 +5950,7 @@ type PermissionRequestMCP struct {
 	// When true, managed policy requires an explicit user decision and automatic approval must be bypassed.
 	ManagedApprovalRequired *bool `json:"managedApprovalRequired,omitempty"`
 	// Advisory runtime permission recommendation. The SDK host remains responsible for deciding the request and may reject it.
-	// Experimental: PermissionRecommendation is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	PermissionRecommendation *PermissionRecommendation `json:"permissionRecommendation,omitempty"`
 	// Whether this MCP tool is read-only (no side effects)
 	ReadOnly bool `json:"readOnly"`
@@ -6015,7 +5976,7 @@ type PermissionRequestMemory struct {
 	// Whether this is a store or vote memory operation
 	Action *PermissionRequestMemoryAction `json:"action,omitempty"`
 	// Assisted-approval judge information for this request; present only in assisted mode.
-	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
 	// Source references for the stored fact (store only)
 	Citations *string `json:"citations,omitempty"`
@@ -6055,10 +6016,10 @@ type PermissionRequestRead struct {
 	// What the tool tells the user about the bypass on offer: which policy rule blocked the call, or why it cannot be sandboxed. Only meaningful when requestSandboxBypass is true.
 	RequestSandboxBypassReason *string `json:"requestSandboxBypassReason,omitempty"`
 	// Runtime-resolved canonical path used for authorization identity checks. Internal and experimental; clients should continue to display path.
-	// Experimental: ResolvedPath is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ResolvedPath *string `json:"resolvedPath,omitempty"`
 	// Sandbox policy edit that would let the read run inside the sandbox. Only present when requestSandboxBypass is true.
-	// Experimental: SandboxPathGrant is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SandboxPathGrant *PermissionSandboxPathGrant `json:"sandboxPathGrant,omitempty"`
 	// Tool call ID that triggered this permission request
 	ToolCallID *string `json:"toolCallId,omitempty"`
@@ -6098,13 +6059,13 @@ type PermissionRequestShell struct {
 	// True when the requested escalation is a permissive retry rather than a full bypass: the command re-runs inside the sandbox with its file and process restrictions recording instead of blocking, while the network policy stays enforced. Always accompanied by requestSandboxBypass, so hosts that do not recognize this field still treat the request as the escalation it is. Hosts that do recognize it must not describe the command as running outside the sandbox, which would overstate the privilege being granted.
 	RequestSandboxPermissive *bool `json:"requestSandboxPermissive,omitempty"`
 	// Runtime-resolved canonical object each possiblePaths entry names, keyed by the requested spelling, used for authorization identity checks. Internal and experimental; clients should continue to display possiblePaths.
-	// Experimental: ResolvedPaths is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ResolvedPaths map[string]string `json:"resolvedPaths,omitzero"`
 	// Runtime-resolved canonical working directory the command runs in, used for authorization identity checks. Internal and experimental; clients should not display it.
-	// Experimental: ResolvedWorkingDirectory is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ResolvedWorkingDirectory *string `json:"resolvedWorkingDirectory,omitempty"`
 	// Sandbox policy edit that would let the command run inside the sandbox. Only present when requestSandboxBypass is true.
-	// Experimental: SandboxPathGrant is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SandboxPathGrant *PermissionSandboxPathGrant `json:"sandboxPathGrant,omitempty"`
 	// Tool call ID that triggered this permission request
 	ToolCallID *string `json:"toolCallId,omitempty"`
@@ -6204,10 +6165,10 @@ type PermissionRequestWrite struct {
 	// Justification for the sandbox-bypass request. Only meaningful when requestSandboxBypass is true.
 	RequestSandboxBypassReason *string `json:"requestSandboxBypassReason,omitempty"`
 	// Runtime-resolved canonical path used for authorization identity checks. Internal and experimental; clients should continue to display fileName.
-	// Experimental: ResolvedPath is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	ResolvedPath *string `json:"resolvedPath,omitempty"`
 	// Sandbox policy edit that would let the write run inside the sandbox. Only present when requestSandboxBypass is true.
-	// Experimental: SandboxPathGrant is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SandboxPathGrant *PermissionSandboxPathGrant `json:"sandboxPathGrant,omitempty"`
 	// Tool call ID that triggered this permission request
 	ToolCallID *string `json:"toolCallId,omitempty"`
@@ -6393,7 +6354,7 @@ type PermissionWriteFileEdit struct {
 }
 
 // A model-facing binary result as persisted: full inline data, a size-omitted marker, or a deduplicated asset reference
-// Experimental: PersistedBinaryResult is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PersistedBinaryResult interface {
 	persistedBinaryResult()
 	Type() PersistedBinaryResultType
@@ -6495,7 +6456,7 @@ type ResponsesTextFormat struct {
 }
 
 // Why the provider could not determine a sensitivity label.
-// Experimental: SensitivityLabelFailure is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SensitivityLabelFailure struct {
 	// Provider-defined failure category.
 	Category string `json:"category"`
@@ -6548,7 +6509,7 @@ type ShutdownModelMetric struct {
 	// Token count details per type
 	TokenDetails map[string]ShutdownModelMetricTokenDetail `json:"tokenDetails,omitzero"`
 	// Accumulated nano-AI units cost for this model
-	// Experimental: TotalNanoAiu is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	TotalNanoAiu *float64 `json:"totalNanoAiu,omitempty"`
 	// Token usage breakdown
 	Usage ShutdownModelMetricUsage `json:"usage"`
@@ -6557,10 +6518,10 @@ type ShutdownModelMetric struct {
 // Request count and cost metrics
 type ShutdownModelMetricRequests struct {
 	// Cumulative cost multiplier for requests to this model
-	// Experimental: Cost is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Cost *float64 `json:"cost,omitempty"`
 	// Total number of API requests made to this model
-	// Experimental: Count is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	Count *int64 `json:"count,omitempty"`
 }
 
@@ -6973,7 +6934,7 @@ type ToolExecutionCompleteError struct {
 }
 
 // A file mutation that was actually committed by a built-in file editing tool.
-// Experimental: ToolExecutionCompleteFileEdit is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type ToolExecutionCompleteFileEdit struct {
 	// Kind of mutation committed at this path.
 	Kind ToolExecutionCompleteFileEditKind `json:"kind"`
@@ -6984,10 +6945,10 @@ type ToolExecutionCompleteFileEdit struct {
 // Tool execution result on success
 type ToolExecutionCompleteResult struct {
 	// Model-facing binary results (base64 inline or size-omitted markers) sent to the LLM for this tool call
-	// Experimental: BinaryResultsForLlm is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	BinaryResultsForLlm []PersistedBinaryResult `json:"binaryResultsForLlm,omitzero"`
 	// Provider-neutral source material this tool makes available to the model as citable content. Persisted so it survives session resume. Experimental.
-	// Experimental: CitableSources is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	CitableSources []CitableSource `json:"citableSources,omitzero"`
 	// Concise tool result text sent to the LLM for chat completion, potentially truncated for token efficiency
 	Content string `json:"content"`
@@ -6996,13 +6957,13 @@ type ToolExecutionCompleteResult struct {
 	// Detailed tool result for UI/timeline display, preserving complete content such as diffs for most tools. Successful skill invocations intentionally use the concise model-facing content here; the authoritative skill body is carried by the corresponding skill invocation event. Falls back to content when absent.
 	DetailedContent *string `json:"detailedContent,omitempty"`
 	// FIDES IFC label projected from tool ingress metadata (MCP `CallToolResult._meta` or synthesized built-in ingress labels) — persisted as `{ ifc: ... }` (only the `ifc` key, not the whole `_meta`). Persisted so the FIDES IFC label survives session resume: the engine rehydrates accumulated taint by replaying these on load. Populated for ingress sources when FIDES IFC is on. Experimental.
-	// Experimental: MCPMeta is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	MCPMeta any `json:"mcpMeta,omitempty"`
 	// MCP `CallToolResult._meta` returned verbatim by an MCP Apps tool, for delivery to the app UI only; never sent to the model. Experimental.
-	// Experimental: MCPResultMeta is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	MCPResultMeta map[string]any `json:"mcpResultMeta,omitzero"`
 	// Sensitivity label the tool reported for its result, for display only; never sent to the model. Absent when the tool reported no label. Experimental.
-	// Experimental: SensitivityLabel is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	SensitivityLabel *SensitivityLabel `json:"sensitivityLabel,omitempty"`
 	// Structured content (arbitrary JSON) returned verbatim by the MCP tool
 	StructuredContent any `json:"structuredContent,omitempty"`
@@ -7013,7 +6974,7 @@ type ToolExecutionCompleteResult struct {
 }
 
 // Experimental. What this tool call reported to the session's sandbox decision stream, counted when each decision was handed to the emitter. A missing count means zero. Carries no command, path, resource or identifier.
-// Experimental: ToolExecutionCompleteSandboxEnforcement is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type ToolExecutionCompleteSandboxEnforcement struct {
 	// Sandbox decisions this call produced, whether or not their delivery then succeeded. A consumer that received fewer `sandbox.decision` events for this call lost the difference. Zero when the call reported nothing, which includes tools that have no sandbox enforcement point.
 	DecisionCount int64 `json:"decisionCount"`
@@ -7032,7 +6993,7 @@ type ToolExecutionCompleteSandboxEnforcement struct {
 }
 
 // Experimental shell completion facts retained independently of the full tool result.
-// Experimental: ToolExecutionCompleteShellExecution is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type ToolExecutionCompleteShellExecution struct {
 	// Process exit code reported by the shell driver.
 	ExitCode int64 `json:"exitCode"`
@@ -7137,7 +7098,7 @@ type ToolExecutionCompleteUIResourceMetaUIPermissionsMicrophone struct {
 // Shell-aware path hints for a shell tool's command, captured at start time so consumers can snapshot a file's pre-image before the tool runs.
 type ToolExecutionStartShellToolInfo struct {
 	// The command with a redundant leading `cd` into the working directory removed, present only when there was one to remove. Computed with the same routine the shell driver applies before spawning, so a surface that renders this shows the text that actually runs. Consumers that display it should keep the original tool arguments available on demand.
-	// Experimental: DisplayCommand is part of an experimental API and may change or be removed.
+	// Experimental: This API may change or be removed.
 	DisplayCommand *string `json:"displayCommand,omitempty"`
 	// Whether the command includes a file write redirection (e.g., > or >>).
 	HasWriteFileRedirection bool `json:"hasWriteFileRedirection"`
@@ -7170,7 +7131,7 @@ type ToolExecutionStartToolDescriptionMetaUI struct {
 }
 
 // Authoritative usage reported by a separately metered runtime-owned tool operation. May be present on a failed tool when the service reported usage before local result processing failed. Missing token counts or billing mean unavailable, not zero.
-// Experimental: ToolExecutionUsage is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type ToolExecutionUsage struct {
 	// Runtime-owned accounting order, preserved across session checkpoints and replay.
 	Accounting *UsageAccountingIdentity `json:"accounting,omitempty"`
@@ -7189,7 +7150,7 @@ type ToolExecutionUsage struct {
 	// Provider responsible for the tool operation, captured independently of the conversation provider.
 	Provider *ModelProviderRef `json:"provider,omitempty"`
 	// Account quota snapshots, not per-operation cost deltas.
-	// Internal: QuotaSnapshots is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	QuotaSnapshots map[string]any `json:"quotaSnapshots,omitzero"`
 	// Runtime-generated identifier for this metered operation. Deduplicates repeated delivery or replay; not an upstream billing identifier.
 	RequestID string `json:"requestId"`
@@ -7216,12 +7177,12 @@ type UsageAccountingIdentity struct {
 }
 
 // Internal prompt-cache expiration state for one model
-// Internal: UsageCheckpointModelCacheState is an internal SDK API and is not part of the public surface.
+// Internal: Not part of the public SDK. Do not use externally.
 type UsageCheckpointModelCacheState struct {
 	// Latest known prompt-cache expiration
 	CacheExpiresAt time.Time `json:"cacheExpiresAt"`
 	// Retained cache lifetime in seconds, used to refresh expiration after a cache read
-	// Internal: CacheTtlSeconds is part of the SDK's internal API surface and is not intended for external use.
+	// Internal: Not part of the public SDK. Do not use externally.
 	CacheTtlSeconds int64 `json:"cacheTtlSeconds"`
 	// Model identifier associated with this cache state
 	ModelID string `json:"modelId"`
@@ -7336,7 +7297,7 @@ const (
 )
 
 // Status discriminator for AssistedApprovalAssessment.
-// Experimental: AssistedApprovalAssessmentStatus is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistedApprovalAssessmentStatus string
 
 const (
@@ -7348,7 +7309,7 @@ const (
 )
 
 // Usable verdict returned by the Assisted Permissions judge.
-// Experimental: AssistedApprovalCompletedRecommendation is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistedApprovalCompletedRecommendation string
 
 const (
@@ -7359,7 +7320,7 @@ const (
 )
 
 // Why the assisted-approval judge produced no usable recommendation. Present only alongside an `error` recommendation, where the human-readable reason is a fixed string and therefore cannot distinguish these cases. Intended to make a judge failure reportable by a consumer that has no access to the host's logs.
-// Experimental: AssistedApprovalJudgeFailureReason is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistedApprovalJudgeFailureReason string
 
 const (
@@ -7376,7 +7337,7 @@ const (
 )
 
 // Outcome of the assisted-approval safety judge for a permission request. Present only in assisted mode; its absence means the judge did not evaluate the request.
-// Experimental: AssistedApprovalRecommendation is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type AssistedApprovalRecommendation string
 
 const (
@@ -7475,7 +7436,7 @@ const (
 )
 
 // Type discriminator for CitationLocation.
-// Experimental: CitationLocationType is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type CitationLocationType string
 
 const (
@@ -7485,7 +7446,7 @@ const (
 )
 
 // The system that produced a citation.
-// Experimental: CitationProvider is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type CitationProvider string
 
 const (
@@ -7627,7 +7588,7 @@ const (
 )
 
 // Conversation scope in which a HydraFusion phase executes.
-// Experimental: FusionConversationScope is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionConversationScope string
 
 const (
@@ -7648,7 +7609,7 @@ const (
 )
 
 // Server-recommended routing behavior for a later HydraFusion turn.
-// Experimental: FusionFollowUpAction is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionFollowUpAction string
 
 const (
@@ -7659,7 +7620,7 @@ const (
 )
 
 // Validated HydraFusion execution pattern.
-// Experimental: FusionPattern is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionPattern string
 
 const (
@@ -7672,7 +7633,7 @@ const (
 )
 
 // Content-safe activity observed while a HydraFusion phase is running.
-// Experimental: FusionPhaseActivityKind is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionPhaseActivityKind string
 
 const (
@@ -7685,7 +7646,7 @@ const (
 )
 
 // HydraFusion phase kind.
-// Experimental: FusionPhaseKind is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionPhaseKind string
 
 const (
@@ -7706,7 +7667,7 @@ const (
 )
 
 // Durable outcome status of a HydraFusion phase.
-// Experimental: FusionPhaseStatus is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionPhaseStatus string
 
 const (
@@ -7719,7 +7680,7 @@ const (
 )
 
 // How a durable phase checkpoint contributes its exact message to canonical root history.
-// Experimental: FusionProjectionMode is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionProjectionMode string
 
 const (
@@ -7732,7 +7693,7 @@ const (
 )
 
 // Kind of turn for which HydraFusion routing is running.
-// Experimental: FusionTurnKind is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type FusionTurnKind string
 
 const (
@@ -7836,7 +7797,7 @@ const (
 )
 
 // Current phase of organization-required plugin preparation.
-// Experimental: ManagedPluginProgressPhase is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type ManagedPluginProgressPhase string
 
 const (
@@ -8122,7 +8083,7 @@ const (
 )
 
 // What a Next Action Prediction suggestion is for.
-// Experimental: NextActionSuggestionKind is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type NextActionSuggestionKind string
 
 const (
@@ -8257,7 +8218,7 @@ const (
 )
 
 // Direction stored in a historical extractor claim. Current runtimes do not apply it.
-// Experimental: PermissionMessageAuthorizationPolarity is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PermissionMessageAuthorizationPolarity string
 
 const (
@@ -8299,7 +8260,7 @@ const (
 )
 
 // Advisory recommendation the runtime attaches to a permission request whose origin it can vouch for by construction. Unlike the auto-approval judge this does not depend on auto mode and does not evaluate what the tool call does; its absence simply means the runtime has no opinion and the request follows the host's normal approval flow.
-// Experimental: PermissionRecommendation is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PermissionRecommendation string
 
 const (
@@ -8382,7 +8343,7 @@ const (
 )
 
 // Type discriminator for PersistedBinaryResult.
-// Experimental: PersistedBinaryResultType is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type PersistedBinaryResultType string
 
 const (
@@ -8425,7 +8386,7 @@ const (
 )
 
 // How the provider resolved the sensitivity label for one model request
-// Experimental: SensitivityLabelOutcome is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type SensitivityLabelOutcome string
 
 const (
@@ -8580,7 +8541,7 @@ const (
 )
 
 // Kind of file mutation committed by a built-in editing tool.
-// Experimental: ToolExecutionCompleteFileEditKind is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type ToolExecutionCompleteFileEditKind string
 
 const (
@@ -8625,7 +8586,7 @@ const (
 )
 
 // Lifecycle phase for a Rust-owned ephemeral query stream.
-// Experimental: UIEphemeralQueryPhase is part of an experimental API and may change or be removed.
+// Experimental: This API may change or be removed.
 type UIEphemeralQueryPhase string
 
 const (

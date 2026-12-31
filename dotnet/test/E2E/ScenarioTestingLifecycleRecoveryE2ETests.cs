@@ -66,14 +66,8 @@ public class ScenarioTestingLifecycleRecoveryE2ETests(E2ETestFixture fixture, IT
     public async Task Should_Classify_Delete_Not_Found_For_Scenario_Cleanup()
     {
         var (cliPath, capturePath) = await ScenarioTestingTestCli.CreateAsync(Ctx);
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--behavior", "delete-not-found"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--behavior", "delete-not-found");
 
         const string missingId = "missing-scenario-client-session";
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => client.DeleteSessionAsync(missingId));
@@ -92,14 +86,8 @@ public class ScenarioTestingLifecycleRecoveryE2ETests(E2ETestFixture fixture, IT
     public async Task Should_Allow_Caller_Retry_After_Preacceptance_Session_Not_Found()
     {
         var (cliPath, capturePath) = await ScenarioTestingTestCli.CreateAsync(Ctx);
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--behavior", "resume-not-found-once"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--behavior", "resume-not-found-once");
 
         const string sessionId = "scenario-client-retry-session";
         var first = await Assert.ThrowsAnyAsync<Exception>(() =>

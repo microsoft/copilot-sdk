@@ -1452,15 +1452,20 @@ class TestRelativeCliPath:
         assert launched == [(relative_path, str(working_dir))]
 
 
+def _connected_client() -> tuple[CopilotClient, Mock]:
+    client = CopilotClient(
+        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
+    )
+    rpc = Mock(stop=AsyncMock())
+    client._client = rpc
+    client._state = "connected"
+    return client, rpc
+
+
 class TestClientShutdown:
     @pytest.mark.parametrize("first_failure", ["create", "resume"])
     async def test_failed_same_id_create_and_resume_preserve_live_resident(self, first_failure):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
-        rpc = Mock(stop=AsyncMock())
-        client._client = rpc
-        client._state = "connected"
+        client, rpc = _connected_client()
         resume_started = asyncio.Event()
         create_started = asyncio.Event()
         send_started = asyncio.Event()
@@ -1541,12 +1546,7 @@ class TestClientShutdown:
             await client.force_stop()
 
     async def test_shutdown_retires_resident_when_recovery_resume_is_unsupported(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
-        rpc = Mock(stop=AsyncMock())
-        client._client = rpc
-        client._state = "connected"
+        client, rpc = _connected_client()
         resume_started = asyncio.Event()
         send_started = asyncio.Event()
         detach_started = asyncio.Event()
@@ -1611,12 +1611,7 @@ class TestClientShutdown:
 
     @pytest.mark.parametrize("first_failure", [0, 1])
     async def test_overlapping_failed_resumes_restore_live_resident(self, first_failure):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
-        rpc = Mock(stop=AsyncMock())
-        client._client = rpc
-        client._state = "connected"
+        client, rpc = _connected_client()
         responses = [asyncio.get_running_loop().create_future() for _ in range(2)]
         started = [asyncio.Event(), asyncio.Event()]
         send_started = asyncio.Event()
@@ -1686,12 +1681,7 @@ class TestClientShutdown:
             await client.force_stop()
 
     async def test_failed_resume_and_queued_delete_retire_resident(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
-        rpc = Mock(stop=AsyncMock())
-        client._client = rpc
-        client._state = "connected"
+        client, rpc = _connected_client()
         resume_started = asyncio.Event()
         send_started = asyncio.Event()
         resume_response = asyncio.get_running_loop().create_future()
@@ -2954,12 +2944,7 @@ class TestCreateSessionConfig:
     @pytest.mark.parametrize("shutdown", ["stop", "force_stop"])
     @pytest.mark.parametrize("restart", [False, True])
     async def test_failed_resume_retires_displaced_resident_after_shutdown(self, shutdown, restart):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
-        rpc = Mock(stop=AsyncMock())
-        client._client = rpc
-        client._state = "connected"
+        client, rpc = _connected_client()
         self._mock_session_requests(client)
         resume_started = asyncio.Event()
         send_started = asyncio.Event()

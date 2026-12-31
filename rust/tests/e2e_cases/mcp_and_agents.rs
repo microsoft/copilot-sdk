@@ -10,50 +10,43 @@ static E2E: super::support::SharedE2eGroup = super::support::SharedE2eGroup::sta
 
 #[tokio::test]
 async fn installs_parsed_raw_agent_mcp_on_create_and_resume() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        CATEGORY,
+    E2E.run(
         "installs_parsed_raw_agent_mcp_on_create_and_resume",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let definition = parse_agent(&client, "create-review-tools", 7).await;
-                let created = client
-                    .call(
-                        "session.create",
-                        Some(json!({
-                            "workingDirectory": ctx.work_dir(),
-                            "enableConfigDiscovery": false,
-                            "github": { "fetchManagedSettings": false },
-                            "agents": { "definitions": [definition] },
-                        })),
-                    )
-                    .await
-                    .expect("create session");
-                let session_id = created["sessionId"].as_str().expect("session ID");
-                assert_installed_agent(&client, session_id, "create-review-tools", 7).await;
+        async |ctx, client| {
+            let definition = parse_agent(&client, "create-review-tools", 7).await;
+            let created = client
+                .call(
+                    "session.create",
+                    Some(json!({
+                        "workingDirectory": ctx.work_dir(),
+                        "enableConfigDiscovery": false,
+                        "github": { "fetchManagedSettings": false },
+                        "agents": { "definitions": [definition] },
+                    })),
+                )
+                .await
+                .expect("create session");
+            let session_id = created["sessionId"].as_str().expect("session ID");
+            assert_installed_agent(&client, session_id, "create-review-tools", 7).await;
 
-                let definition = parse_agent(&client, "resume-review-tools", 8).await;
-                let resumed = client
-                    .call(
-                        "session.resume",
-                        Some(json!({
-                            "sessionId": session_id,
-                            "enableConfigDiscovery": false,
-                            "agents": { "definitions": [definition] },
-                        })),
-                    )
-                    .await
-                    .expect("resume session");
-                assert_eq!(resumed["sessionId"], session_id);
-                assert_installed_agent(&client, session_id, "resume-review-tools", 8).await;
-                client
-                    .call("session.detach", Some(json!({ "sessionId": session_id })))
-                    .await
-                    .expect("disconnect resumed session");
-                client.stop().await.expect("stop client");
-            })
+            let definition = parse_agent(&client, "resume-review-tools", 8).await;
+            let resumed = client
+                .call(
+                    "session.resume",
+                    Some(json!({
+                        "sessionId": session_id,
+                        "enableConfigDiscovery": false,
+                        "agents": { "definitions": [definition] },
+                    })),
+                )
+                .await
+                .expect("resume session");
+            assert_eq!(resumed["sessionId"], session_id);
+            assert_installed_agent(&client, session_id, "resume-review-tools", 8).await;
+            client
+                .call("session.detach", Some(json!({ "sessionId": session_id })))
+                .await
+                .expect("disconnect resumed session");
         },
     )
     .await;

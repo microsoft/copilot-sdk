@@ -6,11 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"reflect"
 	"testing"
-
-	"github.com/microsoft/copilot-sdk/go/v2/internal/jsonrpc2"
 )
 
 var _ interface {
@@ -18,29 +15,11 @@ var _ interface {
 } = (*ServerSessionsAPI)(nil)
 
 func TestSessionsCloseOptionsPreserveWireContract(t *testing.T) {
-	clientReader, clientWriter := io.Pipe()
-	serverReader, serverWriter := io.Pipe()
-	client := jsonrpc2.NewClient(clientWriter, serverReader)
-	server := jsonrpc2.NewClient(serverWriter, clientReader)
+	client, server := newPipePeers(t)
 	requests := make(chan map[string]any, 4)
-	server.SetRequestHandler("sessions.close", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-		var request map[string]any
-		if err := json.Unmarshal(params, &request); err != nil {
-			return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-		}
-		requests <- request
-		return json.RawMessage(`{}`), nil
-	})
+	server.SetRequestHandler("sessions.close", recordWireParams(requests, `{}`))
 	client.Start()
 	server.Start()
-	t.Cleanup(func() {
-		client.Stop()
-		server.Stop()
-		_ = clientWriter.Close()
-		_ = clientReader.Close()
-		_ = serverWriter.Close()
-		_ = serverReader.Close()
-	})
 
 	sessions := NewServerRPC(client).Sessions
 	legacy := SessionsCloseRequest{SessionID: "legacy"}

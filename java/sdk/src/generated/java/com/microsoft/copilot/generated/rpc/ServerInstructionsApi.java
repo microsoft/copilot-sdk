@@ -111,15 +111,11 @@ record InstructionsDiscoverRepoSourcesParams(
     @JsonProperty("enableChildInstructions") Boolean enableChildInstructions
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code location}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -132,10 +128,8 @@ record InstructionsDiscoverRepoSourcesParams(
         private Boolean enableChildInstructions;
 
         /**
-         * Sets the {@code location} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code location}: Repository location to discover. An empty string selects no repository
+         * scope; cwdPath can still supply working-directory sources.
          */
         public Builder location(String value) {
             this.location = value;
@@ -143,10 +137,8 @@ record InstructionsDiscoverRepoSourcesParams(
         }
 
         /**
-         * Sets the {@code isCli} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isCli}: When true, include the sources a command-line host reads. Hosts that are not the CLI
+         * omit it.
          */
         public Builder isCli(Boolean value) {
             this.isCli = value;
@@ -154,10 +146,8 @@ record InstructionsDiscoverRepoSourcesParams(
         }
 
         /**
-         * Sets the {@code cwdPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cwdPath}: Working directory whose instruction sources should also be included. Omission adds
+         * no separate working-directory scope.
          */
         public Builder cwdPath(String value) {
             this.cwdPath = value;
@@ -165,10 +155,8 @@ record InstructionsDiscoverRepoSourcesParams(
         }
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Copilot configuration directory for user-level sources. An omitted or empty value
+         * uses the server's configuration home.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -176,10 +164,8 @@ record InstructionsDiscoverRepoSourcesParams(
         }
 
         /**
-         * Sets the {@code additionalDirs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalDirs}: Extra directories to scan alongside instruction directories configured in
+         * the runtime environment.
          */
         public Builder additionalDirs(List<String> value) {
             this.additionalDirs = value;
@@ -187,22 +173,15 @@ record InstructionsDiscoverRepoSourcesParams(
         }
 
         /**
-         * Sets the {@code enableChildInstructions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableChildInstructions}: When true, also discover instruction files nested below the
+         * location.
          */
         public Builder enableChildInstructions(Boolean value) {
             this.enableChildInstructions = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public InstructionsDiscoverRepoSourcesParams build() {
             return new InstructionsDiscoverRepoSourcesParams(WireJson.required(location, "location"), isCli, cwdPath, configDir, additionalDirs, enableChildInstructions);
         }
@@ -222,15 +201,11 @@ record InstructionsInitPromptResult(
     @JsonProperty("prompt") String prompt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code prompt}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -238,22 +213,14 @@ record InstructionsInitPromptResult(
         private String prompt;
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prompt}: Prompt text authoring repository instructions.
          */
         public Builder prompt(String value) {
             this.prompt = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public InstructionsInitPromptResult build() {
             return new InstructionsInitPromptResult(WireJson.required(prompt, "prompt"));
         }

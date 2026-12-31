@@ -80,6 +80,9 @@ public final class SessionFusionCompletedEvent extends SessionEvent {
         /** True when the committed first pass ended with background work outstanding, so that work's completion notifications continue the conversation; absent otherwise. */
         @CopilotExperimental
         @JsonProperty("awaitingBackgroundWork") Boolean awaitingBackgroundWork,
+        /** True when a person rejected a tool call and stopped the phase selected for this commit. This does not imply a degraded route. A permission reply labelled decisionContext.source "human_response", or carrying no label, counts. A reply labelled with another source, such as an unattended fallback, and a declined plan do not, so absence does not show the phase ran uninterrupted. */
+        @CopilotExperimental
+        @JsonProperty("haltedByUser") Boolean haltedByUser,
         /** Why the committed first pass was not reviewed, when the turn skipped its judge or critic: user_halted, awaiting_background_work, selection_changed or read_only_first_pass; absent when the turn ran its review or had none to run. */
         @CopilotExperimental
         @JsonProperty("reviewSkippedReason") String reviewSkippedReason,
@@ -137,6 +140,7 @@ public final class SessionFusionCompletedEvent extends SessionEvent {
             private Double totalNanoAiu;
             private Double durationMs;
             private Boolean awaitingBackgroundWork;
+            private Boolean haltedByUser;
             private String reviewSkippedReason;
             private String reasoningEffort;
             private String failureReason;
@@ -374,6 +378,18 @@ public final class SessionFusionCompletedEvent extends SessionEvent {
             }
 
             /**
+             * Sets the {@code haltedByUser} property.
+             * @param value the property value
+             * @return this builder
+             * @since 2.0.0
+             */
+            @com.microsoft.copilot.CopilotExperimental
+            public Builder haltedByUser(Boolean value) {
+                this.haltedByUser = value;
+                return this;
+            }
+
+            /**
              * Sets the {@code reviewSkippedReason} property.
              * @param value the property value
              * @return this builder
@@ -434,7 +450,7 @@ public final class SessionFusionCompletedEvent extends SessionEvent {
                         WireJson.required(followUpModel, "followUpModel"), WireJson.required(degradedReason, "degradedReason", $presence9), WireJson.required(phaseCount, "phaseCount"),
                         WireJson.required(requestCount, "requestCount"), WireJson.required(inputTokens, "inputTokens"), WireJson.required(outputTokens, "outputTokens"),
                         WireJson.required(cachedTokens, "cachedTokens"), cacheWriteTokens, WireJson.required(totalNanoAiu, "totalNanoAiu"), WireJson.required(durationMs, "durationMs"),
-                        awaitingBackgroundWork, reviewSkippedReason, reasoningEffort, failureReason, errorMessage);
+                        awaitingBackgroundWork, haltedByUser, reviewSkippedReason, reasoningEffort, failureReason, errorMessage);
             }
         }
     }

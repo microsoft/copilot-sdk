@@ -178,15 +178,11 @@ record RemoteHostAuthenticateResourcesResult(
     @JsonProperty("resources") List<RemoteHostResourceAuthentication> resources
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code resources}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -194,22 +190,14 @@ record RemoteHostAuthenticateResourcesResult(
         private List<RemoteHostResourceAuthentication> resources;
 
         /**
-         * Sets the {@code resources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code resources}: One outcome for every resource answered.
          */
         public Builder resources(List<RemoteHostResourceAuthentication> value) {
             this.resources = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostAuthenticateResourcesResult build() {
             return new RemoteHostAuthenticateResourcesResult(WireJson.required(resources, "resources"));
         }
@@ -2081,15 +2069,11 @@ record RemoteHostCommandResult(
     @JsonProperty("value") Object value
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code value}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2098,10 +2082,8 @@ record RemoteHostCommandResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code value}, even if null: Native operation result; null indicates an absent
+         * optional host feature.
          */
         public Builder value(Object value) {
             this.value = value;
@@ -2109,12 +2091,7 @@ record RemoteHostCommandResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public RemoteHostCommandResult build() {
             return new RemoteHostCommandResult(WireJson.required(value, "value", $presence0));
         }
@@ -3052,15 +3029,11 @@ record RemoteHostCreateResult(
     @JsonProperty("clientId") String clientId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId, relayId, state, clientId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3072,10 +3045,7 @@ record RemoteHostCreateResult(
         private String clientId;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Application-selected connection UUID.
          */
         public Builder hostId(String value) {
             this.hostId = value;
@@ -3083,10 +3053,7 @@ record RemoteHostCreateResult(
         }
 
         /**
-         * Sets the {@code relayId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code relayId}: Correlation identifier for existing host event consumers.
          */
         public Builder relayId(Long value) {
             this.relayId = value;
@@ -3094,10 +3061,7 @@ record RemoteHostCreateResult(
         }
 
         /**
-         * Sets the {@code state} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code state}, even if null: Canonical initial engine state.
          */
         public Builder state(Object value) {
             this.state = value;
@@ -3106,22 +3070,14 @@ record RemoteHostCreateResult(
         }
 
         /**
-         * Sets the {@code clientId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code clientId}: Initial effective client identity.
          */
         public Builder clientId(String value) {
             this.clientId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostCreateResult build() {
             return new RemoteHostCreateResult(WireJson.required(hostId, "hostId"), WireJson.required(relayId, "relayId"), WireJson.required(state, "state", $presence2),
                     WireJson.required(clientId, "clientId"));
@@ -3147,15 +3103,11 @@ record RemoteHostCreateSessionResult(
     @JsonProperty("clientId") String clientId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code uri, state, clientId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3166,10 +3118,7 @@ record RemoteHostCreateSessionResult(
         private String clientId;
 
         /**
-         * Sets the {@code uri} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code uri}: Newly created AHP session URI.
          */
         public Builder uri(String value) {
             this.uri = value;
@@ -3177,10 +3126,7 @@ record RemoteHostCreateSessionResult(
         }
 
         /**
-         * Sets the {@code state} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code state}, even if null: Canonical engine state after creation.
          */
         public Builder state(Object value) {
             this.state = value;
@@ -3189,22 +3135,14 @@ record RemoteHostCreateSessionResult(
         }
 
         /**
-         * Sets the {@code clientId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code clientId}: Effective client identity after the connection's negotiation.
          */
         public Builder clientId(String value) {
             this.clientId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostCreateSessionResult build() {
             return new RemoteHostCreateSessionResult(WireJson.required(uri, "uri"), WireJson.required(state, "state", $presence1), WireJson.required(clientId, "clientId"));
         }
@@ -3258,15 +3196,11 @@ record RemoteHostResourceAuthentication(
      */
     RemoteHostResourceAuthentication { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code resource, ok}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3277,10 +3211,7 @@ record RemoteHostResourceAuthentication(
         private String error;
 
         /**
-         * Sets the {@code resource} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code resource}: Protected resource URI.
          */
         public Builder resource(String value) {
             this.resource = value;
@@ -3288,10 +3219,7 @@ record RemoteHostResourceAuthentication(
         }
 
         /**
-         * Sets the {@code ok} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ok}: Whether the host accepted the credential.
          */
         public Builder ok(Boolean value) {
             this.ok = value;
@@ -3299,22 +3227,14 @@ record RemoteHostResourceAuthentication(
         }
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: Host failure detail when authentication failed.
          */
         public Builder error(String value) {
             this.error = WireJson.trackNull(this.$explicitNulls, "error", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostResourceAuthentication build() {
             return new RemoteHostResourceAuthentication(WireJson.required(resource, "resource"), WireJson.required(ok, "ok"), error, $explicitNulls);
         }
@@ -3353,15 +3273,11 @@ record RemoteHostStateResult(
     @JsonProperty("clientId") String clientId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code state, clientId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3371,10 +3287,8 @@ record RemoteHostStateResult(
         private String clientId;
 
         /**
-         * Sets the {@code state} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code state}, even if null: The runtime engine's revisioned AHP state, not another
+         * session model.
          */
         public Builder state(Object value) {
             this.state = value;
@@ -3383,22 +3297,14 @@ record RemoteHostStateResult(
         }
 
         /**
-         * Sets the {@code clientId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code clientId}: Effective client identity assigned by the same relay engine.
          */
         public Builder clientId(String value) {
             this.clientId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostStateResult build() {
             return new RemoteHostStateResult(WireJson.required(state, "state", $presence0), WireJson.required(clientId, "clientId"));
         }
@@ -3612,15 +3518,11 @@ record RemoteHostsAuthenticateResourcesParams(
     @JsonProperty("extraResources") List<String> extraResources
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3629,10 +3531,7 @@ record RemoteHostsAuthenticateResourcesParams(
         private List<String> extraResources;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Owned outgoing connection UUID.
          */
         public Builder hostId(String value) {
             this.hostId = value;
@@ -3640,22 +3539,14 @@ record RemoteHostsAuthenticateResourcesParams(
         }
 
         /**
-         * Sets the {@code extraResources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code extraResources}: Additional protected resources to answer alongside advertised requirements.
          */
         public Builder extraResources(List<String> value) {
             this.extraResources = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsAuthenticateResourcesParams build() {
             return new RemoteHostsAuthenticateResourcesParams(WireJson.required(hostId, "hostId"), extraResources);
         }
@@ -3689,15 +3580,11 @@ record RemoteHostsCommandParams(
      */
     RemoteHostsCommandParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId, command}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3708,10 +3595,7 @@ record RemoteHostsCommandParams(
         private RemoteHostCommand command;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Owned outgoing connection UUID.
          */
         public Builder hostId(String value) {
             this.hostId = value;
@@ -3719,10 +3603,7 @@ record RemoteHostsCommandParams(
         }
 
         /**
-         * Sets the {@code sessionUri} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionUri}: AHP session or chat URI; absent only for connection-wide commands.
          */
         public Builder sessionUri(String value) {
             this.sessionUri = WireJson.trackNull(this.$explicitNulls, "sessionUri", value);
@@ -3730,22 +3611,14 @@ record RemoteHostsCommandParams(
         }
 
         /**
-         * Sets the {@code command} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code command}: Native engine command; arbitrary protocol methods are not accepted.
          */
         public Builder command(RemoteHostCommand value) {
             this.command = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsCommandParams build() {
             return new RemoteHostsCommandParams(WireJson.required(hostId, "hostId"), sessionUri, WireJson.required(command, "command"), $explicitNulls);
         }
@@ -3783,15 +3656,11 @@ record RemoteHostsConnectParams(
     @JsonProperty("hostId") String hostId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3799,22 +3668,14 @@ record RemoteHostsConnectParams(
         private String hostId;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Outgoing connection UUID returned by create.
          */
         public Builder hostId(String value) {
             this.hostId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsConnectParams build() {
             return new RemoteHostsConnectParams(WireJson.required(hostId, "hostId"));
         }
@@ -3850,15 +3711,11 @@ record RemoteHostsCreateParams(
      */
     RemoteHostsCreateParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId, transport}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3870,10 +3727,7 @@ record RemoteHostsCreateParams(
         private String diagnosticLogId;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Application-generated UUID, also usable to dispose a canceled creation.
          */
         public Builder hostId(String value) {
             this.hostId = value;
@@ -3881,10 +3735,7 @@ record RemoteHostsCreateParams(
         }
 
         /**
-         * Sets the {@code transport} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code transport}: The single endpoint this connection may contact.
          */
         public Builder transport(RemoteHostTransport value) {
             this.transport = value;
@@ -3892,10 +3743,7 @@ record RemoteHostsCreateParams(
         }
 
         /**
-         * Sets the {@code clientId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientId}: Optional stable application client identity for the AHP handshake.
          */
         public Builder clientId(String value) {
             this.clientId = WireJson.trackNull(this.$explicitNulls, "clientId", value);
@@ -3903,22 +3751,15 @@ record RemoteHostsCreateParams(
         }
 
         /**
-         * Sets the {@code diagnosticLogId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code diagnosticLogId}: Optional file logger owned by this SDK connection, with its filter and
+         * flush boundary.
          */
         public Builder diagnosticLogId(String value) {
             this.diagnosticLogId = WireJson.trackNull(this.$explicitNulls, "diagnosticLogId", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsCreateParams build() {
             return new RemoteHostsCreateParams(WireJson.required(hostId, "hostId"), WireJson.required(transport, "transport"), clientId, diagnosticLogId,
                     WireJson.explicitNulls($explicitNulls::contains, "clientId", "diagnosticLogId"));
@@ -3969,15 +3810,11 @@ record RemoteHostsCreateSessionParams(
      */
     RemoteHostsCreateSessionParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3988,10 +3825,7 @@ record RemoteHostsCreateSessionParams(
         private Object options;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Owned outgoing connection UUID.
          */
         public Builder hostId(String value) {
             this.hostId = value;
@@ -3999,10 +3833,7 @@ record RemoteHostsCreateSessionParams(
         }
 
         /**
-         * Sets the {@code text} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code text}: Optional initial prompt, sent exactly once by the owning engine.
          */
         public Builder text(String value) {
             this.text = WireJson.trackNull(this.$explicitNulls, "text", value);
@@ -4010,22 +3841,15 @@ record RemoteHostsCreateSessionParams(
         }
 
         /**
-         * Sets the {@code options} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code options}: Native AHP session options, including model, provider, directory, and project
+         * selection.
          */
         public Builder options(Object value) {
             this.options = WireJson.trackNull(this.$explicitNulls, "options", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsCreateSessionParams build() {
             return new RemoteHostsCreateSessionParams(WireJson.required(hostId, "hostId"), text, options, WireJson.explicitNulls($explicitNulls::contains, "text", "options"));
         }
@@ -4065,15 +3889,11 @@ record RemoteHostsDeleteSessionParams(
     @JsonProperty("sessionUri") String sessionUri
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId, sessionUri}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4082,10 +3902,7 @@ record RemoteHostsDeleteSessionParams(
         private String sessionUri;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Owned outgoing connection UUID.
          */
         public Builder hostId(String value) {
             this.hostId = value;
@@ -4093,22 +3910,14 @@ record RemoteHostsDeleteSessionParams(
         }
 
         /**
-         * Sets the {@code sessionUri} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionUri}: AHP session URI advertised by that connection.
          */
         public Builder sessionUri(String value) {
             this.sessionUri = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsDeleteSessionParams build() {
             return new RemoteHostsDeleteSessionParams(WireJson.required(hostId, "hostId"), WireJson.required(sessionUri, "sessionUri"));
         }
@@ -4130,15 +3939,11 @@ record RemoteHostsDisposeParams(
     @JsonProperty("hostId") String hostId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4146,22 +3951,14 @@ record RemoteHostsDisposeParams(
         private String hostId;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Outgoing connection UUID returned by create.
          */
         public Builder hostId(String value) {
             this.hostId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsDisposeParams build() {
             return new RemoteHostsDisposeParams(WireJson.required(hostId, "hostId"));
         }
@@ -4183,15 +3980,11 @@ record RemoteHostsGetStateParams(
     @JsonProperty("hostId") String hostId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4199,22 +3992,14 @@ record RemoteHostsGetStateParams(
         private String hostId;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Outgoing connection UUID returned by create.
          */
         public Builder hostId(String value) {
             this.hostId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsGetStateParams build() {
             return new RemoteHostsGetStateParams(WireJson.required(hostId, "hostId"));
         }
@@ -4236,15 +4021,11 @@ record RemoteHostsListSessionsParams(
     @JsonProperty("hostId") String hostId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4252,22 +4033,14 @@ record RemoteHostsListSessionsParams(
         private String hostId;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Outgoing connection UUID returned by create.
          */
         public Builder hostId(String value) {
             this.hostId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsListSessionsParams build() {
             return new RemoteHostsListSessionsParams(WireJson.required(hostId, "hostId"));
         }
@@ -4289,15 +4062,11 @@ record RemoteHostsReconnectParams(
     @JsonProperty("hostId") String hostId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4305,22 +4074,14 @@ record RemoteHostsReconnectParams(
         private String hostId;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Outgoing connection UUID returned by create.
          */
         public Builder hostId(String value) {
             this.hostId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsReconnectParams build() {
             return new RemoteHostsReconnectParams(WireJson.required(hostId, "hostId"));
         }
@@ -4344,15 +4105,11 @@ record RemoteHostsSubscribeSessionParams(
     @JsonProperty("sessionUri") String sessionUri
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId, sessionUri}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4361,10 +4118,7 @@ record RemoteHostsSubscribeSessionParams(
         private String sessionUri;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Owned outgoing connection UUID.
          */
         public Builder hostId(String value) {
             this.hostId = value;
@@ -4372,22 +4126,14 @@ record RemoteHostsSubscribeSessionParams(
         }
 
         /**
-         * Sets the {@code sessionUri} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionUri}: AHP session URI advertised by that connection.
          */
         public Builder sessionUri(String value) {
             this.sessionUri = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsSubscribeSessionParams build() {
             return new RemoteHostsSubscribeSessionParams(WireJson.required(hostId, "hostId"), WireJson.required(sessionUri, "sessionUri"));
         }
@@ -4411,15 +4157,11 @@ record RemoteHostsUnsubscribeSessionParams(
     @JsonProperty("sessionUri") String sessionUri
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hostId, sessionUri}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4428,10 +4170,7 @@ record RemoteHostsUnsubscribeSessionParams(
         private String sessionUri;
 
         /**
-         * Sets the {@code hostId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostId}: Owned outgoing connection UUID.
          */
         public Builder hostId(String value) {
             this.hostId = value;
@@ -4439,22 +4178,14 @@ record RemoteHostsUnsubscribeSessionParams(
         }
 
         /**
-         * Sets the {@code sessionUri} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionUri}: AHP session URI advertised by that connection.
          */
         public Builder sessionUri(String value) {
             this.sessionUri = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteHostsUnsubscribeSessionParams build() {
             return new RemoteHostsUnsubscribeSessionParams(WireJson.required(hostId, "hostId"), WireJson.required(sessionUri, "sessionUri"));
         }

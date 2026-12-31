@@ -141,74 +141,67 @@ fn assert_offered(exchanges: &[serde_json::Value], offered: &[&str], not_offered
 
 #[tokio::test]
 async fn replaces_tools_on_a_created_session() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "set_tools",
+    E2E.run(
         "replaces_tools_on_a_created_session",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let (original, original_calls) = lookup_fruit("apple");
-                let retired = plain_tool("retired_lookup", "Looks up a retired value", "retired");
-                let session = client
-                    .create_session(
-                        ctx.approve_all_session_config()
-                            .with_experiments(|group| group.with_flags(control_arm()))
-                            .with_tools(|group| group.with_definitions(vec![original, retired])),
-                    )
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let (original, original_calls) = lookup_fruit("apple");
+            let retired = plain_tool("retired_lookup", "Looks up a retired value", "retired");
+            let session = client
+                .create_session(
+                    ctx.approve_all_session_config()
+                        .with_experiments(|group| group.with_flags(control_arm()))
+                        .with_tools(|group| group.with_definitions(vec![original, retired])),
+                )
+                .await
+                .expect("create session");
 
-                let first = session
-                    .send_and_wait(FRUIT_PROMPT)
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                assert!(assistant_message_content(&first).contains("apple"));
+            let first = session
+                .send_and_wait(FRUIT_PROMPT)
+                .await
+                .expect("send")
+                .expect("assistant message");
+            assert!(assistant_message_content(&first).contains("apple"));
 
-                let (replacement, replacement_calls) = lookup_fruit("dragonfruit");
-                let (vegetable, vegetable_calls) = lookup_vegetable();
-                session
-                    .set_tools([replacement, vegetable])
-                    .await
-                    .expect("replace tools");
+            let (replacement, replacement_calls) = lookup_fruit("dragonfruit");
+            let (vegetable, vegetable_calls) = lookup_vegetable();
+            session
+                .set_tools([replacement, vegetable])
+                .await
+                .expect("replace tools");
 
-                let second = session
-                    .send_and_wait(FRUIT_AND_VEGETABLE_PROMPT)
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                let content = assistant_message_content(&second);
-                assert!(content.contains("dragonfruit"), "{content}");
-                assert!(content.contains("carrot"), "{content}");
-                assert_eq!(calls(&original_calls), [42]);
-                assert_eq!(calls(&replacement_calls), [42]);
-                assert_eq!(calls(&vegetable_calls), [7]);
+            let second = session
+                .send_and_wait(FRUIT_AND_VEGETABLE_PROMPT)
+                .await
+                .expect("send")
+                .expect("assistant message");
+            let content = assistant_message_content(&second);
+            assert!(content.contains("dragonfruit"), "{content}");
+            assert!(content.contains("carrot"), "{content}");
+            assert_eq!(calls(&original_calls), [42]);
+            assert_eq!(calls(&replacement_calls), [42]);
+            assert_eq!(calls(&vegetable_calls), [7]);
 
-                // Model requests after the replacement offer exactly the new tool set.
-                let exchanges = ctx.exchanges();
-                let replaced_from = index_of_prompt(&exchanges, FRUIT_AND_VEGETABLE_PROMPT)
-                    .expect("a model request carries the replacement prompt");
-                assert!(
-                    replaced_from > 0,
-                    "expected model requests before the replacement"
-                );
-                let (before, after) = exchanges.split_at(replaced_from);
-                assert_offered(
-                    before,
-                    &["lookup_fruit", "retired_lookup"],
-                    &["lookup_vegetable"],
-                );
-                assert_offered(
-                    after,
-                    &["lookup_fruit", "lookup_vegetable"],
-                    &["retired_lookup"],
-                );
+            // Model requests after the replacement offer exactly the new tool set.
+            let exchanges = ctx.exchanges();
+            let replaced_from = index_of_prompt(&exchanges, FRUIT_AND_VEGETABLE_PROMPT)
+                .expect("a model request carries the replacement prompt");
+            assert!(
+                replaced_from > 0,
+                "expected model requests before the replacement"
+            );
+            let (before, after) = exchanges.split_at(replaced_from);
+            assert_offered(
+                before,
+                &["lookup_fruit", "retired_lookup"],
+                &["lookup_vegetable"],
+            );
+            assert_offered(
+                after,
+                &["lookup_fruit", "lookup_vegetable"],
+                &["retired_lookup"],
+            );
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -216,98 +209,89 @@ async fn replaces_tools_on_a_created_session() {
 
 #[tokio::test]
 async fn replaces_tools_on_a_resumed_session() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "set_tools",
+    E2E.run(
         "replaces_tools_on_a_resumed_session",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let (created_tool, created_calls) = lookup_fruit("apple");
-                let created = client
-                    .create_session(
-                        ctx.approve_all_session_config()
-                            .with_experiments(|group| group.with_flags(control_arm()))
-                            .with_tools(|group| group.with_definitions(vec![created_tool])),
-                    )
-                    .await
-                    .expect("create session");
-                let session_id = created.id().clone();
-                let first = created
-                    .send_and_wait(FRUIT_PROMPT)
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                assert!(assistant_message_content(&first).contains("apple"));
-                assert_eq!(calls(&created_calls), [42]);
-                created.disconnect().await.expect("disconnect session");
+        async |ctx, client| {
+            let (created_tool, created_calls) = lookup_fruit("apple");
+            let created = client
+                .create_session(
+                    ctx.approve_all_session_config()
+                        .with_experiments(|group| group.with_flags(control_arm()))
+                        .with_tools(|group| group.with_definitions(vec![created_tool])),
+                )
+                .await
+                .expect("create session");
+            let session_id = created.id().clone();
+            let first = created
+                .send_and_wait(FRUIT_PROMPT)
+                .await
+                .expect("send")
+                .expect("assistant message");
+            assert!(assistant_message_content(&first).contains("apple"));
+            assert_eq!(calls(&created_calls), [42]);
+            created.disconnect().await.expect("disconnect session");
 
-                let (fruit, fruit_calls) = lookup_fruit("apple");
-                let resumed = client
-                    .resume_session(
-                        ResumeSessionOptions::new(session_id)
-                            .with_experiments(|group| group.with_flags(control_arm()))
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_github(|group| {
-                                group.with_token(super::support::DEFAULT_TEST_TOKEN)
-                            })
-                            .with_tools(|group| group.with_definitions(vec![fruit])),
-                    )
-                    .await
-                    .expect("resume session");
-                let (vegetable, vegetable_calls) = lookup_vegetable();
-                resumed.set_tools([vegetable]).await.expect("replace tools");
+            let (fruit, fruit_calls) = lookup_fruit("apple");
+            let resumed = client
+                .resume_session(
+                    ResumeSessionOptions::new(session_id)
+                        .with_experiments(|group| group.with_flags(control_arm()))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN))
+                        .with_tools(|group| group.with_definitions(vec![fruit])),
+                )
+                .await
+                .expect("resume session");
+            let (vegetable, vegetable_calls) = lookup_vegetable();
+            resumed.set_tools([vegetable]).await.expect("replace tools");
 
-                let answer = resumed
-                    .send_and_wait(VEGETABLE_PROMPT)
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                assert!(assistant_message_content(&answer).contains("carrot"));
-                assert_eq!(calls(&vegetable_calls), [7]);
+            let answer = resumed
+                .send_and_wait(VEGETABLE_PROMPT)
+                .await
+                .expect("send")
+                .expect("assistant message");
+            assert!(assistant_message_content(&answer).contains("carrot"));
+            assert_eq!(calls(&vegetable_calls), [7]);
 
-                let exchanges = ctx.exchanges();
-                let replaced_from = index_of_prompt(&exchanges, VEGETABLE_PROMPT)
-                    .expect("a model request carries the replacement prompt");
-                assert!(
-                    replaced_from > 0,
-                    "expected model requests before the replacement"
-                );
-                let (_, after) = exchanges.split_at(replaced_from);
-                assert_offered(after, &["lookup_vegetable"], &["lookup_fruit"]);
-                let removed = resumed
-                    .rpc()
-                    .tools()
-                    .execute(ToolsExecuteRequest {
-                        arguments: json!({ "code": 42 }),
-                        name: "lookup_fruit".to_string(),
-                        tool_call_id: None,
-                    })
-                    .await
-                    .expect("execute the removed tool");
-                match removed {
-                    RpcToolResult::ToolResultExpanded(result) => {
-                        assert_eq!(result.result_type, ToolResultType::Failure);
-                        let failure_text = "does not exist";
-                        assert!(
-                            result.text_result_for_llm.contains(failure_text),
-                            "{}",
-                            result.text_result_for_llm
-                        );
-                    }
-                    RpcToolResult::String(text) => {
-                        panic!("expected a failure result, got {text:?}")
-                    }
+            let exchanges = ctx.exchanges();
+            let replaced_from = index_of_prompt(&exchanges, VEGETABLE_PROMPT)
+                .expect("a model request carries the replacement prompt");
+            assert!(
+                replaced_from > 0,
+                "expected model requests before the replacement"
+            );
+            let (_, after) = exchanges.split_at(replaced_from);
+            assert_offered(after, &["lookup_vegetable"], &["lookup_fruit"]);
+            let removed = resumed
+                .rpc()
+                .tools()
+                .execute(ToolsExecuteRequest {
+                    arguments: json!({ "code": 42 }),
+                    name: "lookup_fruit".to_string(),
+                    tool_call_id: None,
+                })
+                .await
+                .expect("execute the removed tool");
+            match removed {
+                RpcToolResult::ToolResultExpanded(result) => {
+                    assert_eq!(result.result_type, ToolResultType::Failure);
+                    let failure_text = "does not exist";
+                    assert!(
+                        result.text_result_for_llm.contains(failure_text),
+                        "{}",
+                        result.text_result_for_llm
+                    );
                 }
-                assert_eq!(calls(&created_calls), [42]);
-                assert!(calls(&fruit_calls).is_empty());
+                RpcToolResult::String(text) => {
+                    panic!("expected a failure result, got {text:?}")
+                }
+            }
+            assert_eq!(calls(&created_calls), [42]);
+            assert!(calls(&fruit_calls).is_empty());
 
-                resumed.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            resumed.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -315,42 +299,35 @@ async fn replaces_tools_on_a_resumed_session() {
 
 #[tokio::test]
 async fn keeps_the_previous_tools_when_a_replacement_is_rejected() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "set_tools",
+    E2E.run(
         "keeps_the_previous_tools_when_a_replacement_is_rejected",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let (original, original_calls) = lookup_fruit("apple");
-                let session = client
-                    .create_session(
-                        ctx.approve_all_session_config()
-                            .with_tools(|group| group.with_definitions(vec![original])),
-                    )
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let (original, original_calls) = lookup_fruit("apple");
+            let session = client
+                .create_session(
+                    ctx.approve_all_session_config()
+                        .with_tools(|group| group.with_definitions(vec![original])),
+                )
+                .await
+                .expect("create session");
 
-                let (replacement, replacement_calls) = lookup_fruit("dragonfruit");
-                let invalid = plain_tool("invalid.tool", "Has a name the runtime rejects", "never");
-                session
-                    .set_tools([replacement, invalid])
-                    .await
-                    .expect_err("the runtime rejects an invalid tool name");
+            let (replacement, replacement_calls) = lookup_fruit("dragonfruit");
+            let invalid = plain_tool("invalid.tool", "Has a name the runtime rejects", "never");
+            session
+                .set_tools([replacement, invalid])
+                .await
+                .expect_err("the runtime rejects an invalid tool name");
 
-                let answer = session
-                    .send_and_wait(FRUIT_PROMPT)
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                assert!(assistant_message_content(&answer).contains("apple"));
-                assert_eq!(calls(&original_calls), [42]);
-                assert!(calls(&replacement_calls).is_empty());
+            let answer = session
+                .send_and_wait(FRUIT_PROMPT)
+                .await
+                .expect("send")
+                .expect("assistant message");
+            assert!(assistant_message_content(&answer).contains("apple"));
+            assert_eq!(calls(&original_calls), [42]);
+            assert!(calls(&replacement_calls).is_empty());
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;

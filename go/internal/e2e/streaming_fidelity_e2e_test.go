@@ -10,13 +10,9 @@ import (
 
 func TestStreamingFidelityE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should produce delta events when streaming is enabled", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should produce delta events when streaming is enabled", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Events: copilot.SessionEventOptions{Streaming: copilot.Bool(true)}})
 		requireNoError(t, err, "Failed to create session with streaming")
 
@@ -82,9 +78,7 @@ func TestStreamingFidelityE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should not produce deltas when streaming is disabled", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should not produce deltas when streaming is disabled", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Events: copilot.SessionEventOptions{Streaming: copilot.Bool(false)}})
 		requireNoError(t, err, "Failed to create session")
 

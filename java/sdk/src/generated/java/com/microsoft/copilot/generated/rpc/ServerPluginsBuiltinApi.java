@@ -93,15 +93,11 @@ record PluginBuiltinDiscoverResult(
     @JsonProperty("warnings") List<String> warnings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code plugins, warnings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -110,10 +106,7 @@ record PluginBuiltinDiscoverResult(
         private List<String> warnings;
 
         /**
-         * Sets the {@code plugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code plugins}: Scanned bundled records in host precedence order.
          */
         public Builder plugins(List<Object> value) {
             this.plugins = value;
@@ -121,22 +114,15 @@ record PluginBuiltinDiscoverResult(
         }
 
         /**
-         * Sets the {@code warnings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code warnings}: Manifest and filesystem diagnostics, including a missing required
+         * bundle.
          */
         public Builder warnings(List<String> value) {
             this.warnings = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginBuiltinDiscoverResult build() {
             return new PluginBuiltinDiscoverResult(WireJson.required(plugins, "plugins"), WireJson.required(warnings, "warnings"));
         }
@@ -158,15 +144,11 @@ record PluginsBuiltinDiscoverParams(
     @JsonProperty("baseDirectory") String baseDirectory
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code baseDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -174,22 +156,14 @@ record PluginsBuiltinDiscoverParams(
         private String baseDirectory;
 
         /**
-         * Sets the {@code baseDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code baseDirectory}: Host module directory used to locate the installed distribution.
          */
         public Builder baseDirectory(String value) {
             this.baseDirectory = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginsBuiltinDiscoverParams build() {
             return new PluginsBuiltinDiscoverParams(WireJson.required(baseDirectory, "baseDirectory"));
         }
@@ -218,16 +192,12 @@ record PluginsBuiltinResolveActivationParams(
     @JsonProperty("audience") McpInvocationAudience audience
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code clientName, workingDirectory, userSettings, audience}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -240,10 +210,7 @@ record PluginsBuiltinResolveActivationParams(
         private McpInvocationAudience audience;
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code clientName}: Embedding client identity for the policy helper.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder clientName(String value) {
@@ -252,10 +219,7 @@ record PluginsBuiltinResolveActivationParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Working directory for the policy helper.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workingDirectory(String value) {
@@ -264,10 +228,7 @@ record PluginsBuiltinResolveActivationParams(
         }
 
         /**
-         * Sets the {@code userSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code userSettings}, even if null: Effective user and trusted repository settings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder userSettings(Object value) {
@@ -277,10 +238,7 @@ record PluginsBuiltinResolveActivationParams(
         }
 
         /**
-         * Sets the {@code audience} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code audience}: Existing launch populations for the policy-helper gate.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder audience(McpInvocationAudience value) {
@@ -288,12 +246,7 @@ record PluginsBuiltinResolveActivationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginsBuiltinResolveActivationParams build() {
             return new PluginsBuiltinResolveActivationParams(WireJson.required(clientName, "clientName"), WireJson.required(workingDirectory, "workingDirectory"),
                     WireJson.required(userSettings, "userSettings", $presence2), WireJson.required(audience, "audience"));
@@ -319,16 +272,12 @@ record PluginsBuiltinResolveActivationResult(
     @JsonProperty("timedOut") Boolean timedOut
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code browserEnabled, timedOut}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -338,10 +287,7 @@ record PluginsBuiltinResolveActivationResult(
         private Boolean timedOut;
 
         /**
-         * Sets the {@code browserEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code browserEnabled}: Whether the bundled Browser may contribute MCP servers.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder browserEnabled(Boolean value) {
@@ -350,10 +296,7 @@ record PluginsBuiltinResolveActivationResult(
         }
 
         /**
-         * Sets the {@code timedOut} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code timedOut}: Whether policy resolution exceeded the existing two-second budget.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder timedOut(Boolean value) {
@@ -361,12 +304,7 @@ record PluginsBuiltinResolveActivationResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginsBuiltinResolveActivationResult build() {
             return new PluginsBuiltinResolveActivationResult(WireJson.required(browserEnabled, "browserEnabled"), WireJson.required(timedOut, "timedOut"));
         }

@@ -21,11 +21,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 @JsonIgnoreProperties(ignoreUnknown = true)
 record ModelDefaultResolutionCustomModel() {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
@@ -35,12 +31,7 @@ record ModelDefaultResolutionCustomModel() {
     public static final class Builder {
         private Builder() {}
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ModelDefaultResolutionCustomModel build() {
             return new ModelDefaultResolutionCustomModel();
         }

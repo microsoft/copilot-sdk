@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +19,6 @@ import com.microsoft.copilot.CopilotSession;
 import com.microsoft.copilot.E2ETestContext;
 import com.microsoft.copilot.generated.AssistantMessageEvent;
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 import com.microsoft.copilot.rpc.ToolDefinition;
 import com.microsoft.copilot.rpc.ToolSet;
 import com.microsoft.copilot.tool.Param;
@@ -37,18 +36,12 @@ import com.microsoft.copilot.tool.Param;
  */
 class ErgonomicToolDefinitionIT {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @Test
@@ -59,8 +52,7 @@ class ErgonomicToolDefinitionIT {
         List<ToolDefinition> toolDefs = ToolDefinition.fromObject(tools);
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig()
-                    .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()
                     .setTools(ctx.newSessionConfig().getTools()
                             .setAvailableTools(new ToolSet().addCustom("*").addBuiltIn("web_fetch"))
                             .setDefinitions(toolDefs)))
@@ -92,10 +84,9 @@ class ErgonomicToolDefinitionIT {
         ToolDefinition getStatus = ToolDefinition.from("get_status", "Returns the current status", () -> "Status: OK");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig()
-                    .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
-                    .setTools(ctx.newSessionConfig().getTools().setAvailableTools(new ToolSet().addCustom("*"))
-                            .setDefinitions(List.of(getStatus))))
+            CopilotSession session = client
+                    .createSession(ctx.newApproveAllSessionConfig().setTools(ctx.newSessionConfig().getTools()
+                            .setAvailableTools(new ToolSet().addCustom("*")).setDefinitions(List.of(getStatus))))
                     .get(30, TimeUnit.SECONDS);
 
             try {
@@ -122,10 +113,9 @@ class ErgonomicToolDefinitionIT {
                 (v1, v2) -> "combined: " + v1 + " + " + v2);
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig()
-                    .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
-                    .setTools(ctx.newSessionConfig().getTools().setAvailableTools(new ToolSet().addCustom("*"))
-                            .setDefinitions(List.of(combineValues))))
+            CopilotSession session = client
+                    .createSession(ctx.newApproveAllSessionConfig().setTools(ctx.newSessionConfig().getTools()
+                            .setAvailableTools(new ToolSet().addCustom("*")).setDefinitions(List.of(combineValues))))
                     .get(30, TimeUnit.SECONDS);
 
             try {
@@ -164,8 +154,7 @@ class ErgonomicToolDefinitionIT {
                 keyword -> "Found: " + keyword + " -> item_alpha, item_beta");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig()
-                    .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()
                     .setTools(ctx.newSessionConfig().getTools()
                             .setAvailableTools(new ToolSet().addCustom("*").addBuiltIn("web_fetch"))
                             .setDefinitions(List.of(setCurrentPhase, searchItems))))

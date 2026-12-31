@@ -5,12 +5,9 @@ package rpc
 import (
 	"context"
 	"encoding/json"
-	"io"
 	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/microsoft/copilot-sdk/go/v2/internal/jsonrpc2"
 )
 
 var _ interface {
@@ -189,29 +186,12 @@ func TestSessionsOpenPreservesUnionValuesAndWire(t *testing.T) {
 		Status:         SessionsOpenStatusCreated,
 	}
 
-	clientReader, clientWriter := io.Pipe()
-	serverReader, serverWriter := io.Pipe()
-	client := jsonrpc2.NewClient(clientWriter, serverReader)
-	server := jsonrpc2.NewClient(serverWriter, clientReader)
+	client, server := newPipePeers(t)
 	requests := make(chan map[string]any, len(cases))
-	server.SetRequestHandler("sessions.open", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-		var request map[string]any
-		if err := json.Unmarshal(params, &request); err != nil {
-			return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-		}
-		requests <- request
-		return json.RawMessage(`{"sessionId":"legacy","startupPrompts":["startup"],"status":"created","sessionApi":{"legacy":true},"nativeConstructionPlan":{"host":"private"}}`), nil
-	})
+	server.SetRequestHandler("sessions.open", recordWireParams(requests,
+		`{"sessionId":"legacy","startupPrompts":["startup"],"status":"created","sessionApi":{"legacy":true},"nativeConstructionPlan":{"host":"private"}}`))
 	client.Start()
 	server.Start()
-	t.Cleanup(func() {
-		client.Stop()
-		server.Stop()
-		_ = clientWriter.Close()
-		_ = clientReader.Close()
-		_ = serverWriter.Close()
-		_ = serverReader.Close()
-	})
 
 	sessions := NewServerRPC(client).Sessions
 	for _, testCase := range cases {

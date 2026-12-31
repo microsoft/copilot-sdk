@@ -56,15 +56,11 @@ record LoggingRuntimeForwardParams(
     @JsonProperty("maxLevel") FileLogLevel maxLevel
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code maxLevel}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -72,22 +68,14 @@ record LoggingRuntimeForwardParams(
         private FileLogLevel maxLevel;
 
         /**
-         * Sets the {@code maxLevel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code maxLevel}: The most verbose record level to forward when forwarding starts.
          */
         public Builder maxLevel(FileLogLevel value) {
             this.maxLevel = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public LoggingRuntimeForwardParams build() {
             return new LoggingRuntimeForwardParams(WireJson.required(maxLevel, "maxLevel"));
         }

@@ -14,75 +14,58 @@ use super::support::{assistant_message_content, collect_until_idle};
 
 #[tokio::test]
 async fn should_handle_tool_result_with_failure_resulttype() {
-    super::support::with_shared_e2e_context(&E2E,
-        "tool_results",
-        "should_handle_tool_result_with_failure_resulttype",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = create_tool_session(ctx, &client, check_status_tool()).await;
+    E2E.run("should_handle_tool_result_with_failure_resulttype", async |ctx, client| {
+        let session = create_tool_session(ctx, &client, check_status_tool()).await;
 
-                let answer = session
-                    .send_and_wait("Check the status of the service using check_status. If it fails, say 'service is down'.")
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                assert!(assistant_message_content(&answer)
-                    .to_lowercase()
-                    .contains("service is down"));
+        let answer = session
+            .send_and_wait("Check the status of the service using check_status. If it fails, say 'service is down'.")
+            .await
+            .expect("send")
+            .expect("assistant message");
+        assert!(assistant_message_content(&answer)
+            .to_lowercase()
+            .contains("service is down"));
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
-        },
-    )
-    .await;
+        session.disconnect().await.expect("disconnect session");
+    }).await;
 }
 
 #[tokio::test]
 async fn should_preserve_tooltelemetry_and_not_stringify_structured_results_for_llm() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "tool_results",
+    E2E.run(
         "should_preserve_tooltelemetry_and_not_stringify_structured_results_for_llm",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = create_tool_session(ctx, &client, analyze_code_tool()).await;
+        async |ctx, client| {
+            let session = create_tool_session(ctx, &client, analyze_code_tool()).await;
 
-                let answer = session
-                    .send_and_wait("Analyze the file main.ts for issues.")
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                assert!(
-                    assistant_message_content(&answer)
-                        .to_lowercase()
-                        .contains("no issues")
-                );
+            let answer = session
+                .send_and_wait("Analyze the file main.ts for issues.")
+                .await
+                .expect("send")
+                .expect("assistant message");
+            assert!(
+                assistant_message_content(&answer)
+                    .to_lowercase()
+                    .contains("no issues")
+            );
 
-                let exchanges = ctx.exchanges();
-                let tool_results: Vec<_> = exchanges
-                    .last()
-                    .and_then(|exchange| exchange.get("request"))
-                    .and_then(|request| request.get("messages"))
-                    .and_then(serde_json::Value::as_array)
-                    .expect("messages")
-                    .iter()
-                    .filter(|message| {
-                        message.get("role").and_then(serde_json::Value::as_str) == Some("tool")
-                    })
-                    .collect();
-                assert_eq!(tool_results.len(), 1);
-                let content = tool_results[0].to_string();
-                assert!(!content.contains("toolTelemetry"));
-                assert!(!content.contains("resultType"));
+            let exchanges = ctx.exchanges();
+            let tool_results: Vec<_> = exchanges
+                .last()
+                .and_then(|exchange| exchange.get("request"))
+                .and_then(|request| request.get("messages"))
+                .and_then(serde_json::Value::as_array)
+                .expect("messages")
+                .iter()
+                .filter(|message| {
+                    message.get("role").and_then(serde_json::Value::as_str) == Some("tool")
+                })
+                .collect();
+            assert_eq!(tool_results.len(), 1);
+            let content = tool_results[0].to_string();
+            assert!(!content.contains("toolTelemetry"));
+            assert!(!content.contains("resultType"));
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -90,39 +73,29 @@ async fn should_preserve_tooltelemetry_and_not_stringify_structured_results_for_
 
 #[tokio::test]
 async fn should_handle_tool_result_with_rejected_resulttype() {
-    super::support::with_shared_e2e_context(&E2E,
-        "tool_results",
-        "should_handle_tool_result_with_rejected_resulttype",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let (call_tx, mut call_rx) = mpsc::unbounded_channel();
-                let session = create_tool_session(ctx, &client, deploy_tool(call_tx)).await;
-                let events = session.subscribe();
+    E2E.run("should_handle_tool_result_with_rejected_resulttype", async |ctx, client| {
+        let (call_tx, mut call_rx) = mpsc::unbounded_channel();
+        let session = create_tool_session(ctx, &client, deploy_tool(call_tx)).await;
+        let events = session.subscribe();
 
-                session
-                    .send("Deploy the service using deploy_service. If it's rejected, tell me it was 'rejected by policy'.")
-                    .await
-                    .expect("send");
-                recv_called(&mut call_rx, "deploy tool").await;
-                let observed = collect_until_idle(events).await;
-                let complete = observed
-                    .iter()
-                    .find(|event| event.parsed_type() == SessionEventType::ToolExecutionComplete)
-                    .and_then(|event| event.typed_data::<ToolExecutionCompleteData>())
-                    .expect("tool.execution_complete");
-                assert!(!complete.success);
-                let error = complete.error.expect("tool error");
-                assert_eq!(error.code.as_deref(), Some("rejected"));
-                assert!(error.message.contains("Deployment rejected"));
+        session
+            .send("Deploy the service using deploy_service. If it's rejected, tell me it was 'rejected by policy'.")
+            .await
+            .expect("send");
+        recv_called(&mut call_rx, "deploy tool").await;
+        let observed = collect_until_idle(events).await;
+        let complete = observed
+            .iter()
+            .find(|event| event.parsed_type() == SessionEventType::ToolExecutionComplete)
+            .and_then(|event| event.typed_data::<ToolExecutionCompleteData>())
+            .expect("tool.execution_complete");
+        assert!(!complete.success);
+        let error = complete.error.expect("tool error");
+        assert_eq!(error.code.as_deref(), Some("rejected"));
+        assert!(error.message.contains("Deployment rejected"));
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
-        },
-    )
-    .await;
+        session.disconnect().await.expect("disconnect session");
+    }).await;
 }
 
 async fn create_tool_session(

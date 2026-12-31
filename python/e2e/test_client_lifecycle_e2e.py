@@ -51,15 +51,12 @@ class TestClientLifecycle:
 
         unsubscribe = ctx.client.on_lifecycle(handler)
         try:
-            session = await ctx.client.create_session(
+            async with await ctx.client.create_session(
                 permissions={"on_request": PermissionHandler.approve_all}
-            )
-            try:
+            ) as session:
                 event = await created
                 assert event.type == "session.created"
                 assert event.session_id == session.session_id
-            finally:
-                await session.disconnect()
         finally:
             unsubscribe()
 
@@ -73,15 +70,12 @@ class TestClientLifecycle:
 
         unsubscribe = ctx.client.on_lifecycle("session.created", handler)
         try:
-            session = await ctx.client.create_session(
+            async with await ctx.client.create_session(
                 permissions={"on_request": PermissionHandler.approve_all}
-            )
-            try:
+            ) as session:
                 event = await created
                 assert event.type == "session.created"
                 assert event.session_id == session.session_id
-            finally:
-                await session.disconnect()
         finally:
             unsubscribe()
 
@@ -104,15 +98,12 @@ class TestClientLifecycle:
             lambda evt: active_event.set_result(evt) if not active_event.done() else None,
         )
         try:
-            session = await ctx.client.create_session(
+            async with await ctx.client.create_session(
                 permissions={"on_request": PermissionHandler.approve_all}
-            )
-            try:
+            ) as session:
                 event = await active_event
                 assert event.session_id == session.session_id
                 assert unsubscribed_count == 0, "Disposed handler should not have fired"
-            finally:
-                await session.disconnect()
         finally:
             unsubscribe_active()
 

@@ -78,16 +78,12 @@ record SessionUsageSetCodeChangesParams(
     @JsonProperty("filesCount") Double filesCount
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code linesAdded, linesRemoved}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -99,10 +95,7 @@ record SessionUsageSetCodeChangesParams(
         private Double filesCount;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -111,10 +104,7 @@ record SessionUsageSetCodeChangesParams(
         }
 
         /**
-         * Sets the {@code linesAdded} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code linesAdded}: Absolute added-line total, replacing the previous reading.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder linesAdded(Double value) {
@@ -123,10 +113,7 @@ record SessionUsageSetCodeChangesParams(
         }
 
         /**
-         * Sets the {@code linesRemoved} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code linesRemoved}: Absolute removed-line total, replacing the previous reading.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder linesRemoved(Double value) {
@@ -135,10 +122,7 @@ record SessionUsageSetCodeChangesParams(
         }
 
         /**
-         * Sets the {@code filesCount} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code filesCount}: Absolute changed-file count; omission preserves the previous count.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder filesCount(Double value) {
@@ -146,12 +130,7 @@ record SessionUsageSetCodeChangesParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionUsageSetCodeChangesParams build() {
             return new SessionUsageSetCodeChangesParams(sessionId, WireJson.required(linesAdded, "linesAdded"), WireJson.required(linesRemoved, "linesRemoved"), filesCount);
         }

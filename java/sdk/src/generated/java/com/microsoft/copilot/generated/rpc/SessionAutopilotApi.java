@@ -83,16 +83,12 @@ record AutopilotEvaluateIdleContinuationResult(
     @JsonProperty("outcome") AutopilotEvaluateIdleContinuationOutcome outcome
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code outcome}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -101,10 +97,7 @@ record AutopilotEvaluateIdleContinuationResult(
         private AutopilotEvaluateIdleContinuationOutcome outcome;
 
         /**
-         * Sets the {@code outcome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code outcome}: Applied continuation outcome.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder outcome(AutopilotEvaluateIdleContinuationOutcome value) {
@@ -112,12 +105,7 @@ record AutopilotEvaluateIdleContinuationResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AutopilotEvaluateIdleContinuationResult build() {
             return new AutopilotEvaluateIdleContinuationResult(WireJson.required(outcome, "outcome"));
         }

@@ -76,15 +76,11 @@ record PermissionsEvaluateManagedPolicyParams(
      */
     PermissionsEvaluateManagedPolicyParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -94,10 +90,9 @@ record PermissionsEvaluateManagedPolicyParams(
         private Object settings;
 
         /**
-         * Sets the {@code permissions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code permissions}: Legacy permissions-only input: the `permissions` object from a managed settings
+         * layer, for example `{"disableBypassPermissionsMode":"disable"}`. Mutually exclusive with settings. Omitted or
+         * null means no permissions-only policy applies.
          */
         public Builder permissions(Object value) {
             this.permissions = WireJson.trackNull(this.$explicitNulls, "permissions", value);
@@ -105,22 +100,16 @@ record PermissionsEvaluateManagedPolicyParams(
         }
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settings}: Full managed settings object, including root permissions and sandbox.permissions,
+         * used to evaluate default and sandboxed bypass restrictions together. Mutually exclusive with permissions.
+         * Omit both inputs when no managed policy applies.
          */
         public Builder settings(Object value) {
             this.settings = WireJson.trackNull(this.$explicitNulls, "settings", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public PermissionsEvaluateManagedPolicyParams build() {
             return new PermissionsEvaluateManagedPolicyParams(permissions, settings, WireJson.explicitNulls($explicitNulls::contains, "permissions", "settings"));
         }
@@ -163,14 +152,13 @@ record PermissionsEvaluateManagedPolicyResult(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code bypassPermissionsDisabled, policyUndetermined,
+     * permissionRulesActive}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -181,10 +169,9 @@ record PermissionsEvaluateManagedPolicyResult(
         private Boolean assistedPermissionsDisabled;
 
         /**
-         * Sets the {@code bypassPermissionsDisabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code bypassPermissionsDisabled}: True when managed policy blocks bypass-permissions mode
+         * in both sandboxed and unsandboxed contexts. A false result does not authorize bypass or establish that a
+         * sandbox is available.
          */
         public Builder bypassPermissionsDisabled(Boolean value) {
             this.bypassPermissionsDisabled = value;
@@ -192,10 +179,8 @@ record PermissionsEvaluateManagedPolicyResult(
         }
 
         /**
-         * Sets the {@code policyUndetermined} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code policyUndetermined}: True when a managed policy exists but this build could not
+         * determine its meaning. Hosts fail closed on it rather than assuming permission was granted.
          */
         public Builder policyUndetermined(Boolean value) {
             this.policyUndetermined = value;
@@ -203,10 +188,8 @@ record PermissionsEvaluateManagedPolicyResult(
         }
 
         /**
-         * Sets the {@code permissionRulesActive} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code permissionRulesActive}: True when the managed layer supplies permission rules that
+         * the session must enforce.
          */
         public Builder permissionRulesActive(Boolean value) {
             this.permissionRulesActive = value;
@@ -214,22 +197,15 @@ record PermissionsEvaluateManagedPolicyResult(
         }
 
         /**
-         * Sets the {@code assistedPermissionsDisabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code assistedPermissionsDisabled}: True when managed policy forbids assisted permissions mode, so
+         * hosts must not start or switch to it. Omitted by runtimes that predate the field.
          */
         public Builder assistedPermissionsDisabled(Boolean value) {
             this.assistedPermissionsDisabled = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PermissionsEvaluateManagedPolicyResult build() {
             return new PermissionsEvaluateManagedPolicyResult(WireJson.required(bypassPermissionsDisabled, "bypassPermissionsDisabled"), WireJson.required(policyUndetermined, "policyUndetermined"),
                     WireJson.required(permissionRulesActive, "permissionRulesActive"), assistedPermissionsDisabled);

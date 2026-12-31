@@ -28,16 +28,12 @@ record SettingsEditResult(
     @JsonProperty("status") SettingsEditStatus status
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -46,10 +42,8 @@ record SettingsEditResult(
         private SettingsEditStatus status;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: Changed, unchanged or invalid existing file. Rejected input, validation
+         * failures and I/O errors remain RPC errors.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder status(SettingsEditStatus value) {
@@ -57,12 +51,7 @@ record SettingsEditResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SettingsEditResult build() {
             return new SettingsEditResult(WireJson.required(status, "status"));
         }

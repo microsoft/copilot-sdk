@@ -102,50 +102,41 @@ fn system_message_from_request(exchange: &Value) -> String {
 
 #[tokio::test]
 async fn empty_mode_isolated_set_shell_tool_is_not_exposed() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "mode_empty",
+    E2E.run(
         "empty_mode_isolated_set_shell_tool_is_not_exposed",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_github(|group| {
-                                group.with_token(super::support::DEFAULT_TEST_TOKEN)
-                            })
-                            .with_tools(|group| group.with_available_tools(isolated_tool_set())),
-                    )
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN))
+                        .with_tools(|group| group.with_available_tools(isolated_tool_set())),
+                )
+                .await
+                .expect("create session");
 
-                let _ = session.send_and_wait("Say hi.").await;
+            let _ = session.send_and_wait("Say hi.").await;
 
-                let exchanges = ctx.exchanges();
-                assert!(!exchanges.is_empty(), "expected at least one exchange");
-                let tool_names = tool_names_from_request(exchanges.last().unwrap());
-                for banned in ["bash", "powershell", "edit", "grep", "web_fetch"] {
-                    assert!(
-                        !tool_names.iter().any(|n| n == banned),
-                        "isolated set must not expose {banned:?}, got {tool_names:?}"
-                    );
-                }
-                let any_isolated = BUILTIN_TOOLS_ISOLATED
-                    .iter()
-                    .any(|n| tool_names.iter().any(|t| t == n));
+            let exchanges = ctx.exchanges();
+            assert!(!exchanges.is_empty(), "expected at least one exchange");
+            let tool_names = tool_names_from_request(exchanges.last().unwrap());
+            for banned in ["bash", "powershell", "edit", "grep", "web_fetch"] {
                 assert!(
-                    any_isolated,
-                    "expected at least one isolated tool to be registered, got {tool_names:?}"
+                    !tool_names.iter().any(|n| n == banned),
+                    "isolated set must not expose {banned:?}, got {tool_names:?}"
                 );
+            }
+            let any_isolated = BUILTIN_TOOLS_ISOLATED
+                .iter()
+                .any(|n| tool_names.iter().any(|t| t == n));
+            assert!(
+                any_isolated,
+                "expected at least one isolated tool to be registered, got {tool_names:?}"
+            );
 
-                session.disconnect().await.expect("disconnect");
-                client.stop().await.expect("stop");
-            })
+            session.disconnect().await.expect("disconnect");
         },
     )
     .await;
@@ -153,42 +144,31 @@ async fn empty_mode_isolated_set_shell_tool_is_not_exposed() {
 
 #[tokio::test]
 async fn empty_mode_builtin_star_exposes_all_built_in_tools() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "mode_empty",
+    E2E.run(
         "empty_mode_builtin_star_exposes_all_built_in_tools",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_github(|group| {
-                                group.with_token(super::support::DEFAULT_TEST_TOKEN)
-                            })
-                            .with_tools(|group| {
-                                group.with_available_tools(star_builtin_tool_set())
-                            }),
-                    )
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN))
+                        .with_tools(|group| group.with_available_tools(star_builtin_tool_set())),
+                )
+                .await
+                .expect("create session");
 
-                let _ = session.send_and_wait("Say hi.").await;
+            let _ = session.send_and_wait("Say hi.").await;
 
-                let exchanges = ctx.exchanges();
-                let tool_names = tool_names_from_request(exchanges.last().unwrap());
-                assert!(
-                    tool_names.iter().any(|n| n == SHELL_TOOL_NAME),
-                    "builtin:* should expose {SHELL_TOOL_NAME}, got {tool_names:?}"
-                );
+            let exchanges = ctx.exchanges();
+            let tool_names = tool_names_from_request(exchanges.last().unwrap());
+            assert!(
+                tool_names.iter().any(|n| n == SHELL_TOOL_NAME),
+                "builtin:* should expose {SHELL_TOOL_NAME}, got {tool_names:?}"
+            );
 
-                session.disconnect().await.expect("disconnect");
-                client.stop().await.expect("stop");
-            })
+            session.disconnect().await.expect("disconnect");
         },
     )
     .await;
@@ -196,45 +176,35 @@ async fn empty_mode_builtin_star_exposes_all_built_in_tools() {
 
 #[tokio::test]
 async fn empty_mode_excluded_tools_subtracts_from_available_tools() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "mode_empty",
+    E2E.run(
         "empty_mode_excluded_tools_subtracts_from_available_tools",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_github(|group| {
-                                group.with_token(super::support::DEFAULT_TEST_TOKEN)
-                            })
-                            .with_tools(|group| group.with_available_tools(star_builtin_tool_set()))
-                            .with_tools(|group| {
-                                group
-                                    .with_excluded_tools(vec![format!("builtin:{SHELL_TOOL_NAME}")])
-                            }),
-                    )
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN))
+                        .with_tools(|group| group.with_available_tools(star_builtin_tool_set()))
+                        .with_tools(|group| {
+                            group.with_excluded_tools(vec![format!("builtin:{SHELL_TOOL_NAME}")])
+                        }),
+                )
+                .await
+                .expect("create session");
 
-                let _ = session.send_and_wait("Say hi.").await;
+            let _ = session.send_and_wait("Say hi.").await;
 
-                let exchanges = ctx.exchanges();
-                let tool_names = tool_names_from_request(exchanges.last().unwrap());
-                assert!(
-                    !tool_names.iter().any(|n| n == SHELL_TOOL_NAME),
-                    "excluded {SHELL_TOOL_NAME} must not be exposed, got {tool_names:?}"
-                );
-                assert!(!tool_names.is_empty());
+            let exchanges = ctx.exchanges();
+            let tool_names = tool_names_from_request(exchanges.last().unwrap());
+            assert!(
+                !tool_names.iter().any(|n| n == SHELL_TOOL_NAME),
+                "excluded {SHELL_TOOL_NAME} must not be exposed, got {tool_names:?}"
+            );
+            assert!(!tool_names.is_empty());
 
-                session.disconnect().await.expect("disconnect");
-                client.stop().await.expect("stop");
-            })
+            session.disconnect().await.expect("disconnect");
         },
     )
     .await;
@@ -242,54 +212,43 @@ async fn empty_mode_excluded_tools_subtracts_from_available_tools() {
 
 #[tokio::test]
 async fn empty_mode_strips_environment_context_from_the_system_message_by_default() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "mode_empty",
-        "empty_mode_strips_environment_context_from_the_system_message_by_default",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_permissions(|group| group.with_on_request(Arc::new(ApproveAllHandler)))
-                            .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN))
-                            .with_tools(|group| group.with_available_tools(isolated_tool_set()))
-                            .with_system_message(
-                                SystemMessageConfig::new()
-                                    .with_mode("customize")
-                                    .with_content(
-                                        "If the user asks you to name an element, reply with exactly the single word ARGON in all caps and nothing else.",
-                                    ),
+    E2E.run("empty_mode_strips_environment_context_from_the_system_message_by_default", async |ctx, client| {
+        let session = client
+            .create_session(
+                CreateSessionOptions::default()
+                    .with_permissions(|group| group.with_on_request(Arc::new(ApproveAllHandler)))
+                    .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN))
+                    .with_tools(|group| group.with_available_tools(isolated_tool_set()))
+                    .with_system_message(
+                        SystemMessageConfig::new()
+                            .with_mode("customize")
+                            .with_content(
+                                "If the user asks you to name an element, reply with exactly the single word ARGON in all caps and nothing else.",
                             ),
-                    )
-                    .await
-                    .expect("create session");
+                    ),
+            )
+            .await
+            .expect("create session");
 
-                let event = session
-                    .send_and_wait("Name an element.")
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                let content = assistant_message_content(&event);
-                assert!(content.contains("ARGON"), "expected ARGON in reply, got {content:?}");
+        let event = session
+            .send_and_wait("Name an element.")
+            .await
+            .expect("send")
+            .expect("assistant message");
+        let content = assistant_message_content(&event);
+        assert!(content.contains("ARGON"), "expected ARGON in reply, got {content:?}");
 
-                let exchanges = ctx.exchanges();
-                let system_message = system_message_from_request(exchanges.last().unwrap());
-                assert!(
-                    !system_message.to_lowercase().contains("current working directory:"),
-                    "env context should be stripped, got: {system_message}"
-                );
-                assert!(
-                    !system_message.to_lowercase().contains("operating system:"),
-                    "env context should be stripped, got: {system_message}"
-                );
+        let exchanges = ctx.exchanges();
+        let system_message = system_message_from_request(exchanges.last().unwrap());
+        assert!(
+            !system_message.to_lowercase().contains("current working directory:"),
+            "env context should be stripped, got: {system_message}"
+        );
+        assert!(
+            !system_message.to_lowercase().contains("operating system:"),
+            "env context should be stripped, got: {system_message}"
+        );
 
-                session.disconnect().await.expect("disconnect");
-                client.stop().await.expect("stop");
-            })
-        },
-    )
-    .await;
+        session.disconnect().await.expect("disconnect");
+    }).await;
 }

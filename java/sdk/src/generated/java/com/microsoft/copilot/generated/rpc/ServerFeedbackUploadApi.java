@@ -100,15 +100,11 @@ record FeedbackUploadCancelParams(
     @JsonProperty("operationId") String operationId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code operationId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -116,22 +112,15 @@ record FeedbackUploadCancelParams(
         private String operationId;
 
         /**
-         * Sets the {@code operationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code operationId}: Opaque operation identifier returned by start; never grants ownership
+         * itself.
          */
         public Builder operationId(String value) {
             this.operationId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeedbackUploadCancelParams build() {
             return new FeedbackUploadCancelParams(WireJson.required(operationId, "operationId"));
         }
@@ -151,15 +140,11 @@ record FeedbackUploadCancelResult(
     @JsonProperty("cancelRequested") Boolean cancelRequested
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cancelRequested}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -167,22 +152,15 @@ record FeedbackUploadCancelResult(
         private Boolean cancelRequested;
 
         /**
-         * Sets the {@code cancelRequested} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cancelRequested}: Whether cancellation was requested before the operation became
+         * terminal.
          */
         public Builder cancelRequested(Boolean value) {
             this.cancelRequested = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeedbackUploadCancelResult build() {
             return new FeedbackUploadCancelResult(WireJson.required(cancelRequested, "cancelRequested"));
         }
@@ -204,15 +182,11 @@ record FeedbackUploadConfigurationResult(
     @JsonProperty("errorMessage") String errorMessage
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -221,10 +195,7 @@ record FeedbackUploadConfigurationResult(
         private String errorMessage;
 
         /**
-         * Sets the {@code apiUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code apiUrl}: Validated feedback upload service origin.
          */
         public Builder apiUrl(String value) {
             this.apiUrl = value;
@@ -232,22 +203,14 @@ record FeedbackUploadConfigurationResult(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Fixed safe text that explains why the configured destination is invalid.
          */
         public Builder errorMessage(String value) {
             this.errorMessage = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public FeedbackUploadConfigurationResult build() {
             return new FeedbackUploadConfigurationResult(apiUrl, errorMessage);
         }
@@ -275,15 +238,11 @@ record FeedbackUploadOutcome(
     @JsonProperty("httpStatus") Long httpStatus
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status, uploadedBytes, totalBytes}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -295,10 +254,7 @@ record FeedbackUploadOutcome(
         private Long httpStatus;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: Acceptance, failure, or local cancellation.
          */
         public Builder status(FeedbackUploadStatus value) {
             this.status = value;
@@ -306,10 +262,7 @@ record FeedbackUploadOutcome(
         }
 
         /**
-         * Sets the {@code uploadedBytes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code uploadedBytes}: Acknowledged archive bytes.
          */
         public Builder uploadedBytes(Long value) {
             this.uploadedBytes = value;
@@ -317,10 +270,7 @@ record FeedbackUploadOutcome(
         }
 
         /**
-         * Sets the {@code totalBytes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code totalBytes}: Total compressed archive size, or zero when unavailable.
          */
         public Builder totalBytes(Long value) {
             this.totalBytes = value;
@@ -328,10 +278,7 @@ record FeedbackUploadOutcome(
         }
 
         /**
-         * Sets the {@code errorMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code errorMessage}: Fixed safe error text, excluding raw service responses and credentials.
          */
         public Builder errorMessage(String value) {
             this.errorMessage = value;
@@ -339,22 +286,14 @@ record FeedbackUploadOutcome(
         }
 
         /**
-         * Sets the {@code httpStatus} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code httpStatus}: HTTP status associated with a failure when available.
          */
         public Builder httpStatus(Long value) {
             this.httpStatus = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeedbackUploadOutcome build() {
             return new FeedbackUploadOutcome(WireJson.required(status, "status"), WireJson.required(uploadedBytes, "uploadedBytes"), WireJson.required(totalBytes, "totalBytes"), errorMessage,
                     httpStatus);
@@ -417,15 +356,11 @@ record FeedbackUploadProgress(
     @JsonProperty("terminal") Boolean terminal
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code phase, uploadedBytes, terminal}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -436,10 +371,7 @@ record FeedbackUploadProgress(
         private Boolean terminal;
 
         /**
-         * Sets the {@code phase} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code phase}: Current upload phase.
          */
         public Builder phase(FeedbackUploadPhase value) {
             this.phase = value;
@@ -447,10 +379,7 @@ record FeedbackUploadProgress(
         }
 
         /**
-         * Sets the {@code uploadedBytes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code uploadedBytes}: Bytes acknowledged by the service, excluding repeated part retries.
          */
         public Builder uploadedBytes(Long value) {
             this.uploadedBytes = value;
@@ -458,10 +387,7 @@ record FeedbackUploadProgress(
         }
 
         /**
-         * Sets the {@code totalBytes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code totalBytes}: Compressed archive byte count once the file has been hashed.
          */
         public Builder totalBytes(Long value) {
             this.totalBytes = value;
@@ -469,22 +395,14 @@ record FeedbackUploadProgress(
         }
 
         /**
-         * Sets the {@code terminal} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code terminal}: True when no further upload work remains.
          */
         public Builder terminal(Boolean value) {
             this.terminal = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeedbackUploadProgress build() {
             return new FeedbackUploadProgress(WireJson.required(phase, "phase"), WireJson.required(uploadedBytes, "uploadedBytes"), totalBytes, WireJson.required(terminal, "terminal"));
         }
@@ -508,15 +426,11 @@ record FeedbackUploadReadParams(
     @JsonProperty("afterRevision") Long afterRevision
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code operationId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -525,10 +439,7 @@ record FeedbackUploadReadParams(
         private Long afterRevision;
 
         /**
-         * Sets the {@code operationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code operationId}: Opaque operation identifier returned by start.
          */
         public Builder operationId(String value) {
             this.operationId = value;
@@ -536,22 +447,14 @@ record FeedbackUploadReadParams(
         }
 
         /**
-         * Sets the {@code afterRevision} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code afterRevision}: When supplied, wait until this revision changes or the operation settles.
          */
         public Builder afterRevision(Long value) {
             this.afterRevision = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeedbackUploadReadParams build() {
             return new FeedbackUploadReadParams(WireJson.required(operationId, "operationId"), afterRevision);
         }
@@ -577,15 +480,11 @@ record FeedbackUploadSnapshot(
     @JsonProperty("outcome") FeedbackUploadOutcome outcome
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code operationId, revision, progress}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -596,10 +495,7 @@ record FeedbackUploadSnapshot(
         private FeedbackUploadOutcome outcome;
 
         /**
-         * Sets the {@code operationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code operationId}: Opaque identifier scoped to the owning connection.
          */
         public Builder operationId(String value) {
             this.operationId = value;
@@ -607,10 +503,7 @@ record FeedbackUploadSnapshot(
         }
 
         /**
-         * Sets the {@code revision} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code revision}: Monotonically increasing revision of the local snapshot.
          */
         public Builder revision(Long value) {
             this.revision = value;
@@ -618,10 +511,7 @@ record FeedbackUploadSnapshot(
         }
 
         /**
-         * Sets the {@code progress} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code progress}: Current local upload progress.
          */
         public Builder progress(FeedbackUploadProgress value) {
             this.progress = value;
@@ -629,22 +519,14 @@ record FeedbackUploadSnapshot(
         }
 
         /**
-         * Sets the {@code outcome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code outcome}: Present exactly when the operation is terminal.
          */
         public Builder outcome(FeedbackUploadOutcome value) {
             this.outcome = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeedbackUploadSnapshot build() {
             return new FeedbackUploadSnapshot(WireJson.required(operationId, "operationId"), WireJson.required(revision, "revision"), WireJson.required(progress, "progress"), outcome);
         }
@@ -670,15 +552,11 @@ record FeedbackUploadStartForAccountParams(
     @JsonProperty("affirmativeConsent") Boolean affirmativeConsent
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code archivePath, selectionId, affirmativeConsent}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -688,10 +566,8 @@ record FeedbackUploadStartForAccountParams(
         private Boolean affirmativeConsent;
 
         /**
-         * Sets the {@code archivePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code archivePath}: Path of the saved gzip-compressed tar archive to upload. The runtime
+         * never deletes it.
          */
         public Builder archivePath(String value) {
             this.archivePath = value;
@@ -699,10 +575,7 @@ record FeedbackUploadStartForAccountParams(
         }
 
         /**
-         * Sets the {@code selectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code selectionId}: Opaque credential selector returned by account.getAllUsers.
          */
         public Builder selectionId(String value) {
             this.selectionId = value;
@@ -710,22 +583,15 @@ record FeedbackUploadStartForAccountParams(
         }
 
         /**
-         * Sets the {@code affirmativeConsent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code affirmativeConsent}: True only after the user has reviewed and affirmatively
+         * accepted the upload disclosure.
          */
         public Builder affirmativeConsent(Boolean value) {
             this.affirmativeConsent = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeedbackUploadStartForAccountParams build() {
             return new FeedbackUploadStartForAccountParams(WireJson.required(archivePath, "archivePath"), WireJson.required(selectionId, "selectionId"),
                     WireJson.required(affirmativeConsent, "affirmativeConsent"));
@@ -748,15 +614,11 @@ record FeedbackUploadStartParams(
     @JsonProperty("affirmativeConsent") Boolean affirmativeConsent
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code affirmativeConsent}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -764,22 +626,15 @@ record FeedbackUploadStartParams(
         private Boolean affirmativeConsent;
 
         /**
-         * Sets the {@code affirmativeConsent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code affirmativeConsent}: True only after the user has reviewed and affirmatively
+         * accepted the upload disclosure.
          */
         public Builder affirmativeConsent(Boolean value) {
             this.affirmativeConsent = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeedbackUploadStartParams build() {
             return new FeedbackUploadStartParams(WireJson.required(affirmativeConsent, "affirmativeConsent"));
         }

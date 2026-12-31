@@ -260,15 +260,11 @@ record PluginsResolveActivationResult(
      */
     PluginsResolveActivationResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code workingDirectory, trusted}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -280,10 +276,7 @@ record PluginsResolveActivationResult(
         private UIPluginActivationSnapshot snapshot;
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Current working directory of the session.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -291,10 +284,7 @@ record PluginsResolveActivationResult(
         }
 
         /**
-         * Sets the {@code workspaceRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workspaceRoot}: Authoritative workspace root, when known.
          */
         public Builder workspaceRoot(String value) {
             this.workspaceRoot = WireJson.trackNull(this.$explicitNulls, "workspaceRoot", value);
@@ -302,10 +292,7 @@ record PluginsResolveActivationResult(
         }
 
         /**
-         * Sets the {@code trusted} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code trusted}: Whether the runtime trusts the workspace.
          */
         public Builder trusted(Boolean value) {
             this.trusted = value;
@@ -313,22 +300,14 @@ record PluginsResolveActivationResult(
         }
 
         /**
-         * Sets the {@code snapshot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code snapshot}: Current activation, or null before activation resolves.
          */
         public Builder snapshot(UIPluginActivationSnapshot value) {
             this.snapshot = WireJson.trackNull(this.$explicitNulls, "snapshot", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginsResolveActivationResult build() {
             return new PluginsResolveActivationResult(WireJson.required(workingDirectory, "workingDirectory"), workspaceRoot, WireJson.required(trusted, "trusted"), snapshot,
                     WireJson.explicitNulls($explicitNulls::contains, "workspaceRoot", "snapshot"));
@@ -367,15 +346,11 @@ record SessionPluginInspectExtensionContributionsResult(
     @JsonProperty("warnings") List<PluginPolicyDiagnostic> warnings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code shipsExtensions, warnings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -384,10 +359,8 @@ record SessionPluginInspectExtensionContributionsResult(
         private List<PluginPolicyDiagnostic> warnings;
 
         /**
-         * Sets the {@code shipsExtensions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code shipsExtensions}: True when directories exist or the session has no authoritative
+         * activation snapshot.
          */
         public Builder shipsExtensions(Boolean value) {
             this.shipsExtensions = value;
@@ -395,22 +368,14 @@ record SessionPluginInspectExtensionContributionsResult(
         }
 
         /**
-         * Sets the {@code warnings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code warnings}: Canonical extension discovery diagnostics, in resolver order.
          */
         public Builder warnings(List<PluginPolicyDiagnostic> value) {
             this.warnings = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionPluginInspectExtensionContributionsResult build() {
             return new SessionPluginInspectExtensionContributionsResult(WireJson.required(shipsExtensions, "shipsExtensions"), WireJson.required(warnings, "warnings"));
         }
@@ -447,15 +412,11 @@ This path does not grant filesystem access. */
     @JsonProperty("external") Boolean external
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name, marketplace, enabled}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -471,10 +432,7 @@ This path does not grant filesystem access. */
         private Boolean external;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Plugin name from its manifest or installation record.
          */
         public Builder name(String value) {
             this.name = value;
@@ -482,10 +440,7 @@ This path does not grant filesystem access. */
         }
 
         /**
-         * Sets the {@code marketplace} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code marketplace}: Marketplace name, or an empty string for a direct or bundled plugin.
          */
         public Builder marketplace(String value) {
             this.marketplace = value;
@@ -493,10 +448,7 @@ This path does not grant filesystem access. */
         }
 
         /**
-         * Sets the {@code enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enabled}: Current effective enablement, independent of presence on disk.
          */
         public Builder enabled(Boolean value) {
             this.enabled = value;
@@ -504,10 +456,7 @@ This path does not grant filesystem access. */
         }
 
         /**
-         * Sets the {@code version} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code version}: Version reported by the manifest.
          */
         public Builder version(String value) {
             this.version = value;
@@ -515,10 +464,7 @@ This path does not grant filesystem access. */
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code source}: Trusted runtime provenance; bundled plugins use builtin.
          */
         public Builder source(String value) {
             this.source = value;
@@ -526,10 +472,8 @@ This path does not grant filesystem access. */
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code description}: Manifest description, with surrounding whitespace removed for installed and
+         * bundled entries.
          */
         public Builder description(String value) {
             this.description = value;
@@ -537,10 +481,7 @@ This path does not grant filesystem access. */
         }
 
         /**
-         * Sets the {@code installedFrom} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code installedFrom}: Marketplace directory for a live plugin that has no persisted copy.
          */
         public Builder installedFrom(String value) {
             this.installedFrom = value;
@@ -548,10 +489,8 @@ This path does not grant filesystem access. */
         }
 
         /**
-         * Sets the {@code rootPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code rootPath}: Resolved content directory; absent for live plugins whose content is unresolved.
+         * This path does not grant filesystem access.
          */
         public Builder rootPath(String value) {
             this.rootPath = value;
@@ -559,22 +498,14 @@ This path does not grant filesystem access. */
         }
 
         /**
-         * Sets the {@code external} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code external}: Identifies an explicit host mount rather than a persisted installation.
          */
         public Builder external(Boolean value) {
             this.external = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionPluginInventoryEntry build() {
             return new SessionPluginInventoryEntry(WireJson.required(name, "name"), WireJson.required(marketplace, "marketplace"), WireJson.required(enabled, "enabled"), version, source, description,
                     installedFrom, rootPath, external);
@@ -597,15 +528,11 @@ record SessionPluginInventoryResult(
     @JsonProperty("builtinPlugins") List<SessionPluginInventoryEntry> builtinPlugins
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code plugins, builtinPlugins}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -614,10 +541,7 @@ record SessionPluginInventoryResult(
         private List<SessionPluginInventoryEntry> builtinPlugins;
 
         /**
-         * Sets the {@code plugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code plugins}: Installed, live, and explicit plugins, including disabled entries.
          */
         public Builder plugins(List<SessionPluginInventoryEntry> value) {
             this.plugins = value;
@@ -625,22 +549,15 @@ record SessionPluginInventoryResult(
         }
 
         /**
-         * Sets the {@code builtinPlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code builtinPlugins}: Registered bundles before shadowing, for availability and trust
+         * checks.
          */
         public Builder builtinPlugins(List<SessionPluginInventoryEntry> value) {
             this.builtinPlugins = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionPluginInventoryResult build() {
             return new SessionPluginInventoryResult(WireJson.required(plugins, "plugins"), WireJson.required(builtinPlugins, "builtinPlugins"));
         }
@@ -664,15 +581,11 @@ record SessionPluginsInspectExtensionContributionsParams(
     @JsonProperty("changedPluginSpec") String changedPluginSpec
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code changedPluginSpec}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -681,10 +594,7 @@ record SessionPluginsInspectExtensionContributionsParams(
         private String changedPluginSpec;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -692,22 +602,15 @@ record SessionPluginsInspectExtensionContributionsParams(
         }
 
         /**
-         * Sets the {@code changedPluginSpec} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code changedPluginSpec}: Plugin name or marketplace-qualified spec whose in-place change
+         * can require extension restarts.
          */
         public Builder changedPluginSpec(String value) {
             this.changedPluginSpec = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionPluginsInspectExtensionContributionsParams build() {
             return new SessionPluginsInspectExtensionContributionsParams(sessionId, WireJson.required(changedPluginSpec, "changedPluginSpec"));
         }

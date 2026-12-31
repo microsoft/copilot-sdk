@@ -5492,13 +5492,7 @@ async fn handle_skill_provider_request(
 
     match result {
         Ok(result) => {
-            let response = JsonRpcResponse {
-                jsonrpc: "2.0".to_string(),
-                id: request.id,
-                result: Some(result),
-                error: None,
-            };
-            let _ = client.send_response(&response).await;
+            let _ = send_result_response(client, request.id, result).await;
         }
         Err(error) => {
             warn!(error = %error, operation, "skill provider callback failed");
@@ -5577,13 +5571,7 @@ async fn handle_memory_store_request(
         .await;
         return;
     }
-    let response = JsonRpcResponse {
-        jsonrpc: "2.0".to_string(),
-        id: request.id,
-        result: Some(Value::Null),
-        error: None,
-    };
-    let _ = client.send_response(&response).await;
+    let _ = send_result_response(client, request.id, Value::Null).await;
 }
 
 /// Process a JSON-RPC request from the CLI.
@@ -5672,13 +5660,7 @@ async fn handle_request(
                 serde_json::json!({ "output": {} })
             };
 
-            let rpc_response = JsonRpcResponse {
-                jsonrpc: "2.0".to_string(),
-                id: request.id,
-                result: Some(rpc_result),
-                error: None,
-            };
-            let _ = client.send_response(&rpc_response).await;
+            let _ = send_result_response(client, request.id, rpc_result).await;
         }
 
         "userInput.request" => {
@@ -5688,17 +5670,13 @@ async fn handle_request(
                 .and_then(|v| v.as_str())
             else {
                 warn!("userInput.request missing 'question' field");
-                let rpc_response = JsonRpcResponse {
-                    jsonrpc: "2.0".to_string(),
-                    id: request.id,
-                    result: None,
-                    error: Some(crate::JsonRpcError {
-                        code: error_codes::INVALID_PARAMS.into(),
-                        message: "missing required field: question".to_string(),
-                        data: None,
-                    }),
-                };
-                let _ = client.send_response(&rpc_response).await;
+                let _ = send_error_response(
+                    client,
+                    request.id,
+                    error_codes::INVALID_PARAMS,
+                    "missing required field: question",
+                )
+                .await;
                 return;
             };
             let question = question.to_string();
@@ -5767,13 +5745,7 @@ async fn handle_request(
                 }
                 None => serde_json::json!({ "noResponse": true }),
             };
-            let rpc_response = JsonRpcResponse {
-                jsonrpc: "2.0".to_string(),
-                id: request.id,
-                result: Some(rpc_result),
-                error: None,
-            };
-            let _ = client.send_response(&rpc_response).await;
+            let _ = send_result_response(client, request.id, rpc_result).await;
         }
 
         crate::shell_authentication::REQUEST_METHOD => {
@@ -5785,24 +5757,12 @@ async fn handle_request(
                 client.inner.rpc.connection_closed_token(),
             )
             .await;
-            let rpc_response = JsonRpcResponse {
-                jsonrpc: "2.0".to_string(),
-                id: request.id,
-                result: Some(rpc_result),
-                error: None,
-            };
-            let _ = client.send_response(&rpc_response).await;
+            let _ = send_result_response(client, request.id, rpc_result).await;
         }
 
         // The request loop already closed the prompt; only the reply is left.
         crate::shell_authentication::CANCEL_METHOD => {
-            let rpc_response = JsonRpcResponse {
-                jsonrpc: "2.0".to_string(),
-                id: request.id,
-                result: Some(serde_json::json!({})),
-                error: None,
-            };
-            let _ = client.send_response(&rpc_response).await;
+            let _ = send_result_response(client, request.id, serde_json::json!({})).await;
         }
 
         "exitPlanMode.request" => {
@@ -5832,13 +5792,7 @@ async fn handle_request(
             } else {
                 serde_json::json!({ "approved": true })
             };
-            let rpc_response = JsonRpcResponse {
-                jsonrpc: "2.0".to_string(),
-                id: request.id,
-                result: Some(rpc_result),
-                error: None,
-            };
-            let _ = client.send_response(&rpc_response).await;
+            let _ = send_result_response(client, request.id, rpc_result).await;
         }
 
         "autoModeSwitch.request" => {
@@ -5892,13 +5846,12 @@ async fn handle_request(
             } else {
                 AutoModeSwitchResponse::No
             };
-            let rpc_response = JsonRpcResponse {
-                jsonrpc: "2.0".to_string(),
-                id: request.id,
-                result: Some(serde_json::json!({ "response": answer })),
-                error: None,
-            };
-            let _ = client.send_response(&rpc_response).await;
+            let _ = send_result_response(
+                client,
+                request.id,
+                serde_json::json!({ "response": answer }),
+            )
+            .await;
         }
 
         "systemMessage.transform" => {
@@ -5955,13 +5908,7 @@ async fn handle_request(
                 serde_json::json!({ "sections": passthrough })
             };
 
-            let rpc_response = JsonRpcResponse {
-                jsonrpc: "2.0".to_string(),
-                id: request.id,
-                result: Some(rpc_result),
-                error: None,
-            };
-            let _ = client.send_response(&rpc_response).await;
+            let _ = send_result_response(client, request.id, rpc_result).await;
         }
 
         method => {
@@ -5978,6 +5925,16 @@ async fn handle_request(
             .await;
         }
     }
+}
+
+async fn send_result_response(client: &Client, id: u64, result: Value) -> Result<(), Error> {
+    let response = JsonRpcResponse {
+        jsonrpc: "2.0".to_string(),
+        id,
+        result: Some(result),
+        error: None,
+    };
+    client.send_response(&response).await
 }
 
 async fn send_error_response(

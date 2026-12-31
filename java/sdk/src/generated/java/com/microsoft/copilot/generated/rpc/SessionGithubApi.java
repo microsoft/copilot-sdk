@@ -63,16 +63,12 @@ record GitHubCreateSecretGistResult(
     @JsonProperty("url") String url
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code url}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -81,10 +77,7 @@ record GitHubCreateSecretGistResult(
         private String url;
 
         /**
-         * Sets the {@code url} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code url}: The URL of the new secret gist.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder url(String value) {
@@ -92,12 +85,7 @@ record GitHubCreateSecretGistResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubCreateSecretGistResult build() {
             return new GitHubCreateSecretGistResult(WireJson.required(url, "url"));
         }
@@ -120,16 +108,12 @@ record GitHubSecretGistFile(
     @JsonProperty("content") String content
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code content}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -138,10 +122,7 @@ record GitHubSecretGistFile(
         private String content;
 
         /**
-         * Sets the {@code content} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code content}: The complete text content of the file.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder content(String value) {
@@ -149,12 +130,7 @@ record GitHubSecretGistFile(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubSecretGistFile build() {
             return new GitHubSecretGistFile(WireJson.required(content, "content"));
         }
@@ -211,16 +187,12 @@ record SessionGithubCreateSecretGistParams(
     @JsonProperty("useCase") GitHubSecretGistUseCase useCase
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code files, description, useCase}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -232,10 +204,7 @@ record SessionGithubCreateSecretGistParams(
         private GitHubSecretGistUseCase useCase;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -244,10 +213,7 @@ record SessionGithubCreateSecretGistParams(
         }
 
         /**
-         * Sets the {@code files} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code files}: File names mapped to their text content.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder files(Map<String, GitHubSecretGistFile> value) {
@@ -256,10 +222,7 @@ record SessionGithubCreateSecretGistParams(
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code description}: The description that GitHub stores with the gist.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder description(String value) {
@@ -268,10 +231,7 @@ record SessionGithubCreateSecretGistParams(
         }
 
         /**
-         * Sets the {@code useCase} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code useCase}: The purpose that selects account restrictions and error messages.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder useCase(GitHubSecretGistUseCase value) {
@@ -279,12 +239,7 @@ record SessionGithubCreateSecretGistParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionGithubCreateSecretGistParams build() {
             return new SessionGithubCreateSecretGistParams(sessionId, WireJson.required(files, "files"), WireJson.required(description, "description"), WireJson.required(useCase, "useCase"));
         }

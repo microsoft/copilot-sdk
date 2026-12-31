@@ -98,15 +98,11 @@ record FileLogAhpPathResult(
     @JsonProperty("path") String path
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -114,22 +110,15 @@ record FileLogAhpPathResult(
         private String path;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code path}: The companion file, once its writer has created it. Absent before then and after
+         * close.
          */
         public Builder path(String value) {
             this.path = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public FileLogAhpPathResult build() {
             return new FileLogAhpPathResult(path);
         }
@@ -151,15 +140,11 @@ record LoggingFileAhpPathParams(
     @JsonProperty("logId") String logId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code logId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -167,22 +152,14 @@ record LoggingFileAhpPathParams(
         private String logId;
 
         /**
-         * Sets the {@code logId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code logId}: Opaque identifier returned by logging.file.open.
          */
         public Builder logId(String value) {
             this.logId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public LoggingFileAhpPathParams build() {
             return new LoggingFileAhpPathParams(WireJson.required(logId, "logId"));
         }

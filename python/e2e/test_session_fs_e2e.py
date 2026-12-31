@@ -6,6 +6,7 @@ import base64
 import datetime as dt
 import os
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,7 @@ from copilot.rpc import (
     SessionFSReaddirWithTypesEntryType,
     SessionHistoryImportConversationRequest,
     SessionsForkRequest,
+    ToolsExecuteRequest,
 )
 from copilot.session import PermissionHandler
 from copilot.session_events import (
@@ -73,15 +75,68 @@ async def session_fs_client(ctx: E2ETestContext):
 
 
 class TestSessionFs:
+    @pytest.mark.parametrize(
+        ("birthtime", "tz"),
+        [
+            (dt.datetime.min, "UTC-05"),
+            (dt.datetime.max, "UTC+05"),
+            (dt.datetime(1969, 1, 1), "UTC0"),
+        ],
+        ids=["minimum", "maximum", "pre-epoch"],
+    )
+    async def test_should_read_client_metadata_with_missing_birthtime(
+        self,
+        ctx: E2ETestContext,
+        session_fs_client: CopilotClient,
+        monkeypatch: pytest.MonkeyPatch,
+        birthtime: dt.datetime,
+        tz: str,
+    ):
+        provider_root = Path(ctx.work_dir) / "metadata-provider"
+        metadata_path = f"{SESSION_STATE_PATH}/client-metadata.json"
+        tzset = getattr(time, "tzset", None)
+
+        class MetadataProvider(_TestSessionFsProvider):
+            async def stat(self, path: str) -> SessionFsFileInfo:
+                info = await super().stat(path)
+                if path == metadata_path:
+                    info.birthtime = birthtime
+                return info
+
+        session = await session_fs_client.create_session(
+            permissions={"on_request": PermissionHandler.approve_all},
+            state={
+                "create_session_fs_provider": lambda session: MetadataProvider(
+                    provider_root, session.session_id
+                )
+            },
+        )
+        try:
+            stored_path = provider_path(provider_root, session.session_id, metadata_path)
+            stored_path.parent.mkdir(parents=True, exist_ok=True)
+            stored_path.write_text(
+                '{"version":1,"metadata":{"example/key":"value"}}', encoding="utf-8"
+            )
+            with monkeypatch.context() as timezone:
+                if tzset is not None:
+                    timezone.setenv("TZ", tz)
+                    tzset()
+                assert await session.rpc.metadata.get_client_metadata() == {"example/key": "value"}
+        finally:
+            if tzset is not None:
+                tzset()
+            await session.disconnect()
+
+    @pytest.mark.parametrize("timestamp_tz", [dt.UTC, None], ids=["aware", "naive"])
     async def test_should_fork_provider_storage_without_a_destination_session_handle(
-        self, ctx: E2ETestContext
+        self, ctx: E2ETestContext, timestamp_tz: dt.tzinfo | None
     ):
         provider_root = Path(ctx.work_dir) / "fork-provider"
         resolved: list[str] = []
 
         def resolve(session_id: str) -> SessionFsProvider:
             resolved.append(session_id)
-            return _TestSessionFsProvider(provider_root, session_id)
+            return _TestSessionFsProvider(provider_root, session_id, timestamp_tz=timestamp_tz)
 
         client = CopilotClient(
             mode="coding-agent",
@@ -95,7 +150,11 @@ class TestSessionFs:
         try:
             source = await client.create_session(
                 permissions={"on_request": PermissionHandler.approve_all},
-                state={"create_session_fs_provider": create_test_session_fs_handler(provider_root)},
+                state={
+                    "create_session_fs_provider": lambda session: _TestSessionFsProvider(
+                        provider_root, session.session_id, timestamp_tz=timestamp_tz
+                    )
+                },
             )
             await source.rpc.history.import_conversation(
                 SessionHistoryImportConversationRequest(
@@ -122,6 +181,36 @@ class TestSessionFs:
             await source.disconnect()
         finally:
             await client.stop()
+
+    @pytest.mark.parametrize("timestamp_tz", [dt.UTC, None], ids=["aware", "naive"])
+    async def test_should_view_a_file_from_the_session_fs_provider(
+        self, ctx: E2ETestContext, session_fs_client: CopilotClient, timestamp_tz: dt.tzinfo | None
+    ):
+        provider_root = Path(ctx.work_dir) / "view-provider"
+        file_path = "/sdk-provider-note.txt"
+        session = await session_fs_client.create_session(
+            permissions={"on_request": PermissionHandler.approve_all},
+            state={
+                "create_session_fs_provider": lambda session: _TestSessionFsProvider(
+                    provider_root, session.session_id, timestamp_tz=timestamp_tz
+                )
+            },
+        )
+        try:
+            stored_path = provider_path(provider_root, session.session_id, file_path)
+            stored_path.parent.mkdir(parents=True, exist_ok=True)
+            stored_path.write_text("provider note\n", encoding="utf-8")
+            await session.rpc.tools.initialize_and_validate()
+            result = await session.rpc.tools.execute(
+                ToolsExecuteRequest(
+                    name="view", arguments={"path": file_path}, tool_call_id="view-provider-note"
+                )
+            )
+            assert isinstance(result, dict)
+            assert result["resultType"] == "success", result
+            assert result["textResultForLlm"] == "provider note\n"
+        finally:
+            await session.disconnect()
 
     async def test_should_view_an_image_that_exists_only_in_the_binary_session_fs_provider(
         self, ctx: E2ETestContext
@@ -546,9 +635,12 @@ class TestSessionFs:
 
 
 class _TestSessionFsProvider(SessionFsProvider):
-    def __init__(self, provider_root: Path, session_id: str):
+    def __init__(
+        self, provider_root: Path, session_id: str, *, timestamp_tz: dt.tzinfo | None = dt.UTC
+    ):
         self._provider_root = provider_root
         self._session_id = session_id
+        self._timestamp_tz = timestamp_tz
 
     def _path(self, path: str) -> Path:
         return provider_path(self._provider_root, self._session_id, path)
@@ -573,7 +665,7 @@ class _TestSessionFsProvider(SessionFsProvider):
     async def stat(self, path: str) -> SessionFsFileInfo:
         p = self._path(path)
         info = p.stat()
-        timestamp = dt.datetime.fromtimestamp(info.st_mtime, tz=dt.UTC)
+        timestamp = dt.datetime.fromtimestamp(info.st_mtime, tz=self._timestamp_tz)
         return SessionFsFileInfo(
             is_file=not p.is_dir(),
             is_directory=p.is_dir(),

@@ -1,6 +1,8 @@
 #![cfg(test)]
 #![allow(clippy::unwrap_used)]
 
+mod duplex_client;
+
 use copilot_sdk::Error;
 use copilot_sdk::rpc::{
     AccountAllUsers, AccountGetCurrentAuthResult, AccountLogoutOptions, AccountLogoutRequest,
@@ -17,7 +19,7 @@ use copilot_sdk::rpc::{
     SessionUpdateOptionsParams, SessionsCloseRequest,
 };
 use serde_json::json;
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader, duplex};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 
 #[tokio::test]
 async fn mcp_save_result_accepts_canonical_and_plural_consumers() {
@@ -30,15 +32,8 @@ async fn mcp_save_result_accepts_canonical_and_plural_consumers() {
     }
 
     let workspace = tempfile::tempdir().unwrap();
-    let (client_write, server_read) = duplex(4096);
-    let (mut server_write, client_read) = duplex(4096);
-    let client = copilot_sdk::Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        workspace.path().to_path_buf(),
-    )
-    .unwrap();
+    let (client, server_read, mut server_write) =
+        duplex_client::coding_agent(4096, workspace.path().to_path_buf());
     let server = tokio::spawn(async move {
         let mut reader = BufReader::new(server_read);
         let mut header = String::new();
@@ -186,15 +181,8 @@ async fn account_logout_accepts_the_current_auth_identity() {
 
     let identity = json!({"type": "token", "host": "https://github.com", "login": "octocat"});
     let workspace = tempfile::tempdir().unwrap();
-    let (client_write, server_read) = duplex(4096);
-    let (mut server_write, client_read) = duplex(4096);
-    let client = copilot_sdk::Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        workspace.path().to_path_buf(),
-    )
-    .unwrap();
+    let (client, server_read, mut server_write) =
+        duplex_client::coding_agent(4096, workspace.path().to_path_buf());
     let server_identity = identity.clone();
     let server = tokio::spawn(async move {
         let mut reader = BufReader::new(server_read);

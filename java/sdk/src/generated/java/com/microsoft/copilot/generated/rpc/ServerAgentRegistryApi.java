@@ -92,15 +92,11 @@ record AgentRegistryEnsureDirParams(
     @JsonProperty("homeDir") String homeDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code homeDir}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -109,10 +105,7 @@ record AgentRegistryEnsureDirParams(
         private String homeDir;
 
         /**
-         * Sets the {@code copilotHome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code copilotHome}: Explicit Copilot home, or absent to use the home directory.
          */
         public Builder copilotHome(String value) {
             this.copilotHome = value;
@@ -120,22 +113,14 @@ record AgentRegistryEnsureDirParams(
         }
 
         /**
-         * Sets the {@code homeDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDir}: The caller's home directory.
          */
         public Builder homeDir(String value) {
             this.homeDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentRegistryEnsureDirParams build() {
             return new AgentRegistryEnsureDirParams(copilotHome, WireJson.required(homeDir, "homeDir"));
         }
@@ -157,15 +142,11 @@ record AgentRegistryEnsureDirResult(
     @JsonProperty("error") AgentRegistryError error
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -174,10 +155,7 @@ record AgentRegistryEnsureDirResult(
         private AgentRegistryError error;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: The resolved directory, also present on failure.
          */
         public Builder path(String value) {
             this.path = value;
@@ -185,22 +163,14 @@ record AgentRegistryEnsureDirResult(
         }
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: The creation failure, if any.
          */
         public Builder error(AgentRegistryError value) {
             this.error = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentRegistryEnsureDirResult build() {
             return new AgentRegistryEnsureDirResult(WireJson.required(path, "path"), error);
         }
@@ -224,15 +194,11 @@ record AgentRegistryError(
     @JsonProperty("path") String path
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code code}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -242,10 +208,7 @@ record AgentRegistryError(
         private String path;
 
         /**
-         * Sets the {@code code} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code code}: The platform error code.
          */
         public Builder code(String value) {
             this.code = value;
@@ -253,10 +216,7 @@ record AgentRegistryError(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code message}: The filesystem error detail.
          */
         public Builder message(String value) {
             this.message = value;
@@ -264,22 +224,14 @@ record AgentRegistryError(
         }
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code path}: The affected path.
          */
         public Builder path(String value) {
             this.path = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentRegistryError build() {
             return new AgentRegistryError(WireJson.required(code, "code"), message, path);
         }
@@ -311,15 +263,11 @@ record AgentRegistryListEntriesParams(
     @JsonProperty("pidAliveOverride") Boolean pidAliveOverride
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code homeDir}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -332,10 +280,7 @@ record AgentRegistryListEntriesParams(
         private Boolean pidAliveOverride;
 
         /**
-         * Sets the {@code copilotHome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code copilotHome}: Explicit Copilot home, or absent to use the home directory.
          */
         public Builder copilotHome(String value) {
             this.copilotHome = value;
@@ -343,10 +288,7 @@ record AgentRegistryListEntriesParams(
         }
 
         /**
-         * Sets the {@code homeDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDir}: The caller's home directory.
          */
         public Builder homeDir(String value) {
             this.homeDir = value;
@@ -354,10 +296,7 @@ record AgentRegistryListEntriesParams(
         }
 
         /**
-         * Sets the {@code excludePid} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code excludePid}: A publisher to exclude.
          */
         public Builder excludePid(Long value) {
             this.excludePid = value;
@@ -365,10 +304,7 @@ record AgentRegistryListEntriesParams(
         }
 
         /**
-         * Sets the {@code staleMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staleMs}: Maximum heartbeat age in milliseconds.
          */
         public Builder staleMs(Double value) {
             this.staleMs = value;
@@ -376,10 +312,7 @@ record AgentRegistryListEntriesParams(
         }
 
         /**
-         * Sets the {@code nowMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code nowMs}: Override the current epoch time for deterministic discovery.
          */
         public Builder nowMs(Double value) {
             this.nowMs = value;
@@ -387,22 +320,14 @@ record AgentRegistryListEntriesParams(
         }
 
         /**
-         * Sets the {@code pidAliveOverride} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pidAliveOverride}: Override process liveness checks.
          */
         public Builder pidAliveOverride(Boolean value) {
             this.pidAliveOverride = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentRegistryListEntriesParams build() {
             return new AgentRegistryListEntriesParams(copilotHome, WireJson.required(homeDir, "homeDir"), excludePid, staleMs, nowMs, pidAliveOverride);
         }
@@ -424,15 +349,11 @@ record AgentRegistryListEntriesResult(
     @JsonProperty("error") AgentRegistryError error
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code entries}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -441,10 +362,7 @@ record AgentRegistryListEntriesResult(
         private AgentRegistryError error;
 
         /**
-         * Sets the {@code entries} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code entries}: The live local agents.
          */
         public Builder entries(List<AgentRegistryLiveTargetEntry> value) {
             this.entries = value;
@@ -452,22 +370,14 @@ record AgentRegistryListEntriesResult(
         }
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: The discovery failure, if any.
          */
         public Builder error(AgentRegistryError value) {
             this.error = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentRegistryListEntriesResult build() {
             return new AgentRegistryListEntriesResult(WireJson.required(entries, "entries"), error);
         }
@@ -493,15 +403,11 @@ record AgentRegistryRemoveEntryParams(
     @JsonProperty("pid") Long pid
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code homeDir, pid}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -511,10 +417,7 @@ record AgentRegistryRemoveEntryParams(
         private Long pid;
 
         /**
-         * Sets the {@code copilotHome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code copilotHome}: Explicit Copilot home, or absent to use the home directory.
          */
         public Builder copilotHome(String value) {
             this.copilotHome = value;
@@ -522,10 +425,7 @@ record AgentRegistryRemoveEntryParams(
         }
 
         /**
-         * Sets the {@code homeDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDir}: The caller's home directory.
          */
         public Builder homeDir(String value) {
             this.homeDir = value;
@@ -533,22 +433,14 @@ record AgentRegistryRemoveEntryParams(
         }
 
         /**
-         * Sets the {@code pid} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code pid}: The publisher's process identifier.
          */
         public Builder pid(Long value) {
             this.pid = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentRegistryRemoveEntryParams build() {
             return new AgentRegistryRemoveEntryParams(copilotHome, WireJson.required(homeDir, "homeDir"), WireJson.required(pid, "pid"));
         }
@@ -568,15 +460,11 @@ record AgentRegistryRemoveEntryResult(
     @JsonProperty("error") AgentRegistryError error
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -584,22 +472,14 @@ record AgentRegistryRemoveEntryResult(
         private AgentRegistryError error;
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: The operation failure, if any.
          */
         public Builder error(AgentRegistryError value) {
             this.error = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public AgentRegistryRemoveEntryResult build() {
             return new AgentRegistryRemoveEntryResult(error);
         }

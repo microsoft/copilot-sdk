@@ -292,15 +292,11 @@ record McpOauthAuthenticateResult(
     @JsonProperty("expiresIn") Long expiresIn
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code accessToken, tokenType}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -310,10 +306,7 @@ record McpOauthAuthenticateResult(
         private Long expiresIn;
 
         /**
-         * Sets the {@code accessToken} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code accessToken}: Access token from the runtime-owned store.
          */
         public Builder accessToken(String value) {
             this.accessToken = value;
@@ -321,10 +314,7 @@ record McpOauthAuthenticateResult(
         }
 
         /**
-         * Sets the {@code tokenType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code tokenType}: Token scheme. Defaults to Bearer.
          */
         public Builder tokenType(String value) {
             this.tokenType = value;
@@ -332,22 +322,14 @@ record McpOauthAuthenticateResult(
         }
 
         /**
-         * Sets the {@code expiresIn} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expiresIn}: Remaining lifetime in seconds when the issuer supplied an expiry.
          */
         public Builder expiresIn(Long value) {
             this.expiresIn = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpOauthAuthenticateResult build() {
             return new McpOauthAuthenticateResult(WireJson.required(accessToken, "accessToken"), WireJson.required(tokenType, "tokenType"), expiresIn);
         }
@@ -375,15 +357,11 @@ record McpOauthFlowStaticClientConfig(
     @JsonProperty("scope") String scope
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code clientId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -395,10 +373,7 @@ record McpOauthFlowStaticClientConfig(
         private String scope;
 
         /**
-         * Sets the {@code clientId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code clientId}: Pre-registered client identifier.
          */
         public Builder clientId(String value) {
             this.clientId = value;
@@ -406,10 +381,7 @@ record McpOauthFlowStaticClientConfig(
         }
 
         /**
-         * Sets the {@code clientSecret} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientSecret}: Ephemeral secret that the runtime never persists.
          */
         public Builder clientSecret(String value) {
             this.clientSecret = value;
@@ -417,10 +389,7 @@ record McpOauthFlowStaticClientConfig(
         }
 
         /**
-         * Sets the {@code publicClient} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code publicClient}: Whether this client has no secret. Defaults to true.
          */
         public Builder publicClient(Boolean value) {
             this.publicClient = value;
@@ -428,10 +397,7 @@ record McpOauthFlowStaticClientConfig(
         }
 
         /**
-         * Sets the {@code grantType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code grantType}: OAuth grant override.
          */
         public Builder grantType(McpOauthLoginGrantType value) {
             this.grantType = value;
@@ -439,22 +405,14 @@ record McpOauthFlowStaticClientConfig(
         }
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code scope}: Scope used when the server omits its challenge scope.
          */
         public Builder scope(String value) {
             this.scope = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpOauthFlowStaticClientConfig build() {
             return new McpOauthFlowStaticClientConfig(WireJson.required(clientId, "clientId"), clientSecret, publicClient, grantType, scope);
         }
@@ -803,16 +761,12 @@ record SessionMcpOauthAuthenticateParams(
     @JsonProperty("serverName") String serverName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId, serverUrl}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -846,10 +800,7 @@ record SessionMcpOauthAuthenticateParams(
         private String serverName;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -858,10 +809,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Correlation identity reserved through prepareFlow.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder flowId(String value) {
@@ -870,10 +818,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code serverUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverUrl}: MCP endpoint, without a requirement for saved configuration.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder serverUrl(String value) {
@@ -882,10 +827,8 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code sessionless} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionless}: Use environment session claims for a hostless compatibility call, while
+         * retaining this requester's egress authority.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionless(Boolean value) {
@@ -894,10 +837,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code store} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code store}: Credential owner. Omission uses the authoritative session store.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder store(Object value) {
@@ -906,10 +846,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code sandboxProxy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandboxProxy}: Proxy fallback when the session has not published an egress entry.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sandboxProxy(String value) {
@@ -918,10 +855,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code staticClientConfig} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staticClientConfig}: Static OAuth client settings for this attempt.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder staticClientConfig(McpOauthFlowStaticClientConfig value) {
@@ -930,10 +864,8 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code configuredScope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configuredScope}: Space-delimited OAuth scopes configured for the server, used when the
+         * server challenge omits scope.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configuredScope(String value) {
@@ -942,10 +874,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code forceReauth} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code forceReauth}: Bypass cached grants for explicit account selection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder forceReauth(Boolean value) {
@@ -954,10 +883,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code browserless} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code browserless}: Fail with browser_required when silent authentication cannot complete.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder browserless(Boolean value) {
@@ -966,10 +892,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code forceDeviceCode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code forceDeviceCode}: Start device authorization instead of a browser flow.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder forceDeviceCode(Boolean value) {
@@ -978,10 +901,8 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code skipBrowserOpen} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code skipBrowserOpen}: Let the host present the authorization URL without a runtime browser
+         * launch.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder skipBrowserOpen(Boolean value) {
@@ -990,10 +911,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code authorizationTimeoutMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authorizationTimeoutMs}: Authorization timeout in milliseconds. Defaults to five minutes.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authorizationTimeoutMs(Long value) {
@@ -1002,10 +920,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code deviceCodePollIntervalMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceCodePollIntervalMs}: Override the device authorization poll interval in milliseconds.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder deviceCodePollIntervalMs(Long value) {
@@ -1014,10 +929,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code deviceCodeOfferTimeoutMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deviceCodeOfferTimeoutMs}: Delay before the runtime offers device authorization.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder deviceCodeOfferTimeoutMs(Long value) {
@@ -1026,10 +938,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientName}: Display name for new dynamic client registrations.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder clientName(String value) {
@@ -1038,10 +947,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code clientIdMetadataUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientIdMetadataUrl}: Client metadata document URL. Omission uses the session identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder clientIdMetadataUrl(String value) {
@@ -1050,10 +956,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code callbackSuccessMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code callbackSuccessMessage}: Text displayed after a successful loopback callback.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder callbackSuccessMessage(String value) {
@@ -1062,10 +965,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code redirectPort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code redirectPort}: Fixed callback port. A busy port fails without fallback.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder redirectPort(Long value) {
@@ -1074,10 +974,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code redirectPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code redirectPath}: Custom callback path for the OAuth loopback redirect URI.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder redirectPath(String value) {
@@ -1086,10 +983,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code skipCachedAccessToken} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code skipCachedAccessToken}: Reject the cached access token but permit a refresh grant.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder skipCachedAccessToken(Boolean value) {
@@ -1098,10 +992,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code includeExistingTokenScopes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeExistingTokenScopes}: Preserve previously granted scopes during additional consent.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder includeExistingTokenScopes(Boolean value) {
@@ -1110,10 +1001,8 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code preservePendingFlowReplacementFlags} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code preservePendingFlowReplacementFlags}: Preserve replacement policy when another pending flow
+         * owns consent.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder preservePendingFlowReplacementFlags(Boolean value) {
@@ -1122,10 +1011,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code wwwAuthenticateParams} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code wwwAuthenticateParams}: Challenge captured by the host, including an empty challenge.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder wwwAuthenticateParams(McpOauthWWWAuthenticateParams value) {
@@ -1134,10 +1020,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code resourceMetadata} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resourceMetadata}: Raw protected-resource metadata already fetched by the host.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resourceMetadata(String value) {
@@ -1146,10 +1029,7 @@ record SessionMcpOauthAuthenticateParams(
         }
 
         /**
-         * Sets the {@code serverName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code serverName}: Configured MCP server name, shown in the account broker's sign-in window title.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder serverName(String value) {
@@ -1157,12 +1037,7 @@ record SessionMcpOauthAuthenticateParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpOauthAuthenticateParams build() {
             return new SessionMcpOauthAuthenticateParams(sessionId, WireJson.required(flowId, "flowId"), WireJson.required(serverUrl, "serverUrl"), sessionless, store, sandboxProxy,
                     staticClientConfig, configuredScope, forceReauth, browserless, forceDeviceCode, skipBrowserOpen, authorizationTimeoutMs, deviceCodePollIntervalMs, deviceCodeOfferTimeoutMs,
@@ -1189,15 +1064,11 @@ record SessionMcpOauthCancelFlowParams(
     @JsonProperty("flowId") String flowId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1206,10 +1077,7 @@ record SessionMcpOauthCancelFlowParams(
         private String flowId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1217,22 +1085,14 @@ record SessionMcpOauthCancelFlowParams(
         }
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Host-chosen identity, unique within this session requester.
          */
         public Builder flowId(String value) {
             this.flowId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpOauthCancelFlowParams build() {
             return new SessionMcpOauthCancelFlowParams(sessionId, WireJson.required(flowId, "flowId"));
         }
@@ -1256,15 +1116,11 @@ record SessionMcpOauthDisposeStoreParams(
     @JsonProperty("storeId") String storeId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code storeId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1273,10 +1129,7 @@ record SessionMcpOauthDisposeStoreParams(
         private String storeId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1284,22 +1137,14 @@ record SessionMcpOauthDisposeStoreParams(
         }
 
         /**
-         * Sets the {@code storeId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code storeId}: Host-selected identity of the explicit store.
          */
         public Builder storeId(String value) {
             this.storeId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpOauthDisposeStoreParams build() {
             return new SessionMcpOauthDisposeStoreParams(sessionId, WireJson.required(storeId, "storeId"));
         }
@@ -1329,15 +1174,11 @@ record SessionMcpOauthHasValidTokensParams(
     @JsonProperty("staticClientConfig") McpOauthFlowStaticClientConfig staticClientConfig
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code storeKey}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1349,10 +1190,7 @@ record SessionMcpOauthHasValidTokensParams(
         private McpOauthFlowStaticClientConfig staticClientConfig;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1360,10 +1198,7 @@ record SessionMcpOauthHasValidTokensParams(
         }
 
         /**
-         * Sets the {@code storeKey} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code storeKey}: Runtime OAuth credential key.
          */
         public Builder storeKey(String value) {
             this.storeKey = value;
@@ -1371,10 +1206,7 @@ record SessionMcpOauthHasValidTokensParams(
         }
 
         /**
-         * Sets the {@code sessionless} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionless}: Preserve hostless credential and account selection.
          */
         public Builder sessionless(Boolean value) {
             this.sessionless = value;
@@ -1382,10 +1214,7 @@ record SessionMcpOauthHasValidTokensParams(
         }
 
         /**
-         * Sets the {@code store} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code store}: Credential owner. Omission uses the authoritative session store.
          */
         public Builder store(Object value) {
             this.store = value;
@@ -1393,22 +1222,14 @@ record SessionMcpOauthHasValidTokensParams(
         }
 
         /**
-         * Sets the {@code staticClientConfig} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staticClientConfig}: Static client identity required for refresh, when configured.
          */
         public Builder staticClientConfig(McpOauthFlowStaticClientConfig value) {
             this.staticClientConfig = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpOauthHasValidTokensParams build() {
             return new SessionMcpOauthHasValidTokensParams(sessionId, WireJson.required(storeKey, "storeKey"), sessionless, store, staticClientConfig);
         }
@@ -1432,15 +1253,11 @@ record SessionMcpOauthPrepareFlowParams(
     @JsonProperty("flowId") String flowId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1449,10 +1266,7 @@ record SessionMcpOauthPrepareFlowParams(
         private String flowId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1460,22 +1274,14 @@ record SessionMcpOauthPrepareFlowParams(
         }
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Host-chosen identity, unique within this session requester.
          */
         public Builder flowId(String value) {
             this.flowId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpOauthPrepareFlowParams build() {
             return new SessionMcpOauthPrepareFlowParams(sessionId, WireJson.required(flowId, "flowId"));
         }
@@ -1505,15 +1311,11 @@ record SessionMcpOauthSaveStaticClientSecretParams(
     @JsonProperty("store") Object store
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code storeKey, secret}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1525,10 +1327,7 @@ record SessionMcpOauthSaveStaticClientSecretParams(
         private Object store;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1536,10 +1335,7 @@ record SessionMcpOauthSaveStaticClientSecretParams(
         }
 
         /**
-         * Sets the {@code storeKey} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code storeKey}: Runtime OAuth credential key.
          */
         public Builder storeKey(String value) {
             this.storeKey = value;
@@ -1547,10 +1343,7 @@ record SessionMcpOauthSaveStaticClientSecretParams(
         }
 
         /**
-         * Sets the {@code sessionless} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionless}: Preserve hostless credential and account selection.
          */
         public Builder sessionless(Boolean value) {
             this.sessionless = value;
@@ -1558,10 +1351,7 @@ record SessionMcpOauthSaveStaticClientSecretParams(
         }
 
         /**
-         * Sets the {@code secret} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code secret}: Secret to persist in the selected credential owner.
          */
         public Builder secret(String value) {
             this.secret = value;
@@ -1569,22 +1359,14 @@ record SessionMcpOauthSaveStaticClientSecretParams(
         }
 
         /**
-         * Sets the {@code store} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code store}: Credential owner. Omission uses the authoritative session store.
          */
         public Builder store(Object value) {
             this.store = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpOauthSaveStaticClientSecretParams build() {
             return new SessionMcpOauthSaveStaticClientSecretParams(sessionId, WireJson.required(storeKey, "storeKey"), sessionless, WireJson.required(secret, "secret"), store);
         }
@@ -1616,15 +1398,11 @@ record SessionMcpOauthStoreKeyParams(
     @JsonProperty("sessionless") Boolean sessionless
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code serverUrl}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1637,10 +1415,7 @@ record SessionMcpOauthStoreKeyParams(
         private Boolean sessionless;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1648,10 +1423,7 @@ record SessionMcpOauthStoreKeyParams(
         }
 
         /**
-         * Sets the {@code serverUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverUrl}: MCP endpoint whose credentials the key identifies.
          */
         public Builder serverUrl(String value) {
             this.serverUrl = value;
@@ -1659,10 +1431,7 @@ record SessionMcpOauthStoreKeyParams(
         }
 
         /**
-         * Sets the {@code clientId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientId}: Static OAuth client identity, when configured.
          */
         public Builder clientId(String value) {
             this.clientId = value;
@@ -1670,10 +1439,7 @@ record SessionMcpOauthStoreKeyParams(
         }
 
         /**
-         * Sets the {@code clientIdMetadataUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientIdMetadataUrl}: Metadata document identity when no static client is configured.
          */
         public Builder clientIdMetadataUrl(String value) {
             this.clientIdMetadataUrl = value;
@@ -1681,10 +1447,7 @@ record SessionMcpOauthStoreKeyParams(
         }
 
         /**
-         * Sets the {@code store} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code store}: Credential owner. Omission uses the authoritative session store.
          */
         public Builder store(Object value) {
             this.store = value;
@@ -1692,22 +1455,14 @@ record SessionMcpOauthStoreKeyParams(
         }
 
         /**
-         * Sets the {@code sessionless} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionless}: Preserve hostless credential and account selection.
          */
         public Builder sessionless(Boolean value) {
             this.sessionless = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpOauthStoreKeyParams build() {
             return new SessionMcpOauthStoreKeyParams(sessionId, WireJson.required(serverUrl, "serverUrl"), clientId, clientIdMetadataUrl, store, sessionless);
         }
@@ -1737,16 +1492,12 @@ record SessionMcpOauthTestConnectionParams(
     @JsonProperty("sandboxProxy") String sandboxProxy
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code url}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1759,10 +1510,7 @@ record SessionMcpOauthTestConnectionParams(
         private String sandboxProxy;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1771,10 +1519,7 @@ record SessionMcpOauthTestConnectionParams(
         }
 
         /**
-         * Sets the {@code url} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code url}: Remote endpoint to initialize without an OAuth token.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder url(String value) {
@@ -1783,10 +1528,7 @@ record SessionMcpOauthTestConnectionParams(
         }
 
         /**
-         * Sets the {@code type} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code type}: Transport. Omission selects Streamable HTTP.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder type(McpOauthTestConnectionTransport value) {
@@ -1795,10 +1537,7 @@ record SessionMcpOauthTestConnectionParams(
         }
 
         /**
-         * Sets the {@code headers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code headers}: Headers sent during the handshake.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder headers(Map<String, String> value) {
@@ -1807,10 +1546,7 @@ record SessionMcpOauthTestConnectionParams(
         }
 
         /**
-         * Sets the {@code sandboxProxy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandboxProxy}: Proxy fallback when no session egress entry exists.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sandboxProxy(String value) {
@@ -1818,12 +1554,7 @@ record SessionMcpOauthTestConnectionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpOauthTestConnectionParams build() {
             return new SessionMcpOauthTestConnectionParams(sessionId, WireJson.required(url, "url"), type, headers, sandboxProxy);
         }
@@ -1853,15 +1584,11 @@ record SessionMcpOauthTryRefreshTokensParams(
     @JsonProperty("staticClientConfig") McpOauthFlowStaticClientConfig staticClientConfig
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code storeKey}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1873,10 +1600,7 @@ record SessionMcpOauthTryRefreshTokensParams(
         private McpOauthFlowStaticClientConfig staticClientConfig;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1884,10 +1608,7 @@ record SessionMcpOauthTryRefreshTokensParams(
         }
 
         /**
-         * Sets the {@code storeKey} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code storeKey}: Runtime OAuth credential key.
          */
         public Builder storeKey(String value) {
             this.storeKey = value;
@@ -1895,10 +1616,7 @@ record SessionMcpOauthTryRefreshTokensParams(
         }
 
         /**
-         * Sets the {@code sessionless} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionless}: Preserve hostless credential and account selection.
          */
         public Builder sessionless(Boolean value) {
             this.sessionless = value;
@@ -1906,10 +1624,7 @@ record SessionMcpOauthTryRefreshTokensParams(
         }
 
         /**
-         * Sets the {@code store} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code store}: Credential owner. Omission uses the authoritative session store.
          */
         public Builder store(Object value) {
             this.store = value;
@@ -1917,22 +1632,14 @@ record SessionMcpOauthTryRefreshTokensParams(
         }
 
         /**
-         * Sets the {@code staticClientConfig} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staticClientConfig}: Static client identity required for refresh, when configured.
          */
         public Builder staticClientConfig(McpOauthFlowStaticClientConfig value) {
             this.staticClientConfig = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpOauthTryRefreshTokensParams build() {
             return new SessionMcpOauthTryRefreshTokensParams(sessionId, WireJson.required(storeKey, "storeKey"), sessionless, store, staticClientConfig);
         }

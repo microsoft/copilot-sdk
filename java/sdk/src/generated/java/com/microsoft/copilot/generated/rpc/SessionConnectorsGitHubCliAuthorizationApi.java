@@ -136,16 +136,12 @@ record ConnectorGitHubCliAuthorizationBegun(
     @JsonProperty("flowId") String flowId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -154,10 +150,7 @@ record ConnectorGitHubCliAuthorizationBegun(
         private String flowId;
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Opaque flow ID, owned by the session and the connection that started it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder flowId(String value) {
@@ -165,12 +158,7 @@ record ConnectorGitHubCliAuthorizationBegun(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ConnectorGitHubCliAuthorizationBegun build() {
             return new ConnectorGitHubCliAuthorizationBegun(WireJson.required(flowId, "flowId"));
         }
@@ -193,16 +181,12 @@ record ConnectorGitHubCliAuthorizationOutput(
     @JsonProperty("output") String output
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code output}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -211,10 +195,8 @@ record ConnectorGitHubCliAuthorizationOutput(
         private String output;
 
         /**
-         * Sets the {@code output} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code output}: Output gh has written so far. It can contain a one-time code; do not
+         * persist or log it.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder output(String value) {
@@ -222,12 +204,7 @@ record ConnectorGitHubCliAuthorizationOutput(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ConnectorGitHubCliAuthorizationOutput build() {
             return new ConnectorGitHubCliAuthorizationOutput(WireJson.required(output, "output"));
         }
@@ -251,16 +228,12 @@ record SessionConnectorsGitHubCliAuthorizationAbandonParams(
     @JsonProperty("flowId") String flowId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -270,10 +243,7 @@ record SessionConnectorsGitHubCliAuthorizationAbandonParams(
         private String flowId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -282,10 +252,7 @@ record SessionConnectorsGitHubCliAuthorizationAbandonParams(
         }
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Flow ID returned by begin.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder flowId(String value) {
@@ -293,12 +260,7 @@ record SessionConnectorsGitHubCliAuthorizationAbandonParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionConnectorsGitHubCliAuthorizationAbandonParams build() {
             return new SessionConnectorsGitHubCliAuthorizationAbandonParams(sessionId, WireJson.required(flowId, "flowId"));
         }
@@ -322,16 +284,12 @@ record SessionConnectorsGitHubCliAuthorizationApplyParams(
     @JsonProperty("flowId") String flowId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -341,10 +299,7 @@ record SessionConnectorsGitHubCliAuthorizationApplyParams(
         private String flowId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -353,10 +308,7 @@ record SessionConnectorsGitHubCliAuthorizationApplyParams(
         }
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Flow ID returned by begin.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder flowId(String value) {
@@ -364,12 +316,7 @@ record SessionConnectorsGitHubCliAuthorizationApplyParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionConnectorsGitHubCliAuthorizationApplyParams build() {
             return new SessionConnectorsGitHubCliAuthorizationApplyParams(sessionId, WireJson.required(flowId, "flowId"));
         }
@@ -393,16 +340,12 @@ record SessionConnectorsGitHubCliAuthorizationBeginParams(
     @JsonProperty("selectionId") String selectionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code selectionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -412,10 +355,7 @@ record SessionConnectorsGitHubCliAuthorizationBeginParams(
         private String selectionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -424,10 +364,8 @@ record SessionConnectorsGitHubCliAuthorizationBeginParams(
         }
 
         /**
-         * Sets the {@code selectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code selectionId}: Opaque selection ID of the session's current credential. The flow
+         * fails when the session uses another credential.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder selectionId(String value) {
@@ -435,12 +373,7 @@ record SessionConnectorsGitHubCliAuthorizationBeginParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionConnectorsGitHubCliAuthorizationBeginParams build() {
             return new SessionConnectorsGitHubCliAuthorizationBeginParams(sessionId, WireJson.required(selectionId, "selectionId"));
         }
@@ -464,16 +397,12 @@ record SessionConnectorsGitHubCliAuthorizationCancelParams(
     @JsonProperty("flowId") String flowId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -483,10 +412,7 @@ record SessionConnectorsGitHubCliAuthorizationCancelParams(
         private String flowId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -495,10 +421,7 @@ record SessionConnectorsGitHubCliAuthorizationCancelParams(
         }
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Flow ID returned by begin.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder flowId(String value) {
@@ -506,12 +429,7 @@ record SessionConnectorsGitHubCliAuthorizationCancelParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionConnectorsGitHubCliAuthorizationCancelParams build() {
             return new SessionConnectorsGitHubCliAuthorizationCancelParams(sessionId, WireJson.required(flowId, "flowId"));
         }
@@ -535,16 +453,12 @@ record SessionConnectorsGitHubCliAuthorizationCompleteParams(
     @JsonProperty("flowId") String flowId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -554,10 +468,7 @@ record SessionConnectorsGitHubCliAuthorizationCompleteParams(
         private String flowId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -566,10 +477,7 @@ record SessionConnectorsGitHubCliAuthorizationCompleteParams(
         }
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Flow ID returned by begin.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder flowId(String value) {
@@ -577,12 +485,7 @@ record SessionConnectorsGitHubCliAuthorizationCompleteParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionConnectorsGitHubCliAuthorizationCompleteParams build() {
             return new SessionConnectorsGitHubCliAuthorizationCompleteParams(sessionId, WireJson.required(flowId, "flowId"));
         }
@@ -606,16 +509,12 @@ record SessionConnectorsGitHubCliAuthorizationReadOutputParams(
     @JsonProperty("flowId") String flowId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -625,10 +524,7 @@ record SessionConnectorsGitHubCliAuthorizationReadOutputParams(
         private String flowId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -637,10 +533,7 @@ record SessionConnectorsGitHubCliAuthorizationReadOutputParams(
         }
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Flow ID returned by begin.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder flowId(String value) {
@@ -648,12 +541,7 @@ record SessionConnectorsGitHubCliAuthorizationReadOutputParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionConnectorsGitHubCliAuthorizationReadOutputParams build() {
             return new SessionConnectorsGitHubCliAuthorizationReadOutputParams(sessionId, WireJson.required(flowId, "flowId"));
         }

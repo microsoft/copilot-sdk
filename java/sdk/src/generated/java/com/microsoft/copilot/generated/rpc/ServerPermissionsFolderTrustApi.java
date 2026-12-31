@@ -69,15 +69,11 @@ record PermissionsFolderTrustCheckTrustParams(
     @JsonProperty("configDir") String configDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -86,10 +82,8 @@ record PermissionsFolderTrustCheckTrustParams(
         private String configDir;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Folder to check. A folder counts as trusted when it is itself listed, when
+         * an ancestor is listed, or when its git root is listed.
          */
         public Builder path(String value) {
             this.path = value;
@@ -97,22 +91,16 @@ record PermissionsFolderTrustCheckTrustParams(
         }
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Configuration directory to read the trusted-folders list from. Omit it to read
+         * the default location; supply it when the host has redirected its configuration, or the check answers from a
+         * list the host is not using.
          */
         public Builder configDir(String value) {
             this.configDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PermissionsFolderTrustCheckTrustParams build() {
             return new PermissionsFolderTrustCheckTrustParams(WireJson.required(path, "path"), configDir);
         }

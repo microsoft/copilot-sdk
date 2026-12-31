@@ -28,15 +28,11 @@ record McpFilteredServer(
     @JsonProperty("redactedReason") String redactedReason
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name, reason}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -46,10 +42,7 @@ record McpFilteredServer(
         private String redactedReason;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Filtered server name
          */
         public Builder name(String value) {
             this.name = value;
@@ -57,10 +50,7 @@ record McpFilteredServer(
         }
 
         /**
-         * Sets the {@code reason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code reason}: Human-readable filter reason
          */
         public Builder reason(String value) {
             this.reason = value;
@@ -68,22 +58,14 @@ record McpFilteredServer(
         }
 
         /**
-         * Sets the {@code redactedReason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code redactedReason}: PII-free filter reason
          */
         public Builder redactedReason(String value) {
             this.redactedReason = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpFilteredServer build() {
             return new McpFilteredServer(WireJson.required(name, "name"), WireJson.required(reason, "reason"), redactedReason);
         }

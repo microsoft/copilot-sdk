@@ -21,14 +21,7 @@ public sealed partial class ClientSessionLifetimeTests
         { Tools = new SessionToolOptions { Definitions = [handlerFails ? new ThrowingFunction(new InvalidOperationException("handler failed")) : new ToolResultFunction(new ToolResultObject { TextResultForLlm = "ok", ResultType = "success" })] } });
         server.FailPendingToolCall();
 
-        await server.SendSessionEventAsync(session.SessionId, "external_tool.requested", new()
-        {
-            ["requestId"] = "delivery-request",
-            ["sessionId"] = session.SessionId,
-            ["toolCallId"] = "delivery-call",
-            ["toolName"] = "record_note",
-            ["arguments"] = new Dictionary<string, object?>(),
-        });
+        await server.RequestToolWithoutArgumentsAsync(session.SessionId, "delivery-request", "delivery-call", "record_note");
         await server.RequestsChanged.WaitForAsync(
             () => server.Requests.Count(request => request.Method == "session.tools.handlePendingToolCall") == 2,
             TimeSpan.FromSeconds(5),

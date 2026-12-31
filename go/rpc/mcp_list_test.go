@@ -6,11 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"strings"
 	"testing"
-
-	"github.com/microsoft/copilot-sdk/go/v2/internal/jsonrpc2"
 )
 
 var _ interface {
@@ -39,43 +36,18 @@ func TestMCPSecretSaveDisplayRedactsWithoutChangingWire(t *testing.T) {
 }
 
 func TestMCPListUsesParameterlessWireContract(t *testing.T) {
-	clientToServerReader, clientToServerWriter := io.Pipe()
-	serverToClientReader, serverToClientWriter := io.Pipe()
-	client := jsonrpc2.NewClient(clientToServerWriter, serverToClientReader)
-	server := jsonrpc2.NewClient(serverToClientWriter, clientToServerReader)
+	client, server := newPipePeers(t)
 	requests := make(chan map[string]any, 2)
-	server.SetRequestHandler("session.mcp.list", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-		var request map[string]any
-		if err := json.Unmarshal(params, &request); err != nil {
-			return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-		}
-		requests <- request
-		return json.RawMessage(`{"servers":[]}`), nil
-	})
-	server.SetRequestHandler("session.mcp.listConfigured", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-		var request map[string]any
-		if err := json.Unmarshal(params, &request); err != nil {
-			return nil, &jsonrpc2.Error{Code: -32602, Message: err.Error()}
-		}
-		requests <- request
-		return json.RawMessage(`{"servers":[
+	server.SetRequestHandler("session.mcp.list", recordWireParams(requests, `{"servers":[]}`))
+	server.SetRequestHandler("session.mcp.listConfigured", recordWireParams(requests, `{"servers":[
 			{"name":"cold","enabled":true,"live":{"status":"not_configured"}},
 			{"name":"old-connection","enabled":false,"live":{"status":"connected"}},
 			{"name":"auth","enabled":true,"live":{"status":"needs-auth"}},
 			{"name":"stopped","enabled":true,"live":{"status":"stopped"}},
 			{"name":"failed","enabled":true,"live":{"status":"failed","error":"connection failed"}}
-		]}`), nil
-	})
+		]}`))
 	client.Start()
 	server.Start()
-	t.Cleanup(func() {
-		client.Stop()
-		server.Stop()
-		_ = clientToServerWriter.Close()
-		_ = clientToServerReader.Close()
-		_ = serverToClientWriter.Close()
-		_ = serverToClientReader.Close()
-	})
 
 	mcp := NewSessionRPC(client, "session-1").MCP
 	if _, err := mcp.List(t.Context()); err != nil {

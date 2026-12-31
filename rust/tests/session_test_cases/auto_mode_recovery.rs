@@ -39,8 +39,7 @@ async fn exact_hex_provider_resume_skips_host_lookup() {
             )
             .await
     });
-    let resume = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(resume["method"], "session.resume");
+    let resume = server.expect_request("session.resume").await;
     assert_eq!(resume["params"]["sessionId"], "abcdef0");
     server
         .respond(
@@ -72,16 +71,14 @@ async fn uuid_prefix_resume_routes_early_callbacks_and_cleanup_to_canonical_id()
                 .await
         }
     });
-    let lookup = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(lookup["method"], "sessions.findByPrefix");
+    let lookup = server.expect_request("sessions.findByPrefix").await;
     assert_eq!(lookup["params"]["prefix"], "ABCDEF12");
     assert_eq!(lookup["params"]["configDir"], "configured-home");
     assert_eq!(client.registered_session_count_for_test(), 0);
     server
         .respond(&lookup, json!({"sessionId": canonical}))
         .await;
-    let resume = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(resume["method"], "session.resume");
+    let resume = server.expect_request("session.resume").await;
     assert_eq!(resume["params"]["sessionId"], canonical);
     write_framed(
         &mut server.write,
@@ -99,8 +96,7 @@ async fn uuid_prefix_resume_routes_early_callbacks_and_cleanup_to_canonical_id()
     server
         .respond(&resume, json!({"sessionId": canonical}))
         .await;
-    let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(detach["method"], "session.detach");
+    let detach = server.expect_request("session.detach").await;
     assert_eq!(detach["params"]["sessionId"], canonical);
     server.respond(&detach, json!({"success": true})).await;
     let error = timeout(TIMEOUT, start)
@@ -130,8 +126,7 @@ async fn unresolved_uuid_prefix_leaves_callbacks_unregistered() {
                 .await
         }
     });
-    let lookup = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(lookup["method"], "sessions.findByPrefix");
+    let lookup = server.expect_request("sessions.findByPrefix").await;
     server.respond(&lookup, serde_json::json!({})).await;
     let error = timeout(TIMEOUT, start)
         .await
@@ -161,8 +156,7 @@ async fn exact_hex_resume_uses_configured_storage_without_lookup() {
                 .await
         }
     });
-    let resume = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(resume["method"], "session.resume");
+    let resume = server.expect_request("session.resume").await;
     assert_eq!(resume["params"]["configDirectory"], "configured-home");
     assert_eq!(resume["params"]["sessionId"], canonical);
     server
@@ -300,8 +294,7 @@ async fn open(
     }
     server.respond(&request, result).await;
     if enabled && acknowledged != Some(true) {
-        let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(detach["method"], "session.detach");
+        let detach = server.expect_request("session.detach").await;
         assert_eq!(detach["params"]["sessionId"], server.session_id);
         server
             .respond(&detach, serde_json::json!({"success": true}))
@@ -313,8 +306,7 @@ async fn open(
 
 async fn disconnect(session: copilot_sdk::session::Session, mut server: FakeServer) {
     let (result, ()) = tokio::join!(session.disconnect(), async {
-        let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(request["method"], "session.detach");
+        let request = server.expect_request("session.detach").await;
         server
             .respond(&request, serde_json::json!({"success": true}))
             .await;
@@ -385,9 +377,9 @@ async fn acknowledge_create_and_read_interest(server: &mut FakeServer) -> Value 
             }),
         )
         .await;
-    let interest = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(interest["method"], "session.eventLog.registerInterest");
-    interest
+    server
+        .expect_request("session.eventLog.registerInterest")
+        .await
 }
 
 /// Starts a server-assigned cloud create that the runtime answers with the
@@ -402,9 +394,7 @@ async fn assert_cloud_create_fenced(
     assert!(futures_util::poll!(&mut retry).is_pending(), "{case}");
     let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
     assert_eq!(request["method"], "session.create", "{case}");
-    server
-        .respond(&request, json!({"sessionId": server.session_id}))
-        .await;
+    server.respond_with_session_id_only(&request).await;
     let error = timeout(TIMEOUT, retry)
         .await
         .unwrap()
@@ -483,12 +473,7 @@ async fn start_unsupported_attachment(
             "session.create"
         }
     );
-    server
-        .respond(
-            &request,
-            serde_json::json!({"sessionId": server.session_id}),
-        )
-        .await;
+    server.respond_with_session_id_only(&request).await;
     start
 }
 
@@ -573,12 +558,7 @@ async fn assert_recovery_waits_for_ordinary_initialization(
         }
     );
     if !matches!(phase, OrdinaryInitialization::CreateRpc) {
-        server
-            .respond(
-                &pending,
-                serde_json::json!({"sessionId": server.session_id}),
-            )
-            .await;
+        server.respond_with_session_id_only(&pending).await;
         pending = timeout(TIMEOUT, async {
             tokio::select! {
                 request = server.read_request() => request,
@@ -634,12 +614,7 @@ async fn assert_recovery_waits_for_ordinary_initialization(
     .await
     .unwrap();
     assert_eq!(request["method"], "session.resume");
-    server
-        .respond(
-            &request,
-            serde_json::json!({"sessionId": server.session_id}),
-        )
-        .await;
+    server.respond_with_session_id_only(&request).await;
     let error = timeout(TIMEOUT, async {
         if resident.is_none() {
             let detach = tokio::select! {
@@ -690,29 +665,25 @@ async fn cancelled_displaced_startup_is_not_restored_as_a_resident_session() {
         client.create_session(CreateSessionOptions::default().with_session_id("recovery-session")),
     );
     assert!(futures_util::poll!(&mut create).is_pending());
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.create");
+    server.expect_request("session.create").await;
     let mut resume = Box::pin(
         client.resume_session(ResumeSessionOptions::new(SessionId::from(
             "recovery-session",
         ))),
     );
     assert!(futures_util::poll!(&mut resume).is_pending());
-    let resume_request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(resume_request["method"], "session.resume");
+    let resume_request = server.expect_request("session.resume").await;
 
     // Drop both without yielding: their event-loop channels can still be open,
     // but neither cancelled registration represents a resident session.
     drop(create);
     drop(resume);
     assert_eq!(client.registered_session_count_for_test(), 0);
-    let cancellation = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(cancellation["method"], "$/cancelRequest");
+    let cancellation = server.expect_request("$/cancelRequest").await;
     assert_eq!(cancellation["params"]["id"], resume_request["id"]);
 
     let recovery = start_unsupported_attachment(&client, &mut server, true).await;
-    let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(detach["method"], "session.detach");
+    let detach = server.expect_request("session.detach").await;
     server
         .respond(&detach, serde_json::json!({"success": true}))
         .await;
@@ -739,8 +710,7 @@ async fn pending_recovery_cleanup_blocks_same_id_initialization() {
     ] {
         let (client, mut server) = auto_mode_recovery_client();
         let start = start_unsupported_attachment(&client, &mut server, initial_resume).await;
-        let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(detach["method"], "session.detach");
+        let detach = server.expect_request("session.detach").await;
         let start = if cancel_caller {
             start.abort();
             assert!(
@@ -788,12 +758,7 @@ async fn pending_recovery_cleanup_blocks_same_id_initialization() {
                     "session.create"
                 }
             );
-            server
-                .respond(
-                    &request,
-                    serde_json::json!({"sessionId": server.session_id}),
-                )
-                .await;
+            server.respond_with_session_id_only(&request).await;
         });
         assert_eq!(client.registered_session_count_for_test(), 1);
         disconnect(session.unwrap(), server).await;
@@ -812,8 +777,7 @@ async fn failed_recovery_cleanup_fences_same_id_after_failure_timeout_or_cancell
     ] {
         let (client, mut server) = auto_mode_recovery_client();
         let start = start_unsupported_attachment(&client, &mut server, initial_resume).await;
-        let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(detach["method"], "session.detach");
+        let detach = server.expect_request("session.detach").await;
         let start = if cancel_caller {
             start.abort();
             assert!(
@@ -887,15 +851,9 @@ async fn server_assigned_create_cannot_replace_pending_or_failed_cleanup() {
     let (client, mut server) = auto_mode_recovery_client();
     let mut start = Box::pin(client.create_session(cloud_recovery_options()));
     assert!(futures_util::poll!(&mut start).is_pending());
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.create");
+    let request = server.expect_request("session.create").await;
     assert!(request["params"].get("sessionId").is_none());
-    server
-        .respond(
-            &request,
-            serde_json::json!({"sessionId": server.session_id}),
-        )
-        .await;
+    server.respond_with_session_id_only(&request).await;
     let detach = timeout(TIMEOUT, async {
         tokio::select! {
             request = server.read_request() => request,
@@ -954,9 +912,7 @@ async fn cancelled_cloud_post_create_setup_owns_fenced_rollback() {
             interest
         } else {
             server.respond(&interest, json!({})).await;
-            let patch = timeout(TIMEOUT, server.read_request()).await.unwrap();
-            assert_eq!(patch["method"], "session.options.update");
-            patch
+            server.expect_request("session.options.update").await
         };
         start.abort();
         assert!(
@@ -984,8 +940,7 @@ async fn cancelled_cloud_post_create_setup_owns_fenced_rollback() {
         initialization_wire_fence(&client, &mut server).await;
         server.respond(&pending, json!({})).await;
         server.respond(&detach, json!({"success": true})).await;
-        let delete = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(delete["method"], "session.delete");
+        let delete = server.expect_request("session.delete").await;
         assert_eq!(delete["params"]["sessionId"], server.session_id);
         assert!(futures_util::poll!(&mut retry).is_pending());
         initialization_wire_fence(&client, &mut server).await;
@@ -1009,9 +964,7 @@ async fn cancelled_cloud_post_create_setup_owns_fenced_rollback() {
                     }
                 }).await.unwrap();
             assert_eq!(resume["method"], "session.resume");
-            server
-                .respond(&resume, json!({"sessionId": server.session_id}))
-                .await;
+            server.respond_with_session_id_only(&resume).await;
             let session = timeout(TIMEOUT, retry).await.unwrap().unwrap().unwrap();
             drop(session);
             assert_eq!(client.registered_session_count_for_test(), 0);
@@ -1033,8 +986,7 @@ async fn cloud_post_create_failure_is_deleted_before_returning_error() {
                 .await;
         } else {
             server.respond(&interest, json!({})).await;
-            let patch = timeout(TIMEOUT, server.read_request()).await.unwrap();
-            assert_eq!(patch["method"], "session.options.update");
+            let patch = server.expect_request("session.options.update").await;
             server
                 .respond_error(&patch, -32603, "post-create setup failed")
                 .await;
@@ -1045,8 +997,7 @@ async fn cloud_post_create_failure_is_deleted_before_returning_error() {
         };
         assert_eq!(detach["method"], "session.detach");
         server.respond(&detach, json!({"success": true})).await;
-        let delete = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(delete["method"], "session.delete");
+        let delete = server.expect_request("session.delete").await;
         assert_eq!(delete["params"]["sessionId"], server.session_id);
         server
             .respond(
@@ -1106,9 +1057,7 @@ async fn rejected_cloud_create_is_deleted_only_when_server_assigned() {
         } else {
             assert!(create["params"].get("sessionId").is_none(), "{case}");
         }
-        server
-            .respond(&create, serde_json::json!({"sessionId": server.session_id}))
-            .await;
+        server.respond_with_session_id_only(&create).await;
 
         let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
         assert_eq!(detach["method"], "session.detach", "{case}");
@@ -1118,8 +1067,7 @@ async fn rejected_cloud_create_is_deleted_only_when_server_assigned() {
             .await;
 
         if !explicit_id {
-            let delete = timeout(TIMEOUT, server.read_request()).await.unwrap();
-            assert_eq!(delete["method"], "session.delete");
+            let delete = server.expect_request("session.delete").await;
             assert_eq!(delete["params"]["sessionId"], server.session_id);
             server
                 .respond(&delete, serde_json::json!({"success": true}))
@@ -1153,9 +1101,7 @@ async fn server_assigned_cloud_cleanup_attempts_delete_after_detach_failure_or_t
         let start = spawn_create(&client, cloud_recovery_options());
 
         let create = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        server
-            .respond(&create, serde_json::json!({"sessionId": server.session_id}))
-            .await;
+        server.respond_with_session_id_only(&create).await;
         let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
         assert_eq!(detach["method"], "session.detach", "{case}");
         if detach_times_out {
@@ -1218,8 +1164,7 @@ async fn public_delete_is_idempotent_when_runtime_reports_unknown_session() {
         async move { client.delete_session(&session_id).await }
     });
 
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.delete");
+    let request = server.expect_request("session.delete").await;
     server
         .respond(
             &request,
@@ -1306,8 +1251,7 @@ async fn assert_session_fs_callback_reentry(spawn: bool) {
         }
     });
 
-    let create = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(create["method"], "session.create");
+    let create = server.expect_request("session.create").await;
     server
         .send_request(
             70,
@@ -1375,8 +1319,7 @@ async fn recovery_resume_waits_for_an_ordinary_resume_rpc_before_replacing_regis
         }
     });
 
-    let ordinary_request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(ordinary_request["method"], "session.resume");
+    let ordinary_request = server.expect_request("session.resume").await;
 
     let (recovery_polled_tx, recovery_polled_rx) = oneshot::channel();
     let recovery_resume = tokio::spawn({
@@ -1423,12 +1366,7 @@ async fn recovery_resume_waits_for_an_ordinary_resume_rpc_before_replacing_regis
             .expect("recovery resume must proceed after the ordinary RPC completes"),
     };
     assert_eq!(recovery_request["method"], "session.resume");
-    server
-        .respond(
-            &recovery_request,
-            serde_json::json!({"sessionId": server.session_id}),
-        )
-        .await;
+    server.respond_with_session_id_only(&recovery_request).await;
 
     let detach = timeout(TIMEOUT, server.read_request())
         .await
@@ -1520,16 +1458,9 @@ async fn assert_session_end_hook_reentry(spawn: bool) {
         }
     });
 
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.resume");
-    server
-        .respond(
-            &request,
-            serde_json::json!({"sessionId": server.session_id}),
-        )
-        .await;
-    let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(detach["method"], "session.detach");
+    let request = server.expect_request("session.resume").await;
+    server.respond_with_session_id_only(&request).await;
+    let detach = server.expect_request("session.detach").await;
 
     server
         .send_request(
@@ -1749,11 +1680,9 @@ async fn direct_registration_with_params_retains_recovery_acknowledgment() {
                     .await
             }
         });
-        let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(
-            request["method"],
-            "session.ui.registerDirectAutoModeSwitchHandler"
-        );
+        let request = server
+            .expect_request("session.ui.registerDirectAutoModeSwitchHandler")
+            .await;
         assert_eq!(
             request["params"],
             serde_json::json!({"sessionId": server.session_id, "autoModeRecovery": true})
@@ -1793,11 +1722,9 @@ async fn parameterless_direct_registration_keeps_its_legacy_result_and_stays_une
                 .await
         }
     });
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(
-        request["method"],
-        "session.ui.registerDirectAutoModeSwitchHandler"
-    );
+    let request = server
+        .expect_request("session.ui.registerDirectAutoModeSwitchHandler")
+        .await;
     assert_eq!(
         request["params"],
         serde_json::json!({"sessionId": server.session_id})
@@ -1825,16 +1752,12 @@ async fn failed_cloud_deletion_keeps_same_id_fenced_after_caller_cancellation() 
     let start = spawn_create(&client, cloud_recovery_options());
 
     let create = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    server
-        .respond(&create, serde_json::json!({"sessionId": server.session_id}))
-        .await;
-    let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(detach["method"], "session.detach");
+    server.respond_with_session_id_only(&create).await;
+    let detach = server.expect_request("session.detach").await;
     server
         .respond(&detach, serde_json::json!({"success": true}))
         .await;
-    let delete = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(delete["method"], "session.delete");
+    server.expect_request("session.delete").await;
 
     start.abort();
     assert!(
@@ -1957,8 +1880,7 @@ async fn assert_resume_callback_owner(acknowledged: Option<bool>, rpc_rejected: 
         assert_eq!(client.registered_session_count_for_test(), 1);
     }
     let (result, ()) = tokio::join!(client.stop(), async {
-        let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(request["method"], "session.detach");
+        let request = server.expect_request("session.detach").await;
         server
             .respond(&request, serde_json::json!({"success": true}))
             .await;

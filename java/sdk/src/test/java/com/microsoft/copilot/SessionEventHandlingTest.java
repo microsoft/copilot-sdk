@@ -385,11 +385,7 @@ public class SessionEventHandlingTest {
         var handler1Called = new AtomicInteger(0);
         var handler2Called = new AtomicInteger(0);
 
-        Logger sessionLogger = Logger.getLogger(CopilotSession.class.getName());
-        Level originalLevel = sessionLogger.getLevel();
-        sessionLogger.setLevel(Level.OFF);
-
-        try {
+        withoutSessionLogs(() -> {
             // Both handlers throw — with PROPAGATE only one should execute
             session.on(AssistantMessageEvent.class, msg -> {
                 handler1Called.incrementAndGet();
@@ -406,9 +402,7 @@ public class SessionEventHandlingTest {
             // Only one handler should execute (default PROPAGATE_AND_LOG_ERRORS policy)
             int totalCalls = handler1Called.get() + handler2Called.get();
             assertEquals(1, totalCalls, "Only one handler should execute with default PROPAGATE_AND_LOG_ERRORS policy");
-        } finally {
-            sessionLogger.setLevel(originalLevel);
-        }
+        });
     }
 
     @Test
@@ -416,11 +410,7 @@ public class SessionEventHandlingTest {
         var capturedEvents = new ArrayList<SessionEvent>();
         var capturedExceptions = new ArrayList<Exception>();
 
-        Logger sessionLogger = Logger.getLogger(CopilotSession.class.getName());
-        Level originalLevel = sessionLogger.getLevel();
-        sessionLogger.setLevel(Level.OFF);
-
-        try {
+        withoutSessionLogs(() -> {
             session.setEventErrorHandler((event, exception) -> {
                 capturedEvents.add(event);
                 capturedExceptions.add(exception);
@@ -438,9 +428,7 @@ public class SessionEventHandlingTest {
             assertSame(event, capturedEvents.get(0));
             assertEquals(1, capturedExceptions.size());
             assertSame(thrownException, capturedExceptions.get(0));
-        } finally {
-            sessionLogger.setLevel(originalLevel);
-        }
+        });
     }
 
     @Test
@@ -448,11 +436,7 @@ public class SessionEventHandlingTest {
         var capturedExceptions = new ArrayList<Exception>();
         var handler2Called = new AtomicInteger(0);
 
-        Logger sessionLogger = Logger.getLogger(CopilotSession.class.getName());
-        Level originalLevel = sessionLogger.getLevel();
-        sessionLogger.setLevel(Level.OFF);
-
-        try {
+        withoutSessionLogs(() -> {
             session.setEventErrorPolicy(EventErrorPolicy.SUPPRESS_AND_LOG_ERRORS);
             session.setEventErrorHandler((event, exception) -> capturedExceptions.add(exception));
 
@@ -467,9 +451,7 @@ public class SessionEventHandlingTest {
             assertEquals(1, handler2Called.get(), "SUPPRESS_AND_LOG_ERRORS should still reach the next handler");
             assertEquals(1, capturedExceptions.size());
             assertSame(thrownError, capturedExceptions.get(0).getCause());
-        } finally {
-            sessionLogger.setLevel(originalLevel);
-        }
+        });
     }
 
     @Test
@@ -477,11 +459,7 @@ public class SessionEventHandlingTest {
         var capturedExceptions = new ArrayList<Exception>();
         var handler2Called = new AtomicInteger(0);
 
-        Logger sessionLogger = Logger.getLogger(CopilotSession.class.getName());
-        Level originalLevel = sessionLogger.getLevel();
-        sessionLogger.setLevel(Level.OFF);
-
-        try {
+        withoutSessionLogs(() -> {
             session.setEventErrorHandler((event, exception) -> capturedExceptions.add(exception));
 
             var thrownError = new AssertionError("handler assertion failed");
@@ -495,20 +473,14 @@ public class SessionEventHandlingTest {
             assertEquals(0, handler2Called.get(), "PROPAGATE_AND_LOG_ERRORS should stop at the throwing handler");
             assertEquals(1, capturedExceptions.size());
             assertSame(thrownError, capturedExceptions.get(0).getCause());
-        } finally {
-            sessionLogger.setLevel(originalLevel);
-        }
+        });
     }
 
     @Test
     void testHandlerThrowingAFatalErrorStillPropagates() {
         var errorHandlerCalls = new AtomicInteger(0);
 
-        Logger sessionLogger = Logger.getLogger(CopilotSession.class.getName());
-        Level originalLevel = sessionLogger.getLevel();
-        sessionLogger.setLevel(Level.OFF);
-
-        try {
+        withoutSessionLogs(() -> {
             session.setEventErrorPolicy(EventErrorPolicy.SUPPRESS_AND_LOG_ERRORS);
             session.setEventErrorHandler((event, exception) -> errorHandlerCalls.incrementAndGet());
 
@@ -520,9 +492,7 @@ public class SessionEventHandlingTest {
             var thrown = assertThrows(RuntimeException.class, () -> dispatchEvent(createAssistantMessageEvent("Test")));
             assertSame(fatal, thrown.getCause().getCause());
             assertEquals(0, errorHandlerCalls.get());
-        } finally {
-            sessionLogger.setLevel(originalLevel);
-        }
+        });
     }
 
     @Test
@@ -530,11 +500,7 @@ public class SessionEventHandlingTest {
         var handler1Called = new AtomicInteger(0);
         var handler2Called = new AtomicInteger(0);
 
-        Logger sessionLogger = Logger.getLogger(CopilotSession.class.getName());
-        Level originalLevel = sessionLogger.getLevel();
-        sessionLogger.setLevel(Level.OFF);
-
-        try {
+        withoutSessionLogs(() -> {
             session.setEventErrorPolicy(EventErrorPolicy.SUPPRESS_AND_LOG_ERRORS);
             session.setEventErrorHandler((event, exception) -> {
                 throw new AssertionError("error handler assertion failed");
@@ -552,20 +518,14 @@ public class SessionEventHandlingTest {
             assertDoesNotThrow(() -> dispatchEvent(createAssistantMessageEvent("Test")));
             assertEquals(1, handler1Called.get() + handler2Called.get(),
                     "Only one handler should have been called (dispatch stopped when error handler threw)");
-        } finally {
-            sessionLogger.setLevel(originalLevel);
-        }
+        });
     }
 
     @Test
     void testSetEventErrorHandlerToNullRestoresDefaultBehavior() {
         var errorCount = new AtomicInteger(0);
 
-        Logger sessionLogger = Logger.getLogger(CopilotSession.class.getName());
-        Level originalLevel = sessionLogger.getLevel();
-        sessionLogger.setLevel(Level.OFF);
-
-        try {
+        withoutSessionLogs(() -> {
             // Set custom handler
             session.setEventErrorHandler((event, exception) -> {
                 errorCount.incrementAndGet();
@@ -585,9 +545,7 @@ public class SessionEventHandlingTest {
 
             // Custom handler should NOT have been called again
             assertEquals(1, errorCount.get());
-        } finally {
-            sessionLogger.setLevel(originalLevel);
-        }
+        });
     }
 
     // ====================================================================
@@ -600,11 +558,7 @@ public class SessionEventHandlingTest {
         var handler2Called = new AtomicInteger(0);
         var errorHandlerCalls = new AtomicInteger(0);
 
-        Logger sessionLogger = Logger.getLogger(CopilotSession.class.getName());
-        Level originalLevel = sessionLogger.getLevel();
-        sessionLogger.setLevel(Level.OFF);
-
-        try {
+        withoutSessionLogs(() -> {
             session.setEventErrorPolicy(EventErrorPolicy.PROPAGATE_AND_LOG_ERRORS);
             session.setEventErrorHandler((event, exception) -> {
                 errorHandlerCalls.incrementAndGet();
@@ -627,9 +581,7 @@ public class SessionEventHandlingTest {
             assertEquals(1, errorHandlerCalls.get());
             int totalCalls = handler1Called.get() + handler2Called.get();
             assertEquals(1, totalCalls, "Only one handler should execute with PROPAGATE_AND_LOG_ERRORS policy");
-        } finally {
-            sessionLogger.setLevel(originalLevel);
-        }
+        });
     }
 
     @Test
@@ -637,11 +589,7 @@ public class SessionEventHandlingTest {
         var errorHandlerCalls = new AtomicInteger(0);
         var successfulHandlerCalls = new AtomicInteger(0);
 
-        Logger sessionLogger = Logger.getLogger(CopilotSession.class.getName());
-        Level originalLevel = sessionLogger.getLevel();
-        sessionLogger.setLevel(Level.OFF);
-
-        try {
+        withoutSessionLogs(() -> {
             session.setEventErrorPolicy(EventErrorPolicy.SUPPRESS_AND_LOG_ERRORS);
             session.setEventErrorHandler((event, exception) -> {
                 errorHandlerCalls.incrementAndGet();
@@ -665,9 +613,7 @@ public class SessionEventHandlingTest {
             // All errors should be reported, successful handler should run
             assertEquals(3, errorHandlerCalls.get());
             assertEquals(1, successfulHandlerCalls.get());
-        } finally {
-            sessionLogger.setLevel(originalLevel);
-        }
+        });
     }
 
     @Test
@@ -675,11 +621,7 @@ public class SessionEventHandlingTest {
         var handler1Called = new AtomicInteger(0);
         var handler2Called = new AtomicInteger(0);
 
-        Logger sessionLogger = Logger.getLogger(CopilotSession.class.getName());
-        Level originalLevel = sessionLogger.getLevel();
-        sessionLogger.setLevel(Level.OFF);
-
-        try {
+        withoutSessionLogs(() -> {
             // SUPPRESS_AND_LOG_ERRORS policy, but error handler throws
             session.setEventErrorPolicy(EventErrorPolicy.SUPPRESS_AND_LOG_ERRORS);
             session.setEventErrorHandler((event, exception) -> {
@@ -703,14 +645,23 @@ public class SessionEventHandlingTest {
             int totalCalls = handler1Called.get() + handler2Called.get();
             assertEquals(1, totalCalls,
                     "Only one handler should execute when error handler throws, even with SUPPRESS_AND_LOG_ERRORS policy");
-        } finally {
-            sessionLogger.setLevel(originalLevel);
-        }
+        });
     }
 
     // ====================================================================
     // Helper methods
     // ====================================================================
+
+    private static void withoutSessionLogs(Runnable test) {
+        Logger logger = Logger.getLogger(CopilotSession.class.getName());
+        Level previous = logger.getLevel();
+        logger.setLevel(Level.OFF);
+        try {
+            test.run();
+        } finally {
+            logger.setLevel(previous);
+        }
+    }
 
     private void dispatchEvent(SessionEvent event) {
         try {

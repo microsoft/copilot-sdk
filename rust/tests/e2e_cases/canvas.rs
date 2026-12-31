@@ -2,13 +2,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use copilot_sdk::ResumeSessionOptions;
 use copilot_sdk::canvas::{
     CanvasActionContext, CanvasCloseContext, CanvasDeclaration, CanvasError, CanvasHandler,
     CanvasOpenContext, CanvasResult, CanvasSession,
 };
-use copilot_sdk::rpc::{CanvasAction, CanvasProviderOpenResult};
+use copilot_sdk::rpc::{
+    CanvasAction, CanvasOpenRequest, CanvasProviderOpenResult, OpenCanvasInstance,
+};
+use copilot_sdk::session::Session;
 use copilot_sdk::types::{CanvasProviderIdentity, ExtensionInfo};
+use copilot_sdk::{Error, ResumeSessionOptions, SessionId};
 use parking_lot::Mutex;
 use serde_json::{Value, json};
 use tokio::sync::Notify;
@@ -104,212 +107,232 @@ impl CanvasHandler for TestCanvasHandler {
     }
 }
 
-fn canvas_session_config(
-    ctx: &super::support::E2eContext,
-    handler: Arc<TestCanvasHandler>,
-) -> copilot_sdk::types::CreateSessionOptions {
+fn counter_declaration() -> CanvasDeclaration {
     let mut decl = CanvasDeclaration::new("counter", "Counter", "Tracks a counter value.");
     decl.actions = Some(vec![CanvasAction {
         name: "increment".to_string(),
         description: Some("Increments the counter.".to_string()),
         input_schema: None,
     }]);
+    decl
+}
 
+fn counter_provider() -> CanvasProviderIdentity {
+    CanvasProviderIdentity::new("scenario:builtin:rust-canvas").with_name("Rust canvas E2E")
+}
+
+async fn declared_extension_id(session: &Session) -> String {
+    session
+        .rpc()
+        .canvas()
+        .list()
+        .await
+        .expect("list canvases")
+        .canvases
+        .into_iter()
+        .next()
+        .expect("declared canvas")
+        .extension_id
+}
+
+async fn open_counter(
+    session: &Session,
+    extension_id: String,
+    instance_id: &str,
+    input: Value,
+) -> Result<OpenCanvasInstance, Error> {
+    session
+        .rpc()
+        .canvas()
+        .open(CanvasOpenRequest {
+            canvas_id: "counter".to_owned(),
+            instance_id: instance_id.to_owned(),
+            extension_id: Some(extension_id),
+            input: Some(input),
+        })
+        .await
+}
+
+fn counter_resume_options(
+    session_id: SessionId,
+    handler: Arc<dyn CanvasHandler>,
+    snapshots: Vec<OpenCanvasInstance>,
+) -> ResumeSessionOptions {
+    ResumeSessionOptions::new(session_id)
+        .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN))
+        .with_permissions(|group| group.approve_all_permissions())
+        .with_canvases(|group| group.with_request_renderer(true))
+        .with_canvases(|group| group.with_provider(counter_provider()))
+        .with_canvases(|group| group.with_definitions([counter_declaration()]))
+        .with_canvases(|group| group.with_handler(handler))
+        .with_canvases(|group| group.with_open(snapshots))
+}
+
+fn canvas_session_config(
+    ctx: &super::support::E2eContext,
+    handler: Arc<TestCanvasHandler>,
+) -> copilot_sdk::types::CreateSessionOptions {
     ctx.approve_all_session_config()
         .with_canvases(|group| group.with_request_renderer(true))
         .with_extensions(|group| {
             group.with_identity(ExtensionInfo::new("rust-sdk-tests", "canvas-provider"))
         })
-        .with_canvases(|group| {
-            group.with_provider(
-                CanvasProviderIdentity::new("scenario:builtin:rust-canvas")
-                    .with_name("Rust canvas E2E"),
-            )
-        })
-        .with_canvases(|group| group.with_definitions([decl]))
+        .with_canvases(|group| group.with_provider(counter_provider()))
+        .with_canvases(|group| group.with_definitions([counter_declaration()]))
         .with_canvases(|group| group.with_handler(handler))
 }
 
 #[tokio::test]
 async fn canvas_open_round_trip() {
-    super::support::with_shared_e2e_context(&E2E, "canvas", "canvas_open_round_trip", |ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let client = ctx.start_client().await;
-            let handler = Arc::new(TestCanvasHandler::new());
-            let session = client
-                .create_session(canvas_session_config(ctx, handler.clone()))
-                .await
-                .expect("create session");
+    E2E.run("canvas_open_round_trip", async |ctx, client| {
+        let handler = Arc::new(TestCanvasHandler::new());
+        let session = client
+            .create_session(canvas_session_config(ctx, handler.clone()))
+            .await
+            .expect("create session");
 
-            let canvas_list = session.rpc().canvas().list().await.expect("list canvases");
-            assert_eq!(canvas_list.canvases.len(), 1);
-            let canvas = &canvas_list.canvases[0];
-            assert_eq!(canvas.canvas_id, "counter");
-            assert_eq!(canvas.display_name, "Counter");
-            assert_eq!(canvas.description, "Tracks a counter value.");
+        let canvas_list = session.rpc().canvas().list().await.expect("list canvases");
+        assert_eq!(canvas_list.canvases.len(), 1);
+        let canvas = &canvas_list.canvases[0];
+        assert_eq!(canvas.canvas_id, "counter");
+        assert_eq!(canvas.display_name, "Counter");
+        assert_eq!(canvas.description, "Tracks a counter value.");
 
-            let open_result = session
-                .rpc()
-                .canvas()
-                .open(copilot_sdk::rpc::CanvasOpenRequest {
-                    canvas_id: "counter".to_string(),
-                    instance_id: "counter-1".to_string(),
-                    extension_id: Some(canvas.extension_id.clone()),
-                    input: Some(json!({ "start": 41 })),
-                })
-                .await
-                .expect("open canvas");
+        let open_result = open_counter(
+            &session,
+            canvas.extension_id.clone(),
+            "counter-1",
+            json!({ "start": 41 }),
+        )
+        .await
+        .expect("open canvas");
 
-            assert_eq!(open_result.instance_id, "counter-1");
-            assert_eq!(open_result.title.as_deref(), Some("Counter: "));
-            assert_eq!(open_result.status.as_deref(), Some("ready"));
-            assert_eq!(
-                open_result.url.as_deref(),
-                Some("https://example.com/counter/counter-1")
-            );
+        assert_eq!(open_result.instance_id, "counter-1");
+        assert_eq!(open_result.title.as_deref(), Some("Counter: "));
+        assert_eq!(open_result.status.as_deref(), Some("ready"));
+        assert_eq!(
+            open_result.url.as_deref(),
+            Some("https://example.com/counter/counter-1")
+        );
 
-            {
-                let opens = handler.open_calls.lock();
-                assert_eq!(opens.len(), 1);
-                assert_eq!(opens[0].canvas_id, "counter");
-                assert_eq!(opens[0].instance_id, "counter-1");
-            }
+        {
+            let opens = handler.open_calls.lock();
+            assert_eq!(opens.len(), 1);
+            assert_eq!(opens[0].canvas_id, "counter");
+            assert_eq!(opens[0].instance_id, "counter-1");
+        }
 
-            let open_list = session
-                .rpc()
-                .canvas()
-                .list_open()
-                .await
-                .expect("list open canvases");
-            assert_eq!(open_list.open_canvases.len(), 1);
-            assert_eq!(open_list.open_canvases[0].instance_id, "counter-1");
+        let open_list = session
+            .rpc()
+            .canvas()
+            .list_open()
+            .await
+            .expect("list open canvases");
+        assert_eq!(open_list.open_canvases.len(), 1);
+        assert_eq!(open_list.open_canvases[0].instance_id, "counter-1");
 
-            session.disconnect().await.expect("disconnect session");
-            client.stop().await.expect("stop client");
-        })
+        session.disconnect().await.expect("disconnect session");
     })
     .await;
 }
 
 #[tokio::test]
 async fn canvas_invoke_action_round_trip() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "canvas",
-        "canvas_invoke_action_round_trip",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let handler = Arc::new(TestCanvasHandler::new());
-                let session = client
-                    .create_session(canvas_session_config(ctx, handler.clone()))
-                    .await
-                    .expect("create session");
+    E2E.run("canvas_invoke_action_round_trip", async |ctx, client| {
+        let handler = Arc::new(TestCanvasHandler::new());
+        let session = client
+            .create_session(canvas_session_config(ctx, handler.clone()))
+            .await
+            .expect("create session");
 
-                let canvas_list = session.rpc().canvas().list().await.expect("list canvases");
-                let canvas = &canvas_list.canvases[0];
+        let canvas_list = session.rpc().canvas().list().await.expect("list canvases");
+        let canvas = &canvas_list.canvases[0];
 
-                session
-                    .rpc()
-                    .canvas()
-                    .open(copilot_sdk::rpc::CanvasOpenRequest {
-                        canvas_id: "counter".to_string(),
-                        instance_id: "counter-2".to_string(),
-                        extension_id: Some(canvas.extension_id.clone()),
-                        input: Some(json!({})),
-                    })
-                    .await
-                    .expect("open canvas");
+        open_counter(
+            &session,
+            canvas.extension_id.clone(),
+            "counter-2",
+            json!({}),
+        )
+        .await
+        .expect("open canvas");
 
-                let result = session
-                    .rpc()
-                    .canvas()
-                    .action()
-                    .invoke(copilot_sdk::rpc::CanvasActionInvokeRequest {
-                        instance_id: "counter-2".to_string(),
-                        action_name: "increment".to_string(),
-                        input: Some(json!({ "delta": 1 })),
-                    })
-                    .await
-                    .expect("invoke action");
-
-                assert_eq!(result.result, Some(json!({ "delta": 1 })));
-
-                {
-                    let actions = handler.action_calls.lock();
-                    assert_eq!(actions.len(), 1);
-                    assert_eq!(actions[0].canvas_id, "counter");
-                    assert_eq!(actions[0].instance_id, "counter-2");
-                    assert_eq!(actions[0].action_name, "increment");
-                    assert_eq!(actions[0].input, Some(json!({ "delta": 1 })));
-                }
-
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
+        let result = session
+            .rpc()
+            .canvas()
+            .action()
+            .invoke(copilot_sdk::rpc::CanvasActionInvokeRequest {
+                instance_id: "counter-2".to_string(),
+                action_name: "increment".to_string(),
+                input: Some(json!({ "delta": 1 })),
             })
-        },
-    )
+            .await
+            .expect("invoke action");
+
+        assert_eq!(result.result, Some(json!({ "delta": 1 })));
+
+        {
+            let actions = handler.action_calls.lock();
+            assert_eq!(actions.len(), 1);
+            assert_eq!(actions[0].canvas_id, "counter");
+            assert_eq!(actions[0].instance_id, "counter-2");
+            assert_eq!(actions[0].action_name, "increment");
+            assert_eq!(actions[0].input, Some(json!({ "delta": 1 })));
+        }
+
+        session.disconnect().await.expect("disconnect session");
+    })
     .await;
 }
 
 #[tokio::test]
 async fn canvas_close_round_trip() {
-    super::support::with_shared_e2e_context(&E2E, "canvas", "canvas_close_round_trip", |ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let client = ctx.start_client().await;
-            let handler = Arc::new(TestCanvasHandler::new());
-            let session = client
-                .create_session(canvas_session_config(ctx, handler.clone()))
-                .await
-                .expect("create session");
+    E2E.run("canvas_close_round_trip", async |ctx, client| {
+        let handler = Arc::new(TestCanvasHandler::new());
+        let session = client
+            .create_session(canvas_session_config(ctx, handler.clone()))
+            .await
+            .expect("create session");
 
-            let canvas_list = session.rpc().canvas().list().await.expect("list canvases");
-            let canvas = &canvas_list.canvases[0];
+        let canvas_list = session.rpc().canvas().list().await.expect("list canvases");
+        let canvas = &canvas_list.canvases[0];
 
-            session
-                .rpc()
-                .canvas()
-                .open(copilot_sdk::rpc::CanvasOpenRequest {
-                    canvas_id: "counter".to_string(),
-                    instance_id: "counter-3".to_string(),
-                    extension_id: Some(canvas.extension_id.clone()),
-                    input: Some(json!({})),
-                })
-                .await
-                .expect("open canvas");
+        open_counter(
+            &session,
+            canvas.extension_id.clone(),
+            "counter-3",
+            json!({}),
+        )
+        .await
+        .expect("open canvas");
 
-            assert!(handler.close_calls.lock().is_empty());
+        assert!(handler.close_calls.lock().is_empty());
 
-            session
-                .rpc()
-                .canvas()
-                .close(copilot_sdk::rpc::CanvasCloseRequest {
-                    instance_id: "counter-3".to_string(),
-                })
-                .await
-                .expect("close canvas");
+        session
+            .rpc()
+            .canvas()
+            .close(copilot_sdk::rpc::CanvasCloseRequest {
+                instance_id: "counter-3".to_string(),
+            })
+            .await
+            .expect("close canvas");
 
-            {
-                let closes = handler.close_calls.lock();
-                assert_eq!(closes.len(), 1);
-                assert_eq!(closes[0].canvas_id, "counter");
-                assert_eq!(closes[0].instance_id, "counter-3");
-            }
+        {
+            let closes = handler.close_calls.lock();
+            assert_eq!(closes.len(), 1);
+            assert_eq!(closes[0].canvas_id, "counter");
+            assert_eq!(closes[0].instance_id, "counter-3");
+        }
 
-            let open_list = session
-                .rpc()
-                .canvas()
-                .list_open()
-                .await
-                .expect("list open canvases");
-            assert!(open_list.open_canvases.is_empty());
+        let open_list = session
+            .rpc()
+            .canvas()
+            .list_open()
+            .await
+            .expect("list open canvases");
+        assert!(open_list.open_canvases.is_empty());
 
-            session.disconnect().await.expect("disconnect session");
-            client.stop().await.expect("stop client");
-        })
+        session.disconnect().await.expect("disconnect session");
     })
     .await;
 }
@@ -319,52 +342,37 @@ async fn structured_canvas_open_error_surfaces_to_caller() {
     super::support::with_dedicated_e2e_context(
         "scenario_testing_canvas",
         "should_handle_structured_scenario_canvas_error",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let handler = Arc::new(TestCanvasHandler::failing("open"));
-                let session = client
-                    .create_session(canvas_session_config(ctx, handler.clone()))
-                    .await
-                    .expect("create session");
-                let canvas = session
-                    .rpc()
-                    .canvas()
-                    .list()
-                    .await
-                    .expect("list canvases")
-                    .canvases
-                    .into_iter()
-                    .next()
-                    .expect("declared canvas");
+        async |ctx| {
+            let client = ctx.start_client().await;
+            let handler = Arc::new(TestCanvasHandler::failing("open"));
+            let session = client
+                .create_session(canvas_session_config(ctx, handler.clone()))
+                .await
+                .expect("create session");
+            let extension_id = declared_extension_id(&session).await;
 
-                let error = session
-                    .rpc()
-                    .canvas()
-                    .open(copilot_sdk::rpc::CanvasOpenRequest {
-                        canvas_id: "counter".to_string(),
-                        instance_id: "counter-error".to_string(),
-                        extension_id: Some(canvas.extension_id),
-                        input: Some(json!({ "value": "before" })),
-                    })
-                    .await
-                    .expect_err("open error should surface");
+            let error = open_counter(
+                &session,
+                extension_id,
+                "counter-error",
+                json!({ "value": "before" }),
+            )
+            .await
+            .expect_err("open error should surface");
 
-                assert_eq!(error.rpc_code(), Some(-32603));
-                assert!(
-                    error
-                        .to_string()
-                        .contains("The scenario canvas open operation failed.")
-                );
-                assert_eq!(
-                    handler.callback_order.lock().as_slice(),
-                    ["open:counter-error"]
-                );
+            assert_eq!(error.rpc_code(), Some(-32603));
+            assert!(
+                error
+                    .to_string()
+                    .contains("The scenario canvas open operation failed.")
+            );
+            assert_eq!(
+                handler.callback_order.lock().as_slice(),
+                ["open:counter-error"]
+            );
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
+            client.stop().await.expect("stop client");
         },
     )
     .await;
@@ -375,63 +383,48 @@ async fn structured_canvas_action_error_surfaces_to_caller() {
     super::support::with_dedicated_e2e_context(
         "scenario_testing_canvas",
         "should_handle_structured_scenario_canvas_error",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let handler = Arc::new(TestCanvasHandler::failing("action"));
-                let session = client
-                    .create_session(canvas_session_config(ctx, handler.clone()))
-                    .await
-                    .expect("create session");
-                let canvas = session
-                    .rpc()
-                    .canvas()
-                    .list()
-                    .await
-                    .expect("list canvases")
-                    .canvases
-                    .into_iter()
-                    .next()
-                    .expect("declared canvas");
-                session
-                    .rpc()
-                    .canvas()
-                    .open(copilot_sdk::rpc::CanvasOpenRequest {
-                        canvas_id: "counter".to_string(),
-                        instance_id: "counter-error".to_string(),
-                        extension_id: Some(canvas.extension_id),
-                        input: Some(json!({ "value": "before" })),
-                    })
-                    .await
-                    .expect("open canvas");
+        async |ctx| {
+            let client = ctx.start_client().await;
+            let handler = Arc::new(TestCanvasHandler::failing("action"));
+            let session = client
+                .create_session(canvas_session_config(ctx, handler.clone()))
+                .await
+                .expect("create session");
+            let extension_id = declared_extension_id(&session).await;
+            open_counter(
+                &session,
+                extension_id,
+                "counter-error",
+                json!({ "value": "before" }),
+            )
+            .await
+            .expect("open canvas");
 
-                let error = session
-                    .rpc()
-                    .canvas()
-                    .action()
-                    .invoke(copilot_sdk::rpc::CanvasActionInvokeRequest {
-                        instance_id: "counter-error".to_string(),
-                        action_name: "increment".to_string(),
-                        input: Some(json!({ "value": "after" })),
-                    })
-                    .await
-                    .expect_err("action error should surface");
+            let error = session
+                .rpc()
+                .canvas()
+                .action()
+                .invoke(copilot_sdk::rpc::CanvasActionInvokeRequest {
+                    instance_id: "counter-error".to_string(),
+                    action_name: "increment".to_string(),
+                    input: Some(json!({ "value": "after" })),
+                })
+                .await
+                .expect_err("action error should surface");
 
-                assert_eq!(error.rpc_code(), Some(-32603));
-                assert!(
-                    error
-                        .to_string()
-                        .contains("The scenario canvas action operation failed.")
-                );
-                assert_eq!(
-                    handler.callback_order.lock().as_slice(),
-                    ["open:counter-error", "action:counter-error:increment"]
-                );
+            assert_eq!(error.rpc_code(), Some(-32603));
+            assert!(
+                error
+                    .to_string()
+                    .contains("The scenario canvas action operation failed.")
+            );
+            assert_eq!(
+                handler.callback_order.lock().as_slice(),
+                ["open:counter-error", "action:counter-error:increment"]
+            );
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
+            client.stop().await.expect("stop client");
         },
     )
     .await;
@@ -442,53 +435,38 @@ async fn structured_canvas_close_error_is_best_effort() {
     super::support::with_dedicated_e2e_context(
         "scenario_testing_canvas",
         "should_handle_structured_scenario_canvas_error",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let handler = Arc::new(TestCanvasHandler::failing("close"));
-                let session = client
-                    .create_session(canvas_session_config(ctx, handler.clone()))
-                    .await
-                    .expect("create session");
-                let canvas = session
-                    .rpc()
-                    .canvas()
-                    .list()
-                    .await
-                    .expect("list canvases")
-                    .canvases
-                    .into_iter()
-                    .next()
-                    .expect("declared canvas");
-                session
-                    .rpc()
-                    .canvas()
-                    .open(copilot_sdk::rpc::CanvasOpenRequest {
-                        canvas_id: "counter".to_string(),
-                        instance_id: "counter-error".to_string(),
-                        extension_id: Some(canvas.extension_id),
-                        input: Some(json!({ "value": "before" })),
-                    })
-                    .await
-                    .expect("open canvas");
+        async |ctx| {
+            let client = ctx.start_client().await;
+            let handler = Arc::new(TestCanvasHandler::failing("close"));
+            let session = client
+                .create_session(canvas_session_config(ctx, handler.clone()))
+                .await
+                .expect("create session");
+            let extension_id = declared_extension_id(&session).await;
+            open_counter(
+                &session,
+                extension_id,
+                "counter-error",
+                json!({ "value": "before" }),
+            )
+            .await
+            .expect("open canvas");
 
-                session
-                    .rpc()
-                    .canvas()
-                    .close(copilot_sdk::rpc::CanvasCloseRequest {
-                        instance_id: "counter-error".to_string(),
-                    })
-                    .await
-                    .expect("close remains best effort");
-                assert_eq!(
-                    handler.callback_order.lock().as_slice(),
-                    ["open:counter-error", "close:counter-error"]
-                );
+            session
+                .rpc()
+                .canvas()
+                .close(copilot_sdk::rpc::CanvasCloseRequest {
+                    instance_id: "counter-error".to_string(),
+                })
+                .await
+                .expect("close remains best effort");
+            assert_eq!(
+                handler.callback_order.lock().as_slice(),
+                ["open:counter-error", "close:counter-error"]
+            );
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
+            client.stop().await.expect("stop client");
         },
     )
     .await;
@@ -499,150 +477,116 @@ async fn resumed_canvas_reattaches_and_routes_all_callbacks() {
     super::support::with_dedicated_e2e_context(
         "scenario_testing_canvas",
         "should_reattach_scenario_canvas_and_route_all_callbacks_after_resume",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let original_handler = Arc::new(TestCanvasHandler::new());
-                let session = client
-                    .create_session(canvas_session_config(ctx, original_handler))
-                    .await
-                    .expect("create session");
-                let session_id = session.id().clone();
-                let canvas = session
-                    .rpc()
-                    .canvas()
-                    .list()
-                    .await
-                    .expect("list canvases")
-                    .canvases
-                    .into_iter()
-                    .next()
-                    .expect("declared canvas");
-                let mut events = session.subscribe();
-                session
-                    .rpc()
-                    .canvas()
-                    .open(copilot_sdk::rpc::CanvasOpenRequest {
-                        canvas_id: "counter".to_string(),
-                        instance_id: "counter-resume".to_string(),
-                        extension_id: Some(canvas.extension_id),
-                        input: Some(json!({ "value": "persisted" })),
-                    })
-                    .await
-                    .expect("open canvas");
-                tokio::time::timeout(Duration::from_secs(10), async {
-                    while session.open_canvases().is_empty() {
-                        events.recv().await.expect("initial canvas opened event");
-                    }
-                })
+        async |ctx| {
+            let client = ctx.start_client().await;
+            let original_handler = Arc::new(TestCanvasHandler::new());
+            let session = client
+                .create_session(canvas_session_config(ctx, original_handler))
                 .await
-                .expect("initial canvas snapshot");
-                let snapshots = session.open_canvases();
-                assert_eq!(snapshots.len(), 1);
-                assert_eq!(snapshots[0].instance_id, "counter-resume");
-
-                session.rpc().suspend().await.expect("suspend session");
-                session.stop_event_loop().await;
-                drop(session);
-
-                let resumed_handler = Arc::new(TestCanvasHandler::new());
-                let mut declaration =
-                    CanvasDeclaration::new("counter", "Counter", "Tracks a counter value.");
-                declaration.actions = Some(vec![CanvasAction {
-                    name: "increment".to_string(),
-                    description: Some("Increments the counter.".to_string()),
-                    input_schema: None,
-                }]);
-                let resumed = client
-                    .resume_session(
-                        ResumeSessionOptions::new(session_id.clone())
-                            .with_github(|group| {
-                                group.with_token(super::support::DEFAULT_TEST_TOKEN)
-                            })
-                            .with_permissions(|group| group.approve_all_permissions())
-                            .with_canvases(|group| group.with_request_renderer(true))
-                            .with_canvases(|group| {
-                                group.with_provider(
-                                    CanvasProviderIdentity::new("scenario:builtin:rust-canvas")
-                                        .with_name("Rust canvas E2E"),
-                                )
-                            })
-                            .with_canvases(|group| group.with_definitions([declaration]))
-                            .with_canvases(|group| group.with_handler(resumed_handler.clone()))
-                            .with_canvases(|group| group.with_open(snapshots)),
-                    )
-                    .await
-                    .expect("resume session");
-
-                tokio::time::timeout(
-                    Duration::from_secs(10),
-                    resumed_handler.wait_for_open_calls(1),
-                )
-                .await
-                .expect("reattached canvas open callback");
-                {
-                    let opens = resumed_handler.open_calls.lock();
-                    assert_eq!(opens.len(), 1);
-                    assert_eq!(opens[0].session_id, session_id);
-                    assert_eq!(opens[0].instance_id, "counter-resume");
-                    assert_eq!(opens[0].input, Some(json!({ "value": "persisted" })));
+                .expect("create session");
+            let session_id = session.id().clone();
+            let extension_id = declared_extension_id(&session).await;
+            let mut events = session.subscribe();
+            open_counter(
+                &session,
+                extension_id,
+                "counter-resume",
+                json!({ "value": "persisted" }),
+            )
+            .await
+            .expect("open canvas");
+            tokio::time::timeout(Duration::from_secs(10), async {
+                while session.open_canvases().is_empty() {
+                    events.recv().await.expect("initial canvas opened event");
                 }
-                // The renderer callback precedes the runtime's authoritative opened event.
-                let mut events = resumed.subscribe();
-                tokio::time::timeout(Duration::from_secs(10), async {
-                    while resumed.open_canvases().is_empty() {
-                        events.recv().await.expect("resumed canvas event");
-                    }
-                })
-                .await
-                .expect("reattached canvas snapshot");
-                let resumed_snapshots = resumed.open_canvases();
-                assert_eq!(resumed_snapshots.len(), 1);
-                assert_eq!(resumed_snapshots[0].instance_id, "counter-resume");
-
-                let action = resumed
-                    .rpc()
-                    .canvas()
-                    .action()
-                    .invoke(copilot_sdk::rpc::CanvasActionInvokeRequest {
-                        instance_id: "counter-resume".to_string(),
-                        action_name: "increment".to_string(),
-                        input: Some(json!({ "value": "resumed" })),
-                    })
-                    .await
-                    .expect("invoke resumed action");
-                assert_eq!(action.result, Some(json!({ "value": "resumed" })));
-                resumed
-                    .rpc()
-                    .canvas()
-                    .close(copilot_sdk::rpc::CanvasCloseRequest {
-                        instance_id: "counter-resume".to_string(),
-                    })
-                    .await
-                    .expect("close resumed canvas");
-                assert_eq!(
-                    resumed_handler.callback_order.lock().as_slice(),
-                    [
-                        "open:counter-resume",
-                        "action:counter-resume:increment",
-                        "close:counter-resume"
-                    ]
-                );
-                tokio::time::timeout(Duration::from_secs(10), async {
-                    while !resumed.open_canvases().is_empty() {
-                        events.recv().await.expect("closed canvas event");
-                    }
-                })
-                .await
-                .expect("closed canvas snapshot");
-
-                resumed
-                    .disconnect()
-                    .await
-                    .expect("disconnect resumed session");
-                client.stop().await.expect("stop client");
             })
+            .await
+            .expect("initial canvas snapshot");
+            let snapshots = session.open_canvases();
+            assert_eq!(snapshots.len(), 1);
+            assert_eq!(snapshots[0].instance_id, "counter-resume");
+
+            session.rpc().suspend().await.expect("suspend session");
+            session.stop_event_loop().await;
+            drop(session);
+
+            let resumed_handler = Arc::new(TestCanvasHandler::new());
+            let resumed = client
+                .resume_session(counter_resume_options(
+                    session_id.clone(),
+                    resumed_handler.clone(),
+                    snapshots,
+                ))
+                .await
+                .expect("resume session");
+
+            tokio::time::timeout(
+                Duration::from_secs(10),
+                resumed_handler.wait_for_open_calls(1),
+            )
+            .await
+            .expect("reattached canvas open callback");
+            {
+                let opens = resumed_handler.open_calls.lock();
+                assert_eq!(opens.len(), 1);
+                assert_eq!(opens[0].session_id, session_id);
+                assert_eq!(opens[0].instance_id, "counter-resume");
+                assert_eq!(opens[0].input, Some(json!({ "value": "persisted" })));
+            }
+            // The renderer callback precedes the runtime's authoritative opened event.
+            let mut events = resumed.subscribe();
+            tokio::time::timeout(Duration::from_secs(10), async {
+                while resumed.open_canvases().is_empty() {
+                    events.recv().await.expect("resumed canvas event");
+                }
+            })
+            .await
+            .expect("reattached canvas snapshot");
+            let resumed_snapshots = resumed.open_canvases();
+            assert_eq!(resumed_snapshots.len(), 1);
+            assert_eq!(resumed_snapshots[0].instance_id, "counter-resume");
+
+            let action = resumed
+                .rpc()
+                .canvas()
+                .action()
+                .invoke(copilot_sdk::rpc::CanvasActionInvokeRequest {
+                    instance_id: "counter-resume".to_string(),
+                    action_name: "increment".to_string(),
+                    input: Some(json!({ "value": "resumed" })),
+                })
+                .await
+                .expect("invoke resumed action");
+            assert_eq!(action.result, Some(json!({ "value": "resumed" })));
+            resumed
+                .rpc()
+                .canvas()
+                .close(copilot_sdk::rpc::CanvasCloseRequest {
+                    instance_id: "counter-resume".to_string(),
+                })
+                .await
+                .expect("close resumed canvas");
+            assert_eq!(
+                resumed_handler.callback_order.lock().as_slice(),
+                [
+                    "open:counter-resume",
+                    "action:counter-resume:increment",
+                    "close:counter-resume"
+                ]
+            );
+            tokio::time::timeout(Duration::from_secs(10), async {
+                while !resumed.open_canvases().is_empty() {
+                    events.recv().await.expect("closed canvas event");
+                }
+            })
+            .await
+            .expect("closed canvas snapshot");
+
+            resumed
+                .disconnect()
+                .await
+                .expect("disconnect resumed session");
+            client.stop().await.expect("stop client");
         },
     )
     .await;
@@ -716,178 +660,144 @@ async fn resumed_canvas_context_provides_live_session_handle_events_and_shutdown
     super::support::with_dedicated_e2e_context(
         "scenario_testing_canvas",
         "should_reattach_scenario_canvas_and_route_all_callbacks_after_resume",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let original_handler = Arc::new(TestCanvasHandler::new());
-                let session = client
-                    .create_session(canvas_session_config(ctx, original_handler))
-                    .await
-                    .expect("create session");
-                let session_id = session.id().clone();
-                let canvas = session
-                    .rpc()
-                    .canvas()
-                    .list()
-                    .await
-                    .expect("list canvases")
-                    .canvases
-                    .into_iter()
-                    .next()
-                    .expect("declared canvas");
-                let mut events = session.subscribe();
-                session
-                    .rpc()
-                    .canvas()
-                    .open(copilot_sdk::rpc::CanvasOpenRequest {
-                        canvas_id: "counter".to_string(),
-                        instance_id: "counter-ctx-resume".to_string(),
-                        extension_id: Some(canvas.extension_id),
-                        input: Some(json!({ "value": "persisted" })),
-                    })
-                    .await
-                    .expect("open canvas");
-                tokio::time::timeout(Duration::from_secs(10), async {
-                    while session.open_canvases().is_empty() {
-                        events.recv().await.expect("initial canvas opened event");
-                    }
-                })
+        async |ctx| {
+            let client = ctx.start_client().await;
+            let original_handler = Arc::new(TestCanvasHandler::new());
+            let session = client
+                .create_session(canvas_session_config(ctx, original_handler))
                 .await
-                .expect("initial canvas snapshot");
-                let snapshots = session.open_canvases();
-                session.rpc().suspend().await.expect("suspend session");
-                session.stop_event_loop().await;
-                drop(session);
+                .expect("create session");
+            let session_id = session.id().clone();
+            let extension_id = declared_extension_id(&session).await;
+            let mut events = session.subscribe();
+            open_counter(
+                &session,
+                extension_id,
+                "counter-ctx-resume",
+                json!({ "value": "persisted" }),
+            )
+            .await
+            .expect("open canvas");
+            tokio::time::timeout(Duration::from_secs(10), async {
+                while session.open_canvases().is_empty() {
+                    events.recv().await.expect("initial canvas opened event");
+                }
+            })
+            .await
+            .expect("initial canvas snapshot");
+            let snapshots = session.open_canvases();
+            session.rpc().suspend().await.expect("suspend session");
+            session.stop_event_loop().await;
+            drop(session);
 
-                let resumed_handler = Arc::new(LiveContextCanvasHandler {
-                    session_handle: Mutex::new(None),
-                    listed_canvas_ids: Mutex::new(Vec::new()),
-                    action_session_ids: Mutex::new(Vec::new()),
-                    close_session_ids: Mutex::new(Vec::new()),
-                    observed_event_types: Arc::new(Mutex::new(Vec::new())),
-                    observed_event_notify: Arc::new(Notify::new()),
-                    open_notify: Notify::new(),
-                });
-                let mut declaration =
-                    CanvasDeclaration::new("counter", "Counter", "Tracks a counter value.");
-                declaration.actions = Some(vec![CanvasAction {
-                    name: "increment".to_string(),
-                    description: Some("Increments the counter.".to_string()),
-                    input_schema: None,
-                }]);
-                let resumed = client
-                    .resume_session(
-                        ResumeSessionOptions::new(session_id.clone())
-                            .with_github(|group| {
-                                group.with_token(super::support::DEFAULT_TEST_TOKEN)
-                            })
-                            .with_permissions(|group| group.approve_all_permissions())
-                            .with_canvases(|group| group.with_request_renderer(true))
-                            .with_canvases(|group| {
-                                group.with_provider(
-                                    CanvasProviderIdentity::new("scenario:builtin:rust-canvas")
-                                        .with_name("Rust canvas E2E"),
-                                )
-                            })
-                            .with_canvases(|group| group.with_definitions([declaration]))
-                            .with_canvases(|group| group.with_handler(resumed_handler.clone()))
-                            .with_canvases(|group| group.with_open(snapshots)),
-                    )
-                    .await
-                    .expect("resume session");
-
-                tokio::time::timeout(Duration::from_secs(10), async {
-                    loop {
-                        let notified = resumed_handler.open_notify.notified();
-                        if resumed_handler.session_handle.lock().is_some() {
-                            return;
-                        }
-                        notified.await;
-                    }
-                })
+            let resumed_handler = Arc::new(LiveContextCanvasHandler {
+                session_handle: Mutex::new(None),
+                listed_canvas_ids: Mutex::new(Vec::new()),
+                action_session_ids: Mutex::new(Vec::new()),
+                close_session_ids: Mutex::new(Vec::new()),
+                observed_event_types: Arc::new(Mutex::new(Vec::new())),
+                observed_event_notify: Arc::new(Notify::new()),
+                open_notify: Notify::new(),
+            });
+            let resumed = client
+                .resume_session(counter_resume_options(
+                    session_id.clone(),
+                    resumed_handler.clone(),
+                    snapshots,
+                ))
                 .await
-                .expect("rehydrated open_with_context callback");
+                .expect("resume session");
 
-                // Owner subscription remains functional (callback did not steal bootstrap).
-                let _owner_events = resumed.subscribe();
-                let canvas_handle = resumed_handler
-                    .session_handle
+            tokio::time::timeout(Duration::from_secs(10), async {
+                loop {
+                    let notified = resumed_handler.open_notify.notified();
+                    if resumed_handler.session_handle.lock().is_some() {
+                        return;
+                    }
+                    notified.await;
+                }
+            })
+            .await
+            .expect("rehydrated open_with_context callback");
+
+            // Owner subscription remains functional (callback did not steal bootstrap).
+            let _owner_events = resumed.subscribe();
+            let canvas_handle = resumed_handler
+                .session_handle
+                .lock()
+                .clone()
+                .expect("captured CanvasSession");
+            assert_eq!(canvas_handle.id(), &session_id);
+            assert!(!canvas_handle.cancellation_token().is_cancelled());
+            assert!(
+                resumed_handler
+                    .listed_canvas_ids
                     .lock()
-                    .clone()
-                    .expect("captured CanvasSession");
-                assert_eq!(canvas_handle.id(), &session_id);
-                assert!(!canvas_handle.cancellation_token().is_cancelled());
-                assert!(
-                    resumed_handler
-                        .listed_canvas_ids
+                    .iter()
+                    .any(|id| id == "counter")
+            );
+
+            let action = resumed
+                .rpc()
+                .canvas()
+                .action()
+                .invoke(copilot_sdk::rpc::CanvasActionInvokeRequest {
+                    instance_id: "counter-ctx-resume".to_string(),
+                    action_name: "increment".to_string(),
+                    input: Some(json!({})),
+                })
+                .await
+                .expect("invoke action");
+            assert_eq!(
+                action.result,
+                Some(json!({ "sessionId": session_id.as_str() }))
+            );
+
+            resumed
+                .rpc()
+                .canvas()
+                .close(copilot_sdk::rpc::CanvasCloseRequest {
+                    instance_id: "counter-ctx-resume".to_string(),
+                })
+                .await
+                .expect("close canvas");
+
+            // Await the callback subscription task's own notification directly so
+            // observing `session.canvas.closed` never races the owner stream.
+            tokio::time::timeout(Duration::from_secs(10), async {
+                loop {
+                    let notified = resumed_handler.observed_event_notify.notified();
+                    if resumed_handler
+                        .observed_event_types
                         .lock()
                         .iter()
-                        .any(|id| id == "counter")
-                );
-
-                let action = resumed
-                    .rpc()
-                    .canvas()
-                    .action()
-                    .invoke(copilot_sdk::rpc::CanvasActionInvokeRequest {
-                        instance_id: "counter-ctx-resume".to_string(),
-                        action_name: "increment".to_string(),
-                        input: Some(json!({})),
-                    })
-                    .await
-                    .expect("invoke action");
-                assert_eq!(
-                    action.result,
-                    Some(json!({ "sessionId": session_id.as_str() }))
-                );
-
-                resumed
-                    .rpc()
-                    .canvas()
-                    .close(copilot_sdk::rpc::CanvasCloseRequest {
-                        instance_id: "counter-ctx-resume".to_string(),
-                    })
-                    .await
-                    .expect("close canvas");
-
-                // Await the callback subscription task's own notification directly so
-                // observing `session.canvas.closed` never races the owner stream.
-                tokio::time::timeout(Duration::from_secs(10), async {
-                    loop {
-                        let notified = resumed_handler.observed_event_notify.notified();
-                        if resumed_handler
-                            .observed_event_types
-                            .lock()
-                            .iter()
-                            .any(|t| t == "session.canvas.closed")
-                        {
-                            break;
-                        }
-                        notified.await;
+                        .any(|t| t == "session.canvas.closed")
+                    {
+                        break;
                     }
-                })
-                .await
-                .expect("callback subscription observed session.canvas.closed");
-
-                assert_eq!(
-                    resumed_handler.action_session_ids.lock().as_slice(),
-                    [session_id.as_str()]
-                );
-                assert_eq!(
-                    resumed_handler.close_session_ids.lock().as_slice(),
-                    [session_id.as_str()]
-                );
-
-                // Disconnecting the owning session cancels the CanvasSession's shutdown token.
-                let cancel_token = canvas_handle.cancellation_token();
-                resumed
-                    .disconnect()
-                    .await
-                    .expect("disconnect resumed session");
-                assert!(cancel_token.is_cancelled());
-                client.stop().await.expect("stop client");
+                    notified.await;
+                }
             })
+            .await
+            .expect("callback subscription observed session.canvas.closed");
+
+            assert_eq!(
+                resumed_handler.action_session_ids.lock().as_slice(),
+                [session_id.as_str()]
+            );
+            assert_eq!(
+                resumed_handler.close_session_ids.lock().as_slice(),
+                [session_id.as_str()]
+            );
+
+            // Disconnecting the owning session cancels the CanvasSession's shutdown token.
+            let cancel_token = canvas_handle.cancellation_token();
+            resumed
+                .disconnect()
+                .await
+                .expect("disconnect resumed session");
+            assert!(cancel_token.is_cancelled());
+            client.stop().await.expect("stop client");
         },
     )
     .await;

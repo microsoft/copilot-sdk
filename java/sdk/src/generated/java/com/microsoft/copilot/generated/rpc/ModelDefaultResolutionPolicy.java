@@ -24,15 +24,11 @@ record ModelDefaultResolutionPolicy(
     @JsonProperty("state") String state
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -40,22 +36,14 @@ record ModelDefaultResolutionPolicy(
         private String state;
 
         /**
-         * Sets the {@code state} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code state}: Model policy state, when supplied.
          */
         public Builder state(String value) {
             this.state = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ModelDefaultResolutionPolicy build() {
             return new ModelDefaultResolutionPolicy(state);
         }

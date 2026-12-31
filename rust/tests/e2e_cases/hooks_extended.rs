@@ -18,31 +18,24 @@ use super::support::{assistant_message_content, recv_with_timeout};
 
 #[tokio::test]
 async fn should_invoke_onsessionstart_hook_on_new_session() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "hooks_extended",
+    E2E.run(
         "should_invoke_onsessionstart_hook_on_new_session",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let (tx, mut rx) = mpsc::unbounded_channel();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(ctx.approve_all_session_config().with_hooks(|group| {
-                        group.with_handlers(Arc::new(RecordingHooks::session_start(tx)))
-                    }))
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let (tx, mut rx) = mpsc::unbounded_channel();
+            let session = client
+                .create_session(ctx.approve_all_session_config().with_hooks(|group| {
+                    group.with_handlers(Arc::new(RecordingHooks::session_start(tx)))
+                }))
+                .await
+                .expect("create session");
 
-                session.send_and_wait("Say hi").await.expect("send");
-                let input = recv_with_timeout(&mut rx, "sessionStart hook").await;
-                assert_eq!(input.source, "new");
-                assert!(input.timestamp > 0.0);
-                assert!(!input.working_directory.as_os_str().is_empty());
+            session.send_and_wait("Say hi").await.expect("send");
+            let input = recv_with_timeout(&mut rx, "sessionStart hook").await;
+            assert_eq!(input.source, "new");
+            assert!(input.timestamp > 0.0);
+            assert!(!input.working_directory.as_os_str().is_empty());
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -50,32 +43,24 @@ async fn should_invoke_onsessionstart_hook_on_new_session() {
 
 #[tokio::test]
 async fn should_invoke_onsessionend_hook_when_session_is_disconnected() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "hooks_extended",
+    E2E.run(
         "should_invoke_onsessionend_hook_when_session_is_disconnected",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let (tx, mut rx) = mpsc::unbounded_channel();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(ctx.approve_all_session_config().with_hooks(|group| {
-                        group.with_handlers(Arc::new(RecordingHooks::session_end(tx)))
-                    }))
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let (tx, mut rx) = mpsc::unbounded_channel();
+            let session = client
+                .create_session(ctx.approve_all_session_config().with_hooks(|group| {
+                    group.with_handlers(Arc::new(RecordingHooks::session_end(tx)))
+                }))
+                .await
+                .expect("create session");
 
-                session.send_and_wait("Say hi").await.expect("send");
-                session.disconnect().await.expect("disconnect session");
-                let input = recv_with_timeout(&mut rx, "sessionEnd hook").await;
-                assert_eq!(input.session_id, session.id().as_str());
-                assert_eq!(input.reason, "user_exit");
-                assert!(input.timestamp > 0.0);
-                assert!(!input.working_directory.as_os_str().is_empty());
-
-                client.stop().await.expect("stop client");
-            })
+            session.send_and_wait("Say hi").await.expect("send");
+            session.disconnect().await.expect("disconnect session");
+            let input = recv_with_timeout(&mut rx, "sessionEnd hook").await;
+            assert_eq!(input.session_id, session.id().as_str());
+            assert_eq!(input.reason, "user_exit");
+            assert!(input.timestamp > 0.0);
+            assert!(!input.working_directory.as_os_str().is_empty());
         },
     )
     .await;
@@ -83,44 +68,35 @@ async fn should_invoke_onsessionend_hook_when_session_is_disconnected() {
 
 #[tokio::test]
 async fn should_invoke_userpromptsubmitted_hook_and_modify_prompt() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "hooks_extended",
+    E2E.run(
         "should_invoke_userpromptsubmitted_hook_and_modify_prompt",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let (tx, mut rx) = mpsc::unbounded_channel();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(ctx.approve_all_session_config().with_hooks(|group| {
-                        group.with_handlers(Arc::new(RecordingHooks::user_prompt(
-                            tx,
-                            Some(UserPromptSubmittedOutput {
-                                modified_prompt: Some(
-                                    "Reply with exactly: HOOKED_PROMPT".to_string(),
-                                ),
-                                ..UserPromptSubmittedOutput::default()
-                            }),
-                        )))
-                    }))
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let (tx, mut rx) = mpsc::unbounded_channel();
+            let session = client
+                .create_session(ctx.approve_all_session_config().with_hooks(|group| {
+                    group.with_handlers(Arc::new(RecordingHooks::user_prompt(
+                        tx,
+                        Some(UserPromptSubmittedOutput {
+                            modified_prompt: Some("Reply with exactly: HOOKED_PROMPT".to_string()),
+                            ..UserPromptSubmittedOutput::default()
+                        }),
+                    )))
+                }))
+                .await
+                .expect("create session");
 
-                let answer = session
-                    .send_and_wait("Say something else")
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                let input = recv_with_timeout(&mut rx, "userPromptSubmitted hook").await;
-                assert!(input.prompt.contains("Say something else"));
-                assert!(input.timestamp > 0.0);
-                assert!(!input.working_directory.as_os_str().is_empty());
-                assert!(assistant_message_content(&answer).contains("HOOKED_PROMPT"));
+            let answer = session
+                .send_and_wait("Say something else")
+                .await
+                .expect("send")
+                .expect("assistant message");
+            let input = recv_with_timeout(&mut rx, "userPromptSubmitted hook").await;
+            assert!(input.prompt.contains("Say something else"));
+            assert!(input.timestamp > 0.0);
+            assert!(!input.working_directory.as_os_str().is_empty());
+            assert!(assistant_message_content(&answer).contains("HOOKED_PROMPT"));
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -128,42 +104,35 @@ async fn should_invoke_userpromptsubmitted_hook_and_modify_prompt() {
 
 #[tokio::test]
 async fn should_invoke_userprompttransformed_hook_and_modify_transformed_prompt() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "hooks_extended",
+    E2E.run(
         "should_invoke_userprompttransformed_hook_and_modify_transformed_prompt",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let (tx, mut rx) = mpsc::unbounded_channel();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(ctx.approve_all_session_config().with_hooks(|group| {
-                        group.with_handlers(Arc::new(UserPromptTransformedHooks { tx }))
-                    }))
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let (tx, mut rx) = mpsc::unbounded_channel();
+            let session = client
+                .create_session(ctx.approve_all_session_config().with_hooks(|group| {
+                    group.with_handlers(Arc::new(UserPromptTransformedHooks { tx }))
+                }))
+                .await
+                .expect("create session");
 
-                let answer = session
-                    .send_and_wait("Answer the request above.")
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                let input = recv_with_timeout(&mut rx, "userPromptTransformed hook").await;
-                assert!(input.prompt.contains("Answer the request above."));
-                assert!(
-                    input
-                        .transformed_prompt
-                        .contains("Answer the request above.")
-                );
-                assert!(input.transformed_prompt.contains("<current_datetime>"));
-                assert!(input.timestamp > 0.0);
-                assert!(!input.working_directory.as_os_str().is_empty());
-                assert!(assistant_message_content(&answer).contains("HOOKED_TRANSFORMED_PROMPT"));
+            let answer = session
+                .send_and_wait("Answer the request above.")
+                .await
+                .expect("send")
+                .expect("assistant message");
+            let input = recv_with_timeout(&mut rx, "userPromptTransformed hook").await;
+            assert!(input.prompt.contains("Answer the request above."));
+            assert!(
+                input
+                    .transformed_prompt
+                    .contains("Answer the request above.")
+            );
+            assert!(input.transformed_prompt.contains("<current_datetime>"));
+            assert!(input.timestamp > 0.0);
+            assert!(!input.working_directory.as_os_str().is_empty());
+            assert!(assistant_message_content(&answer).contains("HOOKED_TRANSFORMED_PROMPT"));
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -171,42 +140,35 @@ async fn should_invoke_userprompttransformed_hook_and_modify_transformed_prompt(
 
 #[tokio::test]
 async fn should_invoke_agentstop_hook_and_apply_block_response() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "hooks_extended",
+    E2E.run(
         "should_invoke_agentstop_hook_and_apply_block_response",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let (tx, mut rx) = mpsc::unbounded_channel();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(ctx.approve_all_session_config().with_hooks(|group| {
-                        group.with_handlers(Arc::new(AgentStopHooks {
-                            tx,
-                            call_count: AtomicUsize::new(0),
-                        }))
+        async |ctx, client| {
+            let (tx, mut rx) = mpsc::unbounded_channel();
+            let session = client
+                .create_session(ctx.approve_all_session_config().with_hooks(|group| {
+                    group.with_handlers(Arc::new(AgentStopHooks {
+                        tx,
+                        call_count: AtomicUsize::new(0),
                     }))
-                    .await
-                    .expect("create session");
+                }))
+                .await
+                .expect("create session");
 
-                let answer = session
-                    .send_and_wait("Reply with exactly: AGENT_STOP_INITIAL")
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                let first = recv_with_timeout(&mut rx, "first agentStop hook").await;
-                let second = recv_with_timeout(&mut rx, "second agentStop hook").await;
+            let answer = session
+                .send_and_wait("Reply with exactly: AGENT_STOP_INITIAL")
+                .await
+                .expect("send")
+                .expect("assistant message");
+            let first = recv_with_timeout(&mut rx, "first agentStop hook").await;
+            let second = recv_with_timeout(&mut rx, "second agentStop hook").await;
 
-                assert_ne!(first.stop_hook_active, Some(true));
-                assert_eq!(second.stop_hook_active, Some(true));
-                assert_eq!(first.stop_reason.as_deref(), Some("end_turn"));
-                assert!(first.transcript_path.is_some());
-                assert!(assistant_message_content(&answer).contains("AGENT_STOP_CONTINUED"));
+            assert_ne!(first.stop_hook_active, Some(true));
+            assert_eq!(second.stop_hook_active, Some(true));
+            assert_eq!(first.stop_reason.as_deref(), Some("end_turn"));
+            assert!(first.transcript_path.is_some());
+            assert!(assistant_message_content(&answer).contains("AGENT_STOP_CONTINUED"));
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -214,49 +176,38 @@ async fn should_invoke_agentstop_hook_and_apply_block_response() {
 
 #[tokio::test]
 async fn should_allow_pretooluse_to_return_modifiedargs_and_suppressoutput() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "hooks_extended",
+    E2E.run(
         "should_allow_pretooluse_to_return_modifiedargs_and_suppressoutput",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let (tx, mut rx) = mpsc::unbounded_channel();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| {
-                                group.with_token(super::support::DEFAULT_TEST_TOKEN)
-                            })
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_tools(|group| group.with_definitions(vec![echo_value_tool()]))
-                            .with_hooks(|group| {
-                                group.with_handlers(Arc::new(RecordingHooks::pre_tool(tx)))
-                            }),
-                    )
-                    .await
-                    .expect("create session");
+        async |_ctx, client| {
+            let (tx, mut rx) = mpsc::unbounded_channel();
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_tools(|group| group.with_definitions(vec![echo_value_tool()]))
+                        .with_hooks(|group| {
+                            group.with_handlers(Arc::new(RecordingHooks::pre_tool(tx)))
+                        }),
+                )
+                .await
+                .expect("create session");
 
-                let answer = session
-                    .send_and_wait(
-                        "Call echo_value with value 'original', then reply with the result.",
-                    )
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                let mut saw_echo = false;
-                while let Ok(input) = rx.try_recv() {
-                    saw_echo |= input.tool_name == "echo_value";
-                }
-                assert!(saw_echo, "expected preToolUse hook for echo_value");
-                assert!(assistant_message_content(&answer).contains("modified by hook"));
+            let answer = session
+                .send_and_wait("Call echo_value with value 'original', then reply with the result.")
+                .await
+                .expect("send")
+                .expect("assistant message");
+            let mut saw_echo = false;
+            while let Ok(input) = rx.try_recv() {
+                saw_echo |= input.tool_name == "echo_value";
+            }
+            assert!(saw_echo, "expected preToolUse hook for echo_value");
+            assert!(assistant_message_content(&answer).contains("modified by hook"));
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;

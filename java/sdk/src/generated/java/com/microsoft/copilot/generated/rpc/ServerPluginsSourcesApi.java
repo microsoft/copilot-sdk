@@ -65,15 +65,11 @@ record PluginSourcesResolveResult(
     @JsonProperty("warnings") List<String> warnings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code plugins, persistedPlugins, warnings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -86,10 +82,8 @@ record PluginSourcesResolveResult(
         private List<String> warnings;
 
         /**
-         * Sets the {@code plugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code plugins}: Active records, including trusted live marketplaces and explicit
+         * directories.
          */
         public Builder plugins(List<Object> value) {
             this.plugins = value;
@@ -97,10 +91,8 @@ record PluginSourcesResolveResult(
         }
 
         /**
-         * Sets the {@code builtinPlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code builtinPlugins}: Registered builtins with activation from this configuration root and managed
+         * policy.
          */
         public Builder builtinPlugins(List<Object> value) {
             this.builtinPlugins = value;
@@ -108,10 +100,8 @@ record PluginSourcesResolveResult(
         }
 
         /**
-         * Sets the {@code persistedPlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code persistedPlugins}: Persisted ambient records, including disabled or shadowed
+         * installations.
          */
         public Builder persistedPlugins(List<Object> value) {
             this.persistedPlugins = value;
@@ -119,10 +109,7 @@ record PluginSourcesResolveResult(
         }
 
         /**
-         * Sets the {@code livePlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code livePlugins}: Live directory records, including inactive records that still own their names.
          */
         public Builder livePlugins(List<Object> value) {
             this.livePlugins = value;
@@ -130,10 +117,8 @@ record PluginSourcesResolveResult(
         }
 
         /**
-         * Sets the {@code liveTierKnown} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code liveTierKnown}: Whether this pass confirmed the live tier instead of using persisted
+         * fallback.
          */
         public Builder liveTierKnown(Boolean value) {
             this.liveTierKnown = value;
@@ -141,22 +126,14 @@ record PluginSourcesResolveResult(
         }
 
         /**
-         * Sets the {@code warnings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code warnings}: Scanner and live-marketplace warnings for this exact source pass.
          */
         public Builder warnings(List<String> value) {
             this.warnings = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginSourcesResolveResult build() {
             return new PluginSourcesResolveResult(WireJson.required(plugins, "plugins"), builtinPlugins, WireJson.required(persistedPlugins, "persistedPlugins"), livePlugins, liveTierKnown,
                     WireJson.required(warnings, "warnings"));
@@ -183,15 +160,11 @@ record PluginsSourcesResolveParams(
     @JsonProperty("pluginDirectories") List<String> pluginDirectories
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code configDir, workingDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -201,10 +174,7 @@ record PluginsSourcesResolveParams(
         private List<String> pluginDirectories;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code configDir}: Configuration root for user settings and persisted installations.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -212,10 +182,8 @@ record PluginsSourcesResolveParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Working directory for trusted repository overlays and live
+         * marketplaces.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -223,22 +191,14 @@ record PluginsSourcesResolveParams(
         }
 
         /**
-         * Sets the {@code pluginDirectories} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pluginDirectories}: Explicit plugin directories in host precedence order.
          */
         public Builder pluginDirectories(List<String> value) {
             this.pluginDirectories = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public PluginsSourcesResolveParams build() {
             return new PluginsSourcesResolveParams(WireJson.required(configDir, "configDir"), WireJson.required(workingDirectory, "workingDirectory"), pluginDirectories);
         }

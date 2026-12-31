@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -54,18 +54,12 @@ import com.microsoft.copilot.rpc.TelemetryConfig;
 @Tag("e2e")
 public class CopilotRequestSessionIdE2ETest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @Test
@@ -75,8 +69,7 @@ public class CopilotRequestSessionIdE2ETest {
 
         try (CopilotClient client = newLlmClient(ctx, handler)) {
             // CAPI session.
-            CopilotSession capiSession = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession capiSession = client.createSession(ctx.newApproveAllSessionConfig()).get();
             String capiSessionId = capiSession.getSessionId();
 
             AssistantMessageEvent capiResult = capiSession.sendAndWait(new MessageOptions().setPrompt("Say OK."))
@@ -135,8 +128,7 @@ public class CopilotRequestSessionIdE2ETest {
                                 .setExporterType("file").setSourceName("java-request-handler-trace-e2e")));
 
         try (CopilotClient client = ctx.createClient(options)) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
             AssistantMessageEvent result;
             try {
                 result = session.sendAndWait(new MessageOptions().setPrompt("Say OK.")).get(60, TimeUnit.SECONDS);

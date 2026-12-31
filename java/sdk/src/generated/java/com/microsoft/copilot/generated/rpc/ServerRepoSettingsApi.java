@@ -105,16 +105,12 @@ record RepoSettingsEditParams(
      */
     RepoSettingsEditParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repoRoot, scope, key, operation}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -128,10 +124,7 @@ record RepoSettingsEditParams(
         private Object value;
 
         /**
-         * Sets the {@code repoRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repoRoot}: Absolute path of the repository root.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repoRoot(String value) {
@@ -140,10 +133,7 @@ record RepoSettingsEditParams(
         }
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code scope}: Shared or local repository settings file.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder scope(RepoSettingsEditScope value) {
@@ -152,10 +142,7 @@ record RepoSettingsEditParams(
         }
 
         /**
-         * Sets the {@code key} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code key}: One canonical top-level repository setting that the allowlist permits.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder key(String value) {
@@ -164,10 +151,8 @@ record RepoSettingsEditParams(
         }
 
         /**
-         * Sets the {@code operation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code operation}: Set a scalar, add or remove a string list item, or remove the setting.
+         * The handler rejects a missing or incompatible value.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder operation(SettingsEditOperation value) {
@@ -176,10 +161,8 @@ record RepoSettingsEditParams(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: Required boolean, string or number for set, required string for add-item and
+         * remove-item, and forbidden for remove. The runtime rejects all other JSON values.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder value(Object value) {
@@ -187,12 +170,7 @@ record RepoSettingsEditParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RepoSettingsEditParams build() {
             return new RepoSettingsEditParams(WireJson.required(repoRoot, "repoRoot"), WireJson.required(scope, "scope"), WireJson.required(key, "key"), WireJson.required(operation, "operation"),
                     value, $explicitNulls);
@@ -258,15 +236,11 @@ record RepoSettingsReadRawParams(
     @JsonProperty("scope") String scope
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repoRoot, scope}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -275,10 +249,7 @@ record RepoSettingsReadRawParams(
         private String scope;
 
         /**
-         * Sets the {@code repoRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repoRoot}: Absolute path of the repository root.
          */
         public Builder repoRoot(String value) {
             this.repoRoot = value;
@@ -286,22 +257,15 @@ record RepoSettingsReadRawParams(
         }
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code scope}: Use repo for shared settings or local for settings.local.json. Other scopes
+         * are rejected.
          */
         public Builder scope(String value) {
             this.scope = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RepoSettingsReadRawParams build() {
             return new RepoSettingsReadRawParams(WireJson.required(repoRoot, "repoRoot"), WireJson.required(scope, "scope"));
         }
@@ -324,15 +288,11 @@ record RepoSettingsReadRawResult(
     @JsonProperty("invalid") Boolean invalid
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code config, invalid}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -342,10 +302,8 @@ record RepoSettingsReadRawResult(
         private Boolean invalid;
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code config}, even if null: Stored JSON values after the existing JSONC parser
+         * and prototype-safety checks. Empty when the file is missing, blank, or invalid.
          */
         public Builder config(Object value) {
             this.config = value;
@@ -354,22 +312,15 @@ record RepoSettingsReadRawResult(
         }
 
         /**
-         * Sets the {@code invalid} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code invalid}: True when the file exists but did not parse, so `config` is empty for
+         * that reason rather than because nothing is set.
          */
         public Builder invalid(Boolean value) {
             this.invalid = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RepoSettingsReadRawResult build() {
             return new RepoSettingsReadRawResult(WireJson.required(config, "config", $presence0), WireJson.required(invalid, "invalid"));
         }
@@ -396,15 +347,11 @@ record RepoSettingsWriteAllParams(
     @JsonProperty("settings") Object settings
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repoRoot, scope, settings}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -415,10 +362,7 @@ record RepoSettingsWriteAllParams(
         private boolean $presence2;
 
         /**
-         * Sets the {@code repoRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repoRoot}: Absolute path of the repository root.
          */
         public Builder repoRoot(String value) {
             this.repoRoot = value;
@@ -426,10 +370,8 @@ record RepoSettingsWriteAllParams(
         }
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code scope}: Use repo for shared settings or local for settings.local.json. Other scopes
+         * are rejected.
          */
         public Builder scope(String value) {
             this.scope = value;
@@ -437,10 +379,8 @@ record RepoSettingsWriteAllParams(
         }
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code settings}, even if null: Object of allowed settings to store. Missing
+         * allowlisted keys are removed. Other input keys are ignored, while unknown stored keys are preserved.
          */
         public Builder settings(Object value) {
             this.settings = value;
@@ -448,12 +388,7 @@ record RepoSettingsWriteAllParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RepoSettingsWriteAllParams build() {
             return new RepoSettingsWriteAllParams(WireJson.required(repoRoot, "repoRoot"), WireJson.required(scope, "scope"), WireJson.required(settings, "settings", $presence2));
         }
@@ -491,15 +426,11 @@ record RepoSettingsWriteKeyParams(
      */
     RepoSettingsWriteKeyParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repoRoot, scope, key}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -512,10 +443,7 @@ record RepoSettingsWriteKeyParams(
         private Boolean delete;
 
         /**
-         * Sets the {@code repoRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repoRoot}: Absolute path of the repository root.
          */
         public Builder repoRoot(String value) {
             this.repoRoot = value;
@@ -523,10 +451,8 @@ record RepoSettingsWriteKeyParams(
         }
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code scope}: Use repo for shared settings or local for settings.local.json. Other scopes
+         * are rejected.
          */
         public Builder scope(String value) {
             this.scope = value;
@@ -534,10 +460,7 @@ record RepoSettingsWriteKeyParams(
         }
 
         /**
-         * Sets the {@code key} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code key}: Canonical top-level key permitted by the repository settings allowlist.
          */
         public Builder key(String value) {
             this.key = value;
@@ -545,10 +468,8 @@ record RepoSettingsWriteKeyParams(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: Value to validate and write. Required unless delete is true; a null value is
+         * validated, not treated as deletion.
          */
         public Builder value(Object value) {
             this.value = WireJson.trackNull(this.$explicitNulls, "value", value);
@@ -556,22 +477,14 @@ record RepoSettingsWriteKeyParams(
         }
 
         /**
-         * Sets the {@code delete} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code delete}: True to remove the key instead of writing it.
          */
         public Builder delete(Boolean value) {
             this.delete = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RepoSettingsWriteKeyParams build() {
             return new RepoSettingsWriteKeyParams(WireJson.required(repoRoot, "repoRoot"), WireJson.required(scope, "scope"), WireJson.required(key, "key"), value, delete, $explicitNulls);
         }

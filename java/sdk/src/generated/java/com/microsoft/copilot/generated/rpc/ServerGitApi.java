@@ -374,15 +374,11 @@ record GitBooleanResult(
     @JsonProperty("value") Boolean value
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code value}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -390,22 +386,14 @@ record GitBooleanResult(
         private Boolean value;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code value}: Whether the predicate holds.
          */
         public Builder value(Boolean value) {
             this.value = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitBooleanResult build() {
             return new GitBooleanResult(WireJson.required(value, "value"));
         }
@@ -429,15 +417,11 @@ record GitBranchExistsParams(
     @JsonProperty("branch") String branch
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, branch}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -446,10 +430,7 @@ record GitBranchExistsParams(
         private String branch;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute repository root.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -457,22 +438,14 @@ record GitBranchExistsParams(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: Branch name to check.
          */
         public Builder branch(String value) {
             this.branch = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitBranchExistsParams build() {
             return new GitBranchExistsParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(branch, "branch"));
         }
@@ -494,15 +467,11 @@ record GitBranchNameParams(
     @JsonProperty("cwd") String cwd
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -510,22 +479,14 @@ record GitBranchNameParams(
         private String cwd;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute path to a directory inside the git working tree to query.
          */
         public Builder cwd(String value) {
             this.cwd = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitBranchNameParams build() {
             return new GitBranchNameParams(WireJson.required(cwd, "cwd"));
         }
@@ -547,15 +508,11 @@ record GitChangeCountsParams(
     @JsonProperty("cwd") String cwd
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -563,22 +520,14 @@ record GitChangeCountsParams(
         private String cwd;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute path to a directory inside the git working tree to query.
          */
         public Builder cwd(String value) {
             this.cwd = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitChangeCountsParams build() {
             return new GitChangeCountsParams(WireJson.required(cwd, "cwd"));
         }
@@ -604,15 +553,11 @@ record GitChangeCountsResult(
     @JsonProperty("hasChanges") Boolean hasChanges
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code staged, unstaged, untracked, hasChanges}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -623,10 +568,7 @@ record GitChangeCountsResult(
         private Boolean hasChanges;
 
         /**
-         * Sets the {@code staged} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code staged}: Number of index changes.
          */
         public Builder staged(Long value) {
             this.staged = value;
@@ -634,10 +576,7 @@ record GitChangeCountsResult(
         }
 
         /**
-         * Sets the {@code unstaged} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code unstaged}: Number of tracked checkout changes.
          */
         public Builder unstaged(Long value) {
             this.unstaged = value;
@@ -645,10 +584,7 @@ record GitChangeCountsResult(
         }
 
         /**
-         * Sets the {@code untracked} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code untracked}: Number of untracked entries.
          */
         public Builder untracked(Long value) {
             this.untracked = value;
@@ -656,22 +592,14 @@ record GitChangeCountsResult(
         }
 
         /**
-         * Sets the {@code hasChanges} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasChanges}: Whether any status entries exist.
          */
         public Builder hasChanges(Boolean value) {
             this.hasChanges = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitChangeCountsResult build() {
             return new GitChangeCountsResult(WireJson.required(staged, "staged"), WireJson.required(unstaged, "unstaged"), WireJson.required(untracked, "untracked"),
                     WireJson.required(hasChanges, "hasChanges"));
@@ -696,15 +624,11 @@ record GitCommitAllParams(
     @JsonProperty("message") String message
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd, message}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -713,10 +637,7 @@ record GitCommitAllParams(
         private String message;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute checkout directory.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -724,22 +645,14 @@ record GitCommitAllParams(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Commit message, passed as one Git argument.
          */
         public Builder message(String value) {
             this.message = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCommitAllParams build() {
             return new GitCommitAllParams(WireJson.required(cwd, "cwd"), WireJson.required(message, "message"));
         }
@@ -761,15 +674,11 @@ record GitCommitAllResult(
     @JsonProperty("commitMessage") String commitMessage
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code commitHash, commitMessage}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -778,10 +687,7 @@ record GitCommitAllResult(
         private String commitMessage;
 
         /**
-         * Sets the {@code commitHash} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code commitHash}: Short commit hash.
          */
         public Builder commitHash(String value) {
             this.commitHash = value;
@@ -789,22 +695,14 @@ record GitCommitAllResult(
         }
 
         /**
-         * Sets the {@code commitMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code commitMessage}: Commit message.
          */
         public Builder commitMessage(String value) {
             this.commitMessage = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCommitAllResult build() {
             return new GitCommitAllResult(WireJson.required(commitHash, "commitHash"), WireJson.required(commitMessage, "commitMessage"));
         }
@@ -838,15 +736,11 @@ record GitCreateAndPushBranchParams(
      */
     GitCreateAndPushBranchParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd, branch}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -857,10 +751,7 @@ record GitCreateAndPushBranchParams(
         private String remote;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute checkout directory.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -868,10 +759,7 @@ record GitCreateAndPushBranchParams(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: New branch name.
          */
         public Builder branch(String value) {
             this.branch = value;
@@ -879,22 +767,14 @@ record GitCreateAndPushBranchParams(
         }
 
         /**
-         * Sets the {@code remote} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remote}: Remote name. Omission selects origin.
          */
         public Builder remote(String value) {
             this.remote = WireJson.trackNull(this.$explicitNulls, "remote", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCreateAndPushBranchParams build() {
             return new GitCreateAndPushBranchParams(WireJson.required(cwd, "cwd"), WireJson.required(branch, "branch"), remote, $explicitNulls);
         }
@@ -948,15 +828,11 @@ record GitCreateIssueWorktreeParams(
      */
     GitCreateIssueWorktreeParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, number, title}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -969,10 +845,7 @@ record GitCreateIssueWorktreeParams(
         private String pathTemplate;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute repository root.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -980,10 +853,7 @@ record GitCreateIssueWorktreeParams(
         }
 
         /**
-         * Sets the {@code number} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code number}: Issue or pull request number.
          */
         public Builder number(Long value) {
             this.number = value;
@@ -991,10 +861,7 @@ record GitCreateIssueWorktreeParams(
         }
 
         /**
-         * Sets the {@code title} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code title}: Resource title used in the branch name.
          */
         public Builder title(String value) {
             this.title = value;
@@ -1002,10 +869,7 @@ record GitCreateIssueWorktreeParams(
         }
 
         /**
-         * Sets the {@code remote} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remote}: Remote to fetch. Omission uses the normal remote.
          */
         public Builder remote(String value) {
             this.remote = WireJson.trackNull(this.$explicitNulls, "remote", value);
@@ -1013,22 +877,14 @@ record GitCreateIssueWorktreeParams(
         }
 
         /**
-         * Sets the {@code pathTemplate} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pathTemplate}: Worktree path template.
          */
         public Builder pathTemplate(String value) {
             this.pathTemplate = WireJson.trackNull(this.$explicitNulls, "pathTemplate", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCreateIssueWorktreeParams build() {
             return new GitCreateIssueWorktreeParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(number, "number"), WireJson.required(title, "title"), remote, pathTemplate,
                     WireJson.explicitNulls($explicitNulls::contains, "remote", "pathTemplate"));
@@ -1083,15 +939,11 @@ record GitCreatePullRequestWorktreeParams(
      */
     GitCreatePullRequestWorktreeParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, number, title}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1104,10 +956,7 @@ record GitCreatePullRequestWorktreeParams(
         private String pathTemplate;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute repository root.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -1115,10 +964,7 @@ record GitCreatePullRequestWorktreeParams(
         }
 
         /**
-         * Sets the {@code number} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code number}: Issue or pull request number.
          */
         public Builder number(Long value) {
             this.number = value;
@@ -1126,10 +972,7 @@ record GitCreatePullRequestWorktreeParams(
         }
 
         /**
-         * Sets the {@code title} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code title}: Resource title used in the branch name.
          */
         public Builder title(String value) {
             this.title = value;
@@ -1137,10 +980,7 @@ record GitCreatePullRequestWorktreeParams(
         }
 
         /**
-         * Sets the {@code remote} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remote}: Remote to fetch. Omission uses the normal remote.
          */
         public Builder remote(String value) {
             this.remote = WireJson.trackNull(this.$explicitNulls, "remote", value);
@@ -1148,22 +988,14 @@ record GitCreatePullRequestWorktreeParams(
         }
 
         /**
-         * Sets the {@code pathTemplate} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pathTemplate}: Worktree path template.
          */
         public Builder pathTemplate(String value) {
             this.pathTemplate = WireJson.trackNull(this.$explicitNulls, "pathTemplate", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCreatePullRequestWorktreeParams build() {
             return new GitCreatePullRequestWorktreeParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(number, "number"), WireJson.required(title, "title"), remote, pathTemplate,
                     WireJson.explicitNulls($explicitNulls::contains, "remote", "pathTemplate"));
@@ -1218,15 +1050,11 @@ record GitCreateWorktreeFromBaseParams(
      */
     GitCreateWorktreeFromBaseParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, branch, allowSuffix}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1239,10 +1067,7 @@ record GitCreateWorktreeFromBaseParams(
         private String pathTemplate;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute repository root.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -1250,10 +1075,7 @@ record GitCreateWorktreeFromBaseParams(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: Requested branch name.
          */
         public Builder branch(String value) {
             this.branch = value;
@@ -1261,10 +1083,7 @@ record GitCreateWorktreeFromBaseParams(
         }
 
         /**
-         * Sets the {@code allowSuffix} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allowSuffix}: Permit a numeric suffix on branch collisions.
          */
         public Builder allowSuffix(Boolean value) {
             this.allowSuffix = value;
@@ -1272,10 +1091,7 @@ record GitCreateWorktreeFromBaseParams(
         }
 
         /**
-         * Sets the {@code baseRef} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseRef}: Base ref. Omission resolves the default branch, with a HEAD fallback.
          */
         public Builder baseRef(String value) {
             this.baseRef = WireJson.trackNull(this.$explicitNulls, "baseRef", value);
@@ -1283,22 +1099,14 @@ record GitCreateWorktreeFromBaseParams(
         }
 
         /**
-         * Sets the {@code pathTemplate} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pathTemplate}: Worktree path template. Omission uses the normal sibling layout.
          */
         public Builder pathTemplate(String value) {
             this.pathTemplate = WireJson.trackNull(this.$explicitNulls, "pathTemplate", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCreateWorktreeFromBaseParams build() {
             return new GitCreateWorktreeFromBaseParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(branch, "branch"), WireJson.required(allowSuffix, "allowSuffix"), baseRef,
                     pathTemplate, WireJson.explicitNulls($explicitNulls::contains, "baseRef", "pathTemplate"));
@@ -1351,15 +1159,11 @@ record GitCreateWorktreeParams(
      */
     GitCreateWorktreeParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, name}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1371,10 +1175,7 @@ record GitCreateWorktreeParams(
         private String pathTemplate;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute repository root.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -1382,10 +1183,7 @@ record GitCreateWorktreeParams(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Worktree branch name.
          */
         public Builder name(String value) {
             this.name = value;
@@ -1393,10 +1191,7 @@ record GitCreateWorktreeParams(
         }
 
         /**
-         * Sets the {@code baseRef} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseRef}: Base ref. Omission resolves the default branch with a HEAD fallback.
          */
         public Builder baseRef(String value) {
             this.baseRef = WireJson.trackNull(this.$explicitNulls, "baseRef", value);
@@ -1404,22 +1199,14 @@ record GitCreateWorktreeParams(
         }
 
         /**
-         * Sets the {@code pathTemplate} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pathTemplate}: Worktree path template.
          */
         public Builder pathTemplate(String value) {
             this.pathTemplate = WireJson.trackNull(this.$explicitNulls, "pathTemplate", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCreateWorktreeParams build() {
             return new GitCreateWorktreeParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(name, "name"), baseRef, pathTemplate,
                     WireJson.explicitNulls($explicitNulls::contains, "baseRef", "pathTemplate"));
@@ -1460,15 +1247,11 @@ record GitCreatedWorktree(
     @JsonProperty("baseRef") String baseRef
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path, branch, baseRef}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1478,10 +1261,7 @@ record GitCreatedWorktree(
         private String baseRef;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Worktree directory.
          */
         public Builder path(String value) {
             this.path = value;
@@ -1489,10 +1269,7 @@ record GitCreatedWorktree(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: Actual branch name, including any collision suffix.
          */
         public Builder branch(String value) {
             this.branch = value;
@@ -1500,22 +1277,14 @@ record GitCreatedWorktree(
         }
 
         /**
-         * Sets the {@code baseRef} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code baseRef}: Actual base ref, including the HEAD fallback.
          */
         public Builder baseRef(String value) {
             this.baseRef = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCreatedWorktree build() {
             return new GitCreatedWorktree(WireJson.required(path, "path"), WireJson.required(branch, "branch"), WireJson.required(baseRef, "baseRef"));
         }
@@ -1537,15 +1306,11 @@ record GitCurrentBranchParams(
     @JsonProperty("cwd") String cwd
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1553,22 +1318,14 @@ record GitCurrentBranchParams(
         private String cwd;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute path to a directory inside the git working tree to query.
          */
         public Builder cwd(String value) {
             this.cwd = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCurrentBranchParams build() {
             return new GitCurrentBranchParams(WireJson.required(cwd, "cwd"));
         }
@@ -1590,15 +1347,11 @@ record GitCurrentBranchRemoteParams(
     @JsonProperty("cwd") String cwd
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1606,22 +1359,14 @@ record GitCurrentBranchRemoteParams(
         private String cwd;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute path to a directory inside the git working tree to query.
          */
         public Builder cwd(String value) {
             this.cwd = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCurrentBranchRemoteParams build() {
             return new GitCurrentBranchRemoteParams(WireJson.required(cwd, "cwd"));
         }
@@ -1641,15 +1386,11 @@ record GitCurrentBranchRemoteResult(
     @JsonProperty("remote") String remote
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code remote}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1657,22 +1398,15 @@ record GitCurrentBranchRemoteResult(
         private String remote;
 
         /**
-         * Sets the {@code remote} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code remote}: Name of the tracked remote. Reports `origin` whenever the working tree has
+         * no tracking configuration to read, including on a detached HEAD, so this is never null and never empty.
          */
         public Builder remote(String value) {
             this.remote = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitCurrentBranchRemoteResult build() {
             return new GitCurrentBranchRemoteResult(WireJson.required(remote, "remote"));
         }
@@ -1704,15 +1438,11 @@ record GitDefaultBranchParams(
      */
     GitDefaultBranchParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1722,10 +1452,7 @@ record GitDefaultBranchParams(
         private String remote;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute working-tree directory.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -1733,22 +1460,14 @@ record GitDefaultBranchParams(
         }
 
         /**
-         * Sets the {@code remote} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remote}: Remote name. Omission selects the helper's normal remote.
          */
         public Builder remote(String value) {
             this.remote = WireJson.trackNull(this.$explicitNulls, "remote", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitDefaultBranchParams build() {
             return new GitDefaultBranchParams(WireJson.required(cwd, "cwd"), remote, $explicitNulls);
         }
@@ -1798,15 +1517,11 @@ record GitDetectRemoteHostsParams(
      */
     GitDetectRemoteHostsParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1817,10 +1532,7 @@ record GitDetectRemoteHostsParams(
         private Boolean found;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute directory, or the discovered root when fromRoot is true.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -1828,10 +1540,7 @@ record GitDetectRemoteHostsParams(
         }
 
         /**
-         * Sets the {@code fromRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code fromRoot}: Skip root discovery. Defaults to false.
          */
         public Builder fromRoot(Boolean value) {
             this.fromRoot = WireJson.trackNull(this.$explicitNulls, "fromRoot", value);
@@ -1839,22 +1548,14 @@ record GitDetectRemoteHostsParams(
         }
 
         /**
-         * Sets the {@code found} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code found}: Whether prior discovery found a root. False returns no known hosts.
          */
         public Builder found(Boolean value) {
             this.found = WireJson.trackNull(this.$explicitNulls, "found", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitDetectRemoteHostsParams build() {
             return new GitDetectRemoteHostsParams(WireJson.required(cwd, "cwd"), fromRoot, found, WireJson.explicitNulls($explicitNulls::contains, "fromRoot", "found"));
         }
@@ -1928,15 +1629,11 @@ record GitDiffChangesParams(
      */
     GitDiffChangesParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1946,10 +1643,7 @@ record GitDiffChangesParams(
         private Boolean ignoreWhitespace;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute working-tree directory.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -1957,22 +1651,14 @@ record GitDiffChangesParams(
         }
 
         /**
-         * Sets the {@code ignoreWhitespace} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code ignoreWhitespace}: Omit whitespace-only changes. Defaults to false.
          */
         public Builder ignoreWhitespace(Boolean value) {
             this.ignoreWhitespace = WireJson.trackNull(this.$explicitNulls, "ignoreWhitespace", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitDiffChangesParams build() {
             return new GitDiffChangesParams(WireJson.required(cwd, "cwd"), ignoreWhitespace, $explicitNulls);
         }
@@ -2008,15 +1694,11 @@ record GitDiffChangesResult(
     @JsonProperty("changes") List<GitDiffFileChange> changes
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code changes}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2024,22 +1706,14 @@ record GitDiffChangesResult(
         private List<GitDiffFileChange> changes;
 
         /**
-         * Sets the {@code changes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code changes}: Changes in repository order.
          */
         public Builder changes(List<GitDiffFileChange> value) {
             this.changes = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitDiffChangesResult build() {
             return new GitDiffChangesResult(WireJson.required(changes, "changes"));
         }
@@ -2067,15 +1741,11 @@ record GitDiffFileChange(
     @JsonProperty("isTruncated") Boolean isTruncated
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path, diff, changeType}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2087,10 +1757,7 @@ record GitDiffFileChange(
         private Boolean isTruncated;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Repository-relative file path.
          */
         public Builder path(String value) {
             this.path = value;
@@ -2098,10 +1765,7 @@ record GitDiffFileChange(
         }
 
         /**
-         * Sets the {@code diff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code diff}: Unified diff.
          */
         public Builder diff(String value) {
             this.diff = value;
@@ -2109,10 +1773,7 @@ record GitDiffFileChange(
         }
 
         /**
-         * Sets the {@code changeType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code changeType}: Change kind: added, modified, deleted, or renamed.
          */
         public Builder changeType(GitDiffChangeType value) {
             this.changeType = value;
@@ -2120,10 +1781,7 @@ record GitDiffFileChange(
         }
 
         /**
-         * Sets the {@code oldPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code oldPath}: Previous path for a rename.
          */
         public Builder oldPath(String value) {
             this.oldPath = value;
@@ -2131,22 +1789,14 @@ record GitDiffFileChange(
         }
 
         /**
-         * Sets the {@code isTruncated} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isTruncated}: Whether the diff exceeds its size budget.
          */
         public Builder isTruncated(Boolean value) {
             this.isTruncated = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitDiffFileChange build() {
             return new GitDiffFileChange(WireJson.required(path, "path"), WireJson.required(diff, "diff"), WireJson.required(changeType, "changeType"), oldPath, isTruncated);
         }
@@ -2170,15 +1820,11 @@ record GitDiffParams(
     @JsonProperty("ignoreWhitespace") Boolean ignoreWhitespace
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2187,10 +1833,7 @@ record GitDiffParams(
         private Boolean ignoreWhitespace;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute working directory. Changes cover its entire Git working tree.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -2198,22 +1841,14 @@ record GitDiffParams(
         }
 
         /**
-         * Sets the {@code ignoreWhitespace} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code ignoreWhitespace}: Ignore whitespace-only changes. Defaults to false.
          */
         public Builder ignoreWhitespace(Boolean value) {
             this.ignoreWhitespace = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitDiffParams build() {
             return new GitDiffParams(WireJson.required(cwd, "cwd"), ignoreWhitespace);
         }
@@ -2235,15 +1870,11 @@ record GitFindRootCheckedParams(
     @JsonProperty("cwd") String cwd
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2251,22 +1882,14 @@ record GitFindRootCheckedParams(
         private String cwd;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute path to a directory inside the git working tree to query.
          */
         public Builder cwd(String value) {
             this.cwd = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitFindRootCheckedParams build() {
             return new GitFindRootCheckedParams(WireJson.required(cwd, "cwd"));
         }
@@ -2298,15 +1921,11 @@ record GitFindRootParams(
      */
     GitFindRootParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2316,10 +1935,7 @@ record GitFindRootParams(
         private Boolean resolveWorktrees;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute directory from which to discover the repository.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -2327,22 +1943,14 @@ record GitFindRootParams(
         }
 
         /**
-         * Sets the {@code resolveWorktrees} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resolveWorktrees}: Resolve a linked worktree to its main repository. Defaults to false.
          */
         public Builder resolveWorktrees(Boolean value) {
             this.resolveWorktrees = WireJson.trackNull(this.$explicitNulls, "resolveWorktrees", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitFindRootParams build() {
             return new GitFindRootParams(WireJson.required(cwd, "cwd"), resolveWorktrees, $explicitNulls);
         }
@@ -2392,15 +2000,11 @@ record GitInheritWorktreeTrustParams(
      */
     GitInheritWorktreeTrustParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code source, destination}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2411,10 +2015,8 @@ record GitInheritWorktreeTrustParams(
         private String configDir;
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code source}: Source checkout directory; resolved to the main repository root before the
+         * trust check.
          */
         public Builder source(String value) {
             this.source = value;
@@ -2422,10 +2024,7 @@ record GitInheritWorktreeTrustParams(
         }
 
         /**
-         * Sets the {@code destination} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code destination}: Destination worktree directory.
          */
         public Builder destination(String value) {
             this.destination = value;
@@ -2433,22 +2032,14 @@ record GitInheritWorktreeTrustParams(
         }
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Host configuration directory. Omission uses the normal configuration root.
          */
         public Builder configDir(String value) {
             this.configDir = WireJson.trackNull(this.$explicitNulls, "configDir", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitInheritWorktreeTrustParams build() {
             return new GitInheritWorktreeTrustParams(WireJson.required(source, "source"), WireJson.required(destination, "destination"), configDir, $explicitNulls);
         }
@@ -2488,15 +2079,11 @@ record GitIsValidBranchNameParams(
     @JsonProperty("branch") String branch
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, branch}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2505,10 +2092,7 @@ record GitIsValidBranchNameParams(
         private String branch;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute repository root.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -2516,22 +2100,14 @@ record GitIsValidBranchNameParams(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: Branch name to check.
          */
         public Builder branch(String value) {
             this.branch = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitIsValidBranchNameParams build() {
             return new GitIsValidBranchNameParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(branch, "branch"));
         }
@@ -2567,15 +2143,11 @@ record GitMoveWorktreeChangesParams(
      */
     GitMoveWorktreeChangesParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, branch, allowSuffix}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2587,10 +2159,7 @@ record GitMoveWorktreeChangesParams(
         private String pathTemplate;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute repository root.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -2598,10 +2167,7 @@ record GitMoveWorktreeChangesParams(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: Requested branch name.
          */
         public Builder branch(String value) {
             this.branch = value;
@@ -2609,10 +2175,7 @@ record GitMoveWorktreeChangesParams(
         }
 
         /**
-         * Sets the {@code allowSuffix} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code allowSuffix}: Permit a numeric suffix on branch collisions.
          */
         public Builder allowSuffix(Boolean value) {
             this.allowSuffix = value;
@@ -2620,22 +2183,14 @@ record GitMoveWorktreeChangesParams(
         }
 
         /**
-         * Sets the {@code pathTemplate} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pathTemplate}: Worktree path template. Omission uses the normal sibling layout.
          */
         public Builder pathTemplate(String value) {
             this.pathTemplate = WireJson.trackNull(this.$explicitNulls, "pathTemplate", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitMoveWorktreeChangesParams build() {
             return new GitMoveWorktreeChangesParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(branch, "branch"), WireJson.required(allowSuffix, "allowSuffix"), pathTemplate,
                     $explicitNulls);
@@ -2682,15 +2237,11 @@ record GitMoveWorktreeResult(
      */
     GitMoveWorktreeResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2700,10 +2251,7 @@ record GitMoveWorktreeResult(
         private String failureMessage;
 
         /**
-         * Sets the {@code moved} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code moved}: Successful move, when present.
          */
         public Builder moved(GitMovedWorktree value) {
             this.moved = WireJson.trackNull(this.$explicitNulls, "moved", value);
@@ -2711,22 +2259,14 @@ record GitMoveWorktreeResult(
         }
 
         /**
-         * Sets the {@code failureMessage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code failureMessage}: Recovery instructions when the move failed.
          */
         public Builder failureMessage(String value) {
             this.failureMessage = WireJson.trackNull(this.$explicitNulls, "failureMessage", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GitMoveWorktreeResult build() {
             return new GitMoveWorktreeResult(moved, failureMessage, WireJson.explicitNulls($explicitNulls::contains, "moved", "failureMessage"));
         }
@@ -2771,14 +2311,13 @@ record GitMovedWorktree(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code path, branch, movedChanges, leftBehindSubmodules,
+     * leftBehindRepositories}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2790,10 +2329,7 @@ record GitMovedWorktree(
         private List<String> leftBehindRepositories;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Destination directory.
          */
         public Builder path(String value) {
             this.path = value;
@@ -2801,10 +2337,7 @@ record GitMovedWorktree(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: Actual branch name.
          */
         public Builder branch(String value) {
             this.branch = value;
@@ -2812,10 +2345,7 @@ record GitMovedWorktree(
         }
 
         /**
-         * Sets the {@code movedChanges} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code movedChanges}: Whether changes moved.
          */
         public Builder movedChanges(Boolean value) {
             this.movedChanges = value;
@@ -2823,10 +2353,8 @@ record GitMovedWorktree(
         }
 
         /**
-         * Sets the {@code leftBehindSubmodules} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code leftBehindSubmodules}: Submodules whose local changes remain in the source
+         * checkout.
          */
         public Builder leftBehindSubmodules(List<String> value) {
             this.leftBehindSubmodules = value;
@@ -2834,22 +2362,15 @@ record GitMovedWorktree(
         }
 
         /**
-         * Sets the {@code leftBehindRepositories} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code leftBehindRepositories}: Untracked nested repositories that remain in the source
+         * checkout.
          */
         public Builder leftBehindRepositories(List<String> value) {
             this.leftBehindRepositories = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitMovedWorktree build() {
             return new GitMovedWorktree(WireJson.required(path, "path"), WireJson.required(branch, "branch"), WireJson.required(movedChanges, "movedChanges"),
                     WireJson.required(leftBehindSubmodules, "leftBehindSubmodules"), WireJson.required(leftBehindRepositories, "leftBehindRepositories"));
@@ -2878,15 +2399,11 @@ record GitOptionalStringResult(
      */
     GitOptionalStringResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2895,22 +2412,14 @@ record GitOptionalStringResult(
         private String value;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: The resolved value. Null represents an absent root or branch identity.
          */
         public Builder value(String value) {
             this.value = WireJson.trackNull(this.$explicitNulls, "value", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GitOptionalStringResult build() {
             return new GitOptionalStringResult(value, $explicitNulls);
         }
@@ -2950,15 +2459,11 @@ record GitPreparedWorktree(
     @JsonProperty("reused") Boolean reused
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path, branch, reused}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -2968,10 +2473,7 @@ record GitPreparedWorktree(
         private Boolean reused;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Worktree directory.
          */
         public Builder path(String value) {
             this.path = value;
@@ -2979,10 +2481,7 @@ record GitPreparedWorktree(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: Actual branch name.
          */
         public Builder branch(String value) {
             this.branch = value;
@@ -2990,22 +2489,14 @@ record GitPreparedWorktree(
         }
 
         /**
-         * Sets the {@code reused} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code reused}: Whether an existing worktree was reused.
          */
         public Builder reused(Boolean value) {
             this.reused = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitPreparedWorktree build() {
             return new GitPreparedWorktree(WireJson.required(path, "path"), WireJson.required(branch, "branch"), WireJson.required(reused, "reused"));
         }
@@ -3029,15 +2520,11 @@ record GitReadHeadFileParams(
     @JsonProperty("path") String path
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd, path}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3046,10 +2533,7 @@ record GitReadHeadFileParams(
         private String path;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute checkout directory.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -3057,22 +2541,14 @@ record GitReadHeadFileParams(
         }
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Repository-relative file path.
          */
         public Builder path(String value) {
             this.path = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitReadHeadFileParams build() {
             return new GitReadHeadFileParams(WireJson.required(cwd, "cwd"), WireJson.required(path, "path"));
         }
@@ -3104,15 +2580,11 @@ record GitRemoteHostDetection(
      */
     GitRemoteHostDetection { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hasAzureDevOps, hasGitHub}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3123,10 +2595,7 @@ record GitRemoteHostDetection(
         private Boolean hasGitHub;
 
         /**
-         * Sets the {@code hasAzureDevOps} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasAzureDevOps}: Whether a remote points to Azure DevOps.
          */
         public Builder hasAzureDevOps(Boolean value) {
             this.hasAzureDevOps = value;
@@ -3134,10 +2603,7 @@ record GitRemoteHostDetection(
         }
 
         /**
-         * Sets the {@code azureDevOpsUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code azureDevOpsUrl}: The Azure DevOps URL, when present.
          */
         public Builder azureDevOpsUrl(String value) {
             this.azureDevOpsUrl = WireJson.trackNull(this.$explicitNulls, "azureDevOpsUrl", value);
@@ -3145,22 +2611,14 @@ record GitRemoteHostDetection(
         }
 
         /**
-         * Sets the {@code hasGitHub} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasGitHub}: Whether a remote points to GitHub.
          */
         public Builder hasGitHub(Boolean value) {
             this.hasGitHub = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitRemoteHostDetection build() {
             return new GitRemoteHostDetection(WireJson.required(hasAzureDevOps, "hasAzureDevOps"), azureDevOpsUrl, WireJson.required(hasGitHub, "hasGitHub"), $explicitNulls);
         }
@@ -3202,15 +2660,11 @@ record GitRemoteRepository(
     @JsonProperty("remoteName") String remoteName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code owner, name, host, remoteName}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3221,10 +2675,7 @@ record GitRemoteRepository(
         private String remoteName;
 
         /**
-         * Sets the {@code owner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code owner}: Account or organization owning the repository.
          */
         public Builder owner(String value) {
             this.owner = value;
@@ -3232,10 +2683,7 @@ record GitRemoteRepository(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Repository name, without the owner.
          */
         public Builder name(String value) {
             this.name = value;
@@ -3243,10 +2691,8 @@ record GitRemoteRepository(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: GitHub host serving the repository, which is not `github.com` for a GitHub
+         * Enterprise remote.
          */
         public Builder host(String value) {
             this.host = value;
@@ -3254,22 +2700,15 @@ record GitRemoteRepository(
         }
 
         /**
-         * Sets the {@code remoteName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code remoteName}: Name of the first remote that produced this distinct repository entry,
+         * such as `origin` or `upstream`.
          */
         public Builder remoteName(String value) {
             this.remoteName = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitRemoteRepository build() {
             return new GitRemoteRepository(WireJson.required(owner, "owner"), WireJson.required(name, "name"), WireJson.required(host, "host"), WireJson.required(remoteName, "remoteName"));
         }
@@ -3301,15 +2740,11 @@ record GitRemoteUrlParams(
      */
     GitRemoteUrlParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3319,10 +2754,7 @@ record GitRemoteUrlParams(
         private String remote;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute working-tree directory.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -3330,22 +2762,14 @@ record GitRemoteUrlParams(
         }
 
         /**
-         * Sets the {@code remote} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code remote}: Remote name. Omission selects the helper's normal remote.
          */
         public Builder remote(String value) {
             this.remote = WireJson.trackNull(this.$explicitNulls, "remote", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitRemoteUrlParams build() {
             return new GitRemoteUrlParams(WireJson.required(cwd, "cwd"), remote, $explicitNulls);
         }
@@ -3383,15 +2807,11 @@ record GitRemotesParams(
     @JsonProperty("cwd") String cwd
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3399,22 +2819,14 @@ record GitRemotesParams(
         private String cwd;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute path to a directory inside the git working tree to query.
          */
         public Builder cwd(String value) {
             this.cwd = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitRemotesParams build() {
             return new GitRemotesParams(WireJson.required(cwd, "cwd"));
         }
@@ -3434,15 +2846,11 @@ record GitRemotesResult(
     @JsonProperty("remotes") List<String> remotes
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code remotes}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3450,22 +2858,14 @@ record GitRemotesResult(
         private List<String> remotes;
 
         /**
-         * Sets the {@code remotes} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code remotes}: Remote names in Git's order.
          */
         public Builder remotes(List<String> value) {
             this.remotes = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitRemotesResult build() {
             return new GitRemotesResult(WireJson.required(remotes, "remotes"));
         }
@@ -3489,15 +2889,11 @@ record GitRepoIdentifierInfo(
     @JsonProperty("host") String host
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code identifier, hostType, host}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3507,10 +2903,7 @@ record GitRepoIdentifierInfo(
         private String host;
 
         /**
-         * Sets the {@code identifier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code identifier}: Repository identifier.
          */
         public Builder identifier(String value) {
             this.identifier = value;
@@ -3518,10 +2911,7 @@ record GitRepoIdentifierInfo(
         }
 
         /**
-         * Sets the {@code hostType} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostType}: Forge type: github or ado.
          */
         public Builder hostType(SessionWorkingDirectoryContextHostType value) {
             this.hostType = value;
@@ -3529,22 +2919,14 @@ record GitRepoIdentifierInfo(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: Forge host.
          */
         public Builder host(String value) {
             this.host = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitRepoIdentifierInfo build() {
             return new GitRepoIdentifierInfo(WireJson.required(identifier, "identifier"), WireJson.required(hostType, "hostType"), WireJson.required(host, "host"));
         }
@@ -3572,15 +2954,11 @@ record GitRepoIdentifierResult(
      */
     GitRepoIdentifierResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3589,22 +2967,14 @@ record GitRepoIdentifierResult(
         private GitRepoIdentifierInfo repository;
 
         /**
-         * Sets the {@code repository} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repository}: The detected repository.
          */
         public Builder repository(GitRepoIdentifierInfo value) {
             this.repository = WireJson.trackNull(this.$explicitNulls, "repository", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GitRepoIdentifierResult build() {
             return new GitRepoIdentifierResult(repository, $explicitNulls);
         }
@@ -3642,15 +3012,11 @@ record GitReposFromRemotesParams(
     @JsonProperty("gitRoot") String gitRoot
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3658,22 +3024,14 @@ record GitReposFromRemotesParams(
         private String gitRoot;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute path to the root of the git working tree.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitReposFromRemotesParams build() {
             return new GitReposFromRemotesParams(WireJson.required(gitRoot, "gitRoot"));
         }
@@ -3693,15 +3051,11 @@ record GitReposFromRemotesResult(
     @JsonProperty("repositories") List<GitRemoteRepository> repositories
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repositories}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3709,22 +3063,16 @@ record GitReposFromRemotesResult(
         private List<GitRemoteRepository> repositories;
 
         /**
-         * Sets the {@code repositories} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repositories}: One entry per distinct GitHub repository, in the order git reports
+         * the first remote for each repository. Empty when no remote points at a GitHub host, which a caller should
+         * read as `not connected to GitHub`. Failing to read the remotes is an error, not an empty list.
          */
         public Builder repositories(List<GitRemoteRepository> value) {
             this.repositories = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitReposFromRemotesResult build() {
             return new GitReposFromRemotesResult(WireJson.required(repositories, "repositories"));
         }
@@ -3746,15 +3094,11 @@ record GitRepositoryIdentifierParams(
     @JsonProperty("cwd") String cwd
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3762,22 +3106,14 @@ record GitRepositoryIdentifierParams(
         private String cwd;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute path to a directory inside the git working tree to query.
          */
         public Builder cwd(String value) {
             this.cwd = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitRepositoryIdentifierParams build() {
             return new GitRepositoryIdentifierParams(WireJson.required(cwd, "cwd"));
         }
@@ -3799,15 +3135,11 @@ record GitRootResult(
     @JsonProperty("found") Boolean found
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, found}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3816,10 +3148,7 @@ record GitRootResult(
         private Boolean found;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Root path, or the resolver's empty path when no repository exists.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -3827,22 +3156,14 @@ record GitRootResult(
         }
 
         /**
-         * Sets the {@code found} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code found}: Whether the directory belongs to a repository.
          */
         public Builder found(Boolean value) {
             this.found = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitRootResult build() {
             return new GitRootResult(WireJson.required(gitRoot, "gitRoot"), WireJson.required(found, "found"));
         }
@@ -3862,15 +3183,11 @@ record GitStringResult(
     @JsonProperty("value") String value
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code value}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3878,22 +3195,14 @@ record GitStringResult(
         private String value;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code value}: The operation's text.
          */
         public Builder value(String value) {
             this.value = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitStringResult build() {
             return new GitStringResult(WireJson.required(value, "value"));
         }
@@ -3917,15 +3226,11 @@ record GitSwitchBranchParams(
     @JsonProperty("branch") String branch
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, branch}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -3934,10 +3239,7 @@ record GitSwitchBranchParams(
         private String branch;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute repository root.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -3945,22 +3247,14 @@ record GitSwitchBranchParams(
         }
 
         /**
-         * Sets the {@code branch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code branch}: Branch name to check.
          */
         public Builder branch(String value) {
             this.branch = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitSwitchBranchParams build() {
             return new GitSwitchBranchParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(branch, "branch"));
         }
@@ -3994,15 +3288,11 @@ record GitWorkingDirectoryContextParams(
      */
     GitWorkingDirectoryContextParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4013,10 +3303,7 @@ record GitWorkingDirectoryContextParams(
         private Boolean includeBaseCommit;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute working-tree directory.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -4024,10 +3311,7 @@ record GitWorkingDirectoryContextParams(
         }
 
         /**
-         * Sets the {@code includeDefaultBranch} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeDefaultBranch}: Include the default branch. Defaults to false.
          */
         public Builder includeDefaultBranch(Boolean value) {
             this.includeDefaultBranch = WireJson.trackNull(this.$explicitNulls, "includeDefaultBranch", value);
@@ -4035,22 +3319,14 @@ record GitWorkingDirectoryContextParams(
         }
 
         /**
-         * Sets the {@code includeBaseCommit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeBaseCommit}: Include merge-base probes. Defaults to true; false supports fast startup.
          */
         public Builder includeBaseCommit(Boolean value) {
             this.includeBaseCommit = WireJson.trackNull(this.$explicitNulls, "includeBaseCommit", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitWorkingDirectoryContextParams build() {
             return new GitWorkingDirectoryContextParams(WireJson.required(cwd, "cwd"), includeDefaultBranch, includeBaseCommit,
                     WireJson.explicitNulls($explicitNulls::contains, "includeDefaultBranch", "includeBaseCommit"));
@@ -4091,15 +3367,11 @@ record GitWorkingTreeStatus(
     @JsonProperty("hasUntrackedFiles") Boolean hasUntrackedFiles
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hasUnstagedChanges, hasStagedChanges, hasUntrackedFiles}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4109,10 +3381,7 @@ record GitWorkingTreeStatus(
         private Boolean hasUntrackedFiles;
 
         /**
-         * Sets the {@code hasUnstagedChanges} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasUnstagedChanges}: Whether tracked files have unstaged changes.
          */
         public Builder hasUnstagedChanges(Boolean value) {
             this.hasUnstagedChanges = value;
@@ -4120,10 +3389,7 @@ record GitWorkingTreeStatus(
         }
 
         /**
-         * Sets the {@code hasStagedChanges} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasStagedChanges}: Whether the index has staged changes.
          */
         public Builder hasStagedChanges(Boolean value) {
             this.hasStagedChanges = value;
@@ -4131,22 +3397,14 @@ record GitWorkingTreeStatus(
         }
 
         /**
-         * Sets the {@code hasUntrackedFiles} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasUntrackedFiles}: Whether untracked files exist.
          */
         public Builder hasUntrackedFiles(Boolean value) {
             this.hasUntrackedFiles = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitWorkingTreeStatus build() {
             return new GitWorkingTreeStatus(WireJson.required(hasUnstagedChanges, "hasUnstagedChanges"), WireJson.required(hasStagedChanges, "hasStagedChanges"),
                     WireJson.required(hasUntrackedFiles, "hasUntrackedFiles"));
@@ -4179,15 +3437,11 @@ record GitWorkingTreeStatusParams(
      */
     GitWorkingTreeStatusParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cwd}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4197,10 +3451,7 @@ record GitWorkingTreeStatusParams(
         private Boolean fallbackToClean;
 
         /**
-         * Sets the {@code cwd} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cwd}: Absolute working-tree directory.
          */
         public Builder cwd(String value) {
             this.cwd = value;
@@ -4208,22 +3459,15 @@ record GitWorkingTreeStatusParams(
         }
 
         /**
-         * Sets the {@code fallbackToClean} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code fallbackToClean}: Return a clean status on failure. Defaults to false, which propagates
+         * errors.
          */
         public Builder fallbackToClean(Boolean value) {
             this.fallbackToClean = WireJson.trackNull(this.$explicitNulls, "fallbackToClean", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitWorkingTreeStatusParams build() {
             return new GitWorkingTreeStatusParams(WireJson.required(cwd, "cwd"), fallbackToClean, $explicitNulls);
         }
@@ -4263,15 +3507,11 @@ record GitWorktreeChangeSummaryParams(
     @JsonProperty("maxFiles") Long maxFiles
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, maxFiles}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4280,10 +3520,7 @@ record GitWorktreeChangeSummaryParams(
         private Long maxFiles;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute repository root.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -4291,22 +3528,14 @@ record GitWorktreeChangeSummaryParams(
         }
 
         /**
-         * Sets the {@code maxFiles} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code maxFiles}: Maximum number of files to include.
          */
         public Builder maxFiles(Long value) {
             this.maxFiles = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitWorktreeChangeSummaryParams build() {
             return new GitWorktreeChangeSummaryParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(maxFiles, "maxFiles"));
         }
@@ -4342,15 +3571,11 @@ record GitWorktreeNameAvailableParams(
      */
     GitWorktreeNameAvailableParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code gitRoot, name}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -4362,10 +3587,7 @@ record GitWorktreeNameAvailableParams(
         private String pathTemplate;
 
         /**
-         * Sets the {@code gitRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gitRoot}: Absolute repository root.
          */
         public Builder gitRoot(String value) {
             this.gitRoot = value;
@@ -4373,10 +3595,7 @@ record GitWorktreeNameAvailableParams(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Worktree branch name.
          */
         public Builder name(String value) {
             this.name = value;
@@ -4384,10 +3603,7 @@ record GitWorktreeNameAvailableParams(
         }
 
         /**
-         * Sets the {@code baseRef} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseRef}: Base ref. Omission resolves the default branch with a HEAD fallback.
          */
         public Builder baseRef(String value) {
             this.baseRef = WireJson.trackNull(this.$explicitNulls, "baseRef", value);
@@ -4395,22 +3611,14 @@ record GitWorktreeNameAvailableParams(
         }
 
         /**
-         * Sets the {@code pathTemplate} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pathTemplate}: Worktree path template.
          */
         public Builder pathTemplate(String value) {
             this.pathTemplate = WireJson.trackNull(this.$explicitNulls, "pathTemplate", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitWorktreeNameAvailableParams build() {
             return new GitWorktreeNameAvailableParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(name, "name"), baseRef, pathTemplate,
                     WireJson.explicitNulls($explicitNulls::contains, "baseRef", "pathTemplate"));

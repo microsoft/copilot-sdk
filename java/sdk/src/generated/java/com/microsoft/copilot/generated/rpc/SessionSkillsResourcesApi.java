@@ -79,16 +79,12 @@ record SessionSkillsResourcesInstallParams(
     @JsonProperty("project") Boolean project
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code source}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -99,10 +95,7 @@ record SessionSkillsResourcesInstallParams(
         private Boolean project;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -111,10 +104,7 @@ record SessionSkillsResourcesInstallParams(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code source}: Local definition, directory, or HTTPS source.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder source(String value) {
@@ -123,10 +113,7 @@ record SessionSkillsResourcesInstallParams(
         }
 
         /**
-         * Sets the {@code project} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code project}: Install into the preferred project directory instead of personal storage.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder project(Boolean value) {
@@ -134,12 +121,7 @@ record SessionSkillsResourcesInstallParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSkillsResourcesInstallParams build() {
             return new SessionSkillsResourcesInstallParams(sessionId, WireJson.required(source, "source"), project);
         }
@@ -163,16 +145,12 @@ record SessionSkillsResourcesRemoveParams(
     @JsonProperty("target") String target
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code target}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -182,10 +160,7 @@ record SessionSkillsResourcesRemoveParams(
         private String target;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -194,10 +169,7 @@ record SessionSkillsResourcesRemoveParams(
         }
 
         /**
-         * Sets the {@code target} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code target}: Skill name or registered directory.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder target(String value) {
@@ -205,12 +177,7 @@ record SessionSkillsResourcesRemoveParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionSkillsResourcesRemoveParams build() {
             return new SessionSkillsResourcesRemoveParams(sessionId, WireJson.required(target, "target"));
         }

@@ -88,6 +88,22 @@ impl RegistrationState {
         None
     }
 
+    #[cfg(feature = "local-runtime")]
+    fn cancel_displaced_terminal_attachment(&self, token: RegistrationToken) {
+        let pending = self.terminal_attachment.lock();
+        let Some((_, Some(previous))) = pending.as_ref() else {
+            return;
+        };
+        let previous_state = &previous.0.state;
+        if previous.0.token == token {
+            if previous_state.terminal_attachment.lock().is_some() {
+                previous_state.cancel();
+            }
+        } else {
+            previous_state.cancel_displaced_terminal_attachment(token);
+        }
+    }
+
     fn is_active(&self) -> bool {
         !self.cancelled.load(Ordering::Acquire)
     }
@@ -240,6 +256,24 @@ pub(crate) struct ReplacedRegistration(SessionSenders);
 impl ReplacedRegistration {
     pub(crate) fn is_resident(&self) -> bool {
         self.0.state.is_resident() && !self.0.requests.is_closed()
+    }
+
+    #[cfg(feature = "local-runtime")]
+    fn live_terminal_predecessor(mut replaced: Option<Self>) -> Option<Self> {
+        while let Some(previous) = replaced {
+            if previous.0.state.is_active() && !previous.0.requests.is_closed() {
+                return Some(previous);
+            }
+            // Only a still-pending attachment can lead to an earlier route.
+            replaced = previous
+                .0
+                .state
+                .terminal_attachment
+                .lock()
+                .take()
+                .and_then(|(_, displaced)| displaced);
+        }
+        None
     }
 }
 
@@ -1119,32 +1153,36 @@ impl SessionRouter {
         #[cfg(feature = "local-runtime")]
         {
             let mut state = self.state.lock();
-            if let Some(current) = state.sessions.get(session_id.as_str())
-                && current.token == token
-            {
-                let attachment_id = current
-                    .state
-                    .terminal_attachment
-                    .lock()
-                    .as_ref()
-                    .map(|(id, _)| id.clone());
-                if let Some(attachment_id) = attachment_id {
-                    let replaced = current
-                        .state
-                        .complete_terminal_attachment(&attachment_id, false)
-                        .expect("current terminal attachment");
-                    match replaced.filter(|replaced| {
-                        replaced.0.state.is_active() && !replaced.0.requests.is_closed()
-                    }) {
-                        Some(ReplacedRegistration(senders)) => {
-                            state.insert(session_id, senders, self.dispatcher().as_ref());
-                        }
-                        None => {
-                            state.remove(session_id, false);
-                        }
-                    }
-                    return true;
+            match state.sessions.get(session_id.as_str()) {
+                Some(current) if current.token != token => {
+                    // A dropped speculative handle cannot be restored even if
+                    // its event task has not closed the receiver channels yet.
+                    current.state.cancel_displaced_terminal_attachment(token);
                 }
+                Some(current) => {
+                    let attachment_id = current
+                        .state
+                        .terminal_attachment
+                        .lock()
+                        .as_ref()
+                        .map(|(id, _)| id.clone());
+                    if let Some(attachment_id) = attachment_id {
+                        let replaced = current
+                            .state
+                            .complete_terminal_attachment(&attachment_id, false)
+                            .expect("current terminal attachment");
+                        match ReplacedRegistration::live_terminal_predecessor(replaced) {
+                            Some(ReplacedRegistration(senders)) => {
+                                state.insert(session_id, senders, self.dispatcher().as_ref());
+                            }
+                            None => {
+                                state.remove(session_id, false);
+                            }
+                        }
+                        return true;
+                    }
+                }
+                None => {}
             }
         }
         self.restore_owned(session_id, token, None)
@@ -1226,9 +1264,7 @@ impl SessionRouter {
         if accepted {
             return resumed_from_persisted;
         }
-        match replaced
-            .filter(|replaced| replaced.0.state.is_active() && !replaced.0.requests.is_closed())
-        {
+        match ReplacedRegistration::live_terminal_predecessor(replaced) {
             Some(ReplacedRegistration(senders)) => {
                 state.insert(session_id, senders, self.dispatcher().as_ref());
             }

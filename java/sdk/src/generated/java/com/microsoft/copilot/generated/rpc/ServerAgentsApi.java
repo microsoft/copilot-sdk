@@ -216,15 +216,11 @@ record AgentsCustomAgentInitialModelDecisionParams(
     @JsonProperty("availableModelsJson") String availableModelsJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code agentModelsJson, availableModelsJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -233,10 +229,8 @@ record AgentsCustomAgentInitialModelDecisionParams(
         private String availableModelsJson;
 
         /**
-         * Sets the {@code agentModelsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code agentModelsJson}: The agent's declared `model:` entry, serialized. A single name or
+         * an ordered list of acceptable names.
          */
         public Builder agentModelsJson(String value) {
             this.agentModelsJson = value;
@@ -244,22 +238,15 @@ record AgentsCustomAgentInitialModelDecisionParams(
         }
 
         /**
-         * Sets the {@code availableModelsJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code availableModelsJson}: The models available to this session, serialized in the shape
+         * the model list carries.
          */
         public Builder availableModelsJson(String value) {
             this.availableModelsJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentsCustomAgentInitialModelDecisionParams build() {
             return new AgentsCustomAgentInitialModelDecisionParams(WireJson.required(agentModelsJson, "agentModelsJson"), WireJson.required(availableModelsJson, "availableModelsJson"));
         }
@@ -283,15 +270,11 @@ record AgentsCustomAgentInitialModelDecisionResult(
     @JsonProperty("warning") String warning
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -301,10 +284,8 @@ record AgentsCustomAgentInitialModelDecisionResult(
         private String warning;
 
         /**
-         * Sets the {@code targetModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code targetModel}: The first available model that matches the agent's preferences. Absent when
+         * none of the requested models is available.
          */
         public Builder targetModel(String value) {
             this.targetModel = value;
@@ -312,10 +293,8 @@ record AgentsCustomAgentInitialModelDecisionResult(
         }
 
         /**
-         * Sets the {@code reasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reasoningEffort}: The reasoning effort attached to the selected model preference. Absent when
+         * that preference does not specify an effort.
          */
         public Builder reasoningEffort(String value) {
             this.reasoningEffort = value;
@@ -323,22 +302,15 @@ record AgentsCustomAgentInitialModelDecisionResult(
         }
 
         /**
-         * Sets the {@code warning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code warning}: What to tell the user about an unmet preference. Absent when the preference was
+         * met. A warning with no `targetModel` means the agent's models are all unavailable.
          */
         public Builder warning(String value) {
             this.warning = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public AgentsCustomAgentInitialModelDecisionResult build() {
             return new AgentsCustomAgentInitialModelDecisionResult(targetModel, reasoningEffort, warning);
         }
@@ -372,15 +344,11 @@ record AgentsGetAvailableBuiltinsParams(
      */
     AgentsGetAvailableBuiltinsParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -391,10 +359,8 @@ record AgentsGetAvailableBuiltinsParams(
         private String context;
 
         /**
-         * Sets the {@code featureFlags} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code featureFlags}: Feature flag values keyed by name, evaluated with the runtime's truthiness
+         * rules. Omit or pass null for no flags.
          */
         public Builder featureFlags(Map<String, Object> value) {
             this.featureFlags = WireJson.trackNull(this.$explicitNulls, "featureFlags", value);
@@ -402,10 +368,8 @@ record AgentsGetAvailableBuiltinsParams(
         }
 
         /**
-         * Sets the {@code overrides} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code overrides}: Flag overrides keyed by name. A null entry uses the corresponding base flag;
+         * false explicitly disables it. Omit or pass null for no overrides.
          */
         public Builder overrides(Map<String, Object> value) {
             this.overrides = WireJson.trackNull(this.$explicitNulls, "overrides", value);
@@ -413,22 +377,15 @@ record AgentsGetAvailableBuiltinsParams(
         }
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code context}: The surface asking, which gates agents that only apply to one client. Omit or pass
+         * null to apply no client filter.
          */
         public Builder context(String value) {
             this.context = WireJson.trackNull(this.$explicitNulls, "context", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public AgentsGetAvailableBuiltinsParams build() {
             return new AgentsGetAvailableBuiltinsParams(featureFlags, overrides, context, WireJson.explicitNulls($explicitNulls::contains, "featureFlags", "overrides", "context"));
         }
@@ -464,15 +421,11 @@ record AgentsGetAvailableBuiltinsResult(
     @JsonProperty("agents") List<BuiltinAgentSummary> agents
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code agents}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -480,22 +433,14 @@ record AgentsGetAvailableBuiltinsResult(
         private List<BuiltinAgentSummary> agents;
 
         /**
-         * Sets the {@code agents} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code agents}: Available shipped agents, in the runtime's own order.
          */
         public Builder agents(List<BuiltinAgentSummary> value) {
             this.agents = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentsGetAvailableBuiltinsResult build() {
             return new AgentsGetAvailableBuiltinsResult(WireJson.required(agents, "agents"));
         }
@@ -517,15 +462,11 @@ record AgentsGetBuiltinDefinitionParams(
     @JsonProperty("name") String name
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -533,22 +474,16 @@ record AgentsGetBuiltinDefinitionParams(
         private String name;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: The agent name, which must be one of `getBuiltins`'s `yamlBasedNames`. A
+         * name outside that list is special-cased in code and has no definition, and is reported as an error rather
+         * than as an empty definition.
          */
         public Builder name(String value) {
             this.name = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentsGetBuiltinDefinitionParams build() {
             return new AgentsGetBuiltinDefinitionParams(WireJson.required(name, "name"));
         }
@@ -568,15 +503,11 @@ record AgentsGetBuiltinDefinitionResult(
     @JsonProperty("definitionJson") String definitionJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code definitionJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -584,22 +515,17 @@ record AgentsGetBuiltinDefinitionResult(
         private String definitionJson;
 
         /**
-         * Sets the {@code definitionJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code definitionJson}: The agent's definition, serialized as JSON. It carries the
+         * authored keys plus the runtime's projected `__nativeCustomAgent` view of the same agent. It is a string
+         * rather than an object because the runtime parses it with the agent schema's tolerant shape, which accepts
+         * keys this contract does not name.
          */
         public Builder definitionJson(String value) {
             this.definitionJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentsGetBuiltinDefinitionResult build() {
             return new AgentsGetBuiltinDefinitionResult(WireJson.required(definitionJson, "definitionJson"));
         }
@@ -621,15 +547,11 @@ record AgentsGetBuiltinListingDefinitionParams(
     @JsonProperty("name") String name
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -637,22 +559,16 @@ record AgentsGetBuiltinListingDefinitionParams(
         private String name;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: The agent name, taken from `getAvailableBuiltins`. Unlike
+         * `getBuiltinDefinition`, the agent that `getBuiltins` reports as special-cased rather than YAML-based is
+         * answered here too, from its in-code definition.
          */
         public Builder name(String value) {
             this.name = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentsGetBuiltinListingDefinitionParams build() {
             return new AgentsGetBuiltinListingDefinitionParams(WireJson.required(name, "name"));
         }
@@ -672,15 +588,11 @@ record AgentsGetBuiltinListingDefinitionResult(
     @JsonProperty("definitionJson") String definitionJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code definitionJson}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -688,22 +600,16 @@ record AgentsGetBuiltinListingDefinitionResult(
         private String definitionJson;
 
         /**
-         * Sets the {@code definitionJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code definitionJson}: The agent projected as a custom agent, serialized as JSON. It is a
+         * string rather than an object for the same reason as `getBuiltinDefinition`: the runtime parses the underlying
+         * definition with the agent schema's tolerant shape, which accepts keys this contract does not name.
          */
         public Builder definitionJson(String value) {
             this.definitionJson = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentsGetBuiltinListingDefinitionResult build() {
             return new AgentsGetBuiltinListingDefinitionResult(WireJson.required(definitionJson, "definitionJson"));
         }
@@ -727,15 +633,11 @@ record AgentsGetBuiltinsResult(
     @JsonProperty("yamlBasedNames") List<String> yamlBasedNames
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code names, disableableNames, yamlBasedNames}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -745,10 +647,7 @@ record AgentsGetBuiltinsResult(
         private List<String> yamlBasedNames;
 
         /**
-         * Sets the {@code names} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code names}: Every agent name this runtime ships.
          */
         public Builder names(List<String> value) {
             this.names = value;
@@ -756,10 +655,8 @@ record AgentsGetBuiltinsResult(
         }
 
         /**
-         * Sets the {@code disableableNames} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disableableNames}: The subset of `names` a user is allowed to turn off. A shipped
+         * agent outside this list is always active and a client should not offer a toggle for it.
          */
         public Builder disableableNames(List<String> value) {
             this.disableableNames = value;
@@ -767,22 +664,15 @@ record AgentsGetBuiltinsResult(
         }
 
         /**
-         * Sets the {@code yamlBasedNames} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code yamlBasedNames}: The subset of `names` defined by a shipped YAML definition. The
+         * remainder are special-cased in code and have no definition to load.
          */
         public Builder yamlBasedNames(List<String> value) {
             this.yamlBasedNames = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentsGetBuiltinsResult build() {
             return new AgentsGetBuiltinsResult(WireJson.required(names, "names"), WireJson.required(disableableNames, "disableableNames"), WireJson.required(yamlBasedNames, "yamlBasedNames"));
         }
@@ -804,15 +694,11 @@ record AgentsLoadFilePromptParams(
     @JsonProperty("path") String path
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -820,22 +706,14 @@ record AgentsLoadFilePromptParams(
         private String path;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Path of the agent Markdown file.
          */
         public Builder path(String value) {
             this.path = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentsLoadFilePromptParams build() {
             return new AgentsLoadFilePromptParams(WireJson.required(path, "path"));
         }
@@ -855,15 +733,11 @@ record AgentsLoadFilePromptResult(
     @JsonProperty("prompt") String prompt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code prompt}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -871,22 +745,14 @@ record AgentsLoadFilePromptResult(
         private String prompt;
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prompt}: The Markdown body after the frontmatter.
          */
         public Builder prompt(String value) {
             this.prompt = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentsLoadFilePromptResult build() {
             return new AgentsLoadFilePromptResult(WireJson.required(prompt, "prompt"));
         }
@@ -908,15 +774,11 @@ record AgentsParseMarkdownParams(
     @JsonProperty("markdown") String markdown
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code markdown}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -924,22 +786,14 @@ record AgentsParseMarkdownParams(
         private String markdown;
 
         /**
-         * Sets the {@code markdown} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code markdown}: The complete agent Markdown, including its frontmatter.
          */
         public Builder markdown(String value) {
             this.markdown = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentsParseMarkdownParams build() {
             return new AgentsParseMarkdownParams(WireJson.required(markdown, "markdown"));
         }
@@ -1151,15 +1005,11 @@ record BuiltinAgentSummary(
     @JsonProperty("description") String description
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name, description}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1168,10 +1018,7 @@ record BuiltinAgentSummary(
         private String description;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: The agent name, as it appears in `getBuiltins`.
          */
         public Builder name(String value) {
             this.name = value;
@@ -1179,22 +1026,14 @@ record BuiltinAgentSummary(
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code description}: One-line description of what the agent does.
          */
         public Builder description(String value) {
             this.description = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public BuiltinAgentSummary build() {
             return new BuiltinAgentSummary(WireJson.required(name, "name"), WireJson.required(description, "description"));
         }
@@ -1251,14 +1090,13 @@ record ParsedAgentMarkdown(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code name, displayName, description, tools, prompt,
+     * disableModelInvocation, userInvocable}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1283,10 +1121,7 @@ record ParsedAgentMarkdown(
         private Map<String, List<Map<String, Object>>> hooks;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: The authored name, or the parser's empty default.
          */
         public Builder name(String value) {
             this.name = value;
@@ -1294,10 +1129,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code displayName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code displayName}: The display name, which defaults to the authored name.
          */
         public Builder displayName(String value) {
             this.displayName = value;
@@ -1305,10 +1137,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code description}: The required agent description.
          */
         public Builder description(String value) {
             this.description = value;
@@ -1316,10 +1145,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code tools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code tools}: Allowed tool names. The default is all tools.
          */
         public Builder tools(List<String> value) {
             this.tools = value;
@@ -1327,10 +1153,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prompt}: The Markdown body after the frontmatter.
          */
         public Builder prompt(String value) {
             this.prompt = value;
@@ -1338,10 +1161,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code mcpServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mcpServers}: Materialized MCP server configurations, keyed by server name.
          */
         public Builder mcpServers(Map<String, Object> value) {
             this.mcpServers = value;
@@ -1349,10 +1169,8 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code disableModelInvocation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disableModelInvocation}: Whether model-driven invocation is disabled. Defaults to
+         * false.
          */
         public Builder disableModelInvocation(Boolean value) {
             this.disableModelInvocation = value;
@@ -1360,10 +1178,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code userInvocable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userInvocable}: Whether users can select the agent. Defaults to true.
          */
         public Builder userInvocable(Boolean value) {
             this.userInvocable = value;
@@ -1371,10 +1186,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code model} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code model}: The scalar model name, absent when the author supplied a list.
          */
         public Builder model(String value) {
             this.model = value;
@@ -1382,10 +1194,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code models} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code models}: Authored model names in priority order, including a scalar as one entry.
          */
         public Builder models(List<String> value) {
             this.models = value;
@@ -1393,10 +1202,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code modelPolicy} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelPolicy}: Whether authored models are preferences or required constraints.
          */
         public Builder modelPolicy(AgentModelPolicy value) {
             this.modelPolicy = value;
@@ -1404,10 +1210,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code reasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reasoningEffort}: The authored reasoning effort.
          */
         public Builder reasoningEffort(String value) {
             this.reasoningEffort = value;
@@ -1415,10 +1218,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code github} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code github}: Authored GitHub configuration, including additional authored properties.
          */
         public Builder gitHub(Map<String, Object> value) {
             this.gitHub = value;
@@ -1426,10 +1226,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code skills} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code skills}: Skill names to preload.
          */
         public Builder skills(List<String> value) {
             this.skills = value;
@@ -1437,10 +1234,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code deferredToolLoading} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code deferredToolLoading}: Whether to defer tool loading.
          */
         public Builder deferredToolLoading(Boolean value) {
             this.deferredToolLoading = value;
@@ -1448,10 +1242,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code strictToolsList} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code strictToolsList}: Whether the authored tool list is strict.
          */
         public Builder strictToolsList(Boolean value) {
             this.strictToolsList = value;
@@ -1459,10 +1250,7 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code includeCustomInstructions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeCustomInstructions}: Whether to include repository custom instructions.
          */
         public Builder includeCustomInstructions(Boolean value) {
             this.includeCustomInstructions = value;
@@ -1470,22 +1258,14 @@ record ParsedAgentMarkdown(
         }
 
         /**
-         * Sets the {@code hooks} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hooks}: Normalized declarative hook actions, keyed by event name.
          */
         public Builder hooks(Map<String, List<Map<String, Object>>> value) {
             this.hooks = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ParsedAgentMarkdown build() {
             return new ParsedAgentMarkdown(WireJson.required(name, "name"), WireJson.required(displayName, "displayName"), WireJson.required(description, "description"),
                     WireJson.required(tools, "tools"), WireJson.required(prompt, "prompt"), mcpServers, WireJson.required(disableModelInvocation, "disableModelInvocation"),

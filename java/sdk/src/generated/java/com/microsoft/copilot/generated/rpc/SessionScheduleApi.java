@@ -164,15 +164,11 @@ record ScheduleAddResult(
     @JsonProperty("error") String error
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -181,10 +177,7 @@ record ScheduleAddResult(
         private String error;
 
         /**
-         * Sets the {@code entry} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code entry}: The registered or updated schedule entry.
          */
         public Builder entry(ScheduleEntry value) {
             this.entry = value;
@@ -192,22 +185,14 @@ record ScheduleAddResult(
         }
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: User-facing validation error, when registration failed.
          */
         public Builder error(String value) {
             this.error = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ScheduleAddResult build() {
             return new ScheduleAddResult(entry, error);
         }
@@ -227,15 +212,11 @@ record ScheduleHasSelfPacedResult(
     @JsonProperty("hasSelfPaced") Boolean hasSelfPaced
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hasSelfPaced}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -243,22 +224,14 @@ record ScheduleHasSelfPacedResult(
         private Boolean hasSelfPaced;
 
         /**
-         * Sets the {@code hasSelfPaced} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasSelfPaced}: True when at least one active schedule is self-paced.
          */
         public Builder hasSelfPaced(Boolean value) {
             this.hasSelfPaced = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ScheduleHasSelfPacedResult build() {
             return new ScheduleHasSelfPacedResult(WireJson.required(hasSelfPaced, "hasSelfPaced"));
         }
@@ -288,16 +261,12 @@ record SessionScheduleAddAtParams(
     @JsonProperty("displayPrompt") String displayPrompt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code at, prompt}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -310,10 +279,7 @@ record SessionScheduleAddAtParams(
         private String displayPrompt;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -322,10 +288,7 @@ record SessionScheduleAddAtParams(
         }
 
         /**
-         * Sets the {@code at} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code at}: Epoch milliseconds when the prompt should fire.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder at(Long value) {
@@ -334,10 +297,7 @@ record SessionScheduleAddAtParams(
         }
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prompt}: Prompt text to enqueue when the schedule fires.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prompt(String value) {
@@ -346,10 +306,7 @@ record SessionScheduleAddAtParams(
         }
 
         /**
-         * Sets the {@code recurring} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code recurring}: Whether the schedule should re-arm after each tick. Defaults to false.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder recurring(Boolean value) {
@@ -358,10 +315,7 @@ record SessionScheduleAddAtParams(
         }
 
         /**
-         * Sets the {@code displayPrompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code displayPrompt}: Optional display-only prompt label.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder displayPrompt(String value) {
@@ -369,12 +323,7 @@ record SessionScheduleAddAtParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionScheduleAddAtParams build() {
             return new SessionScheduleAddAtParams(sessionId, WireJson.required(at, "at"), WireJson.required(prompt, "prompt"), recurring, displayPrompt);
         }
@@ -406,16 +355,12 @@ record SessionScheduleAddCronParams(
     @JsonProperty("tz") String tz
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code cron, prompt}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -429,10 +374,7 @@ record SessionScheduleAddCronParams(
         private String tz;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -441,10 +383,7 @@ record SessionScheduleAddCronParams(
         }
 
         /**
-         * Sets the {@code cron} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cron}: 5-field cron expression.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cron(String value) {
@@ -453,10 +392,7 @@ record SessionScheduleAddCronParams(
         }
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prompt}: Prompt text to enqueue when the schedule fires.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prompt(String value) {
@@ -465,10 +401,7 @@ record SessionScheduleAddCronParams(
         }
 
         /**
-         * Sets the {@code recurring} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code recurring}: Whether the schedule should re-arm after each tick. Defaults to true.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder recurring(Boolean value) {
@@ -477,10 +410,7 @@ record SessionScheduleAddCronParams(
         }
 
         /**
-         * Sets the {@code displayPrompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code displayPrompt}: Optional display-only prompt label.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder displayPrompt(String value) {
@@ -489,10 +419,7 @@ record SessionScheduleAddCronParams(
         }
 
         /**
-         * Sets the {@code tz} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code tz}: IANA timezone for evaluating the cron expression.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder tz(String value) {
@@ -500,12 +427,7 @@ record SessionScheduleAddCronParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionScheduleAddCronParams build() {
             return new SessionScheduleAddCronParams(sessionId, WireJson.required(cron, "cron"), WireJson.required(prompt, "prompt"), recurring, displayPrompt, tz);
         }
@@ -535,16 +457,12 @@ record SessionScheduleAddParams(
     @JsonProperty("displayPrompt") String displayPrompt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code interval, prompt}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -557,10 +475,7 @@ record SessionScheduleAddParams(
         private String displayPrompt;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -569,10 +484,7 @@ record SessionScheduleAddParams(
         }
 
         /**
-         * Sets the {@code interval} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code interval}: Human-readable interval such as `30s`, `5m`, or `2h`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder interval(String value) {
@@ -581,10 +493,7 @@ record SessionScheduleAddParams(
         }
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prompt}: Prompt text to enqueue when the schedule fires.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prompt(String value) {
@@ -593,10 +502,7 @@ record SessionScheduleAddParams(
         }
 
         /**
-         * Sets the {@code recurring} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code recurring}: Whether the schedule should re-arm after each tick. Defaults to true.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder recurring(Boolean value) {
@@ -605,10 +511,7 @@ record SessionScheduleAddParams(
         }
 
         /**
-         * Sets the {@code displayPrompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code displayPrompt}: Optional display-only prompt label.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder displayPrompt(String value) {
@@ -616,12 +519,7 @@ record SessionScheduleAddParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionScheduleAddParams build() {
             return new SessionScheduleAddParams(sessionId, WireJson.required(interval, "interval"), WireJson.required(prompt, "prompt"), recurring, displayPrompt);
         }
@@ -647,16 +545,12 @@ record SessionScheduleAddSelfPacedParams(
     @JsonProperty("displayPrompt") String displayPrompt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code prompt}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -667,10 +561,7 @@ record SessionScheduleAddSelfPacedParams(
         private String displayPrompt;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -679,10 +570,7 @@ record SessionScheduleAddSelfPacedParams(
         }
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code prompt}: Prompt text to enqueue when the schedule fires.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prompt(String value) {
@@ -691,10 +579,7 @@ record SessionScheduleAddSelfPacedParams(
         }
 
         /**
-         * Sets the {@code displayPrompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code displayPrompt}: Optional display-only prompt label.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder displayPrompt(String value) {
@@ -702,12 +587,7 @@ record SessionScheduleAddSelfPacedParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionScheduleAddSelfPacedParams build() {
             return new SessionScheduleAddSelfPacedParams(sessionId, WireJson.required(prompt, "prompt"), displayPrompt);
         }
@@ -733,16 +613,12 @@ record SessionScheduleRearmSelfPacedParams(
     @JsonProperty("at") Long at
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code id, at}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -753,10 +629,7 @@ record SessionScheduleRearmSelfPacedParams(
         private Long at;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -765,10 +638,7 @@ record SessionScheduleRearmSelfPacedParams(
         }
 
         /**
-         * Sets the {@code id} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code id}: Id of the self-paced scheduled prompt.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder id(Long value) {
@@ -777,10 +647,7 @@ record SessionScheduleRearmSelfPacedParams(
         }
 
         /**
-         * Sets the {@code at} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code at}: Epoch milliseconds when the prompt should next fire.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder at(Long value) {
@@ -788,12 +655,7 @@ record SessionScheduleRearmSelfPacedParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionScheduleRearmSelfPacedParams build() {
             return new SessionScheduleRearmSelfPacedParams(sessionId, WireJson.required(id, "id"), WireJson.required(at, "at"));
         }

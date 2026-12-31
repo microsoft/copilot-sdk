@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,6 @@ import com.microsoft.copilot.generated.SessionEvent;
 import com.microsoft.copilot.generated.AssistantMessageDeltaEvent;
 import com.microsoft.copilot.generated.AssistantMessageEvent;
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 
 /**
  * E2E tests for streaming fidelity — verifying that delta events are produced
@@ -33,18 +32,12 @@ import com.microsoft.copilot.rpc.PermissionHandler;
 @Tag("e2e")
 public class StreamingFidelityTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /**
@@ -59,9 +52,9 @@ public class StreamingFidelityTest {
         ctx.configureForTest("streaming_fidelity", "should_produce_delta_events_when_streaming_is_enabled");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig()
-                    .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
-                    .setEvents(ctx.newSessionConfig().getEvents().setStreaming(true))).get();
+            CopilotSession session = client.createSession(
+                    ctx.newApproveAllSessionConfig().setEvents(ctx.newSessionConfig().getEvents().setStreaming(true)))
+                    .get();
 
             List<SessionEvent> events = new CopyOnWriteArrayList<>();
             session.on(events::add);
@@ -106,9 +99,9 @@ public class StreamingFidelityTest {
         ctx.configureForTest("streaming_fidelity", "should_not_produce_deltas_when_streaming_is_disabled");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig()
-                    .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
-                    .setEvents(ctx.newSessionConfig().getEvents().setStreaming(false))).get();
+            CopilotSession session = client.createSession(
+                    ctx.newApproveAllSessionConfig().setEvents(ctx.newSessionConfig().getEvents().setStreaming(false)))
+                    .get();
 
             List<SessionEvent> events = new CopyOnWriteArrayList<>();
             session.on(events::add);

@@ -26,12 +26,8 @@ public sealed partial class ClientSessionLifetimeTests
             await using var session = await client.CreateSessionAsync(new CreateSessionOptions());
             async Task Emit(string messageId)
             {
-                await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-                {
-                    ["messageId"] = "answer",
-                    ["originatingMessageId"] = source == "pre-message" ? "other" : messageId,
-                    ["content"] = """{"ok":true}"""
-                });
+                await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+                    AssistantReply("answer", originatingMessageId: source == "pre-message" ? "other" : messageId, content: """{"ok":true}"""));
                 await server.SendSessionEventAsync(session.SessionId, source == "assistant" ? "assistant.message" : "user.message", new()
                 {
                     ["messageId"] = "other",
@@ -77,19 +73,11 @@ public sealed partial class ClientSessionLifetimeTests
         await using var session = await client.CreateSessionAsync(new CreateSessionOptions());
         async Task Emit(string messageId)
         {
-            await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-            {
-                ["messageId"] = "previous",
-                ["originatingMessageId"] = "other",
-                ["content"] = "previous"
-            });
+            await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+                AssistantReply("previous", originatingMessageId: "other", content: "previous"));
             await server.SendSessionEventAsync(session.SessionId, "session.idle", new());
-            await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-            {
-                ["messageId"] = "current",
-                ["originatingMessageId"] = messageId,
-                ["content"] = "current"
-            });
+            await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+                AssistantReply("current", originatingMessageId: messageId, content: "current"));
             await server.SendSessionEventAsync(session.SessionId, "session.idle", new());
         }
         if (beforeAck) server.BeforeSendResponse = Emit;
@@ -189,12 +177,8 @@ public sealed partial class ClientSessionLifetimeTests
             ResponseSchema = structured ? schema.RootElement.Clone() : null,
         }, TimeSpan.FromSeconds(5));
         await WaitForRequestAsync(server, "session.send");
-        await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-        {
-            ["messageId"] = "assistant-1",
-            ["originatingMessageId"] = "message-1",
-            ["content"] = """{"count":42}""",
-        });
+        await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+            AssistantReply("assistant-1", originatingMessageId: "message-1", content: """{"count":42}"""));
         await server.SendSessionEventAsync(session.SessionId, "session.autopilot_stopped", new()
         {
             ["reason"] = "aborted",
@@ -214,12 +198,8 @@ public sealed partial class ClientSessionLifetimeTests
         await using var session = await client.CreateSessionAsync(new CreateSessionOptions());
         server.BeforeSendResponse = async messageId =>
         {
-            await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-            {
-                ["messageId"] = "early",
-                ["originatingMessageId"] = messageId,
-                ["content"] = """{"count":42}""",
-            });
+            await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+                AssistantReply("early", originatingMessageId: messageId, content: """{"count":42}"""));
             await server.SendSessionEventAsync(session.SessionId, "user.message", new()
             {
                 ["content"] = "Continue",
@@ -235,12 +215,8 @@ public sealed partial class ClientSessionLifetimeTests
                     agentId: requestId == messageId ? "child" : null);
             }
             await server.SendSessionEventAsync(session.SessionId, "session.idle", new() { ["mode"] = "autopilot" });
-            await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-            {
-                ["messageId"] = "final",
-                ["originatingMessageId"] = messageId,
-                ["content"] = """{"count":7}""",
-            });
+            await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+                AssistantReply("final", originatingMessageId: messageId, content: """{"count":7}"""));
             await server.SendSessionEventAsync(session.SessionId, "session.autopilot_stopped", new()
             {
                 ["reason"] = "task_complete",
@@ -275,12 +251,8 @@ public sealed partial class ClientSessionLifetimeTests
         await WaitForRequestAsync(server, "session.send");
         foreach (var (id, value) in new[] { ("message-1", "first"), ("message-2", "second") })
         {
-            await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-            {
-                ["messageId"] = Guid.NewGuid().ToString(),
-                ["originatingMessageId"] = id,
-                ["content"] = value,
-            });
+            await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+                AssistantReply(Guid.NewGuid().ToString(), originatingMessageId: id, content: value));
             await server.SendSessionEventAsync(session.SessionId, "session.autopilot_stopped", new()
             {
                 ["reason"] = "task_complete",
@@ -499,11 +471,7 @@ public sealed partial class ClientSessionLifetimeTests
             ["message"] = "another turn failed",
         });
         await SendStructuredAnswerAsync(server, session, "another-message", """{"answer_text":"wrong","count":0}""");
-        await server.SendSessionEventAsync(session.SessionId, "user.message", new()
-        {
-            ["messageId"] = "message-1",
-            ["content"] = "Answer",
-        }, agentId: "subagent");
+        await server.SendSessionEventAsync(session.SessionId, "user.message", AnswerPrompt("message-1"), agentId: "subagent");
         await server.SendSessionEventAsync(session.SessionId, "session.idle", new());
         await SendStructuredAnswerAsync(server, session, "message-1", """{"answer_text":"correct","count":42}""");
         Assert.Equal("correct", (await task.WaitAsync(TimeSpan.FromSeconds(5))).Answer);
@@ -517,11 +485,7 @@ public sealed partial class ClientSessionLifetimeTests
         await using var session = await client.CreateSessionAsync(new CreateSessionOptions());
         var task = session.SendAndWaitAsync<StructuredAnswer>("Answer", StructuredOutputJsonContext.Default.Options);
         await WaitForRequestAsync(server, "session.send");
-        await server.SendSessionEventAsync(session.SessionId, "user.message", new()
-        {
-            ["messageId"] = "message-1",
-            ["content"] = "Answer",
-        });
+        await server.SendSessionEventAsync(session.SessionId, "user.message", AnswerPrompt("message-1"));
         await server.SendSessionEventAsync(session.SessionId, "session.idle", new(), agentId: "subagent");
         await server.SendSessionEventAsync(session.SessionId, "session.error", new()
         {
@@ -543,11 +507,7 @@ public sealed partial class ClientSessionLifetimeTests
         await using var session = await client.CreateSessionAsync(new CreateSessionOptions());
         var task = session.SendAndWaitAsync<StructuredAnswer>("Answer", StructuredOutputJsonContext.Default.Options);
         await WaitForRequestAsync(server, "session.send");
-        await server.SendSessionEventAsync(session.SessionId, "user.message", new()
-        {
-            ["messageId"] = "message-1",
-            ["content"] = "Answer",
-        });
+        await server.SendSessionEventAsync(session.SessionId, "user.message", AnswerPrompt("message-1"));
         if (toolOnly)
         {
             await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
@@ -573,11 +533,7 @@ public sealed partial class ClientSessionLifetimeTests
         await using var session = await client.CreateSessionAsync(new CreateSessionOptions());
         var task = session.SendAndWaitAsync<StructuredAnswer>("Answer", StructuredOutputJsonContext.Default.Options);
         await WaitForRequestAsync(server, "session.send");
-        await server.SendSessionEventAsync(session.SessionId, "user.message", new()
-        {
-            ["messageId"] = "message-1",
-            ["content"] = "Answer",
-        });
+        await server.SendSessionEventAsync(session.SessionId, "user.message", AnswerPrompt("message-1"));
         foreach (var (origin, content) in new[]
         {
             ("message-1", "First I will inspect the inventory."),
@@ -586,19 +542,12 @@ public sealed partial class ClientSessionLifetimeTests
             ("unrelated-queued-message", """{"answer_text":"also wrong","count":0}"""),
         })
         {
-            await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-            {
-                ["messageId"] = Guid.NewGuid().ToString(),
-                ["originatingMessageId"] = origin,
-                ["content"] = content,
-            });
+            await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+                AssistantReply(Guid.NewGuid().ToString(), originatingMessageId: origin, content: content));
         }
-        await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-        {
-            ["messageId"] = "subagent-output",
-            ["originatingMessageId"] = "message-1",
-            ["content"] = """{"answer_text":"subagent must not win","count":0}""",
-        }, agentId: "subagent-1");
+        await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+            AssistantReply("subagent-output", originatingMessageId: "message-1", content: """{"answer_text":"subagent must not win","count":0}"""),
+            agentId: "subagent-1");
         await server.SendSessionEventAsync(session.SessionId, "session.idle", new() { ["aborted"] = laterWorkAborted });
         if (laterWorkAborted)
         {
@@ -656,17 +605,9 @@ public sealed partial class ClientSessionLifetimeTests
         await using var session = await client.CreateSessionAsync(new CreateSessionOptions());
         var task = session.SendAndWaitAsync<StructuredAnswer>("Answer", StructuredOutputJsonContext.Default.Options);
         await WaitForRequestAsync(server, "session.send");
-        await server.SendSessionEventAsync(session.SessionId, "user.message", new()
-        {
-            ["messageId"] = "message-1",
-            ["content"] = "Answer",
-        });
-        await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-        {
-            ["messageId"] = "final-reply",
-            ["originatingMessageId"] = "message-1",
-            ["content"] = """{"answer_text":"correct","count":42}""",
-        });
+        await server.SendSessionEventAsync(session.SessionId, "user.message", AnswerPrompt("message-1"));
+        await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+            AssistantReply("final-reply", originatingMessageId: "message-1", content: """{"answer_text":"correct","count":42}"""));
         await server.SendSessionEventAsync(session.SessionId, "session.error", new()
         {
             ["errorType"] = "query",
@@ -744,12 +685,8 @@ public sealed partial class ClientSessionLifetimeTests
         {
             var task = session.SendAndWaitAsync<StructuredAnswer>("Answer", StructuredOutputJsonContext.Default.Options);
             await sendReplied.Task;
-            await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-            {
-                ["messageId"] = "assistant-result",
-                ["originatingMessageId"] = "message-1",
-                ["content"] = """{"answer_text":"correct","count":42}""",
-            });
+            await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+                AssistantReply("assistant-result", originatingMessageId: "message-1", content: """{"answer_text":"correct","count":42}"""));
             await handlerEntered.Task;
             await server.SendSessionEventAsync(session.SessionId, "session.idle", new());
             server.CloseOutput();
@@ -787,19 +724,24 @@ public sealed partial class ClientSessionLifetimeTests
         }
     }
 
+    private static Dictionary<string, object?> AnswerPrompt(string messageId) => new()
+    {
+        ["messageId"] = messageId,
+        ["content"] = "Answer",
+    };
+
+    private static Dictionary<string, object?> AssistantReply(string messageId, string originatingMessageId, string content) => new()
+    {
+        ["messageId"] = messageId,
+        ["originatingMessageId"] = originatingMessageId,
+        ["content"] = content,
+    };
+
     private static async Task SendStructuredAnswerAsync(FakeCopilotServer server, CopilotSession session, string messageId, string content)
     {
-        await server.SendSessionEventAsync(session.SessionId, "user.message", new()
-        {
-            ["messageId"] = messageId,
-            ["content"] = "Answer",
-        });
-        await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
-        {
-            ["messageId"] = Guid.NewGuid().ToString(),
-            ["originatingMessageId"] = messageId,
-            ["content"] = content,
-        });
+        await server.SendSessionEventAsync(session.SessionId, "user.message", AnswerPrompt(messageId));
+        await server.SendSessionEventAsync(session.SessionId, "assistant.message",
+            AssistantReply(Guid.NewGuid().ToString(), originatingMessageId: messageId, content: content));
         await server.SendSessionEventAsync(session.SessionId, "session.idle", new());
     }
 

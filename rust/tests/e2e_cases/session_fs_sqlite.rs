@@ -410,69 +410,60 @@ fn sqlite_session_config(
 #[ignore = "blocked on CLI 1.0.81-2 nested tool-request servicing regression"]
 #[tokio::test]
 async fn should_route_sql_queries_through_the_sessionfs_sqlite_handler() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "session_fs_sqlite",
+    E2E.run(
         "should_route_sql_queries_through_the_sessionfs_sqlite_handler",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let session_id = "00000000-0000-4000-8000-000000000201";
-                let sqlite_calls = Arc::new(Mutex::new(Vec::new()));
-                let provider = Arc::new(InMemorySqliteProvider::new(
-                    session_id,
-                    sqlite_calls.clone(),
-                ));
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        sqlite_session_config(ctx, provider).with_session_id(session_id),
-                    )
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let session_id = "00000000-0000-4000-8000-000000000201";
+            let sqlite_calls = Arc::new(Mutex::new(Vec::new()));
+            let provider = Arc::new(InMemorySqliteProvider::new(
+                session_id,
+                sqlite_calls.clone(),
+            ));
+            let session = client
+                .create_session(sqlite_session_config(ctx, provider).with_session_id(session_id))
+                .await
+                .expect("create session");
 
-                let answer = session
-                    .send_and_wait(
-                        "Use the sql tool to create a table called \"items\" with columns \
+            let answer = session
+                .send_and_wait(
+                    "Use the sql tool to create a table called \"items\" with columns \
                          id (TEXT PRIMARY KEY) and name (TEXT). \
                          Then insert a row with id \"a1\" and name \"Widget\".",
-                    )
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                let _ = answer;
+                )
+                .await
+                .expect("send")
+                .expect("assistant message");
+            let _ = answer;
 
-                {
-                    let calls = sqlite_calls.lock().unwrap();
-                    let session_calls: Vec<&SqliteCall> = calls
+            {
+                let calls = sqlite_calls.lock().unwrap();
+                let session_calls: Vec<&SqliteCall> = calls
+                    .iter()
+                    .filter(|c| c.session_id == session_id)
+                    .collect();
+                assert!(
+                    session_calls
                         .iter()
-                        .filter(|c| c.session_id == session_id)
-                        .collect();
-                    assert!(
-                        session_calls
-                            .iter()
-                            .any(|c| c.query.to_uppercase().contains("CREATE TABLE")),
-                        "expected CREATE TABLE"
-                    );
-                    assert!(
-                        session_calls
-                            .iter()
-                            .any(|c| c.query.to_uppercase().contains("INSERT")),
-                        "expected INSERT"
-                    );
-                    assert!(
-                        session_calls.iter().any(|c| c.query_type == "exec"),
-                        "expected exec queryType"
-                    );
-                    assert!(
-                        session_calls.iter().any(|c| c.query_type == "run"),
-                        "expected run queryType"
-                    );
-                }
+                        .any(|c| c.query.to_uppercase().contains("CREATE TABLE")),
+                    "expected CREATE TABLE"
+                );
+                assert!(
+                    session_calls
+                        .iter()
+                        .any(|c| c.query.to_uppercase().contains("INSERT")),
+                    "expected INSERT"
+                );
+                assert!(
+                    session_calls.iter().any(|c| c.query_type == "exec"),
+                    "expected exec queryType"
+                );
+                assert!(
+                    session_calls.iter().any(|c| c.query_type == "run"),
+                    "expected run queryType"
+                );
+            }
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -483,80 +474,78 @@ async fn should_route_sql_queries_through_the_sessionfs_sqlite_handler() {
 #[ignore = "blocked on CLI 1.0.81-2 nested tool-request servicing regression"]
 #[tokio::test]
 async fn should_allow_subagents_to_use_sql_tool_via_inherited_sessionfs() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "session_fs_sqlite",
+    E2E.run(
         "should_allow_subagents_to_use_sql_tool_via_inherited_sessionfs",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let session_id = "00000000-0000-4000-8000-000000000202";
-                let sqlite_calls = Arc::new(Mutex::new(Vec::new()));
-                let provider = Arc::new(InMemorySqliteProvider::new(session_id, sqlite_calls.clone()));
-                let provider_ref = provider.clone();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        sqlite_session_config(ctx, provider).with_session_id(session_id),
-                    )
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let session_id = "00000000-0000-4000-8000-000000000202";
+            let sqlite_calls = Arc::new(Mutex::new(Vec::new()));
+            let provider = Arc::new(InMemorySqliteProvider::new(
+                session_id,
+                sqlite_calls.clone(),
+            ));
+            let provider_ref = provider.clone();
+            let session = client
+                .create_session(sqlite_session_config(ctx, provider).with_session_id(session_id))
+                .await
+                .expect("create session");
 
-                session
-                    .send_and_wait(
-                        "Use the task tool to ask a general-purpose agent to do the following: \
-                         Use the sql tool to run this query: INSERT INTO todos \
-                         (id, title, status) VALUES ('subagent-test', 'Created by subagent', 'done')",
-                    )
-                    .await
-                    .expect("send");
+            session
+                .send_and_wait(
+                    "Use the task tool to ask a general-purpose agent to do the following: \
+                 Use the sql tool to run this query: INSERT INTO todos \
+                 (id, title, status) VALUES ('subagent-test', 'Created by subagent', 'done')",
+                )
+                .await
+                .expect("send");
 
-                session.disconnect().await.expect("disconnect session");
+            session.disconnect().await.expect("disconnect session");
 
-                {
-                    let calls = sqlite_calls.lock().unwrap();
-                    let session_calls: Vec<&SqliteCall> =
-                        calls.iter().filter(|c| c.session_id == session_id).collect();
-                    let insert_calls: Vec<&&SqliteCall> = session_calls
-                        .iter()
-                        .filter(|c| c.query.to_uppercase().contains("INSERT"))
-                        .collect();
-                    assert!(!insert_calls.is_empty(), "expected INSERT calls from subagent");
-                }
-
-                // Read events.jsonl from in-memory FS
-                let events_path = format!("{}/events.jsonl", session_state_path_sqlite());
-                let content = provider_ref
-                    .read_file(&events_path)
-                    .await
-                    .expect("read events.jsonl");
-                let lines: Vec<&str> = content.lines().filter(|l| !l.is_empty()).collect();
-                let sql_tool_events: Vec<serde_json::Value> = lines
+            {
+                let calls = sqlite_calls.lock().unwrap();
+                let session_calls: Vec<&SqliteCall> = calls
                     .iter()
-                    .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
-                    .filter(|e| {
-                        e.get("type").and_then(|t| t.as_str()) == Some("tool.execution_start")
-                            && e.get("data")
-                                .and_then(|d| d.get("toolName"))
-                                .and_then(|t| t.as_str())
-                                == Some("sql")
-                    })
+                    .filter(|c| c.session_id == session_id)
+                    .collect();
+                let insert_calls: Vec<&&SqliteCall> = session_calls
+                    .iter()
+                    .filter(|c| c.query.to_uppercase().contains("INSERT"))
                     .collect();
                 assert!(
-                    !sql_tool_events.is_empty(),
-                    "expected sql tool events in events.jsonl"
+                    !insert_calls.is_empty(),
+                    "expected INSERT calls from subagent"
                 );
-                for e in &sql_tool_events {
-                    assert!(
-                        e.get("agentId").is_some()
-                            && e.get("agentId") != Some(&serde_json::Value::Null)
-                            && e.get("agentId").and_then(|v| v.as_str()) != Some(""),
-                        "expected agentId on sql tool event"
-                    );
-                }
+            }
 
-                client.stop().await.expect("stop client");
-            })
+            // Read events.jsonl from in-memory FS
+            let events_path = format!("{}/events.jsonl", session_state_path_sqlite());
+            let content = provider_ref
+                .read_file(&events_path)
+                .await
+                .expect("read events.jsonl");
+            let lines: Vec<&str> = content.lines().filter(|l| !l.is_empty()).collect();
+            let sql_tool_events: Vec<serde_json::Value> = lines
+                .iter()
+                .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+                .filter(|e| {
+                    e.get("type").and_then(|t| t.as_str()) == Some("tool.execution_start")
+                        && e.get("data")
+                            .and_then(|d| d.get("toolName"))
+                            .and_then(|t| t.as_str())
+                            == Some("sql")
+                })
+                .collect();
+            assert!(
+                !sql_tool_events.is_empty(),
+                "expected sql tool events in events.jsonl"
+            );
+            for e in &sql_tool_events {
+                assert!(
+                    e.get("agentId").is_some()
+                        && e.get("agentId") != Some(&serde_json::Value::Null)
+                        && e.get("agentId").and_then(|v| v.as_str()) != Some(""),
+                    "expected agentId on sql tool event"
+                );
+            }
         },
     )
     .await;

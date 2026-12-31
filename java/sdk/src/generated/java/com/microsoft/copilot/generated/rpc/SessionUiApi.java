@@ -301,16 +301,12 @@ record SessionUiHandleHumanAskUserParams(
     @JsonProperty("decisionContext") PermissionDecisionContext decisionContext
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, result}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -322,10 +318,7 @@ record SessionUiHandleHumanAskUserParams(
         private PermissionDecisionContext decisionContext;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -334,10 +327,7 @@ record SessionUiHandleHumanAskUserParams(
         }
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: The unique request ID from the elicitation.requested event
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(String value) {
@@ -346,10 +336,7 @@ record SessionUiHandleHumanAskUserParams(
         }
 
         /**
-         * Sets the {@code result} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code result}: The elicitation response (accept with form values, decline, or cancel)
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder result(UIElicitationResponse value) {
@@ -358,10 +345,11 @@ record SessionUiHandleHumanAskUserParams(
         }
 
         /**
-         * Sets the {@code decisionContext} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code decisionContext}: Who answered and how. When it says a person answered interactively
+         * (`source` `human_response` with `responseCapability` `interactive`), the runtime records the answer as the
+         * person's own authority for Assisted Permissions, but only from the session's authenticated owning connection
+         * or the in-process host; an answer from any other caller settles without it. The runtime decides which answers
+         * carry authority. Omit for automated answers.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder decisionContext(PermissionDecisionContext value) {
@@ -369,12 +357,7 @@ record SessionUiHandleHumanAskUserParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionUiHandleHumanAskUserParams build() {
             return new SessionUiHandleHumanAskUserParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(result, "result"), decisionContext);
         }
@@ -402,16 +385,12 @@ record SessionUiHandleHumanExitPlanModeParams(
     @JsonProperty("decisionContext") PermissionDecisionContext decisionContext
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, response}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -423,10 +402,7 @@ record SessionUiHandleHumanExitPlanModeParams(
         private PermissionDecisionContext decisionContext;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -435,10 +411,7 @@ record SessionUiHandleHumanExitPlanModeParams(
         }
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: The unique request ID from the exit_plan_mode.requested event
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(String value) {
@@ -447,10 +420,8 @@ record SessionUiHandleHumanExitPlanModeParams(
         }
 
         /**
-         * Sets the {@code response} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code response}: User response for a pending exit-plan-mode request, with approval state,
+         * selected action, auto-approve flag, and feedback.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder response(UIExitPlanModeResponse value) {
@@ -459,10 +430,11 @@ record SessionUiHandleHumanExitPlanModeParams(
         }
 
         /**
-         * Sets the {@code decisionContext} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code decisionContext}: Who answered and how. When it says a person answered interactively
+         * (`source` `human_response` with `responseCapability` `interactive`), the runtime records the answer as the
+         * person's own authority for Assisted Permissions, but only from the session's authenticated owning connection
+         * or the in-process host; an answer from any other caller settles without it. The runtime decides which answers
+         * carry authority. Omit for automated answers.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder decisionContext(PermissionDecisionContext value) {
@@ -470,12 +442,7 @@ record SessionUiHandleHumanExitPlanModeParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionUiHandleHumanExitPlanModeParams build() {
             return new SessionUiHandleHumanExitPlanModeParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(response, "response"), decisionContext);
         }
@@ -503,16 +470,12 @@ record SessionUiHandleHumanUserInputParams(
     @JsonProperty("decisionContext") PermissionDecisionContext decisionContext
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, response}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -524,10 +487,7 @@ record SessionUiHandleHumanUserInputParams(
         private PermissionDecisionContext decisionContext;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -536,10 +496,7 @@ record SessionUiHandleHumanUserInputParams(
         }
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: The unique request ID from the user_input.requested event
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(String value) {
@@ -548,10 +505,8 @@ record SessionUiHandleHumanUserInputParams(
         }
 
         /**
-         * Sets the {@code response} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code response}: User response for a pending user-input request, with answer text and
+         * whether it was typed freeform.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder response(UIUserInputResponse value) {
@@ -560,10 +515,11 @@ record SessionUiHandleHumanUserInputParams(
         }
 
         /**
-         * Sets the {@code decisionContext} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code decisionContext}: Who answered and how. When it says a person answered interactively
+         * (`source` `human_response` with `responseCapability` `interactive`), the runtime records the answer as the
+         * person's own authority for Assisted Permissions, but only from the session's authenticated owning connection
+         * or the in-process host; an answer from any other caller settles without it. The runtime decides which answers
+         * carry authority. Omit for automated answers.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder decisionContext(PermissionDecisionContext value) {
@@ -571,12 +527,7 @@ record SessionUiHandleHumanUserInputParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionUiHandleHumanUserInputParams build() {
             return new SessionUiHandleHumanUserInputParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(response, "response"), decisionContext);
         }

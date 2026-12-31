@@ -11,18 +11,18 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.microsoft.copilot.generated.SessionTodosChangedEvent;
 import com.microsoft.copilot.generated.rpc.PlanSqlTodoDependency;
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 
 @Tag("e2e")
 public class SessionTodosChangedTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
@@ -30,20 +30,12 @@ public class SessionTodosChangedTest {
         ctx = E2ETestContext.create();
     }
 
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
-    }
-
     @Test
     void firesSessionTodosChangedAndExposesRowsAndDependencies() throws Exception {
         ctx.configureForTest("session_todos_changed", "fires_session_todos_changed_and_exposes_rows_and_dependencies");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             CompletableFuture<SessionTodosChangedEvent> todosChanged = new CompletableFuture<>();
             session.on(event -> {

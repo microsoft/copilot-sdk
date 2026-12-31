@@ -69,15 +69,11 @@ record McpIdeClientResult(
      */
     McpIdeClientResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code applied}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -87,10 +83,7 @@ record McpIdeClientResult(
         private String token;
 
         /**
-         * Sets the {@code applied} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code applied}: Whether this operation changed or addressed the current registration.
          */
         public Builder applied(Boolean value) {
             this.applied = value;
@@ -98,22 +91,14 @@ record McpIdeClientResult(
         }
 
         /**
-         * Sets the {@code token} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code token}: Opaque token returned only after successful registration.
          */
         public Builder token(String value) {
             this.token = WireJson.trackNull(this.$explicitNulls, "token", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpIdeClientResult build() {
             return new McpIdeClientResult(WireJson.required(applied, "applied"), token, $explicitNulls);
         }
@@ -153,16 +138,12 @@ record SessionMcpSourceIdeClientParams(
     @JsonProperty("operation") Object operation
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code operation}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -172,10 +153,7 @@ record SessionMcpSourceIdeClientParams(
         private Object operation;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -184,10 +162,7 @@ record SessionMcpSourceIdeClientParams(
         }
 
         /**
-         * Sets the {@code operation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code operation}: The operation to apply to the original host's IDE bridge.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder operation(Object value) {
@@ -195,12 +170,7 @@ record SessionMcpSourceIdeClientParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpSourceIdeClientParams build() {
             return new SessionMcpSourceIdeClientParams(sessionId, WireJson.required(operation, "operation"));
         }

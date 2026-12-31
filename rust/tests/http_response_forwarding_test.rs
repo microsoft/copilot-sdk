@@ -1,6 +1,9 @@
 #![allow(clippy::unwrap_used)]
 
+mod http_peer;
+
 use copilot_sdk::{RuntimeConnection, TcpRuntimeOptions};
+use http_peer::{accept_provider, frame_bytes, read_frame};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -11,13 +14,12 @@ use copilot_sdk::{
     Client, ClientOptions, CopilotHttpRequest, CopilotHttpResponse, CopilotHttpResponseBody,
     CopilotRequestContext, CopilotRequestError, CopilotRequestHandler, CopilotWebSocketForwarder,
     CopilotWebSocketHandler, CopilotWebSocketMessage, CopilotWebSocketResponse,
-    SDK_PROTOCOL_VERSION,
 };
 use futures_util::{SinkExt, StreamExt, stream};
 use http::HeaderMap;
 use parking_lot::Mutex;
 use serde_json::{Value, json};
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
 use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
 use tokio::sync::mpsc;
@@ -27,28 +29,8 @@ use tokio_stream::wrappers::ReceiverStream;
 const DEADLINE: Duration = Duration::from_secs(5);
 const CHUNK_SIZE: usize = 32 * 1024;
 
-async fn read_frame(reader: &mut BufReader<OwnedReadHalf>) -> Value {
-    let mut length = None;
-    loop {
-        let mut line = String::new();
-        assert_ne!(reader.read_line(&mut line).await.unwrap(), 0);
-        if line == "\r\n" {
-            break;
-        }
-        if let Some(value) = line.strip_prefix("Content-Length:") {
-            length = Some(value.trim().parse::<usize>().unwrap());
-        }
-    }
-    let mut body = vec![0; length.unwrap()];
-    reader.read_exact(&mut body).await.unwrap();
-    serde_json::from_slice(&body).unwrap()
-}
-
 async fn write_frame(writer: &mut OwnedWriteHalf, value: Value) {
-    let body = serde_json::to_vec(&value).unwrap();
-    let mut frame = format!("Content-Length: {}\r\n\r\n", body.len()).into_bytes();
-    frame.extend_from_slice(&body);
-    writer.write_all(&frame).await.unwrap();
+    writer.write_all(&frame_bytes(&value)).await.unwrap();
 }
 
 /// A framed runtime peer exercising the public SDK client and real TCP transport.
@@ -71,27 +53,7 @@ impl Peer {
             }))
             .with_models(|group| group.with_request_handler(handler));
         let (client, (read, write)) = timeout(DEADLINE, async {
-            tokio::join!(Client::start(options), async {
-                let (socket, _) = listener.accept().await.unwrap();
-                socket.set_nodelay(true).unwrap();
-                let (read, mut write) = socket.into_split();
-                let mut read = BufReader::new(read);
-                for method in ["connect", "llmInference.setProvider"] {
-                    let message = read_frame(&mut read).await;
-                    assert_eq!(message["method"], method);
-                    let result = if method == "connect" {
-                        json!({"ok": true, "version": "test", "protocolVersion": SDK_PROTOCOL_VERSION})
-                    } else {
-                        json!({"success": true})
-                    };
-                    write_frame(
-                        &mut write,
-                        json!({"jsonrpc": "2.0", "id": message["id"], "result": result}),
-                    )
-                    .await;
-                }
-                (read, write)
-            })
+            tokio::join!(Client::start(options), accept_provider(&listener))
         })
         .await
         .unwrap();

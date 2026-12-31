@@ -152,16 +152,12 @@ record ModelListWatchActivationStatus(
     @JsonProperty("settingsUrl") String settingsUrl
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code type, durationMs, attempts}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -174,10 +170,7 @@ record ModelListWatchActivationStatus(
         private String settingsUrl;
 
         /**
-         * Sets the {@code type} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code type}: Status kind.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder type(ModelListWatchActivationStatusType value) {
@@ -186,10 +179,7 @@ record ModelListWatchActivationStatus(
         }
 
         /**
-         * Sets the {@code durationMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code durationMs}: Milliseconds since the activation started.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder durationMs(Long value) {
@@ -198,10 +188,7 @@ record ModelListWatchActivationStatus(
         }
 
         /**
-         * Sets the {@code attempts} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code attempts}: Catalog attempts that the activation made.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder attempts(Long value) {
@@ -210,10 +197,7 @@ record ModelListWatchActivationStatus(
         }
 
         /**
-         * Sets the {@code modelId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelId}: First listed model on success.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder modelId(String value) {
@@ -222,10 +206,7 @@ record ModelListWatchActivationStatus(
         }
 
         /**
-         * Sets the {@code settingsUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settingsUrl}: Copilot feature settings page on timeout.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder settingsUrl(String value) {
@@ -233,12 +214,7 @@ record ModelListWatchActivationStatus(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelListWatchActivationStatus build() {
             return new ModelListWatchActivationStatus(WireJson.required(type, "type"), WireJson.required(durationMs, "durationMs"), WireJson.required(attempts, "attempts"), modelId, settingsUrl);
         }
@@ -288,16 +264,12 @@ record ModelListWatchError(
     @JsonProperty("wireErrorJson") String wireErrorJson
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code message}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -307,10 +279,7 @@ record ModelListWatchError(
         private String wireErrorJson;
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Sanitized message for display.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder message(String value) {
@@ -319,10 +288,7 @@ record ModelListWatchError(
         }
 
         /**
-         * Sets the {@code wireErrorJson} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code wireErrorJson}: Structured provider error, when the runtime recognized one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder wireErrorJson(String value) {
@@ -330,12 +296,7 @@ record ModelListWatchError(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelListWatchError build() {
             return new ModelListWatchError(WireJson.required(message, "message"), wireErrorJson);
         }
@@ -358,16 +319,12 @@ record ModelListWatchNextActivationStatusResult(
     @JsonProperty("status") ModelListWatchActivationStatus status
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -376,10 +333,7 @@ record ModelListWatchNextActivationStatusResult(
         private ModelListWatchActivationStatus status;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code status}: Next status. Omitted when the watch closed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder status(ModelListWatchActivationStatus value) {
@@ -387,12 +341,7 @@ record ModelListWatchNextActivationStatusResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ModelListWatchNextActivationStatusResult build() {
             return new ModelListWatchNextActivationStatusResult(status);
         }
@@ -415,16 +364,12 @@ record ModelListWatchNextOutcomeResult(
     @JsonProperty("publication") ModelListWatchPublication publication
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -433,10 +378,7 @@ record ModelListWatchNextOutcomeResult(
         private ModelListWatchPublication publication;
 
         /**
-         * Sets the {@code publication} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code publication}: Next publication. Omitted when the watch closed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder publication(ModelListWatchPublication value) {
@@ -444,12 +386,7 @@ record ModelListWatchNextOutcomeResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public ModelListWatchNextOutcomeResult build() {
             return new ModelListWatchNextOutcomeResult(publication);
         }
@@ -472,16 +409,12 @@ record ModelListWatchOpenResult(
     @JsonProperty("watchId") String watchId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code watchId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -490,10 +423,8 @@ record ModelListWatchOpenResult(
         private String watchId;
 
         /**
-         * Sets the {@code watchId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code watchId}: Identifier for later `session.model.listWatch.*` calls from this
+         * connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder watchId(String value) {
@@ -501,12 +432,7 @@ record ModelListWatchOpenResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelListWatchOpenResult build() {
             return new ModelListWatchOpenResult(WireJson.required(watchId, "watchId"));
         }
@@ -553,16 +479,12 @@ record ModelListWatchOutcome(
      */
     ModelListWatchOutcome { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code type}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -580,10 +502,7 @@ record ModelListWatchOutcome(
         private ModelListWatchError error;
 
         /**
-         * Sets the {@code type} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code type}: Outcome kind.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder type(ModelListWatchOutcomeType value) {
@@ -592,10 +511,7 @@ record ModelListWatchOutcome(
         }
 
         /**
-         * Sets the {@code list} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code list}: Available models, with the same entries as `session.model.list`. Present on success.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder list(List<Object> value) {
@@ -604,10 +520,8 @@ record ModelListWatchOutcome(
         }
 
         /**
-         * Sets the {@code modelPriceCategories} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelPriceCategories}: Cost categories for the full catalog, as `id` and `priceCategory`
+         * pairs.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder modelPriceCategories(List<Object> value) {
@@ -616,10 +530,7 @@ record ModelListWatchOutcome(
         }
 
         /**
-         * Sets the {@code quotaSnapshots} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code quotaSnapshots}: Quota snapshots keyed by quota type.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder quotaSnapshots(Object value) {
@@ -628,10 +539,7 @@ record ModelListWatchOutcome(
         }
 
         /**
-         * Sets the {@code auto} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code auto}: Auto routing metadata for the account.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder auto(Object value) {
@@ -640,10 +548,7 @@ record ModelListWatchOutcome(
         }
 
         /**
-         * Sets the {@code dynamicAutoTiers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code dynamicAutoTiers}: Whether dynamic Auto tiers are enabled for the session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder dynamicAutoTiers(Boolean value) {
@@ -652,10 +557,7 @@ record ModelListWatchOutcome(
         }
 
         /**
-         * Sets the {@code resolvedAuthLogin} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resolvedAuthLogin}: Login of the account whose credentials listed the catalog.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resolvedAuthLogin(String value) {
@@ -664,10 +566,8 @@ record ModelListWatchOutcome(
         }
 
         /**
-         * Sets the {@code awaitingCopilotAuth} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code awaitingCopilotAuth}: True on a list that predates the session's Copilot credentials and has
+         * no owner yet.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder awaitingCopilotAuth(Boolean value) {
@@ -676,10 +576,7 @@ record ModelListWatchOutcome(
         }
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: Failure details. Present on error.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder error(ModelListWatchError value) {
@@ -687,12 +584,7 @@ record ModelListWatchOutcome(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelListWatchOutcome build() {
             return new ModelListWatchOutcome(WireJson.required(type, "type"), list, modelPriceCategories, quotaSnapshots, auto, dynamicAutoTiers, resolvedAuthLogin, awaitingCopilotAuth, error,
                     WireJson.explicitNulls($explicitNulls::contains, "quotaSnapshots", "auto"));
@@ -761,16 +653,12 @@ record ModelListWatchPublication(
     @JsonProperty("outcome") ModelListWatchOutcome outcome
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code generation, outcome}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -780,10 +668,7 @@ record ModelListWatchPublication(
         private ModelListWatchOutcome outcome;
 
         /**
-         * Sets the {@code generation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code generation}: Decimal watch generation of the outcome.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder generation(String value) {
@@ -792,10 +677,7 @@ record ModelListWatchPublication(
         }
 
         /**
-         * Sets the {@code outcome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code outcome}: Published outcome.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder outcome(ModelListWatchOutcome value) {
@@ -803,12 +685,7 @@ record ModelListWatchPublication(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelListWatchPublication build() {
             return new ModelListWatchPublication(WireJson.required(generation, "generation"), WireJson.required(outcome, "outcome"));
         }
@@ -834,16 +711,12 @@ ignored a catalog for another account. */
     @JsonProperty("outcome") ModelListWatchOutcome outcome
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code generation}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -853,10 +726,8 @@ ignored a catalog for another account. */
         private ModelListWatchOutcome outcome;
 
         /**
-         * Sets the {@code generation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code generation}: Decimal watch generation. A larger generation supersedes a smaller
+         * one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder generation(String value) {
@@ -865,10 +736,8 @@ ignored a catalog for another account. */
         }
 
         /**
-         * Sets the {@code outcome} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code outcome}: Committed outcome. Omitted when a newer refresh superseded this one or the runtime
+         * ignored a catalog for another account.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder outcome(ModelListWatchOutcome value) {
@@ -876,12 +745,7 @@ ignored a catalog for another account. */
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelListWatchRefreshResult build() {
             return new ModelListWatchRefreshResult(WireJson.required(generation, "generation"), outcome);
         }
@@ -904,16 +768,12 @@ record ModelListWatchStartCopilotFreeActivationResult(
     @JsonProperty("started") Boolean started
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code started}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -922,10 +782,7 @@ record ModelListWatchStartCopilotFreeActivationResult(
         private Boolean started;
 
         /**
-         * Sets the {@code started} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code started}: False when an activation for this watch is already running.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder started(Boolean value) {
@@ -933,12 +790,7 @@ record ModelListWatchStartCopilotFreeActivationResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelListWatchStartCopilotFreeActivationResult build() {
             return new ModelListWatchStartCopilotFreeActivationResult(WireJson.required(started, "started"));
         }
@@ -962,16 +814,12 @@ record SessionModelListWatchCloseParams(
     @JsonProperty("watchId") String watchId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code watchId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -981,10 +829,7 @@ record SessionModelListWatchCloseParams(
         private String watchId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -993,10 +838,8 @@ record SessionModelListWatchCloseParams(
         }
 
         /**
-         * Sets the {@code watchId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code watchId}: Identifier that `session.model.listWatch.open` returned to this
+         * connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder watchId(String value) {
@@ -1004,12 +847,7 @@ record SessionModelListWatchCloseParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionModelListWatchCloseParams build() {
             return new SessionModelListWatchCloseParams(sessionId, WireJson.required(watchId, "watchId"));
         }
@@ -1033,16 +871,12 @@ record SessionModelListWatchNextActivationStatusParams(
     @JsonProperty("watchId") String watchId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code watchId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1052,10 +886,7 @@ record SessionModelListWatchNextActivationStatusParams(
         private String watchId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1064,10 +895,8 @@ record SessionModelListWatchNextActivationStatusParams(
         }
 
         /**
-         * Sets the {@code watchId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code watchId}: Identifier that `session.model.listWatch.open` returned to this
+         * connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder watchId(String value) {
@@ -1075,12 +904,7 @@ record SessionModelListWatchNextActivationStatusParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionModelListWatchNextActivationStatusParams build() {
             return new SessionModelListWatchNextActivationStatusParams(sessionId, WireJson.required(watchId, "watchId"));
         }
@@ -1104,16 +928,12 @@ record SessionModelListWatchNextOutcomeParams(
     @JsonProperty("watchId") String watchId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code watchId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1123,10 +943,7 @@ record SessionModelListWatchNextOutcomeParams(
         private String watchId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1135,10 +952,8 @@ record SessionModelListWatchNextOutcomeParams(
         }
 
         /**
-         * Sets the {@code watchId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code watchId}: Identifier that `session.model.listWatch.open` returned to this
+         * connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder watchId(String value) {
@@ -1146,12 +961,7 @@ record SessionModelListWatchNextOutcomeParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionModelListWatchNextOutcomeParams build() {
             return new SessionModelListWatchNextOutcomeParams(sessionId, WireJson.required(watchId, "watchId"));
         }
@@ -1182,16 +992,12 @@ account's credentials and retries a catalog that belongs to another account. */
     @JsonProperty("preserveExistingOnFailure") Boolean preserveExistingOnFailure
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code watchId, skipCache}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1204,10 +1010,7 @@ account's credentials and retries a catalog that belongs to another account. */
         private Boolean preserveExistingOnFailure;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1216,10 +1019,8 @@ account's credentials and retries a catalog that belongs to another account. */
         }
 
         /**
-         * Sets the {@code watchId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code watchId}: Identifier that `session.model.listWatch.open` returned to this
+         * connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder watchId(String value) {
@@ -1228,10 +1029,7 @@ account's credentials and retries a catalog that belongs to another account. */
         }
 
         /**
-         * Sets the {@code skipCache} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code skipCache}: Bypass the session's model-list cache.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder skipCache(Boolean value) {
@@ -1240,10 +1038,8 @@ account's credentials and retries a catalog that belongs to another account. */
         }
 
         /**
-         * Sets the {@code expectedSelectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expectedSelectionId}: Opaque account selection that must own the catalog. The runtime waits
+         * for that account's credentials and retries a catalog that belongs to another account.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder expectedSelectionId(String value) {
@@ -1252,10 +1048,8 @@ account's credentials and retries a catalog that belongs to another account. */
         }
 
         /**
-         * Sets the {@code preserveExistingOnFailure} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code preserveExistingOnFailure}: Keep the last successful catalog when this refresh fails. The
+         * default is false.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder preserveExistingOnFailure(Boolean value) {
@@ -1263,12 +1057,7 @@ account's credentials and retries a catalog that belongs to another account. */
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionModelListWatchRefreshParams build() {
             return new SessionModelListWatchRefreshParams(sessionId, WireJson.required(watchId, "watchId"), WireJson.required(skipCache, "skipCache"), expectedSelectionId, preserveExistingOnFailure);
         }
@@ -1292,16 +1081,12 @@ record SessionModelListWatchStartCopilotFreeActivationParams(
     @JsonProperty("watchId") String watchId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code watchId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1311,10 +1096,7 @@ record SessionModelListWatchStartCopilotFreeActivationParams(
         private String watchId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1323,10 +1105,8 @@ record SessionModelListWatchStartCopilotFreeActivationParams(
         }
 
         /**
-         * Sets the {@code watchId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code watchId}: Identifier that `session.model.listWatch.open` returned to this
+         * connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder watchId(String value) {
@@ -1334,12 +1114,7 @@ record SessionModelListWatchStartCopilotFreeActivationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionModelListWatchStartCopilotFreeActivationParams build() {
             return new SessionModelListWatchStartCopilotFreeActivationParams(sessionId, WireJson.required(watchId, "watchId"));
         }
@@ -1367,16 +1142,12 @@ record SessionModelListWatchUpdateContextParams(
     @JsonProperty("cliModel") String cliModel
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code watchId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1388,10 +1159,7 @@ record SessionModelListWatchUpdateContextParams(
         private String cliModel;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1400,10 +1168,8 @@ record SessionModelListWatchUpdateContextParams(
         }
 
         /**
-         * Sets the {@code watchId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code watchId}: Identifier that `session.model.listWatch.open` returned to this
+         * connection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder watchId(String value) {
@@ -1412,10 +1178,8 @@ record SessionModelListWatchUpdateContextParams(
         }
 
         /**
-         * Sets the {@code providerContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code providerContextId}: Provider configuration context. The runtime rejects an unresolvable
+         * context.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder providerContextId(String value) {
@@ -1424,10 +1188,7 @@ record SessionModelListWatchUpdateContextParams(
         }
 
         /**
-         * Sets the {@code cliModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliModel}: Model named on the command line, used to describe a provider model.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliModel(String value) {
@@ -1435,12 +1196,7 @@ record SessionModelListWatchUpdateContextParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionModelListWatchUpdateContextParams build() {
             return new SessionModelListWatchUpdateContextParams(sessionId, WireJson.required(watchId, "watchId"), providerContextId, cliModel);
         }

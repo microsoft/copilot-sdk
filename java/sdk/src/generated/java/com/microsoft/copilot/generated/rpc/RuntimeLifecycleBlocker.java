@@ -45,15 +45,14 @@ record RuntimeLifecycleBlocker(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code blockerId, requirement, system, operationId, operationRevision,
+     * currentPhase, currentStep, timing}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -70,10 +69,8 @@ record RuntimeLifecycleBlocker(
         private RuntimeLifecycleBlockerTiming timing;
 
         /**
-         * Sets the {@code blockerId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code blockerId}: Opaque blocker identifier, stable for one guard lifetime and scoped to
+         * its owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder blockerId(String value) {
@@ -82,10 +79,7 @@ record RuntimeLifecycleBlocker(
         }
 
         /**
-         * Sets the {@code requirement} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requirement}: System-owned capability required by the blocker owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requirement(String value) {
@@ -94,10 +88,7 @@ record RuntimeLifecycleBlocker(
         }
 
         /**
-         * Sets the {@code system} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code system}: System that owns the awaited operation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder system(String value) {
@@ -106,10 +97,7 @@ record RuntimeLifecycleBlocker(
         }
 
         /**
-         * Sets the {@code operationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code operationId}: Opaque awaited operation identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder operationId(String value) {
@@ -118,10 +106,7 @@ record RuntimeLifecycleBlocker(
         }
 
         /**
-         * Sets the {@code operationRevision} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code operationRevision}: Awaited operation revision observed by this blocker.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder operationRevision(Long value) {
@@ -130,10 +115,7 @@ record RuntimeLifecycleBlocker(
         }
 
         /**
-         * Sets the {@code currentPhase} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code currentPhase}: Current phase of the awaited operation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder currentPhase(String value) {
@@ -142,10 +124,7 @@ record RuntimeLifecycleBlocker(
         }
 
         /**
-         * Sets the {@code currentStep} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code currentStep}: Current production boundary of the awaited operation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder currentStep(String value) {
@@ -154,10 +133,7 @@ record RuntimeLifecycleBlocker(
         }
 
         /**
-         * Sets the {@code operationDisposition} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code operationDisposition}: How the awaited operation ended when the real wait remains active.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder operationDisposition(RuntimeLifecycleDisposition value) {
@@ -166,10 +142,7 @@ record RuntimeLifecycleBlocker(
         }
 
         /**
-         * Sets the {@code timing} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code timing}: Timing of this dependency wait.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder timing(RuntimeLifecycleBlockerTiming value) {
@@ -177,12 +150,7 @@ record RuntimeLifecycleBlocker(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RuntimeLifecycleBlocker build() {
             return new RuntimeLifecycleBlocker(WireJson.required(blockerId, "blockerId"), WireJson.required(requirement, "requirement"), WireJson.required(system, "system"),
                     WireJson.required(operationId, "operationId"), WireJson.required(operationRevision, "operationRevision"), WireJson.required(currentPhase, "currentPhase"),
@@ -206,16 +174,12 @@ record RuntimeLifecycleBlockerTiming(
     @JsonProperty("blockingSince") OffsetDateTime blockingSince
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code blockingSince}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -224,10 +188,7 @@ record RuntimeLifecycleBlockerTiming(
         private OffsetDateTime blockingSince;
 
         /**
-         * Sets the {@code blockingSince} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code blockingSince}: ISO 8601 timestamp when this dependency began blocking its owner.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder blockingSince(OffsetDateTime value) {
@@ -235,12 +196,7 @@ record RuntimeLifecycleBlockerTiming(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RuntimeLifecycleBlockerTiming build() {
             return new RuntimeLifecycleBlockerTiming(WireJson.required(blockingSince, "blockingSince"));
         }

@@ -14,7 +14,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -23,24 +23,17 @@ import com.microsoft.copilot.generated.ToolExecutionProgressEvent;
 import com.microsoft.copilot.generated.rpc.SessionToolsExecuteParams;
 import com.microsoft.copilot.rpc.CopilotClientMode;
 import com.microsoft.copilot.rpc.CopilotClientOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 import com.microsoft.copilot.rpc.ToolDefinition;
 
 @Tag("e2e")
 public class ExternalToolProgressE2ETest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     @Test
@@ -62,9 +55,7 @@ public class ExternalToolProgressE2ETest {
 
         try (CopilotClient client = ctx.createClient(options)) {
             CopilotSession session = client
-                    .createSession(ctx.newSessionConfig()
-                            .setPermissions(
-                                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))
+                    .createSession(ctx.newApproveAllSessionConfig()
                             .setTools(ctx.newSessionConfig().getTools().setDefinitions(List.of(tool))))
                     .get(60, TimeUnit.SECONDS);
             try (var subscription = session.on(ToolExecutionProgressEvent.class, progress::complete)) {

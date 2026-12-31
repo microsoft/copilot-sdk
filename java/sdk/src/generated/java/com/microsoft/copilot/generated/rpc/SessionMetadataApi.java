@@ -232,16 +232,12 @@ record MetadataGetLiveMetadataResult(
      */
     MetadataGetLiveMetadataResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code startTime}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -257,10 +253,7 @@ record MetadataGetLiveMetadataResult(
         private Boolean enableConfigDiscovery;
 
         /**
-         * Sets the {@code startTime} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code startTime}: ISO 8601 time when the session started.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder startTime(String value) {
@@ -269,10 +262,7 @@ record MetadataGetLiveMetadataResult(
         }
 
         /**
-         * Sets the {@code summary} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code summary}: Current session summary, when one is set.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder summary(String value) {
@@ -281,10 +271,7 @@ record MetadataGetLiveMetadataResult(
         }
 
         /**
-         * Sets the {@code clientName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code clientName}: SDK client name that identifies the session's consumer, when one is set.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder clientName(String value) {
@@ -293,10 +280,7 @@ record MetadataGetLiveMetadataResult(
         }
 
         /**
-         * Sets the {@code repositoryName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code repositoryName}: Repository name in the session's current options, when one is set.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repositoryName(String value) {
@@ -305,10 +289,8 @@ record MetadataGetLiveMetadataResult(
         }
 
         /**
-         * Sets the {@code detachedFromSpawningParentSessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code detachedFromSpawningParentSessionId}: ID of the parent session that spawned this detached
+         * session, when the session is detached.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder detachedFromSpawningParentSessionId(String value) {
@@ -317,10 +299,8 @@ record MetadataGetLiveMetadataResult(
         }
 
         /**
-         * Sets the {@code authoritativeWorkspaceTrust} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code authoritativeWorkspaceTrust}: Whether the host granted authoritative trust to the session's
+         * workspace. False when trust comes only from persisted folder-trust state.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authoritativeWorkspaceTrust(Boolean value) {
@@ -329,10 +309,8 @@ record MetadataGetLiveMetadataResult(
         }
 
         /**
-         * Sets the {@code enableConfigDiscovery} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code enableConfigDiscovery}: Whether runtime discovery of supported configuration is enabled for
+         * the session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder enableConfigDiscovery(Boolean value) {
@@ -340,12 +318,7 @@ record MetadataGetLiveMetadataResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public MetadataGetLiveMetadataResult build() {
             return new MetadataGetLiveMetadataResult(WireJson.required(startTime, "startTime"), summary, clientName, repositoryName, detachedFromSpawningParentSessionId, authoritativeWorkspaceTrust,
                     enableConfigDiscovery, WireJson.explicitNulls($explicitNulls::contains, "summary", "clientName", "repositoryName", "detachedFromSpawningParentSessionId"));

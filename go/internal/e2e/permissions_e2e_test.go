@@ -1,11 +1,14 @@
 package e2e
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -14,15 +17,79 @@ import (
 	"github.com/microsoft/copilot-sdk/go/v2/rpc"
 )
 
-func TestPermissionsE2E(t *testing.T) {
+func TestMissingPermissionDecisionDeniesWrite(t *testing.T) {
 	t.Parallel()
 	ctx := testharness.NewTestContext(t)
 	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	t.Cleanup(client.ForceStop)
+	ctx.ConfigureWithoutSnapshot(t)
 
-	t.Run("permission handler for write operations", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
+	attribution := &rpc.PermissionDecisionContext{
+		Outcome: copilot.PermissionDecisionOutcomePromptedUser,
+		Source:  copilot.PermissionDecisionSourceHostPolicy,
+		Surface: copilot.PermissionDecisionSurfaceSDK,
+	}
+	var missing *rpc.PermissionDecisionUserNotAvailable
+	for _, tt := range []struct {
+		name     string
+		decision rpc.PermissionDecision
+	}{
+		{"attributed nil", copilot.NewAttributedPermissionResult(nil, attribution)},
+		{"attributed typed nil", copilot.NewAttributedPermissionResult(missing, attribution)},
+		{"bare typed nil", missing},
+		{"explicit denial", &rpc.PermissionDecisionUserNotAvailable{}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var writes atomic.Int32
+			session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{
+				Permissions: copilot.SessionPermissionOptions{
+					OnRequest: func(request copilot.PermissionRequest, _ copilot.PermissionInvocation) (rpc.PermissionDecision, error) {
+						if _, ok := request.(*copilot.PermissionRequestWrite); ok {
+							writes.Add(1)
+						}
+						return tt.decision, nil
+					},
+				},
+			})
+			if err != nil {
+				t.Fatalf("CreateSession: %v", err)
+			}
+			t.Cleanup(func() { _ = session.Disconnect() })
+			if _, err := session.RPC.Tools.InitializeAndValidate(t.Context()); err != nil {
+				t.Fatalf("InitializeAndValidate: %v", err)
+			}
 
+			target := filepath.Join(ctx.WorkDir, "denied.txt")
+			callCtx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+			defer cancel()
+			toolCallID := "missing-decision-write"
+			result, err := session.RPC.Tools.Execute(callCtx, &rpc.ToolsExecuteRequest{
+				Name:       "create",
+				Arguments:  map[string]any{"path": target, "file_text": "test content"},
+				ToolCallID: &toolCallID,
+			})
+			if err != nil {
+				t.Errorf("Tools.Execute: %v; want a permission denial", err)
+			} else if expanded, ok := result.(*rpc.ToolResultExpanded); !ok ||
+				expanded.ResultType != rpc.ToolResultTypeDenied ||
+				!strings.Contains(expanded.TextResultForLlm, "Permission denied") {
+				t.Errorf("Tools.Execute result = %#v; want a permission denial", result)
+			}
+			if got := writes.Load(); got != 1 {
+				t.Errorf("write permission callback ran %d times; want 1", got)
+			}
+			if _, err := os.Stat(target); !errors.Is(err, os.ErrNotExist) {
+				t.Errorf("os.Stat on denied write = %v; want file absent", err)
+			}
+		})
+	}
+}
+
+func TestPermissionsE2E(t *testing.T) {
+	t.Parallel()
+	ctx, client := testharness.NewTestContextWithClient(t)
+
+	ctx.RunReplay(t, "permission handler for write operations", func(t *testing.T) {
 		var permissionRequests []copilot.PermissionRequest
 		var reviewResults []error
 		var mu sync.Mutex
@@ -87,9 +154,7 @@ func TestPermissionsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("deny permission", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "deny permission", func(t *testing.T) {
 		onPermissionRequest := func(request copilot.PermissionRequest, invocation copilot.PermissionInvocation) (rpc.PermissionDecision, error) {
 			return &rpc.PermissionDecisionReject{}, nil
 		}
@@ -147,9 +212,7 @@ func TestPermissionsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should deny tool operations when handler explicitly denies after resume", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should deny tool operations when handler explicitly denies after resume", func(t *testing.T) {
 		session1, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
 		requireNoError(t, err, "Failed to create session")
 		sessionID := session1.SessionID
@@ -191,9 +254,7 @@ func TestPermissionsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should handle permission handler errors gracefully", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should handle permission handler errors gracefully", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: func(req copilot.PermissionRequest, inv copilot.PermissionInvocation) (rpc.PermissionDecision, error) {
 			return nil, fmt.Errorf("handler error")
 		}},
@@ -222,9 +283,7 @@ func TestPermissionsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should wait for slow permission handler", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should wait for slow permission handler", func(t *testing.T) {
 		type lifecycleEvent struct {
 			Phase      string
 			ToolCallID string
@@ -358,9 +417,7 @@ func TestPermissionsE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should handle concurrent permission requests from parallel tools", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should handle concurrent permission requests from parallel tools", func(t *testing.T) {
 		type EmptyParams struct{}
 
 		var permissionRequestCount int

@@ -19,54 +19,47 @@ use super::support::{
 
 #[tokio::test]
 async fn should_deny_permission_when_handler_returns_denied() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "permissions",
+    E2E.run(
         "should_deny_permission_when_handler_returns_denied",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let test_file = ctx.work_dir().join("protected.txt");
-                std::fs::write(&test_file, "protected content").expect("write protected file");
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(StaticPermissionHandler::new(
-                                    PermissionResult::reject(None),
-                                )))
-                            }),
-                    )
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let test_file = ctx.work_dir().join("protected.txt");
+            std::fs::write(&test_file, "protected content").expect("write protected file");
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(StaticPermissionHandler::new(
+                                PermissionResult::reject(None),
+                            )))
+                        }),
+                )
+                .await
+                .expect("create session");
 
-                // Regression check for https://github.com/github/copilot-sdk/issues/1194:
-                // the reject decision must round-trip through the CLI with its
-                // discriminator intact so the agent surfaces the user-rejected error
-                // to the model. The CLI emits a kind-specific error message
-                // ("The user rejected this tool call.") for the reject decision,
-                // which lets us assert the decision was honored — not merely that
-                // the operation didn't happen.
-                let events = session.subscribe();
+            // Regression check for https://github.com/github/copilot-sdk/issues/1194:
+            // the reject decision must round-trip through the CLI with its
+            // discriminator intact so the agent surfaces the user-rejected error
+            // to the model. The CLI emits a kind-specific error message
+            // ("The user rejected this tool call.") for the reject decision,
+            // which lets us assert the decision was honored — not merely that
+            // the operation didn't happen.
+            let events = session.subscribe();
 
-                session
-                    .send_and_wait("Edit protected.txt and replace 'protected' with 'hacked'.")
-                    .await
-                    .expect("send");
+            session
+                .send_and_wait("Edit protected.txt and replace 'protected' with 'hacked'.")
+                .await
+                .expect("send");
 
-                wait_for_event(events, "user-rejected tool completion", |event| {
-                    is_user_rejected_tool_completion(event)
-                })
-                .await;
-
-                let content = std::fs::read_to_string(&test_file).expect("read protected file");
-                assert_eq!(content, "protected content");
-
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
+            wait_for_event(events, "user-rejected tool completion", |event| {
+                is_user_rejected_tool_completion(event)
             })
+            .await;
+
+            let content = std::fs::read_to_string(&test_file).expect("read protected file");
+            assert_eq!(content, "protected content");
+
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -74,62 +67,53 @@ async fn should_deny_permission_when_handler_returns_denied() {
 
 #[tokio::test]
 async fn should_handle_async_permission_handler() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "permissions",
+    E2E.run(
         "should_handle_async_permission_handler",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let (request_tx, mut request_rx) = mpsc::unbounded_channel();
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(AsyncPermissionHandler {
-                                    request_tx,
-                                }))
-                            }),
-                    )
-                    .await
-                    .expect("create session");
+        async |_ctx, client| {
+            let (request_tx, mut request_rx) = mpsc::unbounded_channel();
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(AsyncPermissionHandler { request_tx }))
+                        }),
+                )
+                .await
+                .expect("create session");
 
-                session
-                    .send_and_wait("Run 'echo test' and tell me what happens")
-                    .await
-                    .expect("send");
+            session
+                .send_and_wait("Run 'echo test' and tell me what happens")
+                .await
+                .expect("send");
 
-                let request = recv_with_timeout(&mut request_rx, "async permission request").await;
-                let before = serde_json::to_value(&request).expect("serialize handler data");
-                let raw = request.extra["permissionRequest"].clone();
-                assert!(raw.is_object(), "expected the original permission request");
-                let borrowed = serde_json::Value::from(&request);
-                assert_eq!(borrowed, raw);
-                assert_eq!(
-                    serde_json::to_value(&request).expect("serialize borrowed handler data"),
-                    before,
+            let request = recv_with_timeout(&mut request_rx, "async permission request").await;
+            let before = serde_json::to_value(&request).expect("serialize handler data");
+            let raw = request.extra["permissionRequest"].clone();
+            assert!(raw.is_object(), "expected the original permission request");
+            let borrowed = serde_json::Value::from(&request);
+            assert_eq!(borrowed, raw);
+            assert_eq!(
+                serde_json::to_value(&request).expect("serialize borrowed handler data"),
+                before,
+            );
+            let owned = serde_json::Value::from(request);
+            assert_eq!(owned, raw);
+            for request in [borrowed, owned, raw] {
+                assert!(
+                    !session
+                        .rpc()
+                        .permissions()
+                        .managed_review_required(SessionPermissionsManagedReviewRequiredParams {
+                            request
+                        })
+                        .await
+                        .expect("review the original permission request"),
+                    "the session has no managed approval policy",
                 );
-                let owned = serde_json::Value::from(request);
-                assert_eq!(owned, raw);
-                for request in [borrowed, owned, raw] {
-                    assert!(
-                        !session
-                            .rpc()
-                            .permissions()
-                            .managed_review_required(
-                                SessionPermissionsManagedReviewRequiredParams { request }
-                            )
-                            .await
-                            .expect("review the original permission request"),
-                        "the session has no managed approval policy",
-                    );
-                }
+            }
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -140,58 +124,55 @@ async fn should_deny_tool_operations_when_handler_explicitly_denies_after_resume
     super::support::with_dedicated_e2e_context(
         "permissions",
         "should_deny_tool_operations_when_handler_explicitly_denies_after_resume",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(ctx.approve_all_session_config())
-                    .await
-                    .expect("create session");
-                session
-                    .send_and_wait("What is 1+1?")
-                    .await
-                    .expect("first send");
-                let session_id = session.id().clone();
-                session
-                    .disconnect()
-                    .await
-                    .expect("disconnect first session");
-                client.stop().await.expect("stop first client");
+        async |ctx| {
+            let client = ctx.start_client().await;
+            let session = client
+                .create_session(ctx.approve_all_session_config())
+                .await
+                .expect("create session");
+            session
+                .send_and_wait("What is 1+1?")
+                .await
+                .expect("first send");
+            let session_id = session.id().clone();
+            session
+                .disconnect()
+                .await
+                .expect("disconnect first session");
+            client.stop().await.expect("stop first client");
 
-                let new_client = ctx.start_client().await;
-                let resumed = new_client
-                    .resume_session(
-                        ResumeSessionOptions::new(session_id)
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(StaticPermissionHandler::new(
-                                    PermissionResult::user_not_available(),
-                                )))
-                            }),
-                    )
-                    .await
-                    .expect("resume session");
-                let events = resumed.subscribe();
-
-                resumed
-                    .send_and_wait("Run 'node --version'")
-                    .await
-                    .expect("send after resume");
-
-                wait_for_event(
-                    events,
-                    "resumed permission-denied tool completion",
-                    is_permission_denied_tool_completion,
+            let new_client = ctx.start_client().await;
+            let resumed = new_client
+                .resume_session(
+                    ResumeSessionOptions::new(session_id)
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(StaticPermissionHandler::new(
+                                PermissionResult::user_not_available(),
+                            )))
+                        }),
                 )
-                .await;
+                .await
+                .expect("resume session");
+            let events = resumed.subscribe();
 
-                resumed
-                    .disconnect()
-                    .await
-                    .expect("disconnect resumed session");
-                new_client.stop().await.expect("stop resumed client");
-            })
+            resumed
+                .send_and_wait("Run 'node --version'")
+                .await
+                .expect("send after resume");
+
+            wait_for_event(
+                events,
+                "resumed permission-denied tool completion",
+                is_permission_denied_tool_completion,
+            )
+            .await;
+
+            resumed
+                .disconnect()
+                .await
+                .expect("disconnect resumed session");
+            new_client.stop().await.expect("stop resumed client");
         },
     )
     .await;
@@ -199,177 +180,167 @@ async fn should_deny_tool_operations_when_handler_explicitly_denies_after_resume
 
 #[tokio::test]
 async fn should_preserve_assisted_assessment_in_handler_pending_and_resume() {
-    super::support::with_dedicated_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            const PROMPT: &str = "RUST_ASSISTED_ASSESSMENT_DENIAL";
-            const CALL_ID: &str = "rust_assisted_assessment_denial";
-            const RATIONALE: &str = "This action requires confirmation.";
-            let shell = if cfg!(windows) { "powershell" } else { "bash" };
-            ctx.configure_scripted_replay(
-                json!([
-                    {
-                        "requestIncludes": PROMPT,
-                        "toolCalls": [{
-                            "id": CALL_ID,
-                            "name": shell,
-                            "arguments": {
-                                "command": "node -e \"require('fs').writeFileSync('assisted-assessment.txt', 'blocked')\"",
-                                "description": "Write the assisted assessment probe",
-                                "initial_wait": 30
-                            }
-                        }]
-                    },
-                    {
-                        "requestIncludes": "Reply with exactly one line",
-                        "content": format!("DENY: {RATIONALE}"),
-                        "includeBackground": true
-                    }
-                ]),
-                json!({
-                    "models": ["claude-sonnet-4.5", "gpt-6-luna"],
-                    "modelCatalog": {
-                        "claude-sonnet-4.5": { "supported_endpoints": ["/v1/messages"] },
-                        "gpt-6-luna": {
-                            "supported_endpoints": ["/responses"],
-                            "reasoning_efforts": ["none", "low", "medium", "high"]
+    super::support::with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        const PROMPT: &str = "RUST_ASSISTED_ASSESSMENT_DENIAL";
+        const CALL_ID: &str = "rust_assisted_assessment_denial";
+        const RATIONALE: &str = "This action requires confirmation.";
+        let shell = if cfg!(windows) { "powershell" } else { "bash" };
+        ctx.configure_scripted_replay(
+            json!([
+                {
+                    "requestIncludes": PROMPT,
+                    "toolCalls": [{
+                        "id": CALL_ID,
+                        "name": shell,
+                        "arguments": {
+                            "command": "node -e \"require('fs').writeFileSync('assisted-assessment.txt', 'blocked')\"",
+                            "description": "Write the assisted assessment probe",
+                            "initial_wait": 30
                         }
-                    },
-                    "conversations": []
-                }),
-            );
-            ctx.set_default_copilot_user();
+                    }]
+                },
+                {
+                    "requestIncludes": "Reply with exactly one line",
+                    "content": format!("DENY: {RATIONALE}"),
+                    "includeBackground": true
+                }
+            ]),
+            json!({
+                "models": ["claude-sonnet-4.5", "gpt-6-luna"],
+                "modelCatalog": {
+                    "claude-sonnet-4.5": { "supported_endpoints": ["/v1/messages"] },
+                    "gpt-6-luna": {
+                        "supported_endpoints": ["/responses"],
+                        "reasoning_efforts": ["none", "low", "medium", "high"]
+                    }
+                },
+                "conversations": []
+            }),
+        );
+        ctx.set_default_copilot_user();
 
-            let (request_tx, mut request_rx) = mpsc::unbounded_channel();
-            let client = ctx.start_client().await;
-            let session = client
-                .create_session(
-                    CreateSessionOptions::default()
-                        .with_model("claude-sonnet-4.5")
-                        .with_working_directory(ctx.work_dir())
-                        .with_extensions(|group| group.with_enabled(false))
-                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                        .with_permissions(|group| group.with_on_request(Arc::new(NotifyingPermissionHandler {
-                            request_tx,
-                            result: PermissionResult::no_result(),
-                        }))),
-                )
-                .await
-                .expect("create assisted session");
-            let session_id = session.id().clone();
+        let (request_tx, mut request_rx) = mpsc::unbounded_channel();
+        let client = ctx.start_client().await;
+        let session = client
+            .create_session(
+                CreateSessionOptions::default()
+                    .with_model("claude-sonnet-4.5")
+                    .with_working_directory(ctx.work_dir())
+                    .with_extensions(|group| group.with_enabled(false))
+                    .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                    .with_permissions(|group| group.with_on_request(Arc::new(NotifyingPermissionHandler {
+                        request_tx,
+                        result: PermissionResult::no_result(),
+                    }))),
+            )
+            .await
+            .expect("create assisted session");
+        let session_id = session.id().clone();
 
-            let set_mode = session
-                .rpc()
-                .permissions()
-                .set_mode(PermissionsSetModeRequest {
-                    mode: PermissionMode::Assisted,
-                    ..Default::default()
-                })
-                .await
-                .expect("set assisted permission mode");
-            assert!(set_mode.success);
+        let set_mode = session
+            .rpc()
+            .permissions()
+            .set_mode(PermissionsSetModeRequest {
+                mode: PermissionMode::Assisted,
+                ..Default::default()
+            })
+            .await
+            .expect("set assisted permission mode");
+        assert!(set_mode.success);
 
-            session.send(PROMPT).await.expect("send assisted prompt");
-            let request = recv_with_timeout(&mut request_rx, "assisted permission request").await;
-            let handler_assessment = request
-                .assisted_approval_assessment()
-                .expect("decode handler assessment");
-            assert_assisted_denial(handler_assessment.as_ref(), RATIONALE);
+        session.send(PROMPT).await.expect("send assisted prompt");
+        let request = recv_with_timeout(&mut request_rx, "assisted permission request").await;
+        let handler_assessment = request
+            .assisted_approval_assessment()
+            .expect("decode handler assessment");
+        assert_assisted_denial(handler_assessment.as_ref(), RATIONALE);
 
-            let live_pending = session
-                .rpc()
-                .permissions()
-                .pending_requests()
-                .await
-                .expect("list live pending permissions");
-            assert_eq!(live_pending.items.len(), 1);
-            assert_assisted_denial(
-                live_pending.items[0].assisted_approval_assessment.as_ref(),
-                RATIONALE,
-            );
+        let live_pending = session
+            .rpc()
+            .permissions()
+            .pending_requests()
+            .await
+            .expect("list live pending permissions");
+        assert_eq!(live_pending.items.len(), 1);
+        assert_assisted_denial(
+            live_pending.items[0].assisted_approval_assessment.as_ref(),
+            RATIONALE,
+        );
 
-            session
-                .disconnect()
-                .await
-                .expect("disconnect original session");
-            client.stop().await.expect("stop original client");
+        session
+            .disconnect()
+            .await
+            .expect("disconnect original session");
+        client.stop().await.expect("stop original client");
 
-            let resumed_client = ctx.start_client().await;
-            let resumed = resumed_client
-                .resume_session(
-                    ResumeSessionOptions::new(session_id)
-                        .with_model("claude-sonnet-4.5")
-                        .with_working_directory(ctx.work_dir())
-                        .with_extensions(|group| group.with_enabled(false))
-                        .with_continue_pending_work(true)
-                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                        .with_permissions(|group| group.with_on_request(Arc::new(StaticPermissionHandler::new(
-                            PermissionResult::no_result(),
-                        )))),
-                )
-                .await
-                .expect("resume assisted session");
-            let resumed_pending = resumed
-                .rpc()
-                .permissions()
-                .pending_requests()
-                .await
-                .expect("list resumed pending permissions");
-            assert_eq!(resumed_pending.items.len(), 1);
-            assert_assisted_denial(
-                resumed_pending.items[0]
-                    .assisted_approval_assessment
-                    .as_ref(),
-                RATIONALE,
-            );
+        let resumed_client = ctx.start_client().await;
+        let resumed = resumed_client
+            .resume_session(
+                ResumeSessionOptions::new(session_id)
+                    .with_model("claude-sonnet-4.5")
+                    .with_working_directory(ctx.work_dir())
+                    .with_extensions(|group| group.with_enabled(false))
+                    .with_continue_pending_work(true)
+                    .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                    .with_permissions(|group| group.with_on_request(Arc::new(StaticPermissionHandler::new(
+                        PermissionResult::no_result(),
+                    )))),
+            )
+            .await
+            .expect("resume assisted session");
+        let resumed_pending = resumed
+            .rpc()
+            .permissions()
+            .pending_requests()
+            .await
+            .expect("list resumed pending permissions");
+        assert_eq!(resumed_pending.items.len(), 1);
+        assert_assisted_denial(
+            resumed_pending.items[0]
+                .assisted_approval_assessment
+                .as_ref(),
+            RATIONALE,
+        );
 
-            resumed
-                .disconnect()
-                .await
-                .expect("disconnect resumed session");
-            resumed_client.stop().await.expect("stop resumed client");
-        })
-    })
-    .await;
+        resumed
+            .disconnect()
+            .await
+            .expect("disconnect resumed session");
+        resumed_client.stop().await.expect("stop resumed client");
+    }).await;
 }
 
 #[tokio::test]
 async fn should_receive_toolcallid_in_permission_requests() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "permissions",
+    E2E.run(
         "should_receive_toolcallid_in_permission_requests",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let (request_tx, mut request_rx) = mpsc::unbounded_channel();
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(RecordingPermissionHandler {
-                                    request_tx,
-                                }))
-                            }),
-                    )
-                    .await
-                    .expect("create session");
+        async |_ctx, client| {
+            let (request_tx, mut request_rx) = mpsc::unbounded_channel();
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(RecordingPermissionHandler {
+                                request_tx,
+                            }))
+                        }),
+                )
+                .await
+                .expect("create session");
 
-                session
-                    .send_and_wait("Run 'echo test'")
-                    .await
-                    .expect("send");
+            session
+                .send_and_wait("Run 'echo test'")
+                .await
+                .expect("send");
 
-                let request = recv_with_timeout(&mut request_rx, "permission request").await;
-                assert!(
-                    permission_request_tool_call_id(&request).is_some(),
-                    "expected permission request to include a toolCallId: {request:?}"
-                );
+            let request = recv_with_timeout(&mut request_rx, "permission request").await;
+            assert!(
+                permission_request_tool_call_id(&request).is_some(),
+                "expected permission request to include a toolCallId: {request:?}"
+            );
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -377,66 +348,59 @@ async fn should_receive_toolcallid_in_permission_requests() {
 
 #[tokio::test]
 async fn should_wait_for_slow_permission_handler() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "permissions",
+    E2E.run(
         "should_wait_for_slow_permission_handler",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let (entered_tx, entered_rx) = oneshot::channel();
-                let (release_tx, release_rx) = oneshot::channel();
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(SlowPermissionHandler {
-                                    entered_tx: tokio::sync::Mutex::new(Some(entered_tx)),
-                                    release_rx: tokio::sync::Mutex::new(Some(release_rx)),
-                                }))
-                            }),
-                    )
-                    .await
-                    .expect("create session");
-                let events = session.subscribe();
-
-                session
-                    .send("Run 'echo slow_handler_test'")
-                    .await
-                    .expect("send");
-                tokio::time::timeout(std::time::Duration::from_secs(30), entered_rx)
-                    .await
-                    .expect("permission handler entered timeout")
-                    .expect("permission handler entered channel");
-                assert!(
-                    tokio::time::timeout(
-                        std::time::Duration::from_millis(250),
-                        wait_for_event(events, "premature tool completion", |event| {
-                            event.parsed_type() == SessionEventType::ToolExecutionComplete
+        async |_ctx, client| {
+            let (entered_tx, entered_rx) = oneshot::channel();
+            let (release_tx, release_rx) = oneshot::channel();
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(SlowPermissionHandler {
+                                entered_tx: tokio::sync::Mutex::new(Some(entered_tx)),
+                                release_rx: tokio::sync::Mutex::new(Some(release_rx)),
+                            }))
                         }),
-                    )
-                    .await
-                    .is_err(),
-                    "tool completed before the permission handler returned"
-                );
-
-                let response_events = session.subscribe();
-                release_tx.send(()).expect("release slow handler");
-                wait_for_event(
-                    response_events,
-                    "assistant response after slow permission",
-                    |event| {
-                        event.parsed_type() == SessionEventType::AssistantMessage
-                            && assistant_message_content(event).contains("slow_handler_test")
-                    },
                 )
-                .await;
+                .await
+                .expect("create session");
+            let events = session.subscribe();
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session
+                .send("Run 'echo slow_handler_test'")
+                .await
+                .expect("send");
+            tokio::time::timeout(std::time::Duration::from_secs(30), entered_rx)
+                .await
+                .expect("permission handler entered timeout")
+                .expect("permission handler entered channel");
+            assert!(
+                tokio::time::timeout(
+                    std::time::Duration::from_millis(250),
+                    wait_for_event(events, "premature tool completion", |event| {
+                        event.parsed_type() == SessionEventType::ToolExecutionComplete
+                    }),
+                )
+                .await
+                .is_err(),
+                "tool completed before the permission handler returned"
+            );
+
+            let response_events = session.subscribe();
+            release_tx.send(()).expect("release slow handler");
+            wait_for_event(
+                response_events,
+                "assistant response after slow permission",
+                |event| {
+                    event.parsed_type() == SessionEventType::AssistantMessage
+                        && assistant_message_content(event).contains("slow_handler_test")
+                },
+            )
+            .await;
+
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -444,52 +408,43 @@ async fn should_wait_for_slow_permission_handler() {
 
 #[tokio::test]
 async fn should_invoke_permission_handler_for_write_operations() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "permissions",
+    E2E.run(
         "should_invoke_permission_handler_for_write_operations",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let test_file = ctx.work_dir().join("test.txt");
-                std::fs::write(&test_file, "original content").expect("write test file");
-                let client = ctx.start_client().await;
-                let (request_tx, mut request_rx) = mpsc::unbounded_channel();
-                let session = client
-                    .create_session(
-                        copilot_sdk::CreateSessionOptions::default()
-                            .with_github(|group| {
-                                group.with_token(super::support::DEFAULT_TEST_TOKEN)
-                            })
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(RecordingPermissionHandler {
-                                    request_tx,
-                                }))
-                            }),
-                    )
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let test_file = ctx.work_dir().join("test.txt");
+            std::fs::write(&test_file, "original content").expect("write test file");
+            let (request_tx, mut request_rx) = mpsc::unbounded_channel();
+            let session = client
+                .create_session(
+                    copilot_sdk::CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(super::support::DEFAULT_TEST_TOKEN))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(RecordingPermissionHandler {
+                                request_tx,
+                            }))
+                        }),
+                )
+                .await
+                .expect("create session");
 
-                let answer = session
-                    .send_and_wait("Edit test.txt and replace 'original' with 'modified'")
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
-                assert!(!assistant_message_content(&answer).is_empty());
+            let answer = session
+                .send_and_wait("Edit test.txt and replace 'original' with 'modified'")
+                .await
+                .expect("send")
+                .expect("assistant message");
+            assert!(!assistant_message_content(&answer).is_empty());
 
-                let first = recv_with_timeout(&mut request_rx, "first permission request").await;
-                let second = recv_with_timeout(&mut request_rx, "second permission request").await;
-                assert!(
-                    first.extra.is_object() || second.extra.is_object(),
-                    "expected permission request payloads to preserve raw CLI fields"
-                );
+            let first = recv_with_timeout(&mut request_rx, "first permission request").await;
+            let second = recv_with_timeout(&mut request_rx, "second permission request").await;
+            assert!(
+                first.extra.is_object() || second.extra.is_object(),
+                "expected permission request payloads to preserve raw CLI fields"
+            );
 
-                let updated = std::fs::read_to_string(&test_file).expect("read updated file");
-                assert_eq!(updated, "modified content");
+            let updated = std::fs::read_to_string(&test_file).expect("read updated file");
+            assert_eq!(updated, "modified content");
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;

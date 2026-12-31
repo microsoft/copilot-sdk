@@ -2,7 +2,10 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod reverse_rpc;
+
 use copilot_sdk::{RuntimeConnection, TcpRuntimeOptions};
+use reverse_rpc::read_frame as read_frame_untimed;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -92,7 +95,7 @@ fn skill_confirmation_review_deserializes_as_typed_skill_review() {
     assert_eq!(install.name, "demo");
     assert!(install.installs_disabled);
 }
-use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, DuplexStream, duplex};
+use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, DuplexStream, duplex};
 use tokio::net::TcpListener;
 use tokio::sync::{Notify, mpsc, oneshot};
 use tokio::time::timeout;
@@ -100,34 +103,12 @@ use tokio::time::timeout;
 const WAIT: Duration = Duration::from_secs(2);
 
 async fn write_frame(writer: &mut (impl AsyncWrite + Unpin), value: Value) {
-    let body = serde_json::to_vec(&value).unwrap();
-    writer
-        .write_all(format!("Content-Length: {}\r\n\r\n", body.len()).as_bytes())
-        .await
-        .unwrap();
-    writer.write_all(&body).await.unwrap();
+    reverse_rpc::write_frame(writer, value).await;
     writer.flush().await.unwrap();
 }
 
 async fn read_frame(reader: &mut (impl AsyncRead + Unpin)) -> Value {
     timeout(WAIT, read_frame_untimed(reader)).await.unwrap()
-}
-
-async fn read_frame_untimed(reader: &mut (impl AsyncRead + Unpin)) -> Value {
-    let mut header = Vec::new();
-    while !header.ends_with(b"\r\n\r\n") {
-        header.push(reader.read_u8().await.unwrap());
-    }
-    let header = String::from_utf8(header).unwrap();
-    let length = header
-        .trim()
-        .strip_prefix("Content-Length: ")
-        .unwrap()
-        .parse()
-        .unwrap();
-    let mut body = vec![0; length];
-    reader.read_exact(&mut body).await.unwrap();
-    serde_json::from_slice(&body).unwrap()
 }
 
 fn request(operation: &str) -> Value {

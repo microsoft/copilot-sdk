@@ -28,15 +28,11 @@ record ModelResolveSelectionResult(
     @JsonProperty("source") String source
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code source}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -46,10 +42,7 @@ record ModelResolveSelectionResult(
         private String source;
 
         /**
-         * Sets the {@code modelId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelId}: Resolved model ID, if available.
          */
         public Builder modelId(String value) {
             this.modelId = value;
@@ -57,10 +50,7 @@ record ModelResolveSelectionResult(
         }
 
         /**
-         * Sets the {@code providerId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code providerId}: Resolved provider ID, if available.
          */
         public Builder providerId(String value) {
             this.providerId = value;
@@ -68,22 +58,14 @@ record ModelResolveSelectionResult(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code source}: Source of the selected model.
          */
         public Builder source(String value) {
             this.source = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelResolveSelectionResult build() {
             return new ModelResolveSelectionResult(modelId, providerId, WireJson.required(source, "source"));
         }

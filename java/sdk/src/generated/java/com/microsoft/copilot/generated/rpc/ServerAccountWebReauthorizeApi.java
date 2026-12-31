@@ -94,15 +94,11 @@ record AccountWebReauthorizeAdvanceParams(
     @JsonProperty("allowPlaintext") Boolean allowPlaintext
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -111,10 +107,7 @@ record AccountWebReauthorizeAdvanceParams(
         private Boolean allowPlaintext;
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Identifier returned by webReauthorize.begin.
          */
         public Builder flowId(String value) {
             this.flowId = value;
@@ -122,22 +115,14 @@ record AccountWebReauthorizeAdvanceParams(
         }
 
         /**
-         * Sets the {@code allowPlaintext} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowPlaintext}: Explicit storage decision after a needs-plaintext-consent result.
          */
         public Builder allowPlaintext(Boolean value) {
             this.allowPlaintext = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountWebReauthorizeAdvanceParams build() {
             return new AccountWebReauthorizeAdvanceParams(WireJson.required(flowId, "flowId"), allowPlaintext);
         }
@@ -159,15 +144,11 @@ record AccountWebReauthorizeBeginParams(
     @JsonProperty("selectionId") String selectionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code selectionId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -175,22 +156,14 @@ record AccountWebReauthorizeBeginParams(
         private String selectionId;
 
         /**
-         * Sets the {@code selectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code selectionId}: Opaque credential selector returned by account.getAllUsers.
          */
         public Builder selectionId(String value) {
             this.selectionId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountWebReauthorizeBeginParams build() {
             return new AccountWebReauthorizeBeginParams(WireJson.required(selectionId, "selectionId"));
         }
@@ -212,15 +185,11 @@ record AccountWebReauthorizeCancelParams(
     @JsonProperty("flowId") String flowId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -228,22 +197,14 @@ record AccountWebReauthorizeCancelParams(
         private String flowId;
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Identifier returned by webReauthorize.begin.
          */
         public Builder flowId(String value) {
             this.flowId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountWebReauthorizeCancelParams build() {
             return new AccountWebReauthorizeCancelParams(WireJson.required(flowId, "flowId"));
         }
@@ -265,15 +226,11 @@ record AccountWebReauthorizeOpenBrowserParams(
     @JsonProperty("flowId") String flowId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -281,22 +238,14 @@ record AccountWebReauthorizeOpenBrowserParams(
         private String flowId;
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Identifier returned by webReauthorize.begin.
          */
         public Builder flowId(String value) {
             this.flowId = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AccountWebReauthorizeOpenBrowserParams build() {
             return new AccountWebReauthorizeOpenBrowserParams(WireJson.required(flowId, "flowId"));
         }
@@ -325,16 +274,12 @@ record AuthLoginAccount(
     @JsonProperty("kind") AccountKind kind
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code accountId, host, login, kind}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -346,10 +291,8 @@ record AuthLoginAccount(
         private AccountKind kind;
 
         /**
-         * Sets the {@code accountId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code accountId}: Opaque identifier supplied to the next login step to select this
+         * account.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder accountId(String value) {
@@ -358,10 +301,7 @@ record AuthLoginAccount(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: Host coordinate owned by the selected account's provider.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder host(String value) {
@@ -370,10 +310,7 @@ record AuthLoginAccount(
         }
 
         /**
-         * Sets the {@code login} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code login}: Human-readable login for the account choice.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder login(String value) {
@@ -382,10 +319,7 @@ record AuthLoginAccount(
         }
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Provider kind that owns this account choice.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder kind(AccountKind value) {
@@ -393,12 +327,7 @@ record AuthLoginAccount(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AuthLoginAccount build() {
             return new AuthLoginAccount(WireJson.required(accountId, "accountId"), WireJson.required(host, "host"), WireJson.required(login, "login"), WireJson.required(kind, "kind"));
         }
@@ -423,16 +352,12 @@ record AuthLoginBegun(
     @JsonProperty("step") AuthLoginStep step
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flowId, step}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -442,10 +367,7 @@ record AuthLoginBegun(
         private AuthLoginStep step;
 
         /**
-         * Sets the {@code flowId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flowId}: Opaque flow id used to advance or cancel this login.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder flowId(String value) {
@@ -454,10 +376,7 @@ record AuthLoginBegun(
         }
 
         /**
-         * Sets the {@code step} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code step}: The first step of the flow.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder step(AuthLoginStep value) {
@@ -465,12 +384,7 @@ record AuthLoginBegun(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AuthLoginBegun build() {
             return new AuthLoginBegun(WireJson.required(flowId, "flowId"), WireJson.required(step, "step"));
         }
@@ -499,16 +413,12 @@ record AuthLoginResultDto(
     @JsonProperty("accounts") List<AuthLoginAccount> accounts
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -520,10 +430,7 @@ record AuthLoginResultDto(
         private List<AuthLoginAccount> accounts;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: Current disposition of the login, including pending user decisions.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder status(AuthLoginResultStatus value) {
@@ -532,10 +439,7 @@ record AuthLoginResultDto(
         }
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code host}: Host that was signed in, when completed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder host(String value) {
@@ -544,10 +448,7 @@ record AuthLoginResultDto(
         }
 
         /**
-         * Sets the {@code login} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code login}: Login that was signed in, when completed.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder login(String value) {
@@ -556,10 +457,8 @@ record AuthLoginResultDto(
         }
 
         /**
-         * Sets the {@code accounts} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code accounts}: Available accounts when sign-in is awaiting account selection, ordered with
+         * Microsoft 365 first.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder accounts(List<AuthLoginAccount> value) {
@@ -567,12 +466,7 @@ record AuthLoginResultDto(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AuthLoginResultDto build() {
             return new AuthLoginResultDto(WireJson.required(status, "status"), host, login, accounts);
         }

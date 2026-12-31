@@ -28,6 +28,87 @@ internal static class ScenarioTestingTestCli
         return capture.RootElement.GetProperty("requests").EnumerateArray().Select(request => request.Clone()).ToArray();
     }
 
+    public static CopilotClient CreateClient(
+        E2ETestContext context, string cliPath, string capturePath, params string[] args) =>
+        context.CreateClient(options: new CopilotClientOptions
+        {
+            Mode = CopilotClientMode.CodingAgent,
+            Runtime = RuntimeConnection.ForSpawnedStdio(
+                path: cliPath,
+                args: ["--capture-file", capturePath, .. args]),
+            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
+        });
+
+    public static List<JsonElement> GetRequests(JsonElement root, string method) =>
+        root.GetProperty("requests")
+            .EnumerateArray()
+            .Where(item => item.GetProperty("method").GetString() == method)
+            .ToList();
+
+    public static async Task<JsonDocument> WaitForCaptureAsync(
+        string path,
+        TimeSpan timeout,
+        Func<JsonElement, bool> predicate,
+        string source = "fake runtime")
+    {
+        JsonDocument? result = null;
+        await TestHelper.WaitForConditionAsync(
+            async () =>
+            {
+                try
+                {
+                    using var stream = new FileStream(
+                        path,
+                        FileMode.Open,
+                        FileAccess.Read,
+                        FileShare.ReadWrite | FileShare.Delete);
+                    using var reader = new StreamReader(stream);
+                    var document = JsonDocument.Parse(await reader.ReadToEndAsync());
+                    if (!predicate(document.RootElement))
+                    {
+                        document.Dispose();
+                        return false;
+                    }
+
+                    result = document;
+                    return true;
+                }
+                catch (Exception ex) when (ex is IOException or JsonException)
+                {
+                    return false;
+                }
+            },
+            timeout: timeout,
+            pollInterval: TimeSpan.FromMilliseconds(50),
+            timeoutMessage: $"Timed out waiting for {source} capture at {path}.");
+        return result!;
+    }
+
+    // Standalone peers supply handle(message), saveCapture() and the input buffer.
+    public const string CaptureLoop = """
+        process.stdin.on("data", chunk => {
+          buffer = Buffer.concat([buffer, chunk]);
+          while (true) {
+            const headerEnd = buffer.indexOf("\r\n\r\n");
+            if (headerEnd < 0) return;
+            const header = buffer.subarray(0, headerEnd).toString("utf8");
+            const match = /Content-Length:\s*(\d+)/i.exec(header);
+            if (!match) throw new Error("Missing Content-Length");
+            const length = Number(match[1]);
+            const bodyStart = headerEnd + 4;
+            const bodyEnd = bodyStart + length;
+            if (buffer.length < bodyEnd) return;
+            const body = buffer.subarray(bodyStart, bodyEnd).toString("utf8");
+            buffer = buffer.subarray(bodyEnd);
+            handle(JSON.parse(body));
+          }
+        });
+
+        process.stdin.resume();
+        saveCapture();
+        setInterval(() => {}, 1000);
+        """;
+
     private const string Script = """
         const fs = require("fs");
 

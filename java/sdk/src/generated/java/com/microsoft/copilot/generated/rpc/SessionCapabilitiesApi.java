@@ -66,15 +66,11 @@ record LocalSessionCapabilities(
     @JsonProperty("ui") LocalSessionUICapabilities ui
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code entitlements, snapshots, ui}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -85,10 +81,7 @@ record LocalSessionCapabilities(
         private LocalSessionUICapabilities ui;
 
         /**
-         * Sets the {@code entitlements} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code entitlements}: Billing and feature entitlements for the active session.
          */
         public Builder entitlements(SessionEntitlements value) {
             this.entitlements = value;
@@ -96,10 +89,8 @@ record LocalSessionCapabilities(
         }
 
         /**
-         * Sets the {@code snapshots} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code snapshots}: Cached budgets for the same account as the entitlements, keyed by quota
+         * identifier.
          */
         public Builder snapshots(Map<String, CopilotQuotaSnapshot> value) {
             this.snapshots = value;
@@ -107,10 +98,8 @@ record LocalSessionCapabilities(
         }
 
         /**
-         * Sets the {@code providerQuotas} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code providerQuotas}: Original provider readings for the active account, including observation
+         * times.
          */
         public Builder providerQuotas(List<ProviderQuotaState> value) {
             this.providerQuotas = value;
@@ -118,22 +107,14 @@ record LocalSessionCapabilities(
         }
 
         /**
-         * Sets the {@code ui} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ui}: UI capabilities of this runtime's session representation.
          */
         public Builder ui(LocalSessionUICapabilities value) {
             this.ui = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public LocalSessionCapabilities build() {
             return new LocalSessionCapabilities(WireJson.required(entitlements, "entitlements"), WireJson.required(snapshots, "snapshots"), providerQuotas, WireJson.required(ui, "ui"));
         }
@@ -157,15 +138,11 @@ record LocalSessionUICapabilities(
     @JsonProperty("canvases") Boolean canvases
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code elicitation, mcpApps, canvases}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -175,10 +152,7 @@ record LocalSessionUICapabilities(
         private Boolean canvases;
 
         /**
-         * Sets the {@code elicitation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code elicitation}: Whether a structured input responder is available.
          */
         public Builder elicitation(Boolean value) {
             this.elicitation = value;
@@ -186,10 +160,7 @@ record LocalSessionUICapabilities(
         }
 
         /**
-         * Sets the {@code mcpApps} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code mcpApps}: Whether an interactive MCP Apps renderer is available.
          */
         public Builder mcpApps(Boolean value) {
             this.mcpApps = value;
@@ -197,22 +168,14 @@ record LocalSessionUICapabilities(
         }
 
         /**
-         * Sets the {@code canvases} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code canvases}: Whether a canvas renderer is available.
          */
         public Builder canvases(Boolean value) {
             this.canvases = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public LocalSessionUICapabilities build() {
             return new LocalSessionUICapabilities(WireJson.required(elicitation, "elicitation"), WireJson.required(mcpApps, "mcpApps"), WireJson.required(canvases, "canvases"));
         }
@@ -247,16 +210,12 @@ record ProviderMonthlyUsage(
     @JsonProperty("resetOn") String resetOn
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code state, unit, scope}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -271,10 +230,8 @@ record ProviderMonthlyUsage(
         private String resetOn;
 
         /**
-         * Sets the {@code state} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code state}: Availability of monthly consumption. Missing or unavailable usage must
+         * never be interpreted as zero.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder state(ProviderMonthlyUsageState value) {
@@ -283,10 +240,8 @@ record ProviderMonthlyUsage(
         }
 
         /**
-         * Sets the {@code unit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code unit}: Unit of consumedQuantity; independent of the parent observation's balance
+         * unit.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder unit(ProviderQuotaUnit value) {
@@ -295,10 +250,7 @@ record ProviderMonthlyUsage(
         }
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code scope}: Identity scope of the reading within its provider and service.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder scope(ProviderMonthlyUsageScope value) {
@@ -307,10 +259,8 @@ record ProviderMonthlyUsage(
         }
 
         /**
-         * Sets the {@code consumedQuantity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code consumedQuantity}: Nonnegative finite consumption reported by the service, preserving zero
+         * and fractions. Present only when state is available; never computed from tokens or balance differences.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder consumedQuantity(Double value) {
@@ -319,10 +269,8 @@ record ProviderMonthlyUsage(
         }
 
         /**
-         * Sets the {@code queriedAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code queriedAt}: Service read time in UTC RFC 3339, not a ledger reconciliation watermark or
+         * confirmation of the latest inference charge.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder queriedAt(String value) {
@@ -331,10 +279,7 @@ record ProviderMonthlyUsage(
         }
 
         /**
-         * Sets the {@code cycleStart} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cycleStart}: Start of the service-reported monthly billing cycle, in UTC RFC 3339.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cycleStart(String value) {
@@ -343,10 +288,7 @@ record ProviderMonthlyUsage(
         }
 
         /**
-         * Sets the {@code resetOn} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resetOn}: End of the service-reported monthly billing cycle, in UTC RFC 3339.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder resetOn(String value) {
@@ -354,12 +296,7 @@ record ProviderMonthlyUsage(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ProviderMonthlyUsage build() {
             return new ProviderMonthlyUsage(WireJson.required(state, "state"), WireJson.required(unit, "unit"), WireJson.required(scope, "scope"), consumedQuantity, queriedAt, cycleStart, resetOn);
         }
@@ -476,14 +413,13 @@ record ProviderQuotaBudgetMetadata(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code unlimited, entitlement, consumed, remainingPercentage,
+     * usageAllowedWhenExhausted, overage, overageAllowedWhenExhausted}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -501,10 +437,7 @@ record ProviderQuotaBudgetMetadata(
         private Double overageLimit;
 
         /**
-         * Sets the {@code unlimited} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code unlimited}: Whether the budget has unlimited entitlement.
          */
         public Builder unlimited(Boolean value) {
             this.unlimited = value;
@@ -512,10 +445,8 @@ record ProviderQuotaBudgetMetadata(
         }
 
         /**
-         * Sets the {@code entitlement} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code entitlement}: Exact budget entitlement, retaining incumbent fractional-unit
+         * compatibility.
          */
         public Builder entitlement(Double value) {
             this.entitlement = value;
@@ -523,10 +454,7 @@ record ProviderQuotaBudgetMetadata(
         }
 
         /**
-         * Sets the {@code consumed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code consumed}: Exact measured consumption in the budget's unit.
          */
         public Builder consumed(Double value) {
             this.consumed = value;
@@ -534,10 +462,8 @@ record ProviderQuotaBudgetMetadata(
         }
 
         /**
-         * Sets the {@code remainingPercentage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code remainingPercentage}: Service-reported remaining percentage for authoritative
+         * budget presentation.
          */
         public Builder remainingPercentage(Double value) {
             this.remainingPercentage = value;
@@ -545,10 +471,8 @@ record ProviderQuotaBudgetMetadata(
         }
 
         /**
-         * Sets the {@code usageAllowedWhenExhausted} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code usageAllowedWhenExhausted}: Whether service policy allows continued usage after
+         * exhaustion.
          */
         public Builder usageAllowedWhenExhausted(Boolean value) {
             this.usageAllowedWhenExhausted = value;
@@ -556,10 +480,7 @@ record ProviderQuotaBudgetMetadata(
         }
 
         /**
-         * Sets the {@code overage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code overage}: Usage beyond entitlement, in the budget's unit.
          */
         public Builder overage(Double value) {
             this.overage = value;
@@ -567,10 +488,8 @@ record ProviderQuotaBudgetMetadata(
         }
 
         /**
-         * Sets the {@code overageAllowedWhenExhausted} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code overageAllowedWhenExhausted}: Whether additional usage is allowed when the budget
+         * is exhausted.
          */
         public Builder overageAllowedWhenExhausted(Boolean value) {
             this.overageAllowedWhenExhausted = value;
@@ -578,10 +497,8 @@ record ProviderQuotaBudgetMetadata(
         }
 
         /**
-         * Sets the {@code resetAtEpochMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resetAtEpochMs}: Reset instant in epoch milliseconds when this budget actually defines a
+         * window.
          */
         public Builder resetAtEpochMs(Double value) {
             this.resetAtEpochMs = value;
@@ -589,10 +506,7 @@ record ProviderQuotaBudgetMetadata(
         }
 
         /**
-         * Sets the {@code resetEstimated} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code resetEstimated}: Whether the reset instant is an estimate.
          */
         public Builder resetEstimated(Boolean value) {
             this.resetEstimated = value;
@@ -600,10 +514,7 @@ record ProviderQuotaBudgetMetadata(
         }
 
         /**
-         * Sets the {@code tokenBasedBilling} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code tokenBasedBilling}: Whether this budget uses token-based billing.
          */
         public Builder tokenBasedBilling(Boolean value) {
             this.tokenBasedBilling = value;
@@ -611,22 +522,14 @@ record ProviderQuotaBudgetMetadata(
         }
 
         /**
-         * Sets the {@code overageLimit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code overageLimit}: Optional additional-usage budget cap.
          */
         public Builder overageLimit(Double value) {
             this.overageLimit = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ProviderQuotaBudgetMetadata build() {
             return new ProviderQuotaBudgetMetadata(WireJson.required(unlimited, "unlimited"), WireJson.required(entitlement, "entitlement"), WireJson.required(consumed, "consumed"),
                     WireJson.required(remainingPercentage, "remainingPercentage"), WireJson.required(usageAllowedWhenExhausted, "usageAllowedWhenExhausted"), WireJson.required(overage, "overage"),
@@ -775,16 +678,12 @@ record ProviderQuotaState(
      */
     ProviderQuotaState { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code provider, quotaId, unit, accessState, capacityState}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -813,10 +712,7 @@ record ProviderQuotaState(
         private String service;
 
         /**
-         * Sets the {@code provider} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code provider}: Provider/account whose service reported this state.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder provider(ModelProviderRef value) {
@@ -825,10 +721,7 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code quotaId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code quotaId}: Service-owned quota identifier within this provider.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder quotaId(String value) {
@@ -837,10 +730,7 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code unit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code unit}: Unit of entitledQuantity and availableQuantity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder unit(ProviderQuotaUnit value) {
@@ -849,10 +739,7 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code accessState} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code accessState}: Whether the service permits access, independently of balance.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder accessState(ProviderQuotaAccessState value) {
@@ -861,10 +748,7 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code capacityState} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code capacityState}: Service capacity state; missing quantities do not imply exhaustion.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder capacityState(ProviderQuotaCapacityState value) {
@@ -873,10 +757,8 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code observationKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code observationKind}: Whether this is a GET account reading or a pre-response admission
+         * observation. Observations are never merged across kinds.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder observationKind(ProviderQuotaObservationKind value) {
@@ -885,10 +767,8 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code quantityKind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code quantityKind}: Whether quantities are authoritative budget measurements, advisory balances,
+         * or absent. Use meters for the percentage remaining.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder quantityKind(ProviderQuotaQuantityKind value) {
@@ -897,10 +777,8 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code acquisitionStatus} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code acquisitionStatus}: Acquisition outcome. Unavailable/failed readings have no service verdict;
+         * access/capacity unavailable are compatibility placeholders only.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder acquisitionStatus(M365QuotaAcquisitionStatus value) {
@@ -909,10 +787,8 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code observedAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code observedAt}: When the runtime observed this reading, not a charge timestamp or guarantee that
+         * consumption has settled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder observedAt(String value) {
@@ -921,10 +797,7 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code httpStatus} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code httpStatus}: HTTP status from acquisition, when available.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder httpStatus(Long value) {
@@ -933,10 +806,8 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code acquisitionError} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code acquisitionError}: Service error code or client acquisition category, separate from the
+         * business-state reason.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder acquisitionError(String value) {
@@ -945,10 +816,8 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code budgetMetadata} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code budgetMetadata}: Optional metadata for an authoritative budget. Advisory balances and
+         * admission-only observations do not populate this.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder budgetMetadata(ProviderQuotaBudgetMetadata value) {
@@ -957,10 +826,8 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code monthlyUsage} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code monthlyUsage}: Service-reported monthly consumption, independent of quota balances and
+         * per-call or session cost. Omitted when the service does not report monthly usage.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder monthlyUsage(ProviderMonthlyUsage value) {
@@ -969,10 +836,8 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code compatibilityKey} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code compatibilityKey}: Key for the backwards-compatible snapshots projection, when the
+         * authoritative budget supports that contract.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder compatibilityKey(String value) {
@@ -981,10 +846,7 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code hasQuota} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hasQuota}: Explicit service admission flag, when reported.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder hasQuota(Boolean value) {
@@ -993,10 +855,8 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code entitledQuantity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code entitledQuantity}: Independently reported signed 64-bit entitlement. -1 is an unlimited
+         * sentinel, not a capacity-state rewrite; omission and null are preserved.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder entitledQuantity(Long value) {
@@ -1005,10 +865,8 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code availableQuantity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code availableQuantity}: Independently reported signed 64-bit balance. For Microsoft 365, -1 means
+         * no applicable cap limits the balance. Zero does not override the service verdict.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder availableQuantity(Long value) {
@@ -1017,10 +875,7 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code reason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reason}: Service-reported explanation for the state.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder reason(String value) {
@@ -1029,10 +884,7 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code source}: Service-reported quota source.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder source(String value) {
@@ -1041,10 +893,7 @@ record ProviderQuotaState(
         }
 
         /**
-         * Sets the {@code service} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code service}: Service name owning this reading.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder service(String value) {
@@ -1052,12 +901,7 @@ record ProviderQuotaState(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ProviderQuotaState build() {
             return new ProviderQuotaState(WireJson.required(provider, "provider"), WireJson.required(quotaId, "quotaId"), WireJson.required(unit, "unit"),
                     WireJson.required(accessState, "accessState"), WireJson.required(capacityState, "capacityState"), observationKind, quantityKind, acquisitionStatus, observedAt, httpStatus,
@@ -1136,14 +980,13 @@ record SessionEntitlements(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code isFreeUser, isTbbUser, planTier, canSignupForCopilotFree,
+     * dynamicWorkflowsEnabled, dynamicWorkflowsUiVisible}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1157,10 +1000,7 @@ record SessionEntitlements(
         private String upgradeUrl;
 
         /**
-         * Sets the {@code isFreeUser} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isFreeUser}: Whether the account uses the free limited Copilot plan.
          */
         public Builder isFreeUser(Boolean value) {
             this.isFreeUser = value;
@@ -1168,10 +1008,7 @@ record SessionEntitlements(
         }
 
         /**
-         * Sets the {@code isTbbUser} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isTbbUser}: Whether the account uses token-based billing.
          */
         public Builder isTbbUser(Boolean value) {
             this.isTbbUser = value;
@@ -1179,10 +1016,7 @@ record SessionEntitlements(
         }
 
         /**
-         * Sets the {@code planTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code planTier}: Resolved Copilot plan tier.
          */
         public Builder planTier(SessionQuotaPlanTier value) {
             this.planTier = value;
@@ -1190,10 +1024,7 @@ record SessionEntitlements(
         }
 
         /**
-         * Sets the {@code canSignupForCopilotFree} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code canSignupForCopilotFree}: Whether the account can sign up for Copilot Free.
          */
         public Builder canSignupForCopilotFree(Boolean value) {
             this.canSignupForCopilotFree = value;
@@ -1201,10 +1032,8 @@ record SessionEntitlements(
         }
 
         /**
-         * Sets the {@code dynamicWorkflowsEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code dynamicWorkflowsEnabled}: Whether dynamic workflows are enabled for the active
+         * account.
          */
         public Builder dynamicWorkflowsEnabled(Boolean value) {
             this.dynamicWorkflowsEnabled = value;
@@ -1212,10 +1041,8 @@ record SessionEntitlements(
         }
 
         /**
-         * Sets the {@code dynamicWorkflowsUiVisible} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code dynamicWorkflowsUiVisible}: Whether dynamic workflows are visible under the
+         * session's feature flags.
          */
         public Builder dynamicWorkflowsUiVisible(Boolean value) {
             this.dynamicWorkflowsUiVisible = value;
@@ -1223,22 +1050,14 @@ record SessionEntitlements(
         }
 
         /**
-         * Sets the {@code upgradeUrl} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code upgradeUrl}: Upgrade link for a free account.
          */
         public Builder upgradeUrl(String value) {
             this.upgradeUrl = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionEntitlements build() {
             return new SessionEntitlements(WireJson.required(isFreeUser, "isFreeUser"), WireJson.required(isTbbUser, "isTbbUser"), WireJson.required(planTier, "planTier"),
                     WireJson.required(canSignupForCopilotFree, "canSignupForCopilotFree"), WireJson.required(dynamicWorkflowsEnabled, "dynamicWorkflowsEnabled"),

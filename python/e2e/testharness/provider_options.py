@@ -1,6 +1,22 @@
 from typing import Any
 
 
+def normalize_headers(headers) -> dict[str, str]:
+    flat: dict[str, str] = {}
+    if isinstance(headers, list):
+        for entry in headers:
+            if isinstance(entry, dict):
+                key = entry.get("name") or entry.get("key")
+                if key is not None:
+                    flat[str(key).lower()] = str(entry.get("value"))
+    elif isinstance(headers, dict):
+        for key, value in headers.items():
+            flat[str(key).lower()] = (
+                ", ".join(str(v) for v in value) if isinstance(value, list) else str(value)
+            )
+    return flat
+
+
 def byok_inference(provider: dict[str, Any], model: str | None = None) -> dict[str, Any]:
     model_fields = {
         "model_id",

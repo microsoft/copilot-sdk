@@ -1,5 +1,10 @@
 #![allow(clippy::unwrap_used)]
 
+mod duplex_client;
+
+mod framing;
+use framing::{read_framed, read_framed_bytes, write_framed};
+
 mod session_test_cases;
 
 use std::collections::HashMap;
@@ -42,6 +47,7 @@ use tracing::{Event, Metadata, Subscriber};
 
 const TIMEOUT: Duration = Duration::from_secs(2);
 const PERMISSION_CONFIRMATION_METHOD: &str = "session.permissions.handlePendingPermissionRequest";
+const TOOL_RESULT_METHOD: &str = "session.tools.handlePendingToolCall";
 
 #[derive(Clone, Debug)]
 struct CapturedTraceEvent {
@@ -362,58 +368,12 @@ fn test_canvas_handler() -> Arc<dyn CanvasHandler> {
     Arc::new(TestCanvasHandler)
 }
 
-async fn write_framed(writer: &mut (impl AsyncWrite + Unpin), body: &[u8]) {
-    let header = format!("Content-Length: {}\r\n\r\n", body.len());
-    writer.write_all(header.as_bytes()).await.unwrap();
-    writer.write_all(body).await.unwrap();
-    writer.flush().await.unwrap();
-}
-
 async fn write_json(writer: &mut (impl AsyncWrite + Unpin), value: Value) {
     write_framed(writer, &serde_json::to_vec(&value).unwrap()).await;
 }
 
-async fn read_framed(reader: &mut (impl tokio::io::AsyncRead + Unpin)) -> Value {
-    serde_json::from_slice(&read_framed_bytes(reader).await).unwrap()
-}
-
-/// One frame's body, undecoded.
-async fn read_framed_bytes(reader: &mut (impl tokio::io::AsyncRead + Unpin)) -> Vec<u8> {
-    let mut header = String::new();
-    loop {
-        let mut byte = [0u8; 1];
-        tokio::io::AsyncReadExt::read_exact(reader, &mut byte)
-            .await
-            .unwrap();
-        header.push(byte[0] as char);
-        if header.ends_with("\r\n\r\n") {
-            break;
-        }
-    }
-    let length: usize = header
-        .trim()
-        .strip_prefix("Content-Length: ")
-        .unwrap()
-        .parse()
-        .unwrap();
-    let mut buf = vec![0u8; length];
-    tokio::io::AsyncReadExt::read_exact(reader, &mut buf)
-        .await
-        .unwrap();
-    buf
-}
-
 fn make_client() -> (Client, tokio::io::DuplexStream, tokio::io::DuplexStream) {
-    let (client_write, server_read) = duplex(8192);
-    let (server_write, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
-    (client, server_read, server_write)
+    duplex_client::coding_agent(8192, std::env::temp_dir())
 }
 
 struct FakeServer {
@@ -423,6 +383,19 @@ struct FakeServer {
 }
 
 impl FakeServer {
+    async fn expect_request(&mut self, method: &str) -> Value {
+        let request = timeout(TIMEOUT, self.read_request())
+            .await
+            .unwrap_or_else(|_| panic!("waiting for {method}"));
+        assert_eq!(
+            request["method"],
+            method,
+            "request id {:?}",
+            request["id"].as_u64()
+        );
+        request
+    }
+
     async fn read_request(&mut self) -> Value {
         loop {
             let request = read_framed(&mut self.read).await;
@@ -441,6 +414,11 @@ impl FakeServer {
             serde_json::json!({ "jsonrpc": "2.0", "id": id, "result": result }),
         )
         .await;
+    }
+
+    async fn respond_with_session_id_only(&mut self, request: &Value) {
+        self.respond(request, serde_json::json!({ "sessionId": self.session_id }))
+            .await;
     }
 
     async fn acknowledge_user_message(&mut self, request: &Value) {
@@ -523,6 +501,26 @@ impl FakeServer {
         self.send_notification(
             "session.event",
             serde_json::json!({ "sessionId": self.session_id, "event": event }),
+        )
+        .await;
+    }
+
+    async fn send_tool_request(
+        &mut self,
+        request_id: &str,
+        tool_call_id: &str,
+        name: &str,
+        arguments: Value,
+    ) {
+        self.send_event(
+            "external_tool.requested",
+            serde_json::json!({
+                "requestId": request_id,
+                "sessionId": self.session_id,
+                "toolCallId": tool_call_id,
+                "toolName": name,
+                "arguments": arguments,
+            }),
         )
         .await;
     }
@@ -640,8 +638,7 @@ async fn create_default_session(
                 .unwrap()
         }
     });
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.create");
+    let request = server.expect_request("session.create").await;
     let session_id = requested_session_id(&request).to_string();
     server
         .respond(
@@ -2737,12 +2734,7 @@ async fn replacing_router_registration_retires_only_previous_session() {
     });
     let request = server.read_request().await;
     assert_eq!(request["method"], "session.create");
-    server
-        .respond(
-            &request,
-            serde_json::json!({ "sessionId": server.session_id }),
-        )
-        .await;
+    server.respond_with_session_id_only(&request).await;
     let replacement = timeout(TIMEOUT, replacement).await.unwrap().unwrap();
     timeout(TIMEOUT, lifetime.cancelled())
         .await
@@ -2924,14 +2916,14 @@ async fn raw_history_preserves_analytics_archive() {
             .classify_trajectory(request)
             .await
     });
-    let history = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(history["method"], "session.getMessages");
+    let history = server.expect_request("session.getMessages").await;
     assert_eq!(history["params"]["sessionId"], server.session_id);
     server
         .respond(&history, serde_json::json!({"events": [original.clone()]}))
         .await;
-    let classification = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(classification["method"], "taskAnalytics.classifyTrajectory");
+    let classification = server
+        .expect_request("taskAnalytics.classifyTrajectory")
+        .await;
     server
         .respond(&classification, serde_json::json!({"classifications": []}))
         .await;
@@ -3609,8 +3601,9 @@ async fn attributed_prompt_answers_carry_the_label_on_the_wire() {
             }),
         )
         .await;
-    let rpc_call = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(rpc_call["method"], "session.ui.handlePendingElicitation");
+    let rpc_call = server
+        .expect_request("session.ui.handlePendingElicitation")
+        .await;
     assert_eq!(rpc_call["params"]["decisionContext"], label);
     assert_eq!(rpc_call["params"]["result"]["content"]["target"], "staging");
     assert!(
@@ -3943,11 +3936,9 @@ async fn managed_review_forwards_original_typed_permission_handler_request() {
         server.send_event("permission.requested", event_data).await;
 
         for required in [true, false] {
-            let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-            assert_eq!(
-                request["method"],
-                "session.permissions.managedReviewRequired"
-            );
+            let request = server
+                .expect_request("session.permissions.managedReviewRequired")
+                .await;
             assert_eq!(
                 request["params"],
                 serde_json::json!({"sessionId": session.id(), "request": original}),
@@ -3979,11 +3970,9 @@ async fn managed_review_forwards_original_typed_permission_handler_request() {
                 .unwrap()
         }
     });
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(
-        request["method"],
-        "session.permissions.managedReviewRequired"
-    );
+    let request = server
+        .expect_request("session.permissions.managedReviewRequired")
+        .await;
     assert_eq!(
         request["params"],
         serde_json::json!({"sessionId": session.id(), "request": raw}),
@@ -4045,8 +4034,7 @@ async fn request_permission_after_session_start_in_app_span(resume: bool) {
     server
         .send_shell_permission_request("perm-after-app-span")
         .await;
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], PERMISSION_CONFIRMATION_METHOD);
+    let request = server.expect_request(PERMISSION_CONFIRMATION_METHOD).await;
     assert_eq!(request["params"]["requestId"], "perm-after-app-span");
     server.respond(&request, serde_json::json!({})).await;
 }
@@ -4095,8 +4083,7 @@ async fn permission_confirmation_json_rpc_error_is_observable_and_connection_sta
 
     server.send_shell_permission_request("perm-rpc-error").await;
 
-    let confirmation = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(confirmation["method"], PERMISSION_CONFIRMATION_METHOD);
+    let confirmation = server.expect_request(PERMISSION_CONFIRMATION_METHOD).await;
     server
         .respond_error(&confirmation, -32603, "permission response rejected")
         .await;
@@ -4105,8 +4092,7 @@ async fn permission_confirmation_json_rpc_error_is_observable_and_connection_sta
         let session = session.clone();
         async move { session.get_events().await }
     });
-    let follow_up = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(follow_up["method"], "session.getMessages");
+    let follow_up = server.expect_request("session.getMessages").await;
     server
         .respond(&follow_up, serde_json::json!({ "events": [] }))
         .await;
@@ -4202,8 +4188,7 @@ async fn permission_confirmation_without_response_does_not_block_events_or_other
         .unwrap()
         .unwrap();
     assert_eq!(permission_event.event_type, "permission.requested");
-    let confirmation = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(confirmation["method"], PERMISSION_CONFIRMATION_METHOD);
+    server.expect_request(PERMISSION_CONFIRMATION_METHOD).await;
 
     server.send_idle().await;
     let event = timeout(TIMEOUT, subscription.recv())
@@ -4216,8 +4201,7 @@ async fn permission_confirmation_without_response_does_not_block_events_or_other
         let session = session.clone();
         async move { session.get_events().await }
     });
-    let follow_up = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(follow_up["method"], "session.getMessages");
+    let follow_up = server.expect_request("session.getMessages").await;
     server
         .respond(&follow_up, serde_json::json!({ "events": [] }))
         .await;
@@ -4238,8 +4222,7 @@ async fn permission_confirmation_wait_is_cancelled_on_session_teardown() {
     let session_id = server.session_id.clone();
 
     server.send_shell_permission_request("perm-teardown").await;
-    let confirmation = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(confirmation["method"], PERMISSION_CONFIRMATION_METHOD);
+    server.expect_request(PERMISSION_CONFIRMATION_METHOD).await;
 
     drop(session);
 
@@ -4261,11 +4244,7 @@ async fn permission_result_forwards_context_beside_result() {
         .send_shell_permission_request("perm-attributed")
         .await;
 
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(
-        request["method"],
-        "session.permissions.handlePendingPermissionRequest"
-    );
+    let request = server.expect_request(PERMISSION_CONFIRMATION_METHOD).await;
     assert_eq!(
         request["params"],
         serde_json::json!({
@@ -5737,8 +5716,7 @@ async fn send_and_wait_system_source_returns_none_on_idle_without_assistant() {
                 .await
         }
     });
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.send");
+    let request = server.expect_request("session.send").await;
     assert_eq!(request["params"]["source"], "system");
     server
         .respond(&request, serde_json::json!({"messageId": "system-message"}))
@@ -6491,8 +6469,9 @@ async fn elicitation_requested_forwards_the_wire_schema_verbatim_and_answers() {
         )
         .await;
 
-    let rpc_call = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(rpc_call["method"], "session.ui.handlePendingElicitation");
+    let rpc_call = server
+        .expect_request("session.ui.handlePendingElicitation")
+        .await;
     assert_eq!(rpc_call["params"]["requestId"], "elicit-verbatim");
     assert_eq!(rpc_call["params"]["result"]["action"], "accept");
     assert_eq!(rpc_call["params"]["result"]["content"]["service"], "api");
@@ -6570,8 +6549,9 @@ async fn elicitation_image_metadata_preserves_field_association_without_authorit
             }),
         )
         .await;
-    let call = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(call["method"], "session.ui.handlePendingElicitation");
+    let call = server
+        .expect_request("session.ui.handlePendingElicitation")
+        .await;
     assert_eq!(
         call["params"]["result"],
         serde_json::json!({
@@ -6627,14 +6607,10 @@ async fn nested_handler_panics_still_send_cancellation_replies() {
     });
     let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
     server.session_id = requested_session_id(&request).to_string();
-    server
-        .respond(
-            &request,
-            serde_json::json!({ "sessionId": server.session_id }),
-        )
+    server.respond_with_session_id_only(&request).await;
+    let interest = server
+        .expect_request("session.eventLog.registerInterest")
         .await;
-    let interest = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(interest["method"], "session.eventLog.registerInterest");
     server.respond(&interest, serde_json::json!({})).await;
     let session = timeout(TIMEOUT, create).await.unwrap().unwrap().unwrap();
 
@@ -6656,8 +6632,7 @@ async fn nested_handler_panics_still_send_cancellation_replies() {
         ),
     ] {
         server.send_event(event, data).await;
-        let reply = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(reply["method"], method);
+        let reply = server.expect_request(method).await;
         assert_eq!(reply["params"]["result"], result);
         server.respond(&reply, serde_json::json!({})).await;
     }
@@ -6701,14 +6676,10 @@ async fn mcp_auth_runtime_refresh_without_capability_sends_cancelled() {
     });
     let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
     server.session_id = requested_session_id(&request).to_string();
-    server
-        .respond(
-            &request,
-            serde_json::json!({ "sessionId": server.session_id }),
-        )
+    server.respond_with_session_id_only(&request).await;
+    let interest = server
+        .expect_request("session.eventLog.registerInterest")
         .await;
-    let interest = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(interest["method"], "session.eventLog.registerInterest");
     server.respond(&interest, serde_json::json!({})).await;
     let session = timeout(TIMEOUT, create).await.unwrap().unwrap().unwrap();
 
@@ -6725,8 +6696,9 @@ async fn mcp_auth_runtime_refresh_without_capability_sends_cancelled() {
             data["runtimeRefreshSupported"] = serde_json::json!(supported);
         }
         server.send_event("mcp.oauth_required", data).await;
-        let reply = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(reply["method"], "session.mcp.oauth.handlePendingRequest");
+        let reply = server
+            .expect_request("session.mcp.oauth.handlePendingRequest")
+            .await;
         assert_eq!(reply["params"]["requestId"], request_id);
         assert_eq!(
             reply["params"]["result"],
@@ -6737,6 +6709,19 @@ async fn mcp_auth_runtime_refresh_without_capability_sends_cancelled() {
             .await;
     }
     session.stop_event_loop().await;
+}
+
+fn with_object_tool(
+    cfg: CreateSessionOptions,
+    name: &str,
+    description: &str,
+    handler: Arc<dyn tool::ToolHandler>,
+) -> CreateSessionOptions {
+    let tool = Tool::new(name)
+        .with_description(description)
+        .with_parameters(serde_json::json!({"type": "object"}))
+        .with_handler(handler);
+    cfg.with_tools(|group| group.with_definitions(vec![tool]))
 }
 
 #[tokio::test]
@@ -6753,32 +6738,20 @@ async fn external_tool_requested_dispatches_to_handler_and_responds() {
     }
 
     let (_session, mut server) = create_session_pair_with_config(|cfg| {
-        cfg.with_tools(|group| {
-            group.with_definitions(vec![
-                Tool::new("run_tests")
-                    .with_description("Run tests")
-                    .with_parameters(serde_json::json!({"type":"object"}))
-                    .with_handler(Arc::new(RunTestsTool)),
-            ])
-        })
+        with_object_tool(cfg, "run_tests", "Run tests", Arc::new(RunTestsTool))
     })
     .await;
 
     server
-        .send_event(
-            "external_tool.requested",
-            serde_json::json!({
-                "requestId": "req-ext-1",
-                "sessionId": server.session_id,
-                "toolCallId": "tc-ext-1",
-                "toolName": "run_tests",
-                "arguments": { "suite": "unit" },
-            }),
+        .send_tool_request(
+            "req-ext-1",
+            "tc-ext-1",
+            "run_tests",
+            serde_json::json!({ "suite": "unit" }),
         )
         .await;
 
-    let rpc_call = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(rpc_call["method"], "session.tools.handlePendingToolCall");
+    let rpc_call = server.expect_request(TOOL_RESULT_METHOD).await;
     assert_eq!(rpc_call["params"]["requestId"], "req-ext-1");
     assert_eq!(rpc_call["params"]["result"], "all tests passed");
 }
@@ -6810,39 +6783,26 @@ async fn external_tool_handler_reports_progress_for_its_request() {
     });
 
     let (_session, mut server) = create_session_pair_with_config(move |cfg| {
-        cfg.with_tools(|group| {
-            group.with_definitions(vec![
-                Tool::new("slow_tool")
-                    .with_description("Slow")
-                    .with_parameters(serde_json::json!({"type":"object"}))
-                    .with_handler(handler.clone()),
-            ])
-        })
+        with_object_tool(cfg, "slow_tool", "Slow", handler.clone())
     })
     .await;
 
     server
-        .send_event(
-            "external_tool.requested",
-            serde_json::json!({
-                "requestId": "req-progress-1",
-                "sessionId": server.session_id,
-                "toolCallId": "tc-progress-1",
-                "toolName": "slow_tool",
-                "arguments": {},
-            }),
+        .send_tool_request(
+            "req-progress-1",
+            "tc-progress-1",
+            "slow_tool",
+            serde_json::json!({}),
         )
         .await;
 
-    let progress = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(progress["method"], "session.tools.reportProgress");
+    let progress = server.expect_request("session.tools.reportProgress").await;
     assert_eq!(progress["params"]["sessionId"], server.session_id.as_str());
     assert_eq!(progress["params"]["requestId"], "req-progress-1");
     assert_eq!(progress["params"]["message"], "  50% done\n");
     server.respond(&progress, Value::Null).await;
 
-    let result = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(result["method"], "session.tools.handlePendingToolCall");
+    let result = server.expect_request(TOOL_RESULT_METHOD).await;
     assert_eq!(result["params"]["requestId"], "req-progress-1");
 
     // A clone retained past the handler no longer reports: without the release
@@ -7005,7 +6965,7 @@ async fn backed_up_notifications_still_deliver_every_external_tool_request() {
         request: Value,
         answered: &mut std::collections::HashSet<String>,
     ) {
-        assert_eq!(request["method"], "session.tools.handlePendingToolCall");
+        assert_eq!(request["method"], TOOL_RESULT_METHOD);
         assert_ne!(request["params"]["requestId"], "req-0");
         assert!(answered.insert(request["params"]["requestId"].as_str().unwrap().to_string()));
         let response = serde_json::json!({ "jsonrpc": "2.0", "id": request["id"], "result": {} });
@@ -7068,8 +7028,7 @@ async fn external_tool_result_that_fails_to_send_is_answered_with_the_error() {
     .await;
 
     request_external_tool(&mut server, "req-delivery", "record_note").await;
-    let delivery = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(delivery["method"], "session.tools.handlePendingToolCall");
+    let delivery = server.expect_request(TOOL_RESULT_METHOD).await;
     assert_eq!(delivery["params"]["requestId"], "req-delivery");
     assert_eq!(delivery["params"]["result"], "ok");
     server
@@ -7077,8 +7036,7 @@ async fn external_tool_result_that_fails_to_send_is_answered_with_the_error() {
         .await;
 
     // The runtime is still waiting on the call, so it is answered with the failure.
-    let answer = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(answer["method"], "session.tools.handlePendingToolCall");
+    let answer = server.expect_request(TOOL_RESULT_METHOD).await;
     assert_eq!(answer["params"]["requestId"], "req-delivery");
     assert_eq!(
         answer["params"]["error"],
@@ -7118,8 +7076,7 @@ async fn external_tool_result_preserves_large_output_policy() {
         })
         .await;
         request_external_tool(&mut server, "req-large-output", "large_result").await;
-        let reply = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(reply["method"], "session.tools.handlePendingToolCall");
+        let reply = server.expect_request(TOOL_RESULT_METHOD).await;
         let mut expected = serde_json::json!({
             "textResultForLlm": "large output",
             "resultType": "success",
@@ -7178,8 +7135,7 @@ async fn external_tool_handler_error_is_reported_on_error_param() {
 
     // A handler error goes on the top-level `error` param, like the other SDKs.
     request_external_tool(&mut server, "req-err", "failing").await;
-    let reply = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(reply["method"], "session.tools.handlePendingToolCall");
+    let reply = server.expect_request(TOOL_RESULT_METHOD).await;
     assert_eq!(reply["params"]["requestId"], "req-err");
     assert_eq!(
         reply["params"]["error"],
@@ -7240,8 +7196,7 @@ async fn external_tool_handler_error_with_empty_message_reports_its_kind() {
         ),
     ] {
         request_external_tool(&mut server, request_id, tool_name).await;
-        let reply = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(reply["method"], "session.tools.handlePendingToolCall");
+        let reply = server.expect_request(TOOL_RESULT_METHOD).await;
         assert_eq!(reply["params"]["requestId"], request_id);
         assert_eq!(reply["params"]["error"], expected.to_string());
         assert!(
@@ -7325,7 +7280,7 @@ async fn assert_tool_handler_panic_is_answered_with_error(phase: ToolPanicPhase)
     let reply = timeout(TIMEOUT, server.read_request())
         .await
         .expect("a panicking tool handler must still answer the pending tool call");
-    assert_eq!(reply["method"], "session.tools.handlePendingToolCall");
+    assert_eq!(reply["method"], TOOL_RESULT_METHOD);
     assert_eq!(reply["params"]["requestId"], "req-panic");
     assert_eq!(
         reply["params"]["error"], "tool handler panicked",
@@ -7418,15 +7373,11 @@ async fn start_blocked_tool_call(
     .await;
 
     server
-        .send_event(
-            "external_tool.requested",
-            serde_json::json!({
-                "requestId": format!("request-{id}"),
-                "sessionId": server.session_id,
-                "toolCallId": format!("tool-call-{id}"),
-                "toolName": "blocked_tool",
-                "arguments": {},
-            }),
+        .send_tool_request(
+            &format!("request-{id}"),
+            &format!("tool-call-{id}"),
+            "blocked_tool",
+            serde_json::json!({}),
         )
         .await;
     timeout(TIMEOUT, started_rx).await.unwrap().unwrap();
@@ -7470,8 +7421,7 @@ async fn disconnect_cancels_external_tools_before_stopping_session() {
         async move { session.disconnect().await }
     });
 
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.detach");
+    let request = server.expect_request("session.detach").await;
     assert!(!lifetime.is_cancelled());
     assert!(
         timeout(Duration::from_millis(50), &mut cancelled_rx)
@@ -7508,27 +7458,11 @@ async fn external_tool_broadcast_for_unknown_tool_is_not_responded_to() {
     }
 
     let (_session, mut server) = create_session_pair_with_config(|cfg| {
-        cfg.with_tools(|group| {
-            group.with_definitions(vec![
-                Tool::new("foo")
-                    .with_description("foo")
-                    .with_parameters(serde_json::json!({"type":"object"}))
-                    .with_handler(Arc::new(FooTool)),
-            ])
-        })
+        with_object_tool(cfg, "foo", "foo", Arc::new(FooTool))
     })
     .await;
     server
-        .send_event(
-            "external_tool.requested",
-            serde_json::json!({
-                "requestId": "req-unknown",
-                "sessionId": server.session_id,
-                "toolCallId": "tc-x",
-                "toolName": "bar",
-                "arguments": {},
-            }),
-        )
+        .send_tool_request("req-unknown", "tc-x", "bar", serde_json::json!({}))
         .await;
 
     // The dispatcher must NOT respond. Read with a short timeout and
@@ -7560,23 +7494,18 @@ fn label_tool(name: &str, label: &'static str) -> Tool {
 
 async fn request_external_tool(server: &mut FakeServer, request_id: &str, tool_name: &str) {
     server
-        .send_event(
-            "external_tool.requested",
-            serde_json::json!({
-                "requestId": request_id,
-                "sessionId": server.session_id,
-                "toolCallId": format!("call-{request_id}"),
-                "toolName": tool_name,
-                "arguments": {},
-            }),
+        .send_tool_request(
+            request_id,
+            &format!("call-{request_id}"),
+            tool_name,
+            serde_json::json!({}),
         )
         .await;
 }
 
 /// Reads the handler's answer to `request_id`.
 async fn read_tool_result(server: &mut FakeServer, request_id: &str) -> Value {
-    let reply = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(reply["method"], "session.tools.handlePendingToolCall");
+    let reply = server.expect_request(TOOL_RESULT_METHOD).await;
     assert_eq!(reply["params"]["requestId"], request_id);
     reply["params"]["result"].clone()
 }
@@ -7606,12 +7535,6 @@ fn spawn_set_tools(
     tokio::spawn(async move { session.set_tools(tools).await })
 }
 
-async fn read_set_tools_request(server: &mut FakeServer) -> Value {
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.tools.set");
-    request
-}
-
 /// A frame the runtime rejects without being able to identify it.
 const NULL_ID_ERROR: &[u8] =
     br#"{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"recursion limit exceeded"}}"#;
@@ -7625,8 +7548,7 @@ async fn assert_nothing_sent_before_probe(
         let session = session.clone();
         async move { session.abort().await }
     });
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.abort");
+    let request = server.expect_request("session.abort").await;
     server.respond(&request, serde_json::json!({})).await;
     timeout(TIMEOUT, probe).await.unwrap().unwrap().unwrap();
 }
@@ -7641,7 +7563,7 @@ async fn set_tools_rejects_acknowledgment_after_event_loop_retirement() {
     });
     let retained = Arc::downgrade(&handler);
     let replace = spawn_set_tools(&session, vec![Tool::new("capture").with_handler(handler)]);
-    let request = read_set_tools_request(&mut server).await;
+    let request = server.expect_request("session.tools.set").await;
 
     session.stop_event_loop().await;
     server.respond(&request, serde_json::json!({})).await;
@@ -7667,7 +7589,7 @@ async fn set_tools_rejects_queued_and_late_admission_after_retirement() {
     let (session, mut server) = create_session_pair().await;
     let session = Arc::new(session);
     let first = spawn_set_tools(&session, vec![label_tool("first", "first handler")]);
-    let request = read_set_tools_request(&mut server).await;
+    let request = server.expect_request("session.tools.set").await;
 
     let queued = session.set_tools([label_tool("queued", "queued handler")]);
     tokio::pin!(queued);
@@ -7713,7 +7635,7 @@ async fn set_tools_replaces_the_definitions_and_handlers_together() {
             Tool::new("declared").with_description("Declared only"),
         ],
     );
-    let request = read_set_tools_request(&mut server).await;
+    let request = server.expect_request("session.tools.set").await;
     assert_eq!(
         request["params"],
         serde_json::json!({
@@ -7746,7 +7668,7 @@ async fn set_tools_keeps_the_previous_handlers_until_the_runtime_accepts_the_rep
     let (session, mut server) = session_with_label_tool("old", "old handler").await;
 
     let replace = spawn_set_tools(&session, vec![label_tool("new", "new handler")]);
-    let request = read_set_tools_request(&mut server).await;
+    let request = server.expect_request("session.tools.set").await;
 
     // Until the runtime accepts, the outgoing tool is still this client's, and
     // the incoming one may still belong to another client.
@@ -7812,7 +7734,7 @@ async fn set_tools_lets_a_running_call_finish_on_its_original_handler() {
     timeout(TIMEOUT, started_rx).await.unwrap().unwrap();
 
     let replace = spawn_set_tools(&session, vec![label_tool("lookup", "new lookup")]);
-    let request = read_set_tools_request(&mut server).await;
+    let request = server.expect_request("session.tools.set").await;
     server.respond(&request, serde_json::json!({})).await;
     timeout(TIMEOUT, replace).await.unwrap().unwrap().unwrap();
 
@@ -7834,7 +7756,7 @@ async fn set_tools_leaves_the_handlers_unchanged_when_the_runtime_rejects_it() {
     let (session, mut server) = session_with_label_tool("old", "old handler").await;
 
     let replace = spawn_set_tools(&session, vec![label_tool("new", "new handler")]);
-    let request = read_set_tools_request(&mut server).await;
+    let request = server.expect_request("session.tools.set").await;
 
     // Another client owns `new`, so its calls are never this client's to answer.
     request_external_tool(&mut server, "req-new", "new").await;
@@ -7870,7 +7792,7 @@ async fn set_tools_completes_the_replacement_when_the_caller_stops_waiting() {
     let (session, mut server) = session_with_label_tool("old", "old handler").await;
 
     let abandoned = spawn_set_tools(&session, vec![label_tool("new", "new handler")]);
-    let abandoned_request = read_set_tools_request(&mut server).await;
+    let abandoned_request = server.expect_request("session.tools.set").await;
     abandoned.abort();
     assert!(abandoned.await.unwrap_err().is_cancelled());
 
@@ -7906,7 +7828,7 @@ async fn set_tools_applies_a_replacement_the_runtime_accepts_after_a_null_id_err
     let (session, mut server) = session_with_label_tool("swap", "old handler").await;
 
     let replace = spawn_set_tools(&session, vec![label_tool("swap", "new handler")]);
-    let request = read_set_tools_request(&mut server).await;
+    let request = server.expect_request("session.tools.set").await;
 
     // The runtime refuses some other frame it cannot identify.
     write_framed(&mut server.write, NULL_ID_ERROR).await;
@@ -7932,13 +7854,13 @@ async fn set_tools_keeps_a_later_replacement_when_the_runtime_accepts_an_earlier
     let (session, mut server) = session_with_label_tool("swap", "original handler").await;
 
     let earlier = spawn_set_tools(&session, vec![label_tool("swap", "earlier handler")]);
-    let earlier_request = read_set_tools_request(&mut server).await;
+    let earlier_request = server.expect_request("session.tools.set").await;
     write_framed(&mut server.write, NULL_ID_ERROR).await;
     let rejected = timeout(TIMEOUT, earlier).await.unwrap().unwrap();
     assert!(rejected.is_err(), "the caller sees the null-id error");
 
     let later = spawn_set_tools(&session, vec![label_tool("swap", "later handler")]);
-    let later_request = read_set_tools_request(&mut server).await;
+    let later_request = server.expect_request("session.tools.set").await;
     server.respond(&later_request, serde_json::json!({})).await;
     timeout(TIMEOUT, later).await.unwrap().unwrap().unwrap();
 
@@ -8150,12 +8072,7 @@ impl PermissionHandler for RecordingPermissionHandler {
 }
 
 async fn rejoined_request_reaches_its_handler(before_disconnect_returns: bool) {
-    let (client, server_read, server_write) = make_client();
-    let mut server = FakeServer {
-        read: server_read,
-        write: server_write,
-        session_id: "rejoined".to_string(),
-    };
+    let (client, mut server) = make_client_and_server("rejoined");
     let create = tokio::spawn({
         let client = client.clone();
         async move {
@@ -8165,8 +8082,7 @@ async fn rejoined_request_reaches_its_handler(before_disconnect_returns: bool) {
                 .unwrap()
         }
     });
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.create");
+    let request = server.expect_request("session.create").await;
     server
         .respond(
             &request,
@@ -8176,8 +8092,7 @@ async fn rejoined_request_reaches_its_handler(before_disconnect_returns: bool) {
     let first = timeout(TIMEOUT, create).await.unwrap().unwrap();
 
     let disconnect = tokio::spawn(async move { first.disconnect().await });
-    let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(detach["method"], "session.detach");
+    let detach = server.expect_request("session.detach").await;
     server
         .respond(&detach, serde_json::json!({ "success": true }))
         .await;
@@ -8217,8 +8132,7 @@ async fn rejoined_request_reaches_its_handler(before_disconnect_returns: bool) {
                 .unwrap()
         }
     });
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.resume");
+    let request = server.expect_request("session.resume").await;
     server
         .respond(&request, serde_json::json!({ "sessionId": "rejoined" }))
         .await;
@@ -8245,8 +8159,7 @@ async fn deleting_a_disconnected_session_discards_its_held_requests() {
         let client = first.client().clone();
         let session_id = first.id().clone();
         let disconnect = tokio::spawn(async move { first.disconnect().await.unwrap() });
-        let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(request["method"], "session.detach");
+        let request = server.expect_request("session.detach").await;
         server
             .respond(&request, serde_json::json!({ "success": true }))
             .await;
@@ -8270,8 +8183,7 @@ async fn deleting_a_disconnected_session_discards_its_held_requests() {
             let session_id = session_id.clone();
             async move { client.delete_session(&session_id).await.unwrap() }
         });
-        let delete_request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(delete_request["method"], "session.delete");
+        let delete_request = server.expect_request("session.delete").await;
         assert_eq!(delete_request["params"]["sessionId"], session_id.as_str());
         if abandon_wait {
             delete.abort();
@@ -8324,8 +8236,7 @@ async fn deleting_a_disconnected_session_discards_its_held_requests() {
                     .unwrap()
             }
         });
-        let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-        assert_eq!(request["method"], "session.create");
+        let request = server.expect_request("session.create").await;
         server
             .respond(&request, serde_json::json!({ "sessionId": session_id }))
             .await;
@@ -8346,8 +8257,7 @@ async fn deleting_a_disconnected_session_discards_its_held_requests() {
             &["old-conversation", "new-conversation"][..]
         };
         for expected in expected {
-            let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-            assert_eq!(request["method"], PERMISSION_CONFIRMATION_METHOD);
+            let request = server.expect_request(PERMISSION_CONFIRMATION_METHOD).await;
             assert_eq!(
                 request["params"]["requestId"], *expected,
                 "delete success: {deleted}, abandoned wait: {abandon_wait}, lifecycle first: {lifecycle_first}"
@@ -8356,8 +8266,7 @@ async fn deleting_a_disconnected_session_discards_its_held_requests() {
         }
         if lifecycle_first {
             let disconnect = tokio::spawn(async move { session.disconnect().await.unwrap() });
-            let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-            assert_eq!(request["method"], "session.detach");
+            let request = server.expect_request("session.detach").await;
             server
                 .respond(&request, serde_json::json!({ "success": true }))
                 .await;
@@ -8396,14 +8305,8 @@ async fn deleting_a_disconnected_session_discards_its_held_requests() {
                         .unwrap()
                 }
             });
-            let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-            assert_eq!(request["method"], "session.resume");
-            server
-                .respond(
-                    &request,
-                    serde_json::json!({ "sessionId": server.session_id }),
-                )
-                .await;
+            let request = server.expect_request("session.resume").await;
+            server.respond_with_session_id_only(&request).await;
             let answer = timeout(TIMEOUT, server.read_request())
                 .await
                 .expect("the old deletion reply discarded a replacement conversation's request");
@@ -8422,12 +8325,7 @@ async fn deleting_a_disconnected_session_discards_its_held_requests() {
 /// requests still reach its handler.
 #[tokio::test]
 async fn resume_during_a_disconnect_keeps_its_registration() {
-    let (client, server_read, server_write) = make_client();
-    let mut server = FakeServer {
-        read: server_read,
-        write: server_write,
-        session_id: "shared".to_string(),
-    };
+    let (client, mut server) = make_client_and_server("shared");
     let create = tokio::spawn({
         let client = client.clone();
         async move {
@@ -8447,8 +8345,7 @@ async fn resume_during_a_disconnect_keeps_its_registration() {
     let first = timeout(TIMEOUT, create).await.unwrap().unwrap();
 
     let disconnect = tokio::spawn(async move { first.disconnect().await });
-    let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(detach["method"], "session.detach");
+    let detach = server.expect_request("session.detach").await;
 
     let (handled_tx, mut handled) = tokio::sync::mpsc::unbounded_channel();
     let resume = tokio::spawn({
@@ -8465,8 +8362,7 @@ async fn resume_during_a_disconnect_keeps_its_registration() {
         }
     });
     // The resume registers the session before sending its RPC.
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.resume");
+    let request = server.expect_request("session.resume").await;
     server
         .respond(&detach, serde_json::json!({ "success": true }))
         .await;
@@ -8493,10 +8389,7 @@ async fn resume_during_a_disconnect_keeps_its_registration() {
     let answer = timeout(TIMEOUT, server.read_request())
         .await
         .expect("the resumed session's request was never answered");
-    assert_eq!(
-        answer["method"],
-        "session.permissions.handlePendingPermissionRequest"
-    );
+    assert_eq!(answer["method"], PERMISSION_CONFIRMATION_METHOD);
     assert_eq!(answer["params"]["requestId"], "after-resume");
     server.respond(&answer, serde_json::json!({})).await;
     assert_eq!(handled.try_recv().as_deref(), Ok("after-resume"));
@@ -8538,8 +8431,7 @@ async fn request_answered_before_its_session_registers_is_observed_not_handled()
         .unwrap();
     let mut events = prepared.subscribe();
     let start = tokio::spawn(prepared.start());
-    let create = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(create["method"], "session.create");
+    let create = server.expect_request("session.create").await;
     server
         .respond(
             &create,
@@ -8551,11 +8443,7 @@ async fn request_answered_before_its_session_registers_is_observed_not_handled()
     server
         .send_event("permission.requested", requested("live"))
         .await;
-    let answer = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(
-        answer["method"],
-        "session.permissions.handlePendingPermissionRequest"
-    );
+    let answer = server.expect_request(PERMISSION_CONFIRMATION_METHOD).await;
     assert_eq!(answer["params"]["requestId"], "live");
     server.respond(&answer, serde_json::json!({})).await;
     assert_eq!(handled.try_recv().as_deref(), Ok("live"));
@@ -8603,8 +8491,7 @@ async fn request_answered_before_registration_but_not_yet_routed_is_not_handled(
                 .unwrap()
         }
     });
-    let request = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(request["method"], "session.create");
+    let request = server.expect_request("session.create").await;
 
     // One write, so the read loop finds all three frames at once and this
     // single-threaded runtime cannot run the dispatcher between them.
@@ -8652,11 +8539,7 @@ async fn request_answered_before_registration_but_not_yet_routed_is_not_handled(
             serde_json::json!({ "requestId": "live", "permissionRequest": { "kind": "shell" } }),
         )
         .await;
-    let answer = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(
-        answer["method"],
-        "session.permissions.handlePendingPermissionRequest"
-    );
+    let answer = server.expect_request(PERMISSION_CONFIRMATION_METHOD).await;
     assert_eq!(answer["params"]["requestId"], "live");
     server.respond(&answer, serde_json::json!({})).await;
     assert_eq!(handled.try_recv().as_deref(), Ok("live"));
@@ -9640,8 +9523,9 @@ async fn command_execute_unknown_command_acks_with_error() {
         .send_command_execute("req-unknown-1", "missing", "")
         .await;
 
-    let ack = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(ack["method"], "session.commands.handlePendingCommand");
+    let ack = server
+        .expect_request("session.commands.handlePendingCommand")
+        .await;
     assert_eq!(ack["params"]["requestId"], "req-unknown-1");
     assert_eq!(
         ack["params"]["error"], "Unknown command: missing",
@@ -9668,8 +9552,9 @@ async fn command_execute_handler_error_propagates_to_ack() {
 
     server.send_command_execute("req-fail-1", "fail", "").await;
 
-    let ack = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(ack["method"], "session.commands.handlePendingCommand");
+    let ack = server
+        .expect_request("session.commands.handlePendingCommand")
+        .await;
     assert_eq!(ack["params"]["requestId"], "req-fail-1");
     let error_msg = ack["params"]["error"]
         .as_str()
@@ -10015,8 +9900,7 @@ async fn session_fs_request_during_create_is_served_before_create_response() {
         }
     });
 
-    let create_req = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(create_req["method"], "session.create");
+    let create_req = server.expect_request("session.create").await;
     server.session_id = requested_session_id(&create_req).to_string();
     server
         .send_request(
@@ -10254,12 +10138,7 @@ async fn check_startup_callback_ownership(
         }
     );
     if !callbacks_before_response {
-        server
-            .respond(
-                &request,
-                serde_json::json!({ "sessionId": server.session_id }),
-            )
-            .await;
+        server.respond_with_session_id_only(&request).await;
         request = timeout(TIMEOUT, server.read_request()).await.unwrap();
         assert_eq!(request["method"], "session.eventLog.registerInterest");
     }
@@ -10327,8 +10206,7 @@ async fn check_startup_callback_ownership(
                 .respond_error(&request, -32003, "startup rejected")
                 .await;
             if phase == "session.options.update" {
-                let disconnect = timeout(TIMEOUT, server.read_request()).await.unwrap();
-                assert_eq!(disconnect["method"], "session.detach");
+                let disconnect = server.expect_request("session.detach").await;
                 // Failed setup must drop callbacks even while graceful disconnect is pending.
                 for gate in gates {
                     timeout(TIMEOUT, gate.dropped.notified()).await.expect(
@@ -10353,8 +10231,7 @@ async fn check_startup_callback_ownership(
                 Ok(_) => panic!("{route:?} unexpectedly completed at {phase}"),
             }
             if phase == "session.resume" {
-                let cancellation = timeout(TIMEOUT, server.read_request()).await.unwrap();
-                assert_eq!(cancellation["method"], "$/cancelRequest");
+                let cancellation = server.expect_request("$/cancelRequest").await;
                 assert_eq!(cancellation["params"]["id"], request["id"]);
             }
         }
@@ -10529,14 +10406,8 @@ async fn mode_patch_cleanup_retires_github_token_provider() {
                 .as_str()
                 .unwrap()
                 .to_string();
-            server
-                .respond(
-                    &request,
-                    serde_json::json!({ "sessionId": server.session_id }),
-                )
-                .await;
-            let patch = timeout(TIMEOUT, server.read_request()).await.unwrap();
-            assert_eq!(patch["method"], "session.options.update");
+            server.respond_with_session_id_only(&request).await;
+            let patch = server.expect_request("session.options.update").await;
             request_test_token(&mut server, 920, &registration_id, "github.com").await;
             let token = timeout(TIMEOUT, server.read_response()).await.unwrap();
             assert_eq!(token["id"], 920);
@@ -10551,8 +10422,7 @@ async fn mode_patch_cleanup_retires_github_token_provider() {
                 server
                     .respond_error(&patch, -32003, "mode patch rejected")
                     .await;
-                let detach = timeout(TIMEOUT, server.read_request()).await.unwrap();
-                assert_eq!(detach["method"], "session.detach");
+                let detach = server.expect_request("session.detach").await;
                 server
                     .respond(&detach, serde_json::json!({ "success": true }))
                     .await;
@@ -11029,14 +10899,7 @@ async fn tool_invocation_carries_trace_context_from_event() {
         signal: signal.clone(),
     });
     let (_session, mut server) = create_session_pair_with_config(move |cfg| {
-        cfg.with_tools(|group| {
-            group.with_definitions(vec![
-                Tool::new("calc")
-                    .with_description("calc")
-                    .with_parameters(serde_json::json!({"type":"object"}))
-                    .with_handler(handler.clone()),
-            ])
-        })
+        with_object_tool(cfg, "calc", "calc", handler.clone())
     })
     .await;
 
@@ -11056,8 +10919,7 @@ async fn tool_invocation_carries_trace_context_from_event() {
         .await;
 
     // Drain the handlePendingToolCall RPC the dispatcher sends after the handler runs.
-    let pending = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(pending["method"], "session.tools.handlePendingToolCall");
+    server.expect_request(TOOL_RESULT_METHOD).await;
 
     timeout(TIMEOUT, signal.notified()).await.unwrap();
     let captured = captured.lock().clone();
@@ -11086,14 +10948,7 @@ async fn tool_invocation_names_the_sub_agent_and_request_behind_the_call() {
     let (captured, mut invocations) = tokio::sync::mpsc::unbounded_channel();
     let handler = Arc::new(CapturingTool { captured });
     let (_session, mut server) = create_session_pair_with_config(move |cfg| {
-        cfg.with_tools(|group| {
-            group.with_definitions(vec![
-                Tool::new("calc")
-                    .with_description("calc")
-                    .with_parameters(serde_json::json!({"type":"object"}))
-                    .with_handler(handler.clone()),
-            ])
-        })
+        with_object_tool(cfg, "calc", "calc", handler.clone())
     })
     .await;
 
@@ -11110,24 +10965,13 @@ async fn tool_invocation_names_the_sub_agent_and_request_behind_the_call() {
             "task-agent-1",
         )
         .await;
-    let pending = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(pending["method"], "session.tools.handlePendingToolCall");
+    server.expect_request(TOOL_RESULT_METHOD).await;
     let sub_agent_call = timeout(TIMEOUT, invocations.recv()).await.unwrap().unwrap();
 
     server
-        .send_event(
-            "external_tool.requested",
-            serde_json::json!({
-                "requestId": "req-root",
-                "sessionId": server.session_id,
-                "toolCallId": "tc-root",
-                "toolName": "calc",
-                "arguments": {},
-            }),
-        )
+        .send_tool_request("req-root", "tc-root", "calc", serde_json::json!({}))
         .await;
-    let pending = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(pending["method"], "session.tools.handlePendingToolCall");
+    server.expect_request(TOOL_RESULT_METHOD).await;
     let root_call = timeout(TIMEOUT, invocations.recv()).await.unwrap().unwrap();
 
     server
@@ -11143,8 +10987,7 @@ async fn tool_invocation_names_the_sub_agent_and_request_behind_the_call() {
             "",
         )
         .await;
-    let pending = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(pending["method"], "session.tools.handlePendingToolCall");
+    server.expect_request(TOOL_RESULT_METHOD).await;
     let blank_agent_call = timeout(TIMEOUT, invocations.recv()).await.unwrap().unwrap();
 
     assert_eq!(sub_agent_call["agentId"], "task-agent-1");

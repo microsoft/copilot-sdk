@@ -310,9 +310,7 @@ func TestSessionFSSqliteE2E(t *testing.T) {
 	})
 	t.Cleanup(func() { client.ForceStop() })
 
-	t.Run("should route sql queries through the sessionfs sqlite handler", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should route sql queries through the sessionfs sqlite handler", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, State: copilot.SessionStateOptions{CreateSessionFSProvider: createSessionFSHandler}})
 		requireNoError(t, err, "Failed to create session")
 
@@ -338,9 +336,7 @@ func TestSessionFSSqliteE2E(t *testing.T) {
 		requireNoError(t, session.Disconnect(), "Failed to disconnect")
 	})
 
-	t.Run("should allow subagents to use sql tool via inherited sessionfs", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should allow subagents to use sql tool via inherited sessionfs", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, State: copilot.SessionStateOptions{CreateSessionFSProvider: createSessionFSHandler}})
 		requireNoError(t, err, "Failed to create session")
 

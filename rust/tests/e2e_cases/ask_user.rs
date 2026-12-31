@@ -16,45 +16,45 @@ use super::support::{DEFAULT_TEST_TOKEN, assistant_message_content, recv_with_ti
 
 #[tokio::test]
 async fn should_receive_choices_in_user_input_request() {
-    super::support::with_shared_e2e_context(&E2E,
-        "ask_user",
+    E2E.run(
         "should_receive_choices_in_user_input_request",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let (request_tx, mut request_rx) = mpsc::unbounded_channel();
-                let client = ctx.start_client().await;
-                let handler = Arc::new(RecordingUserInputHandler {
-                    request_tx,
-                    answer: UserInputAnswer::FirstChoiceOrFreeform("default"),
-                });
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_interaction(|group| group.with_on_user_input_request(handler.clone() as Arc<dyn UserInputHandler>))
-                            .with_permissions(|group| group.with_on_request(handler as Arc<dyn PermissionHandler>)),
-                    )
-                    .await
-                    .expect("create session");
+        async |_ctx, client| {
+            let (request_tx, mut request_rx) = mpsc::unbounded_channel();
+            let handler = Arc::new(RecordingUserInputHandler {
+                request_tx,
+                answer: UserInputAnswer::FirstChoiceOrFreeform("default"),
+            });
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_interaction(|group| {
+                            group.with_on_user_input_request(
+                                handler.clone() as Arc<dyn UserInputHandler>
+                            )
+                        })
+                        .with_permissions(|group| {
+                            group.with_on_request(handler as Arc<dyn PermissionHandler>)
+                        }),
+                )
+                .await
+                .expect("create session");
 
-                session
-                    .send_and_wait(
-                        "Use the ask_user tool to ask me to pick between exactly two options: \
-                         'Red' and 'Blue'. These should be provided as choices. Wait for my answer.",
-                    )
-                    .await
-                    .expect("send");
+            session
+                .send_and_wait(
+                    "Use the ask_user tool to ask me to pick between exactly two options: \
+                 'Red' and 'Blue'. These should be provided as choices. Wait for my answer.",
+                )
+                .await
+                .expect("send");
 
-                let request = recv_with_timeout(&mut request_rx, "user input request").await;
-                assert_eq!(request.session_id, *session.id());
-                let choices = request.choices.expect("choices");
-                assert!(choices.iter().any(|choice| choice == "Red"));
-                assert!(choices.iter().any(|choice| choice == "Blue"));
+            let request = recv_with_timeout(&mut request_rx, "user input request").await;
+            assert_eq!(request.session_id, *session.id());
+            let choices = request.choices.expect("choices");
+            assert!(choices.iter().any(|choice| choice == "Red"));
+            assert!(choices.iter().any(|choice| choice == "Blue"));
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -62,46 +62,45 @@ async fn should_receive_choices_in_user_input_request() {
 
 #[tokio::test]
 async fn should_handle_freeform_user_input_response() {
-    super::support::with_shared_e2e_context(&E2E,
-        "ask_user",
+    E2E.run(
         "should_handle_freeform_user_input_response",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let freeform_answer =
-                    "This is my custom freeform answer that was not in the choices";
-                let (request_tx, mut request_rx) = mpsc::unbounded_channel();
-                let client = ctx.start_client().await;
-                let handler = Arc::new(RecordingUserInputHandler {
-                    request_tx,
-                    answer: UserInputAnswer::Freeform(freeform_answer),
-                });
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_interaction(|group| group.with_on_user_input_request(handler.clone() as Arc<dyn UserInputHandler>))
-                            .with_permissions(|group| group.with_on_request(handler as Arc<dyn PermissionHandler>)),
-                    )
-                    .await
-                    .expect("create session");
+        async |_ctx, client| {
+            let freeform_answer = "This is my custom freeform answer that was not in the choices";
+            let (request_tx, mut request_rx) = mpsc::unbounded_channel();
+            let handler = Arc::new(RecordingUserInputHandler {
+                request_tx,
+                answer: UserInputAnswer::Freeform(freeform_answer),
+            });
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_interaction(|group| {
+                            group.with_on_user_input_request(
+                                handler.clone() as Arc<dyn UserInputHandler>
+                            )
+                        })
+                        .with_permissions(|group| {
+                            group.with_on_request(handler as Arc<dyn PermissionHandler>)
+                        }),
+                )
+                .await
+                .expect("create session");
 
-                let answer = session
-                    .send_and_wait(
-                        "Ask me a question using ask_user and then include my answer in your response. \
+            let answer = session
+                .send_and_wait(
+                    "Ask me a question using ask_user and then include my answer in your response. \
                          The question should be 'What is your favorite color?'",
-                    )
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
+                )
+                .await
+                .expect("send")
+                .expect("assistant message");
 
-                let request = recv_with_timeout(&mut request_rx, "user input request").await;
-                assert!(!request.question.is_empty());
-                assert!(assistant_message_content(&answer).contains(freeform_answer));
+            let request = recv_with_timeout(&mut request_rx, "user input request").await;
+            assert!(!request.question.is_empty());
+            assert!(assistant_message_content(&answer).contains(freeform_answer));
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;
@@ -119,65 +118,57 @@ async fn should_handle_freeform_user_input_response() {
 /// the handler observes the sibling tool while its own request is still pending.
 #[tokio::test]
 async fn ask_user_does_not_block_sibling_tool_call_in_same_turn() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "ask_user",
+    E2E.run(
         "ask_user_does_not_block_sibling_tool_call_in_same_turn",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
+        async |_ctx, client| {
+            // Fired by `set_marker` when the sibling tool executes.
+            let tool_fired = Arc::new(Notify::new());
+            // Reports whether the user-input handler observed the sibling tool
+            // firing while its own `ask_user` request was still pending.
+            let (observed_tx, mut observed_rx) = mpsc::unbounded_channel();
 
-                // Fired by `set_marker` when the sibling tool executes.
-                let tool_fired = Arc::new(Notify::new());
-                // Reports whether the user-input handler observed the sibling tool
-                // firing while its own `ask_user` request was still pending.
-                let (observed_tx, mut observed_rx) = mpsc::unbounded_channel();
+            let user_input_handler = Arc::new(SiblingAwareUserInputHandler {
+                tool_fired: tool_fired.clone(),
+                observed_tx,
+            });
+            let tools = vec![set_marker_tool(tool_fired.clone())];
 
-                let user_input_handler = Arc::new(SiblingAwareUserInputHandler {
-                    tool_fired: tool_fired.clone(),
-                    observed_tx,
-                });
-                let tools = vec![set_marker_tool(tool_fired.clone())];
+            let session = client
+                .create_session(
+                    CreateSessionOptions::default()
+                        .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+                        .with_permissions(|group| {
+                            group.with_on_request(Arc::new(ApproveAllHandler))
+                        })
+                        .with_interaction(|group| {
+                            group.with_on_user_input_request(
+                                user_input_handler as Arc<dyn UserInputHandler>,
+                            )
+                        })
+                        .with_tools(|group| group.with_definitions(tools)),
+                )
+                .await
+                .expect("create session");
 
-                let session = client
-                    .create_session(
-                        CreateSessionOptions::default()
-                            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                            .with_permissions(|group| {
-                                group.with_on_request(Arc::new(ApproveAllHandler))
-                            })
-                            .with_interaction(|group| {
-                                group.with_on_user_input_request(
-                                    user_input_handler as Arc<dyn UserInputHandler>,
-                                )
-                            })
-                            .with_tools(|group| group.with_definitions(tools)),
-                    )
-                    .await
-                    .expect("create session");
-
-                session
-                    .send_and_wait(
-                        "Call set_marker with value 'go' and, at the same time, use the ask_user \
+            session
+                .send_and_wait(
+                    "Call set_marker with value 'go' and, at the same time, use the ask_user \
                          tool to ask me to choose between 'Option A' and 'Option B'. Wait for my \
                          answer before continuing.",
-                    )
-                    .await
-                    .expect("send")
-                    .expect("assistant message");
+                )
+                .await
+                .expect("send")
+                .expect("assistant message");
 
-                let observed =
-                    recv_with_timeout(&mut observed_rx, "user input handler observation").await;
-                assert!(
-                    observed,
-                    "ask_user handler must observe the sibling set_marker tool executing while \
+            let observed =
+                recv_with_timeout(&mut observed_rx, "user input handler observation").await;
+            assert!(
+                observed,
+                "ask_user handler must observe the sibling set_marker tool executing while \
                      its own userInput.request is still pending (event loop must not be starved)"
-                );
+            );
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;

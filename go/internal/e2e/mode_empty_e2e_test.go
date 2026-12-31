@@ -59,9 +59,7 @@ func TestModeEmptyE2E(t *testing.T) {
 		shellToolName = "powershell"
 	}
 
-	t.Run("empty mode isolated set shell tool is not exposed", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "empty mode isolated set shell tool is not exposed", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Tools: copilot.SessionToolOptions{AvailableTools: copilot.NewToolSet().AddBuiltIn(copilot.BuiltInToolsIsolated...).ToSlice()}})
 		requireNoError(t, err, "CreateSession failed")
 		defer func() { _ = session.Disconnect() }()
@@ -87,9 +85,7 @@ func TestModeEmptyE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("empty mode builtin star exposes all built in tools", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "empty mode builtin star exposes all built in tools", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Tools: copilot.SessionToolOptions{AvailableTools: copilot.NewToolSet().AddBuiltIn("*").ToSlice()}})
 		requireNoError(t, err, "CreateSession failed")
 		defer func() { _ = session.Disconnect() }()
@@ -103,9 +99,7 @@ func TestModeEmptyE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("empty mode excluded tools subtracts from available tools", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "empty mode excluded tools subtracts from available tools", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Tools: copilot.SessionToolOptions{AvailableTools: copilot.NewToolSet().AddBuiltIn("*").ToSlice(), ExcludedTools: []string{"builtin:" + shellToolName}}})
 		requireNoError(t, err, "CreateSession failed")
 		defer func() { _ = session.Disconnect() }()
@@ -122,9 +116,7 @@ func TestModeEmptyE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("empty mode strips environment context from the system message by default", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "empty mode strips environment context from the system message by default", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Tools: copilot.SessionToolOptions{AvailableTools: copilot.NewToolSet().AddBuiltIn(copilot.BuiltInToolsIsolated...).ToSlice()}, SystemMessage: &copilot.SystemMessageConfig{
 			Mode:    "customize",
 			Content: "If the user asks you to name an element, reply with exactly the single word ARGON in all caps and nothing else.",

@@ -124,15 +124,11 @@ record FeatureFlagMetadata(
     @JsonProperty("expFlagEnvVar") String expFlagEnvVar
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name, availability, capiSanity}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -145,10 +141,7 @@ record FeatureFlagMetadata(
         private String expFlagEnvVar;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: The flag's name, matching the key it is listed under.
          */
         public Builder name(String value) {
             this.name = value;
@@ -156,10 +149,8 @@ record FeatureFlagMetadata(
         }
 
         /**
-         * Sets the {@code availability} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code availability}: The population the flag is declared for before any environment or
+         * user-settings override is applied.
          */
         public Builder availability(FeatureFlagAvailability value) {
             this.availability = value;
@@ -167,10 +158,7 @@ record FeatureFlagMetadata(
         }
 
         /**
-         * Sets the {@code capiSanity} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code capiSanity}: Whether the flag participates in the CAPI sanity suite.
          */
         public Builder capiSanity(Boolean value) {
             this.capiSanity = value;
@@ -178,10 +166,8 @@ record FeatureFlagMetadata(
         }
 
         /**
-         * Sets the {@code experimentalDescription} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code experimentalDescription}: Text shown to a user choosing whether to turn the flag on in
+         * experimental mode. Absent when the flag is not user-facing.
          */
         public Builder experimentalDescription(String value) {
             this.experimentalDescription = value;
@@ -189,10 +175,8 @@ record FeatureFlagMetadata(
         }
 
         /**
-         * Sets the {@code expFlag} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expFlag}: The online-experiment (ExP) flag this maps to, when the flag is assigned by an
+         * experiment rather than declared statically.
          */
         public Builder expFlag(String value) {
             this.expFlag = value;
@@ -200,22 +184,16 @@ record FeatureFlagMetadata(
         }
 
         /**
-         * Sets the {@code expFlagEnvVar} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expFlagEnvVar}: Environment variable that overrides this flag's experiment assignment locally
+         * in the experiment service, not in `featureFlags.resolve`. Present exactly when `expFlag` is, and derived from
+         * it, so a caller reads a local override without reproducing the naming rule.
          */
         public Builder expFlagEnvVar(String value) {
             this.expFlagEnvVar = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeatureFlagMetadata build() {
             return new FeatureFlagMetadata(WireJson.required(name, "name"), WireJson.required(availability, "availability"), WireJson.required(capiSanity, "capiSanity"), experimentalDescription,
                     expFlag, expFlagEnvVar);
@@ -236,15 +214,11 @@ record FeatureFlagsMetadataResult(
     @JsonProperty("flags") Map<String, FeatureFlagMetadata> flags
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code flags}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -252,22 +226,14 @@ record FeatureFlagsMetadataResult(
         private Map<String, FeatureFlagMetadata> flags;
 
         /**
-         * Sets the {@code flags} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flags}: Declared feature flags keyed by flag name.
          */
         public Builder flags(Map<String, FeatureFlagMetadata> value) {
             this.flags = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeatureFlagsMetadataResult build() {
             return new FeatureFlagsMetadataResult(WireJson.required(flags, "flags"));
         }
@@ -315,15 +281,11 @@ record FeatureFlagsResolveParams(
      */
     FeatureFlagsResolveParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code isStaff, isExperimental, isTeam}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -341,10 +303,8 @@ record FeatureFlagsResolveParams(
         private Map<String, Boolean> flagOverrides;
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workingDirectory}: Resolve repository team membership in the runtime instead of accepting a
+         * host classification.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -352,10 +312,7 @@ record FeatureFlagsResolveParams(
         }
 
         /**
-         * Sets the {@code isStaff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isStaff}: Whether the caller is GitHub or Microsoft staff.
          */
         public Builder isStaff(Boolean value) {
             this.isStaff = value;
@@ -363,10 +320,7 @@ record FeatureFlagsResolveParams(
         }
 
         /**
-         * Sets the {@code isExperimental} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isExperimental}: Whether the caller is in an experimental population.
          */
         public Builder isExperimental(Boolean value) {
             this.isExperimental = value;
@@ -374,10 +328,8 @@ record FeatureFlagsResolveParams(
         }
 
         /**
-         * Sets the {@code isTeam} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isTeam}: Whether the caller belongs to the team population used by feature
+         * availability.
          */
         public Builder isTeam(Boolean value) {
             this.isTeam = value;
@@ -385,10 +337,8 @@ record FeatureFlagsResolveParams(
         }
 
         /**
-         * Sets the {@code isStaffGithub} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isStaffGithub}: GitHub-staff membership. Omit when it was never recorded: a legacy staff
+         * account then counts as both staff populations and keeps every staff feature.
          */
         public Builder isStaffGitHub(Boolean value) {
             this.isStaffGitHub = value;
@@ -396,10 +346,7 @@ record FeatureFlagsResolveParams(
         }
 
         /**
-         * Sets the {@code isStaffMicrosoft} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isStaffMicrosoft}: Microsoft-staff membership. Omitted the same way as `isStaffGitHub`.
          */
         public Builder isStaffMicrosoft(Boolean value) {
             this.isStaffMicrosoft = value;
@@ -407,10 +354,8 @@ record FeatureFlagsResolveParams(
         }
 
         /**
-         * Sets the {@code baseFlags} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code baseFlags}: Resolve against this already-computed flag set rather than each flag's declared
+         * availability. Keyed by flag name.
          */
         public Builder baseFlags(Map<String, Boolean> value) {
             this.baseFlags = value;
@@ -418,10 +363,9 @@ record FeatureFlagsResolveParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code environment}: Environment for direct feature-flag overrides and
+         * `COPILOT_CLI_ENABLED_FEATURE_FLAGS`. Does not apply `COPILOT_EXP_*` experiment assignments. Defaults to this
+         * runtime process's own environment.
          */
         public Builder environment(Map<String, String> value) {
             this.environment = value;
@@ -429,10 +373,8 @@ record FeatureFlagsResolveParams(
         }
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code config}: User settings to apply, including `enabledFeatureFlags`, legacy
+         * `feature_flags.enabled`, and supported convenience settings.
          */
         public Builder config(Object value) {
             this.config = WireJson.trackNull(this.$explicitNulls, "config", value);
@@ -440,22 +382,14 @@ record FeatureFlagsResolveParams(
         }
 
         /**
-         * Sets the {@code flagOverrides} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code flagOverrides}: Flags forced to a value after every other layer, keyed by flag name.
          */
         public Builder flagOverrides(Map<String, Boolean> value) {
             this.flagOverrides = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeatureFlagsResolveParams build() {
             return new FeatureFlagsResolveParams(workingDirectory, WireJson.required(isStaff, "isStaff"), WireJson.required(isExperimental, "isExperimental"), WireJson.required(isTeam, "isTeam"),
                     isStaffGitHub, isStaffMicrosoft, baseFlags, environment, config, flagOverrides, $explicitNulls);
@@ -531,14 +465,13 @@ record FeatureFlagsResolveStartupGatesParams(
     FeatureFlagsResolveStartupGatesParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code flags, isStaff, isExperimental, isTeam, streamerMode,
+     * refreshWithoutSession}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -561,10 +494,7 @@ record FeatureFlagsResolveStartupGatesParams(
         private Boolean includeTeamMembership;
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code workingDirectory}: Repository directory whose team membership the runtime resolves.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -572,10 +502,7 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code flagOverrides} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code flagOverrides}: Explicit static overrides applied after environment and configuration.
          */
         public Builder flagOverrides(Map<String, Boolean> value) {
             this.flagOverrides = value;
@@ -583,10 +510,7 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code expFlagOverrides} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code expFlagOverrides}: Explicit experiment overrides applied after cached assignments.
          */
         public Builder expFlagOverrides(Object value) {
             this.expFlagOverrides = WireJson.trackNull(this.$explicitNulls, "expFlagOverrides", value);
@@ -594,10 +518,8 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code flags} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code flags}: The feature flags to resolve. A name this runtime does not declare is
+         * reported as an error rather than as a disabled flag.
          */
         public Builder flags(List<String> value) {
             this.flags = value;
@@ -605,10 +527,7 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code isStaff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isStaff}: Whether the caller is GitHub or Microsoft staff.
          */
         public Builder isStaff(Boolean value) {
             this.isStaff = value;
@@ -616,10 +535,7 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code isExperimental} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isExperimental}: Whether the caller is in an experimental population.
          */
         public Builder isExperimental(Boolean value) {
             this.isExperimental = value;
@@ -627,10 +543,7 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code isTeam} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isTeam}: Whether the caller belongs to a team plan.
          */
         public Builder isTeam(Boolean value) {
             this.isTeam = value;
@@ -638,10 +551,8 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code isStaffGithub} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isStaffGithub}: GitHub-staff membership. Omit when it was never recorded: a legacy staff
+         * account then counts as both staff populations and keeps every staff feature.
          */
         public Builder isStaffGitHub(Boolean value) {
             this.isStaffGitHub = value;
@@ -649,10 +560,7 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code isStaffMicrosoft} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isStaffMicrosoft}: Microsoft-staff membership. Omitted the same way as `isStaffGitHub`.
          */
         public Builder isStaffMicrosoft(Boolean value) {
             this.isStaffMicrosoft = value;
@@ -660,10 +568,8 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code environment}: Environment to read flag overrides from. Defaults to this runtime process's own
+         * environment.
          */
         public Builder environment(Map<String, String> value) {
             this.environment = value;
@@ -671,10 +577,8 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code config}: User settings document whose `featureFlags` block is layered on top of the resolved
+         * set.
          */
         public Builder config(Object value) {
             this.config = WireJson.trackNull(this.$explicitNulls, "config", value);
@@ -682,10 +586,8 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code streamerMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code streamerMode}: Whether streamer mode is on, which withholds the populations an
+         * experiment would otherwise segment on.
          */
         public Builder streamerMode(Boolean value) {
             this.streamerMode = value;
@@ -693,10 +595,8 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code firstLaunchAtMillis} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code firstLaunchAtMillis}: When this installation first launched, in milliseconds since the Unix
+         * epoch. Experiments that segment on installation age read it. Omit when the first launch was never recorded.
          */
         public Builder firstLaunchAtMillis(Double value) {
             this.firstLaunchAtMillis = value;
@@ -704,10 +604,9 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code refreshWithoutSession} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code refreshWithoutSession}: Whether the runtime may refresh the cached assignment over
+         * the network without an active session. The refresh never blocks this call: the answer comes from the cache
+         * either way, so a refresh only affects a later launch.
          */
         public Builder refreshWithoutSession(Boolean value) {
             this.refreshWithoutSession = value;
@@ -715,22 +614,16 @@ record FeatureFlagsResolveStartupGatesParams(
         }
 
         /**
-         * Sets the {@code includeTeamMembership} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeTeamMembership}: Include isTeamRepository beside the requested gates. One launch can
+         * then share its fresh audience with static resolution. An empty flags list reads no authentication or
+         * experiment assignments.
          */
         public Builder includeTeamMembership(Boolean value) {
             this.includeTeamMembership = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public FeatureFlagsResolveStartupGatesParams build() {
             return new FeatureFlagsResolveStartupGatesParams(workingDirectory, flagOverrides, expFlagOverrides, WireJson.required(flags, "flags"), WireJson.required(isStaff, "isStaff"),
                     WireJson.required(isExperimental, "isExperimental"), WireJson.required(isTeam, "isTeam"), isStaffGitHub, isStaffMicrosoft, environment, config,

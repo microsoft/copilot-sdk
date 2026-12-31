@@ -4,7 +4,6 @@
 
 #if NET
 
-using System.Net;
 using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Security.Cryptography;
@@ -156,75 +155,24 @@ internal sealed class CountingForwardingWebSocketHandler(
 /// <c>/responses</c> that answers each inbound <c>response.create</c> with the
 /// ordered <c>/responses</c> events the reducer expects.
 /// </summary>
-internal sealed class FakeCopilotUpstream : IAsyncDisposable
+internal sealed class FakeCopilotUpstream : LoopbackUpstream
 {
     private const string HttpText = "OK from synthetic HTTP upstream.";
     private const string WsText = "OK from synthetic WS upstream.";
 
-    private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
-    private readonly CancellationTokenSource _cts = new();
-    private readonly Task _loop;
-    private readonly List<Task> _connections = [];
     private int _wsRequestMessages;
 
-    public string BaseUrl { get; }
+    public string BaseUrl => BaseUri.OriginalString;
 
     public int WsRequestMessageCount => Volatile.Read(ref _wsRequestMessages);
 
-    public FakeCopilotUpstream()
-    {
-        _listener.Start();
-        var port = ((IPEndPoint)_listener.LocalEndpoint).Port;
-        BaseUrl = $"http://127.0.0.1:{port}/";
-        _loop = AcceptLoopAsync(_cts.Token);
-    }
-
-    private async Task AcceptLoopAsync(CancellationToken ct)
-    {
-        while (!ct.IsCancellationRequested)
-        {
-            TcpClient client;
-            try
-            {
-                client = await _listener.AcceptTcpClientAsync(ct).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
-            {
-                break;
-            }
-            catch (SocketException) when (ct.IsCancellationRequested)
-            {
-                break;
-            }
-
-            _connections.Add(HandleConnectionAsync(client, ct));
-        }
-    }
-
-    private async Task HandleConnectionAsync(TcpClient client, CancellationToken ct)
+    protected override async Task HandleConnectionAsync(TcpClient client, CancellationToken ct)
     {
         using var connection = client;
         try
         {
             var stream = client.GetStream();
-            var head = new StringBuilder();
-            var next = new byte[1];
-            // Do not read ahead into the first WebSocket frame or HTTP request body.
-            while (head.Length < 4 ||
-                head[head.Length - 4] != '\r' || head[head.Length - 3] != '\n' ||
-                head[head.Length - 2] != '\r' || head[head.Length - 1] != '\n')
-            {
-                if (await stream.ReadAsync(next, ct).ConfigureAwait(false) == 0)
-                {
-                    throw new EndOfStreamException("Upstream request ended before its headers.");
-                }
-
-                head.Append((char)next[0]);
-            }
-
-            var lines = head.ToString().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-            var headers = lines.Skip(1).Select(line => line.Split(':', 2))
-                .ToDictionary(parts => parts[0], parts => parts[1].Trim(), StringComparer.OrdinalIgnoreCase);
+            var (lines, headers) = await ReadHeadAsync(stream, ct).ConfigureAwait(false);
             if (headers.TryGetValue("Upgrade", out var upgrade) &&
                 upgrade.Equals("websocket", StringComparison.OrdinalIgnoreCase))
             {
@@ -385,21 +333,6 @@ internal sealed class FakeCopilotUpstream : IAsyncDisposable
 
     private const string ModelCatalogJson =
         "{\"data\":[{\"id\":\"claude-sonnet-5\",\"name\":\"Claude Sonnet 5\",\"object\":\"model\",\"vendor\":\"Anthropic\",\"version\":\"1\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/responses\",\"ws:/responses\"],\"capabilities\":{\"type\":\"chat\",\"family\":\"claude-sonnet-5\",\"tokenizer\":\"o200k_base\",\"limits\":{\"max_context_window_tokens\":200000,\"max_output_tokens\":8192},\"supports\":{\"streaming\":true,\"tool_calls\":true,\"parallel_tool_calls\":true,\"vision\":true}}}]}";
-
-    public async ValueTask DisposeAsync()
-    {
-        _cts.Cancel();
-        _listener.Stop();
-        try
-        {
-            await _loop.ConfigureAwait(false);
-            await Task.WhenAll(_connections).ConfigureAwait(false);
-        }
-        finally
-        {
-            _cts.Dispose();
-        }
-    }
 }
 
 #endif

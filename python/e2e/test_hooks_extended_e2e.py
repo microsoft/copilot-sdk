@@ -36,18 +36,15 @@ class TestHooksExtended:
             invocation_session_ids.append(invocation["session_id"])
             return {"modifiedPrompt": "Reply with exactly: HOOKED_PROMPT"}
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             hooks={"handlers": {"on_user_prompt_submitted": on_user_prompt_submitted}},
-        )
-        try:
+        ) as session:
             response = await session.send_and_wait("Say something else", timeout=float("inf"))
             assert inputs
             assert all(session_id == session.session_id for session_id in invocation_session_ids)
             assert "Say something else" in inputs[0].get("prompt", "")
             assert "HOOKED_PROMPT" in (response.data.content or "")
-        finally:
-            await session.disconnect()
 
     async def test_should_invoke_userprompttransformed_hook_and_modify_transformed_prompt(
         self, ctx: E2ETestContext
@@ -59,11 +56,10 @@ class TestHooksExtended:
             inputs.append(input_data)
             return {"modifiedTransformedPrompt": "Reply with exactly: HOOKED_TRANSFORMED_PROMPT"}
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             hooks={"handlers": {"on_user_prompt_transformed": on_user_prompt_transformed}},
-        )
-        try:
+        ) as session:
             response = await session.send_and_wait(
                 "Answer the request above.", timeout=float("inf")
             )
@@ -74,8 +70,6 @@ class TestHooksExtended:
             assert inputs[0]["timestamp"].timestamp() > 0
             assert inputs[0]["workingDirectory"]
             assert "HOOKED_TRANSFORMED_PROMPT" in (response.data.content or "")
-        finally:
-            await session.disconnect()
 
     async def test_should_invoke_sessionstart_hook(self, ctx: E2ETestContext):
         inputs: list[dict] = []
@@ -86,18 +80,15 @@ class TestHooksExtended:
             invocation_session_ids.append(invocation["session_id"])
             return {"additionalContext": "Session start hook context."}
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             hooks={"handlers": {"on_session_start": on_session_start}},
-        )
-        try:
+        ) as session:
             await session.send_and_wait("Say hi", timeout=float("inf"))
             assert inputs
             assert all(session_id == session.session_id for session_id in invocation_session_ids)
             assert inputs[0].get("source") == "new"
             assert inputs[0].get("workingDirectory")
-        finally:
-            await session.disconnect()
 
     async def test_should_invoke_sessionend_hook(self, ctx: E2ETestContext):
         inputs: list[dict] = []
@@ -134,11 +125,10 @@ class TestHooksExtended:
                 }
             return None
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             hooks={"handlers": {"on_agent_stop": on_agent_stop}},
-        )
-        try:
+        ) as session:
             response = await session.send_and_wait(
                 "Reply with exactly: AGENT_STOP_INITIAL", timeout=float("inf")
             )
@@ -148,8 +138,6 @@ class TestHooksExtended:
             assert inputs[0].get("stopReason") == "end_turn"
             assert inputs[0].get("transcriptPath")
             assert "AGENT_STOP_CONTINUED" in (response.data.content or "")
-        finally:
-            await session.disconnect()
 
     async def test_should_allow_pretooluse_to_return_modifiedargs_and_suppressoutput(
         self, ctx: E2ETestContext
@@ -170,7 +158,7 @@ class TestHooksExtended:
                 "suppressOutput": False,
             }
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             tools={
                 "definitions": [
@@ -192,8 +180,7 @@ class TestHooksExtended:
                 ]
             },
             hooks={"handlers": {"on_pre_tool_use": on_pre_tool_use}},
-        )
-        try:
+        ) as session:
             response = await session.send_and_wait(
                 "Call echo_value with value 'original', then reply with the result.",
                 timeout=float("inf"),
@@ -201,8 +188,6 @@ class TestHooksExtended:
             assert inputs
             assert any(inp.get("toolName") == "echo_value" for inp in inputs)
             assert "modified by hook" in (response.data.content or "")
-        finally:
-            await session.disconnect()
 
     async def test_should_allow_posttooluse_to_return_a_toolresult_as_modifiedresult(
         self, ctx: E2ETestContext
@@ -219,11 +204,10 @@ class TestHooksExtended:
                 return None
             return {"modifiedResult": ToolResult(text_result_for_llm="modified by post hook")}
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             hooks={"handlers": {"on_post_tool_use": on_post_tool_use}},
-        )
-        try:
+        ) as session:
             response = await session.send_and_wait(
                 "Call the view tool to read the current directory, then reply done.",
                 timeout=float("inf"),
@@ -238,8 +222,6 @@ class TestHooksExtended:
             assert tool_messages
             assert all(message["content"] == "modified by post hook" for message in tool_messages)
             assert "done" in (response.data.content or "").lower()
-        finally:
-            await session.disconnect()
 
     @pytest.mark.skip(
         reason="Fails with 1.0.64-0 runtime: built-in tools are not available when hooks "

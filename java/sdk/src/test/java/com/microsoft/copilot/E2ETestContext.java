@@ -8,6 +8,7 @@ import com.microsoft.copilot.rpc.CopilotClientMode;
 import com.microsoft.copilot.rpc.ChildProcessRuntimeConnection;
 import com.microsoft.copilot.rpc.ClientGitHubOptions;
 import com.microsoft.copilot.rpc.OwnedRuntimeConnection;
+import com.microsoft.copilot.rpc.PermissionHandler;
 import com.microsoft.copilot.rpc.SessionExperimentOptions;
 import com.microsoft.copilot.rpc.TcpRuntimeConnection;
 import java.io.BufferedReader;
@@ -192,6 +193,15 @@ public class E2ETestContext implements AutoCloseable {
     public CreateSessionOptions newSessionConfig() {
         return new CreateSessionOptions().setWorkingDirectory(workDir.toString())
                 .setExperiments(new SessionExperimentOptions().setFlags(Map.of("MCP_APPS", true)));
+    }
+
+    /**
+     * @return fresh session options for tests that approve every permission request
+     */
+    public CreateSessionOptions newApproveAllSessionConfig() {
+        var options = newSessionConfig();
+        options.getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL);
+        return options;
     }
 
     /**

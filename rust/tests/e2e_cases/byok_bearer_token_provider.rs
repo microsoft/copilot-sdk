@@ -14,7 +14,7 @@ use copilot_sdk::{
 };
 use http::HeaderMap;
 
-use super::support::{capi_meta_body, with_e2e_context_no_snapshot};
+use super::support::{capi_meta_body, with_dedicated_e2e_context_no_snapshot};
 
 const RED_HOST: &str = "byok-red.invalid";
 const RED_BASE_URL: &str = "https://byok-red.invalid/v1";
@@ -142,67 +142,63 @@ async fn dispatches_token_acquisition_per_provider() {
     ) {
         return;
     }
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let handler = Arc::new(CapturingRequestHandler::default());
-            let client = ctx.start_llm_client(handler.clone()).await;
-            handler.reset();
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let handler = Arc::new(CapturingRequestHandler::default());
+        let client = ctx.start_llm_client(handler.clone()).await;
+        handler.reset();
 
-            let acquired_for = Arc::new(std::sync::Mutex::new(Vec::new()));
-            let make_provider =
-                |name: &'static str, base_url: &'static str, token: &'static str| {
+        let acquired_for = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let make_provider = |name: &'static str, base_url: &'static str, token: &'static str| {
+            let acquired_for = acquired_for.clone();
+            NamedProviderConfig::new(name, base_url)
+                .with_provider_type("openai")
+                .with_wire_api("completions")
+                .with_bearer_token_provider(Arc::new(move |args: ProviderTokenArgs| {
                     let acquired_for = acquired_for.clone();
-                    NamedProviderConfig::new(name, base_url)
-                        .with_provider_type("openai")
-                        .with_wire_api("completions")
-                        .with_bearer_token_provider(Arc::new(move |args: ProviderTokenArgs| {
-                            let acquired_for = acquired_for.clone();
-                            async move {
-                                assert_eq!(args.provider_name, name);
-                                assert!(
-                                    !args.session_id.is_empty(),
-                                    "expected a non-empty session id in token args"
-                                );
-                                acquired_for.lock().unwrap().push(name.to_string());
-                                Ok::<_, BearerTokenError>(token.to_string())
-                            }
-                        }))
-                };
-            let providers = vec![
-                make_provider("red", RED_BASE_URL, "token-for-red"),
-                make_provider("blue", BLUE_BASE_URL, "token-for-blue"),
-            ];
-            let models = vec![
-                ProviderModelConfig::new("default", "red").with_wire_model("byok-gpt-4o"),
-                ProviderModelConfig::new("default", "blue").with_wire_model("byok-gpt-4o"),
-            ];
+                    async move {
+                        assert_eq!(args.provider_name, name);
+                        assert!(
+                            !args.session_id.is_empty(),
+                            "expected a non-empty session id in token args"
+                        );
+                        acquired_for.lock().unwrap().push(name.to_string());
+                        Ok::<_, BearerTokenError>(token.to_string())
+                    }
+                }))
+        };
+        let providers = vec![
+            make_provider("red", RED_BASE_URL, "token-for-red"),
+            make_provider("blue", BLUE_BASE_URL, "token-for-blue"),
+        ];
+        let models = vec![
+            ProviderModelConfig::new("default", "red").with_wire_model("byok-gpt-4o"),
+            ProviderModelConfig::new("default", "blue").with_wire_model("byok-gpt-4o"),
+        ];
 
-            run_turn(
-                &client,
-                providers.clone(),
-                models.clone(),
-                "red/default",
-                "What is 3+3?",
-            )
-            .await;
-            run_turn(&client, providers, models, "blue/default", "What is 4+4?").await;
+        run_turn(
+            &client,
+            providers.clone(),
+            models.clone(),
+            "red/default",
+            "What is 3+3?",
+        )
+        .await;
+        run_turn(&client, providers, models, "blue/default", "What is 4+4?").await;
 
-            let acquired = acquired_for.lock().unwrap().clone();
-            assert!(acquired.contains(&"red".to_string()));
-            assert!(acquired.contains(&"blue".to_string()));
-            assert_eq!(
-                handler.auth_header_for_host(RED_HOST).as_deref(),
-                Some("Bearer token-for-red")
-            );
-            // Validate the captured Authorization header is the final assertion.
-            assert_eq!(
-                handler.auth_header_for_host(BLUE_HOST).as_deref(),
-                Some("Bearer token-for-blue")
-            );
+        let acquired = acquired_for.lock().unwrap().clone();
+        assert!(acquired.contains(&"red".to_string()));
+        assert!(acquired.contains(&"blue".to_string()));
+        assert_eq!(
+            handler.auth_header_for_host(RED_HOST).as_deref(),
+            Some("Bearer token-for-red")
+        );
+        // Validate the captured Authorization header is the final assertion.
+        assert_eq!(
+            handler.auth_header_for_host(BLUE_HOST).as_deref(),
+            Some("Bearer token-for-blue")
+        );
 
-            client.stop().await.expect("stop client");
-        })
+        client.stop().await.expect("stop client");
     })
     .await;
 }

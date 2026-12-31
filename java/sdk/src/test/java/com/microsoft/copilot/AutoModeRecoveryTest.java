@@ -73,9 +73,7 @@ class AutoModeRecoveryTest {
     @Test
     void prefixLookupKeepsLegacyRecordsMethodReferencesAndNullCalls() throws Exception {
         var canonical = "abcdef12-abcd-4123-8123-123456789abc";
-        try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             runtime.findByPrefixReply = CompletableFuture.completedFuture(Map.of("sessionId", canonical));
             client.start().get(5, TimeUnit.SECONDS);
             Function<SessionsFindByPrefixParams, CompletableFuture<SessionsFindByPrefixResult>> find = client
@@ -88,9 +86,7 @@ class AutoModeRecoveryTest {
 
     @Test
     void failedCleanupDoesNotFenceADistinctCustomId() throws Exception {
-        try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             runtime.detachReply = CompletableFuture.completedFuture(Map.of("success", false));
             var error = assertThrows(ExecutionException.class,
                     () -> client
@@ -157,8 +153,7 @@ class AutoModeRecoveryTest {
     @Test
     void directRegistrationAcceptsRecoveryWithoutACallerSuppliedSessionId() throws Exception {
         try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())));
+                var client = TestUtil.loopbackCodingAgent(runtime.port());
                 var session = client
                         .createSession(new CreateSessionOptions().setPermissions(
                                 new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL)))
@@ -191,9 +186,7 @@ class AutoModeRecoveryTest {
         for (boolean resume : List.of(false, true)) {
             for (Boolean acknowledged : new Boolean[]{null, false}) {
                 try (var runtime = new Runtime(acknowledged);
-                        var client = new CopilotClient(
-                                new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+                        var client = TestUtil.loopbackCodingAgent(runtime.port())) {
                     var error = assertThrows(ExecutionException.class, () -> open(client, resume, true,
                             (request, invocation) -> CompletableFuture.completedFuture(AutoModeSwitchResponse.NO))
                             .get(5, TimeUnit.SECONDS));
@@ -217,10 +210,7 @@ class AutoModeRecoveryTest {
     void rejectedEnrollmentHoldsSameIdAdmissionThroughDetach() throws Exception {
         for (boolean firstResume : List.of(false, true)) {
             for (boolean nextResume : List.of(false, true)) {
-                try (var runtime = new Runtime(null);
-                        var client = new CopilotClient(
-                                new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+                try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
                     runtime.detachReply = new CompletableFuture<>();
                     var rejected = openWithId(client, firstResume, "shared", true);
                     runtime.detachRequested.get(5, TimeUnit.SECONDS);
@@ -246,9 +236,7 @@ class AutoModeRecoveryTest {
     @Test
     void failedRecoveryCleanupFencesBothCreateAndResumeOnTheConnection() throws Exception {
         for (String failure : List.of("rejected", "null", "rpc", "timeout")) {
-            try (var runtime = new Runtime(null);
-                    var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                            .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+            try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
                 runtime.detachReply = new CompletableFuture<>();
                 var rejected = openWithId(client, false, "shared", true);
                 runtime.detachRequested.get(5, TimeUnit.SECONDS);
@@ -293,9 +281,7 @@ class AutoModeRecoveryTest {
     @Test
     void rejectedCloudEnrollmentDeletesTheServerAssignedSessionAndReportsRollbackErrors() throws Exception {
         for (boolean deleteSuccess : List.of(true, false)) {
-            try (var runtime = new Runtime(null);
-                    var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                            .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+            try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
                 runtime.deleteSuccess = deleteSuccess;
                 var error = assertThrows(ExecutionException.class, () -> client
                         .createSession(new CreateSessionOptions().setCloud(new CloudSessionOptions())
@@ -322,9 +308,7 @@ class AutoModeRecoveryTest {
 
     @Test
     void rejectedCloudEnrollmentHoldsAdmissionThroughDeletion() throws Exception {
-        try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             runtime.deleteReply = new CompletableFuture<>();
             var rejected = client.createSession(new CreateSessionOptions().setCloud(new CloudSessionOptions())
                     .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
@@ -350,9 +334,7 @@ class AutoModeRecoveryTest {
 
     @Test
     void stalledCloudRollbackFailsAndFencesSameIdEvenAfterLateDeletionAcknowledgment() throws Exception {
-        try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             runtime.deleteReply = new CompletableFuture<>();
             var rejected = client.createSession(new CreateSessionOptions().setCloud(new CloudSessionOptions())
                     .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
@@ -392,9 +374,7 @@ class AutoModeRecoveryTest {
 
     @Test
     void rejectedCallerAssignedCloudEnrollmentDoesNotDeleteTheSession() throws Exception {
-        try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             assertThrows(ExecutionException.class, () -> client
                     .createSession(
                             new CreateSessionOptions().setSessionId("caller-cloud").setCloud(new CloudSessionOptions())
@@ -416,10 +396,7 @@ class AutoModeRecoveryTest {
                 var prefix = uppercase
                         ? canonical.substring(0, 8).toUpperCase(java.util.Locale.ROOT)
                         : canonical.substring(0, 8);
-                try (var runtime = new Runtime(null);
-                        var client = new CopilotClient(
-                                new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+                try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
                     runtime.resumeId = canonical;
                     runtime.persistedSessionIds.add(canonical);
                     runtime.resumeReply = new CompletableFuture<>();
@@ -470,9 +447,7 @@ class AutoModeRecoveryTest {
             case "false" -> Boolean.FALSE;
             default -> null;
         };
-        try (var runtime = new Runtime(acknowledged);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(acknowledged); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             runtime.resumeId = canonical;
             runtime.persistedSessionIds.add(canonical);
             runtime.resumeReply = new CompletableFuture<>();
@@ -604,8 +579,7 @@ class AutoModeRecoveryTest {
     void persistedPrefixAmbiguityAndLookupFailuresNeverReplaceTheResident(String outcome) throws Exception {
         var canonical = "abcdef01-2345-4567-89ab-cdef01234567";
         try (var runtime = new Runtime(true);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())));
+                var client = TestUtil.loopbackCodingAgent(runtime.port());
                 var resident = client.createSession(new CreateSessionOptions().setSessionId(canonical)
                         .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
                         .setInteraction(new SessionInteractionOptions().setOnAutoModeSwitchRequest((request,
@@ -643,9 +617,7 @@ class AutoModeRecoveryTest {
     void onlyNativeAbbreviatedUuidPrefixesUsePersistedLookup() throws Exception {
         var canonical = "abcdef01-2345-4567-89ab-cdef01234567";
         for (String prefix : List.of("abcdef0", "ABCDEF01-2345", canonical.substring(0, 35), "abcdef0--")) {
-            try (var runtime = new Runtime(true);
-                    var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                            .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+            try (var runtime = new Runtime(true); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
                 runtime.resumeId = canonical;
                 runtime.findByPrefixReply = CompletableFuture.completedFuture(Map.of("sessionId", canonical));
                 try (var session = openWithId(client, true, prefix, true).get(5, TimeUnit.SECONDS)) {
@@ -661,8 +633,7 @@ class AutoModeRecoveryTest {
         for (String id : List.of(canonical, canonical.toUpperCase(java.util.Locale.ROOT), "abcdef", "abcdef-0",
                 "deadbeef_task1", "arbitrary-sdk-id", "abcdef01\u00e9", "abcdef01\uFF21", canonical + "a")) {
             try (var runtime = new Runtime(true);
-                    var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                            .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())));
+                    var client = TestUtil.loopbackCodingAgent(runtime.port());
                     var session = openWithId(client, true, id, false).get(5, TimeUnit.SECONDS)) {
                 assertEquals(id, session.getSessionId());
                 assertFalse(runtime.requests.stream()
@@ -675,9 +646,7 @@ class AutoModeRecoveryTest {
     void prefixLookupUsesConfiguredStorageWithAndWithoutRecovery() throws Exception {
         var canonical = "abcdef01-2345-4567-89ab-cdef01234567";
         for (boolean recovery : List.of(false, true)) {
-            try (var runtime = new Runtime(true);
-                    var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                            .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+            try (var runtime = new Runtime(true); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
                 runtime.resumeId = canonical;
                 runtime.findByPrefixReply = CompletableFuture.completedFuture(Map.of("sessionId", canonical));
                 try (var session = client
@@ -709,8 +678,7 @@ class AutoModeRecoveryTest {
     @Test
     void recoveryOffCustomHexIdDoesNotUseHostLookup() throws Exception {
         try (var runtime = new Runtime(true);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())));
+                var client = TestUtil.loopbackCodingAgent(runtime.port());
                 var session = client
                         .resumeSession("abcdef0",
                                 new ResumeSessionOptions().setConfigDirectory("configured-home").setPermissions(
@@ -731,8 +699,7 @@ class AutoModeRecoveryTest {
     void prefixRecoveryKeepsItsAdmissionDuringLookupResumeAndOptions() throws Exception {
         var canonical = "abcdef01-2345-4567-89ab-cdef01234567";
         try (var runtime = new Runtime(true);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())));
+                var client = TestUtil.loopbackCodingAgent(runtime.port());
                 var resident = client.createSession(new CreateSessionOptions().setSessionId(canonical)
                         .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
                         .setInteraction(new SessionInteractionOptions().setOnAutoModeSwitchRequest((request,
@@ -785,9 +752,7 @@ class AutoModeRecoveryTest {
     @Timeout(120)
     void prefixRecoveryKeepsItsAdmissionThroughCanonicalDetach() throws Exception {
         var canonical = "abcdef01-2345-4567-89ab-cdef01234567";
-        try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             runtime.persistedSessionIds.add(canonical);
             runtime.findByPrefixReply = new CompletableFuture<>();
             runtime.detachReply = new CompletableFuture<>();
@@ -826,9 +791,7 @@ class AutoModeRecoveryTest {
     @ValueSource(booleans = {false, true})
     void abandonedPrefixRecoveryReleasesItsAdmissionWhileTheLookupIsUnanswered(boolean timeout) throws Exception {
         var canonical = "abcdef01-2345-4567-89ab-cdef01234567";
-        try (var runtime = new Runtime(true);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(true); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             runtime.findByPrefixReply = new CompletableFuture<>();
             var recovery = openWithId(client, true, "ABCDEF01", true);
             try {
@@ -882,8 +845,7 @@ class AutoModeRecoveryTest {
             }
         };
         try (var runtime = new Runtime(true);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())));
+                var client = TestUtil.loopbackCodingAgent(runtime.port());
                 var resident = client.createSession(new CreateSessionOptions().setSessionId(canonical)
                         .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
                         .setInteraction(new SessionInteractionOptions().setOnAutoModeSwitchRequest((request,
@@ -917,9 +879,7 @@ class AutoModeRecoveryTest {
 
     @Test
     void rejectedNormalizedResumeHoldsReturnedIdAdmissionThroughDetach() throws Exception {
-        try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             runtime.resumeId = "canonical";
             runtime.detachReply = new CompletableFuture<>();
             var rejected = openWithId(client, true, "alias", true);
@@ -945,8 +905,7 @@ class AutoModeRecoveryTest {
         var releaseHook = new CompletableFuture<Void>();
         var hookStarted = new CompletableFuture<Void>();
         try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())));
+                var client = TestUtil.loopbackCodingAgent(runtime.port());
                 var resident = client.createSession(new CreateSessionOptions().setSessionId("session-1")
                         .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
                         .setHooks(new SessionHookOptions()
@@ -982,9 +941,7 @@ class AutoModeRecoveryTest {
     @Test
     void rejectedEnrollmentHookRejectsSameIdReentryWithoutFencingTheSession() throws Exception {
         for (boolean resume : List.of(false, true)) {
-            try (var runtime = new Runtime(null);
-                    var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                            .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+            try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
                 runtime.detachReply = new CompletableFuture<>();
                 var releaseHook = new CompletableFuture<Void>();
                 var hookStarted = new CompletableFuture<Void>();
@@ -1029,9 +986,7 @@ class AutoModeRecoveryTest {
 
     @Test
     void rejectedNormalizedResumeRoutesSessionEndHookUntilDetachCompletes() throws Exception {
-        try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             runtime.resumeId = "canonical";
             runtime.detachReply = new CompletableFuture<>();
             var hookCalls = new AtomicInteger();
@@ -1072,8 +1027,7 @@ class AutoModeRecoveryTest {
     @Test
     void rejectedResumeRpcRestoresTheResidentOwner() throws Exception {
         try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())));
+                var client = TestUtil.loopbackCodingAgent(runtime.port());
                 var resident = open(client, false, false,
                         (request, invocation) -> CompletableFuture.completedFuture(AutoModeSwitchResponse.YES_ALWAYS))
                         .get(5, TimeUnit.SECONDS)) {
@@ -1112,8 +1066,7 @@ class AutoModeRecoveryTest {
     @Test
     void acceptedResumeWithoutRecoveryKeepsTheNewCallbackOwner() throws Exception {
         try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())));
+                var client = TestUtil.loopbackCodingAgent(runtime.port());
                 var resident = open(client, false, false,
                         (request, invocation) -> CompletableFuture.completedFuture(AutoModeSwitchResponse.YES_ALWAYS))
                         .get(5, TimeUnit.SECONDS)) {
@@ -1146,9 +1099,7 @@ class AutoModeRecoveryTest {
 
     @Test
     void acceptedNormalizedResumeWithoutRecoveryKeepsTheNewCallbackOwner() throws Exception {
-        try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+        try (var runtime = new Runtime(null); var client = TestUtil.loopbackCodingAgent(runtime.port())) {
             runtime.resumeId = "normalized-session";
             try (var resident = client.resumeSession("alias", new ResumeSessionOptions()
                     .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL))
@@ -1178,8 +1129,7 @@ class AutoModeRecoveryTest {
     @Test
     void rejectedNormalizedResumeDetachesOnlyTheNewReturnedAttachment() throws Exception {
         try (var runtime = new Runtime(null);
-                var client = new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())));
+                var client = TestUtil.loopbackCodingAgent(runtime.port());
                 var resident = open(client, false, false,
                         (request, invocation) -> CompletableFuture.completedFuture(AutoModeSwitchResponse.YES_ALWAYS))
                         .get(5, TimeUnit.SECONDS)) {
@@ -1211,9 +1161,7 @@ class AutoModeRecoveryTest {
         for (boolean resume : List.of(false, true)) {
             for (boolean enabled : List.of(false, true)) {
                 try (var runtime = new Runtime(enabled ? true : null);
-                        var client = new CopilotClient(
-                                new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
-                                        .setRuntime(RuntimeConnection.forTcp("127.0.0.1", runtime.port())))) {
+                        var client = TestUtil.loopbackCodingAgent(runtime.port())) {
                     var called = new CompletableFuture<AutoModeSwitchRequest>();
                     var answer = new CompletableFuture<AutoModeSwitchResponse>();
                     try (var session = open(client, resume, enabled, (request, invocation) -> {

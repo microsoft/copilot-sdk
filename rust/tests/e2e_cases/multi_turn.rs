@@ -7,49 +7,42 @@ use super::support::{assistant_message_content, collect_until_idle, event_types}
 
 #[tokio::test]
 async fn should_handle_file_creation_then_reading_across_turns() {
-    super::support::with_shared_e2e_context(
-        &E2E,
-        "multi_turn",
+    E2E.run(
         "should_handle_file_creation_then_reading_across_turns",
-        |ctx| {
-            Box::pin(async move {
-                ctx.set_default_copilot_user();
-                let client = ctx.start_client().await;
-                let session = client
-                    .create_session(ctx.approve_all_session_config())
-                    .await
-                    .expect("create session");
+        async |ctx, client| {
+            let session = client
+                .create_session(ctx.approve_all_session_config())
+                .await
+                .expect("create session");
 
-                let create_events = session.subscribe();
-                session
-                    .send_and_wait(
-                        "Create a file called 'greeting.txt' with the content \
+            let create_events = session.subscribe();
+            session
+                .send_and_wait(
+                    "Create a file called 'greeting.txt' with the content \
                          'Hello from multi-turn test'.",
-                    )
-                    .await
-                    .expect("create file turn");
-                assert_eq!(
-                    std::fs::read_to_string(ctx.work_dir().join("greeting.txt"))
-                        .expect("read greeting"),
-                    "Hello from multi-turn test"
-                );
-                assert_tool_turn_ordering(
-                    &collect_until_idle(create_events).await,
-                    "file creation turn",
-                );
+                )
+                .await
+                .expect("create file turn");
+            assert_eq!(
+                std::fs::read_to_string(ctx.work_dir().join("greeting.txt"))
+                    .expect("read greeting"),
+                "Hello from multi-turn test"
+            );
+            assert_tool_turn_ordering(
+                &collect_until_idle(create_events).await,
+                "file creation turn",
+            );
 
-                let read_events = session.subscribe();
-                let answer = session
-                    .send_and_wait("Read the file 'greeting.txt' and tell me its exact contents.")
-                    .await
-                    .expect("read file turn")
-                    .expect("assistant message");
-                assert!(assistant_message_content(&answer).contains("Hello from multi-turn test"));
-                assert_tool_turn_ordering(&collect_until_idle(read_events).await, "file read turn");
+            let read_events = session.subscribe();
+            let answer = session
+                .send_and_wait("Read the file 'greeting.txt' and tell me its exact contents.")
+                .await
+                .expect("read file turn")
+                .expect("assistant message");
+            assert!(assistant_message_content(&answer).contains("Hello from multi-turn test"));
+            assert_tool_turn_ordering(&collect_until_idle(read_events).await, "file read turn");
 
-                session.disconnect().await.expect("disconnect session");
-                client.stop().await.expect("stop client");
-            })
+            session.disconnect().await.expect("disconnect session");
         },
     )
     .await;

@@ -163,16 +163,12 @@ record ModelsHeadlessConfigurationMessage(
     @JsonProperty("text") String text
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code level, text}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -182,10 +178,7 @@ record ModelsHeadlessConfigurationMessage(
         private String text;
 
         /**
-         * Sets the {@code level} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code level}: Message level: `info` or `warning`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder level(String value) {
@@ -194,10 +187,7 @@ record ModelsHeadlessConfigurationMessage(
         }
 
         /**
-         * Sets the {@code text} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code text}: Message text.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder text(String value) {
@@ -205,12 +195,7 @@ record ModelsHeadlessConfigurationMessage(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelsHeadlessConfigurationMessage build() {
             return new ModelsHeadlessConfigurationMessage(WireJson.required(level, "level"), WireJson.required(text, "text"));
         }
@@ -232,16 +217,12 @@ record ModelsHostAutoAvailabilityParams(
     @JsonProperty("sessionId") String sessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code sessionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -250,10 +231,7 @@ record ModelsHostAutoAvailabilityParams(
         private String sessionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session identifier in the controller's runtime.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -261,12 +239,7 @@ record ModelsHostAutoAvailabilityParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelsHostAutoAvailabilityParams build() {
             return new ModelsHostAutoAvailabilityParams(WireJson.required(sessionId, "sessionId"));
         }
@@ -301,16 +274,12 @@ An unavailable catalog must be an empty array, not a cached session catalog. */
     @JsonProperty("gptDefaultEnabled") Boolean gptDefaultEnabled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code settingsContext, models, autoAvailable, gptDefaultEnabled}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -325,10 +294,7 @@ An unavailable catalog must be an empty array, not a cached session catalog. */
         private Boolean gptDefaultEnabled;
 
         /**
-         * Sets the {@code attachId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code attachId}: Original local attachment, supplied only by the trusted CLI bridge.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder attachId(Long value) {
@@ -337,10 +303,8 @@ An unavailable catalog must be an empty array, not a cached session catalog. */
         }
 
         /**
-         * Sets the {@code settingsContext} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code settingsContext}: Settings paths and host environment, read afresh for this
+         * request.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder settingsContext(ModelPickerSettingsContext value) {
@@ -349,10 +313,7 @@ An unavailable catalog must be an empty array, not a cached session catalog. */
         }
 
         /**
-         * Sets the {@code cliModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliModel}: Explicit command-line selection, when present.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliModel(String value) {
@@ -361,10 +322,8 @@ An unavailable catalog must be an empty array, not a cached session catalog. */
         }
 
         /**
-         * Sets the {@code models} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code models}: The caller's exact catalog snapshot, in its original order. An unavailable
+         * catalog must be an empty array, not a cached session catalog.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder models(List<ModelDefaultResolutionCatalogEntry> value) {
@@ -373,10 +332,7 @@ An unavailable catalog must be an empty array, not a cached session catalog. */
         }
 
         /**
-         * Sets the {@code isStaff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isStaff}: Staff status captured by the host. Missing status means false.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isStaff(Boolean value) {
@@ -385,10 +341,7 @@ An unavailable catalog must be an empty array, not a cached session catalog. */
         }
 
         /**
-         * Sets the {@code autoAvailable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code autoAvailable}: Whether the session currently permits Auto as a fallback.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder autoAvailable(Boolean value) {
@@ -397,10 +350,7 @@ An unavailable catalog must be an empty array, not a cached session catalog. */
         }
 
         /**
-         * Sets the {@code gptDefaultEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gptDefaultEnabled}: The host's current GPT-default experiment evaluation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder gptDefaultEnabled(Boolean value) {
@@ -408,12 +358,7 @@ An unavailable catalog must be an empty array, not a cached session catalog. */
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelsResolveDefaultParams build() {
             return new ModelsResolveDefaultParams(attachId, WireJson.required(settingsContext, "settingsContext"), cliModel, WireJson.required(models, "models"), isStaff,
                     WireJson.required(autoAvailable, "autoAvailable"), WireJson.required(gptDefaultEnabled, "gptDefaultEnabled"));
@@ -469,15 +414,14 @@ record ModelsResolveHeadlessConfigurationParams(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code sessionId, providerConfigured, altProvidersEnabled,
+     * selectedModel, tokenBasedBilling}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -502,10 +446,7 @@ record ModelsResolveHeadlessConfigurationParams(
         private String planContextTier;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sessionId}: Session the host runs the turn in.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -514,10 +455,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code providerConfigured} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code providerConfigured}: Whether the host configured a custom model provider.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder providerConfigured(Boolean value) {
@@ -526,10 +464,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code altProvidersEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code altProvidersEnabled}: Whether alternative model providers are enabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder altProvidersEnabled(Boolean value) {
@@ -538,10 +473,8 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code agentModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code agentModel}: Model the host pins for its agent, which owns reasoning-effort semantics when
+         * set.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder agentModel(String value) {
@@ -550,10 +483,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code cliModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliModel}: Model named on the command line.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliModel(String value) {
@@ -562,10 +492,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code initialModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code initialModel}: Model the session had before the host selected one.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder initialModel(String value) {
@@ -574,10 +501,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code selectedModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code selectedModel}: Model the host selected for the session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder selectedModel(String value) {
@@ -586,10 +510,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code sessionReasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionReasoningEffort}: Reasoning effort the session currently holds.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionReasoningEffort(String value) {
@@ -598,10 +519,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code cliReasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliReasoningEffort}: Reasoning effort named on the command line.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliReasoningEffort(String value) {
@@ -610,10 +528,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code configReasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configReasoningEffort}: Reasoning effort named in the merged settings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configReasoningEffort(String value) {
@@ -622,10 +537,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code modelFamily} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelFamily}: Model family the merged settings select.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder modelFamily(String value) {
@@ -634,10 +546,8 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code models} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code models}: Model entries from a successful `session.model.list`. Omitted when the host has no
+         * catalog.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder models(List<?> value) {
@@ -646,10 +556,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code tokenBasedBilling} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code tokenBasedBilling}: Whether the user has token-based billing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder tokenBasedBilling(Boolean value) {
@@ -658,10 +565,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code initialAgentMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code initialAgentMode}: Agent mode the session starts in.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder initialAgentMode(String value) {
@@ -670,10 +574,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code planModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code planModel}: Model named in the merged settings for plan mode.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder planModel(String value) {
@@ -682,10 +583,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code planReasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code planReasoningEffort}: Reasoning effort named in the merged settings for plan mode.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder planReasoningEffort(String value) {
@@ -694,10 +592,7 @@ record ModelsResolveHeadlessConfigurationParams(
         }
 
         /**
-         * Sets the {@code planContextTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code planContextTier}: Context tier named in the merged settings for plan mode.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder planContextTier(String value) {
@@ -705,12 +600,7 @@ record ModelsResolveHeadlessConfigurationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelsResolveHeadlessConfigurationParams build() {
             return new ModelsResolveHeadlessConfigurationParams(WireJson.required(sessionId, "sessionId"), WireJson.required(providerConfigured, "providerConfigured"),
                     WireJson.required(altProvidersEnabled, "altProvidersEnabled"), agentModel, cliModel, initialModel, WireJson.required(selectedModel, "selectedModel"), sessionReasoningEffort,
@@ -750,16 +640,12 @@ record ModelsResolveHeadlessConfigurationResult(
     @JsonProperty("planContextTier") String planContextTier
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code effectiveModel, messages}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -775,10 +661,7 @@ record ModelsResolveHeadlessConfigurationResult(
         private String planContextTier;
 
         /**
-         * Sets the {@code effectiveModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code effectiveModel}: Model the turn runs on.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder effectiveModel(String value) {
@@ -787,10 +670,7 @@ record ModelsResolveHeadlessConfigurationResult(
         }
 
         /**
-         * Sets the {@code switchModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code switchModel}: Model the host must switch the session to, when it differs from the selection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder switchModel(String value) {
@@ -799,10 +679,7 @@ record ModelsResolveHeadlessConfigurationResult(
         }
 
         /**
-         * Sets the {@code reasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reasoningEffort}: Reasoning effort the turn runs with.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder reasoningEffort(String value) {
@@ -811,10 +688,7 @@ record ModelsResolveHeadlessConfigurationResult(
         }
 
         /**
-         * Sets the {@code fatalError} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code fatalError}: Error that stops the run, when the selection is not valid.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder fatalError(String value) {
@@ -823,10 +697,7 @@ record ModelsResolveHeadlessConfigurationResult(
         }
 
         /**
-         * Sets the {@code messages} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code messages}: Messages to show before the turn.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder messages(List<ModelsHeadlessConfigurationMessage> value) {
@@ -835,10 +706,7 @@ record ModelsResolveHeadlessConfigurationResult(
         }
 
         /**
-         * Sets the {@code planModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code planModel}: Validated plan-mode model.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder planModel(String value) {
@@ -847,10 +715,7 @@ record ModelsResolveHeadlessConfigurationResult(
         }
 
         /**
-         * Sets the {@code planReasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code planReasoningEffort}: Validated plan-mode reasoning effort.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder planReasoningEffort(String value) {
@@ -859,10 +724,7 @@ record ModelsResolveHeadlessConfigurationResult(
         }
 
         /**
-         * Sets the {@code planContextTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code planContextTier}: Plan-mode context tier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder planContextTier(String value) {
@@ -870,12 +732,7 @@ record ModelsResolveHeadlessConfigurationResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelsResolveHeadlessConfigurationResult build() {
             return new ModelsResolveHeadlessConfigurationResult(WireJson.required(effectiveModel, "effectiveModel"), switchModel, reasoningEffort, fatalError, WireJson.required(messages, "messages"),
                     planModel, planReasoningEffort, planContextTier);
@@ -921,15 +778,14 @@ record ModelsResolveSelectionParams(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code autoAvailable, current, settings, gptDefaultEnabled,
+     * environment}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -949,10 +805,7 @@ record ModelsResolveSelectionParams(
         private ModelResolveSelectionEnvironment environment;
 
         /**
-         * Sets the {@code cliModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliModel}: Explicit command-line selection.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliModel(String value) {
@@ -961,10 +814,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code models} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code models}: The captured catalog, or absent when no catalog was loaded.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder models(List<ModelResolveSelectionCatalogEntry> value) {
@@ -973,10 +823,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code providerContextId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code providerContextId}: The calling host's provider context identity.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder providerContextId(String value) {
@@ -985,10 +832,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code isStaff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isStaff}: The calling host's staff status.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isStaff(Boolean value) {
@@ -997,10 +841,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code autoAvailable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code autoAvailable}: Whether Auto is available.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder autoAvailable(Boolean value) {
@@ -1009,10 +850,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code current} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code current}: The model selection captured before resolution.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder current(ModelResolveSelectionCurrent value) {
@@ -1021,10 +859,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code settings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code settings}: The effective user settings snapshot.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder settings(ModelResolveSelectionSettings value) {
@@ -1033,10 +868,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code gptDefaultEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code gptDefaultEnabled}: Whether the GPT default experiment is enabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder gptDefaultEnabled(Boolean value) {
@@ -1045,10 +877,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code sessionModelOverride} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionModelOverride}: The session model experiment assignment.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionModelOverride(String value) {
@@ -1057,10 +886,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code providerDiscoveredModelIds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code providerDiscoveredModelIds}: Provider model IDs in discovery order.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder providerDiscoveredModelIds(List<String> value) {
@@ -1069,10 +895,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code managedModelDefaultMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code managedModelDefaultMode}: Composed startup mode for a fresh session with a managed model.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder managedModelDefaultMode(String value) {
@@ -1081,10 +904,7 @@ record ModelsResolveSelectionParams(
         }
 
         /**
-         * Sets the {@code environment} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code environment}: The calling host's model environment snapshot.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder environment(ModelResolveSelectionEnvironment value) {
@@ -1092,12 +912,7 @@ record ModelsResolveSelectionParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelsResolveSelectionParams build() {
             return new ModelsResolveSelectionParams(cliModel, models, providerContextId, isStaff, WireJson.required(autoAvailable, "autoAvailable"), WireJson.required(current, "current"),
                     WireJson.required(settings, "settings"), WireJson.required(gptDefaultEnabled, "gptDefaultEnabled"), sessionModelOverride, providerDiscoveredModelIds, managedModelDefaultMode,
@@ -1153,16 +968,12 @@ record ModelsResolveStartupConfigurationParams(
     @JsonProperty("dynamicAutoTiersEnabled") Boolean dynamicAutoTiersEnabled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code providerConfigured, altProvidersEnabled}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1187,10 +998,7 @@ record ModelsResolveStartupConfigurationParams(
         private Boolean dynamicAutoTiersEnabled;
 
         /**
-         * Sets the {@code providerConfigured} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code providerConfigured}: Whether the host configured a custom model provider.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder providerConfigured(Boolean value) {
@@ -1199,10 +1007,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code altProvidersEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code altProvidersEnabled}: Whether alternative model providers are enabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder altProvidersEnabled(Boolean value) {
@@ -1211,10 +1016,8 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code agentModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code agentModel}: Model the host pins for its agent, which owns reasoning-effort semantics when
+         * set.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder agentModel(String value) {
@@ -1223,10 +1026,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code cliModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliModel}: Model named on the command line.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliModel(String value) {
@@ -1235,10 +1035,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code configModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configModel}: Model named in the merged settings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configModel(String value) {
@@ -1247,10 +1044,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code environmentModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code environmentModel}: Model named in the environment.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder environmentModel(String value) {
@@ -1259,10 +1053,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code configProviderId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configProviderId}: Provider ID the merged settings pair with their model.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configProviderId(String value) {
@@ -1271,10 +1062,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code cliAutoTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliAutoTier}: Auto routing profile named on the command line.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliAutoTier(String value) {
@@ -1283,10 +1071,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code configAutoTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configAutoTier}: Auto routing profile named in the merged settings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configAutoTier(String value) {
@@ -1295,10 +1080,8 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code configFusionTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configFusionTier}: Fusion tier named in the merged settings, unwrapped from its overridable
+         * form. A Fusion tier outranks the settings Auto routing profile.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configFusionTier(String value) {
@@ -1307,10 +1090,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code environmentAutoTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code environmentAutoTier}: Auto routing profile named in the environment.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder environmentAutoTier(String value) {
@@ -1319,10 +1099,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code cliReasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliReasoningEffort}: Reasoning effort named on the command line.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliReasoningEffort(String value) {
@@ -1331,10 +1108,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code configReasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configReasoningEffort}: Reasoning effort named in the merged settings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configReasoningEffort(String value) {
@@ -1343,10 +1117,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code cliContextTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cliContextTier}: Context tier named on the command line.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cliContextTier(String value) {
@@ -1355,10 +1126,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code configContextTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configContextTier}: Context tier named in the merged settings.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configContextTier(String value) {
@@ -1367,10 +1135,7 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code modelFamily} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code modelFamily}: Model family the merged settings select.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder modelFamily(String value) {
@@ -1379,10 +1144,8 @@ record ModelsResolveStartupConfigurationParams(
         }
 
         /**
-         * Sets the {@code dynamicAutoTiersEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code dynamicAutoTiersEnabled}: Whether dynamic Auto routing is available to the session the host
+         * will create. Omitted means unavailable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder dynamicAutoTiersEnabled(Boolean value) {
@@ -1390,12 +1153,7 @@ record ModelsResolveStartupConfigurationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelsResolveStartupConfigurationParams build() {
             return new ModelsResolveStartupConfigurationParams(WireJson.required(providerConfigured, "providerConfigured"), WireJson.required(altProvidersEnabled, "altProvidersEnabled"), agentModel,
                     cliModel, configModel, environmentModel, configProviderId, cliAutoTier, configAutoTier, configFusionTier, environmentAutoTier, cliReasoningEffort, configReasoningEffort,
@@ -1435,15 +1193,13 @@ record ModelsResolveStartupConfigurationResult(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code usesProviderDefinedReasoningEffort, initialAutoTierIsExplicit}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1459,10 +1215,8 @@ record ModelsResolveStartupConfigurationResult(
         private String initialContextTier;
 
         /**
-         * Sets the {@code usesProviderDefinedReasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code usesProviderDefinedReasoningEffort}: Whether the selected provider defines
+         * reasoning-effort semantics.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder usesProviderDefinedReasoningEffort(Boolean value) {
@@ -1471,10 +1225,7 @@ record ModelsResolveStartupConfigurationResult(
         }
 
         /**
-         * Sets the {@code initialModel} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code initialModel}: Model the session starts with, when one was named.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder initialModel(String value) {
@@ -1483,10 +1234,7 @@ record ModelsResolveStartupConfigurationResult(
         }
 
         /**
-         * Sets the {@code initialProviderId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code initialProviderId}: Provider ID paired with a settings-selected model.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder initialProviderId(String value) {
@@ -1495,10 +1243,8 @@ record ModelsResolveStartupConfigurationResult(
         }
 
         /**
-         * Sets the {@code initialAutoTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code initialAutoTier}: Runnable Auto routing profile. Omitted when a configured profile was
+         * ignored.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder initialAutoTier(String value) {
@@ -1507,10 +1253,8 @@ record ModelsResolveStartupConfigurationResult(
         }
 
         /**
-         * Sets the {@code initialAutoTierIsExplicit} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code initialAutoTierIsExplicit}: Whether the Auto routing profile came from the command
+         * line or the environment rather than settings. Resume applies only an explicit profile.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder initialAutoTierIsExplicit(Boolean value) {
@@ -1519,10 +1263,8 @@ record ModelsResolveStartupConfigurationResult(
         }
 
         /**
-         * Sets the {@code autoTierFallbackNotice} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code autoTierFallbackNotice}: Notice to show when a configured profile the host cannot route on
+         * was ignored.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder autoTierFallbackNotice(String value) {
@@ -1531,10 +1273,7 @@ record ModelsResolveStartupConfigurationResult(
         }
 
         /**
-         * Sets the {@code initialReasoningEffort} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code initialReasoningEffort}: Reasoning effort the session starts with.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder initialReasoningEffort(String value) {
@@ -1543,10 +1282,7 @@ record ModelsResolveStartupConfigurationResult(
         }
 
         /**
-         * Sets the {@code initialContextTier} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code initialContextTier}: Context tier the session starts with.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder initialContextTier(String value) {
@@ -1554,12 +1290,7 @@ record ModelsResolveStartupConfigurationResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ModelsResolveStartupConfigurationResult build() {
             return new ModelsResolveStartupConfigurationResult(WireJson.required(usesProviderDefinedReasoningEffort, "usesProviderDefinedReasoningEffort"), initialModel, initialProviderId,
                     initialAutoTier, WireJson.required(initialAutoTierIsExplicit, "initialAutoTierIsExplicit"), autoTierFallbackNotice, initialReasoningEffort, initialContextTier);

@@ -279,16 +279,12 @@ record ExtensionsHostReconciliation(
      */
     ExtensionsHostReconciliation { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code mode, configurationRevision, pending}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -301,10 +297,7 @@ record ExtensionsHostReconciliation(
         private Long runningCount;
 
         /**
-         * Sets the {@code mode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code mode}: Current host preference.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder mode(ExtensionHostMode value) {
@@ -313,10 +306,7 @@ record ExtensionsHostReconciliation(
         }
 
         /**
-         * Sets the {@code configurationRevision} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code configurationRevision}: Shared configuration revision within this runtime host.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configurationRevision(Long value) {
@@ -325,10 +315,7 @@ record ExtensionsHostReconciliation(
         }
 
         /**
-         * Sets the {@code pending} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code pending}: Admission or completion remains pending.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pending(Boolean value) {
@@ -337,10 +324,7 @@ record ExtensionsHostReconciliation(
         }
 
         /**
-         * Sets the {@code runningCount} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code runningCount}: Running count after completion or adoption. Absent before any outcome.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder runningCount(Long value) {
@@ -348,12 +332,7 @@ record ExtensionsHostReconciliation(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ExtensionsHostReconciliation build() {
             return new ExtensionsHostReconciliation(WireJson.required(mode, "mode"), WireJson.required(configurationRevision, "configurationRevision"), WireJson.required(pending, "pending"),
                     runningCount, $explicitNulls);
@@ -407,16 +386,12 @@ record ExtensionsHostState(
      */
     ExtensionsHostState { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code userOptedOut, initialStartupPending}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -429,10 +404,7 @@ record ExtensionsHostState(
         private ExtensionsHostReconciliation reconciliation;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Configuration directory from the canonical session settings, when set.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder configDir(String value) {
@@ -441,10 +413,8 @@ record ExtensionsHostState(
         }
 
         /**
-         * Sets the {@code userOptedOut} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userOptedOut}: An SDK create or resume explicitly disabled extensions for this
+         * session.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder userOptedOut(Boolean value) {
@@ -453,10 +423,8 @@ record ExtensionsHostState(
         }
 
         /**
-         * Sets the {@code initialStartupPending} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code initialStartupPending}: Extension configuration, session negotiation, or initial
+         * extension startup remains active.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder initialStartupPending(Boolean value) {
@@ -465,10 +433,7 @@ record ExtensionsHostState(
         }
 
         /**
-         * Sets the {@code reconciliation} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reconciliation}: Retained extension outcome when the original application supplies readiness.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder reconciliation(ExtensionsHostReconciliation value) {
@@ -476,12 +441,7 @@ record ExtensionsHostState(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public ExtensionsHostState build() {
             return new ExtensionsHostState(configDir, WireJson.required(userOptedOut, "userOptedOut"), WireJson.required(initialStartupPending, "initialStartupPending"), reconciliation,
                     WireJson.explicitNulls($explicitNulls::contains, "configDir", "reconciliation"));
@@ -547,14 +507,13 @@ record SessionExtensionsConfigureHostParams(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code hostServerId, sdkPath, cliDistDir, launcherProgram,
+     * workingDirectory, launchProcesses, retainProcessesIfUnchanged, managementToolsEnabled}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -575,10 +534,7 @@ record SessionExtensionsConfigureHostParams(
         private Boolean managementToolsEnabled;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -586,10 +542,8 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code hostServerId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hostServerId}: Existing extension host engine. The original session authority must
+         * own its session generation.
          */
         public Builder hostServerId(Long value) {
             this.hostServerId = value;
@@ -597,10 +551,7 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code sdkPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sdkPath}: Path to the host's extension SDK.
          */
         public Builder sdkPath(String value) {
             this.sdkPath = value;
@@ -608,10 +559,7 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code cliDistDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cliDistDir}: Directory that contains the host's CLI distribution.
          */
         public Builder cliDistDir(String value) {
             this.cliDistDir = value;
@@ -619,10 +567,7 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code launcherProgram} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code launcherProgram}: Executable that launches extension processes.
          */
         public Builder launcherProgram(String value) {
             this.launcherProgram = value;
@@ -630,10 +575,7 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Working directory captured by the host for this configuration.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -641,10 +583,7 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code initialStartupToken} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code initialStartupToken}: Existing initial startup token, when configuration belongs to startup.
          */
         public Builder initialStartupToken(String value) {
             this.initialStartupToken = value;
@@ -652,10 +591,8 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code hostValidationToken} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code hostValidationToken}: Opaque token for the original host's eligibility check after native
+         * discovery.
          */
         public Builder hostValidationToken(String value) {
             this.hostValidationToken = value;
@@ -663,10 +600,7 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code disabledIds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code disabledIds}: Explicit disabled IDs. When absent, the runtime reads the selected profile.
          */
         public Builder disabledIds(List<String> value) {
             this.disabledIds = value;
@@ -674,10 +608,7 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code includeSources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeSources}: Explicit source filters. When absent, the runtime uses all allowed sources.
          */
         public Builder includeSources(List<String> value) {
             this.includeSources = value;
@@ -685,10 +616,7 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code mountedPlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mountedPlugins}: Host-mounted plugins outside the persisted installation records.
          */
         public Builder mountedPlugins(List<?> value) {
             this.mountedPlugins = value;
@@ -696,10 +624,7 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code launchProcesses} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code launchProcesses}: Whether this configuration permits extension processes to launch.
          */
         public Builder launchProcesses(Boolean value) {
             this.launchProcesses = value;
@@ -707,10 +632,7 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code retainProcessesIfUnchanged} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code retainProcessesIfUnchanged}: Whether compatible unchanged processes remain active.
          */
         public Builder retainProcessesIfUnchanged(Boolean value) {
             this.retainProcessesIfUnchanged = value;
@@ -718,22 +640,14 @@ record SessionExtensionsConfigureHostParams(
         }
 
         /**
-         * Sets the {@code managementToolsEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code managementToolsEnabled}: Host gate for extension management tools.
          */
         public Builder managementToolsEnabled(Boolean value) {
             this.managementToolsEnabled = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionExtensionsConfigureHostParams build() {
             return new SessionExtensionsConfigureHostParams(sessionId, WireJson.required(hostServerId, "hostServerId"), WireJson.required(sdkPath, "sdkPath"),
                     WireJson.required(cliDistDir, "cliDistDir"), WireJson.required(launcherProgram, "launcherProgram"), WireJson.required(workingDirectory, "workingDirectory"), initialStartupToken,
@@ -797,15 +711,15 @@ record SessionExtensionsConfigureParams(
     SessionExtensionsConfigureParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code homeDirectory, projectRoot, workingDirectory, sdkPath,
+     * blockedEnv, disabledIds, disabledIdsFromSettings, launchProcesses, retainProcessesIfUnchanged,
+     * managementToolsEnabled}}
      */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -830,10 +744,7 @@ record SessionExtensionsConfigureParams(
         private String settingsPath;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -842,10 +753,7 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code initialStartupToken} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code initialStartupToken}: Existing runtime startup barrier to settle with this installation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder initialStartupToken(String value) {
@@ -854,10 +762,7 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code homeDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code homeDirectory}: Configuration home used for extension discovery and logs.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder homeDirectory(String value) {
@@ -866,10 +771,7 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code projectRoot} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code projectRoot}: Project root used for extension discovery.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder projectRoot(String value) {
@@ -878,10 +780,7 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code sessionStatePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionStatePath}: Session state directory, when workspace storage is enabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionStatePath(String value) {
@@ -890,10 +789,8 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Working directory used for extension discovery and child
+         * processes.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workingDirectory(String value) {
@@ -902,10 +799,7 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code sdkPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sdkPath}: SDK module path supplied to extension children.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sdkPath(String value) {
@@ -914,10 +808,7 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code blockedEnv} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code blockedEnv}: Environment names excluded from inherited child environments.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder blockedEnv(List<String> value) {
@@ -926,10 +817,7 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code disabledIds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disabledIds}: Source-qualified extension identifiers disabled by the host.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disabledIds(List<String> value) {
@@ -938,10 +826,8 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code disabledIdsFromSettings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code disabledIdsFromSettings}: Whether disabled identifiers follow the persisted
+         * settings on subsequent reloads.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder disabledIdsFromSettings(Boolean value) {
@@ -950,10 +836,8 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code includeSources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeSources}: Discovery sources allowed by workspace trust. Omit to permit every
+         * policy-eligible source.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder includeSources(List<String> value) {
@@ -962,10 +846,7 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code launchProcesses} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code launchProcesses}: Whether installation starts extension processes.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder launchProcesses(Boolean value) {
@@ -974,10 +855,8 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code retainProcessesIfUnchanged} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code retainProcessesIfUnchanged}: Whether unchanged activations survive this
+         * installation.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder retainProcessesIfUnchanged(Boolean value) {
@@ -986,10 +865,8 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code managementToolsEnabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code managementToolsEnabled}: Whether extension management tools can change extension
+         * state.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder managementToolsEnabled(Boolean value) {
@@ -998,10 +875,7 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code exposeManagementTools} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code exposeManagementTools}: Whether this host offers the extension management tools to the model.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder exposeManagementTools(Boolean value) {
@@ -1010,10 +884,7 @@ record SessionExtensionsConfigureParams(
         }
 
         /**
-         * Sets the {@code settingsPath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code settingsPath}: Settings file used to persist extension preferences.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder settingsPath(String value) {
@@ -1021,12 +892,7 @@ record SessionExtensionsConfigureParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionExtensionsConfigureParams build() {
             return new SessionExtensionsConfigureParams(sessionId, initialStartupToken, WireJson.required(homeDirectory, "homeDirectory"), WireJson.required(projectRoot, "projectRoot"),
                     sessionStatePath, WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(sdkPath, "sdkPath"), WireJson.required(blockedEnv, "blockedEnv"),
@@ -1070,15 +936,11 @@ record SessionExtensionsInspectServiceResult(
     @JsonProperty("inventory") ExtensionList inventory
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code configured, inventory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1087,10 +949,7 @@ record SessionExtensionsInspectServiceResult(
         private ExtensionList inventory;
 
         /**
-         * Sets the {@code configured} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code configured}: Whether the original session has an attached extension service.
          */
         public Builder configured(Boolean value) {
             this.configured = value;
@@ -1098,22 +957,14 @@ record SessionExtensionsInspectServiceResult(
         }
 
         /**
-         * Sets the {@code inventory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code inventory}: Current discovered extensions and their status.
          */
         public Builder inventory(ExtensionList value) {
             this.inventory = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionExtensionsInspectServiceResult build() {
             return new SessionExtensionsInspectServiceResult(WireJson.required(configured, "configured"), WireJson.required(inventory, "inventory"));
         }
@@ -1137,15 +988,11 @@ record SessionExtensionsSetManagementToolsEnabledParams(
     @JsonProperty("enabled") Boolean enabled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code enabled}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1154,10 +1001,7 @@ record SessionExtensionsSetManagementToolsEnabledParams(
         private Boolean enabled;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1165,22 +1009,14 @@ record SessionExtensionsSetManagementToolsEnabledParams(
         }
 
         /**
-         * Sets the {@code enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enabled}: Whether the host permits extension management tools.
          */
         public Builder enabled(Boolean value) {
             this.enabled = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionExtensionsSetManagementToolsEnabledParams build() {
             return new SessionExtensionsSetManagementToolsEnabledParams(sessionId, WireJson.required(enabled, "enabled"));
         }
@@ -1204,16 +1040,12 @@ record SessionExtensionsSetManagementToolsParams(
     @JsonProperty("enabled") Boolean enabled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code enabled}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1223,10 +1055,7 @@ record SessionExtensionsSetManagementToolsParams(
         private Boolean enabled;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1235,10 +1064,7 @@ record SessionExtensionsSetManagementToolsParams(
         }
 
         /**
-         * Sets the {@code enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enabled}: Whether extension management tools can change extension state.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder enabled(Boolean value) {
@@ -1246,12 +1072,7 @@ record SessionExtensionsSetManagementToolsParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionExtensionsSetManagementToolsParams build() {
             return new SessionExtensionsSetManagementToolsParams(sessionId, WireJson.required(enabled, "enabled"));
         }

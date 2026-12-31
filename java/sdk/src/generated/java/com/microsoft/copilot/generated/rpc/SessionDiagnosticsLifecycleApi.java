@@ -71,16 +71,12 @@ record LifecycleDiagnosticsReadResult(
     @JsonProperty("hasMore") Boolean hasMore
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code events, cursor, cursorStatus, hasMore}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -93,10 +89,7 @@ record LifecycleDiagnosticsReadResult(
         private Boolean hasMore;
 
         /**
-         * Sets the {@code events} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code events}: Retained lifecycle diagnostic events beginning at the requested cursor.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder events(List<LifecycleDiagnosticEvent> value) {
@@ -105,10 +98,7 @@ record LifecycleDiagnosticsReadResult(
         }
 
         /**
-         * Sets the {@code cursor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cursor}: Opaque cursor for the next independent lifecycle diagnostics read.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cursor(String value) {
@@ -117,10 +107,8 @@ record LifecycleDiagnosticsReadResult(
         }
 
         /**
-         * Sets the {@code cursorStatus} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code cursorStatus}: Whether the requested cursor remained within the retained activation
+         * window.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cursorStatus(DiagnosticCursorStatus value) {
@@ -129,10 +117,8 @@ record LifecycleDiagnosticsReadResult(
         }
 
         /**
-         * Sets the {@code droppedCount} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code droppedCount}: Number of events lost before this page when known. Omitted when an activation
+         * change makes the count unknowable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder droppedCount(Long value) {
@@ -141,10 +127,7 @@ record LifecycleDiagnosticsReadResult(
         }
 
         /**
-         * Sets the {@code hasMore} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasMore}: Whether additional retained lifecycle diagnostic events follow this page.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder hasMore(Boolean value) {
@@ -152,12 +135,7 @@ record LifecycleDiagnosticsReadResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public LifecycleDiagnosticsReadResult build() {
             return new LifecycleDiagnosticsReadResult(WireJson.required(events, "events"), WireJson.required(cursor, "cursor"), WireJson.required(cursorStatus, "cursorStatus"), droppedCount,
                     WireJson.required(hasMore, "hasMore"));
@@ -186,16 +164,12 @@ record SessionDiagnosticsLifecycleReadParams(
     @JsonProperty("waitMs") Long waitMs
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -207,10 +181,7 @@ record SessionDiagnosticsLifecycleReadParams(
         private Long waitMs;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -219,10 +190,8 @@ record SessionDiagnosticsLifecycleReadParams(
         }
 
         /**
-         * Sets the {@code cursor} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code cursor}: Opaque cursor returned by an earlier lifecycle diagnostics read. Omit to start at
+         * the oldest retained event.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder cursor(String value) {
@@ -231,10 +200,7 @@ record SessionDiagnosticsLifecycleReadParams(
         }
 
         /**
-         * Sets the {@code max} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code max}: Maximum number of events to return, from 1 through 500. Omit for 100.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder max(Long value) {
@@ -243,10 +209,7 @@ record SessionDiagnosticsLifecycleReadParams(
         }
 
         /**
-         * Sets the {@code waitMs} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code waitMs}: Maximum time in milliseconds to wait for a new event, from 0 through 30000.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder waitMs(Long value) {
@@ -254,12 +217,7 @@ record SessionDiagnosticsLifecycleReadParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionDiagnosticsLifecycleReadParams build() {
             return new SessionDiagnosticsLifecycleReadParams(sessionId, cursor, max, waitMs);
         }

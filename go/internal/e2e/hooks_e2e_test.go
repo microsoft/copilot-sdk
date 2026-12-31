@@ -12,13 +12,9 @@ import (
 
 func TestHooksE2E(t *testing.T) {
 	t.Parallel()
-	ctx := testharness.NewTestContext(t)
-	client := ctx.NewClient()
-	t.Cleanup(func() { client.ForceStop() })
+	ctx, client := testharness.NewTestContextWithClient(t)
 
-	t.Run("should invoke both preToolUse and postToolUse hooks for a single tool call", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should invoke both preToolUse and postToolUse hooks for a single tool call", func(t *testing.T) {
 		var preToolUseInputs []copilot.PreToolUseHookInput
 		var postToolUseInputs []copilot.PostToolUseHookInput
 		var invocationSessionIDs []string
@@ -95,9 +91,7 @@ func TestHooksE2E(t *testing.T) {
 		}
 	})
 
-	t.Run("should deny tool execution when preToolUse returns deny", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should deny tool execution when preToolUse returns deny", func(t *testing.T) {
 		var preToolUseInputs []copilot.PreToolUseHookInput
 		var mu sync.Mutex
 

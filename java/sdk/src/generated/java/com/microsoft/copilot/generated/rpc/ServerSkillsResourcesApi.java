@@ -90,15 +90,11 @@ record SkillResourceContext(
     @JsonProperty("workingDirectory") String workingDirectory
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code context, workingDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -107,10 +103,7 @@ record SkillResourceContext(
         private String workingDirectory;
 
         /**
-         * Sets the {@code context} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code context}: Settings paths and hook environment for the original host.
          */
         public Builder context(UserSettingsHostContext value) {
             this.context = value;
@@ -118,22 +111,14 @@ record SkillResourceContext(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Workspace directory for repository sources and relative paths.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SkillResourceContext build() {
             return new SkillResourceContext(WireJson.required(context, "context"), WireJson.required(workingDirectory, "workingDirectory"));
         }
@@ -159,15 +144,11 @@ record SkillResourceDiscoverResult(
     @JsonProperty("errors") List<String> errors
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code skills, warnings, sourceWarnings, errors}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -178,10 +159,8 @@ record SkillResourceDiscoverResult(
         private List<String> errors;
 
         /**
-         * Sets the {@code skills} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code skills}: Local skill records with invocation identity, content paths, and command
+         * metadata.
          */
         public Builder skills(List<Object> value) {
             this.skills = value;
@@ -189,10 +168,7 @@ record SkillResourceDiscoverResult(
         }
 
         /**
-         * Sets the {@code warnings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code warnings}: Nonfatal loader and manifest warnings.
          */
         public Builder warnings(List<String> value) {
             this.warnings = value;
@@ -200,10 +176,8 @@ record SkillResourceDiscoverResult(
         }
 
         /**
-         * Sets the {@code sourceWarnings} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code sourceWarnings}: Explicit plugin scan warnings, separate from skill loader
+         * diagnostics.
          */
         public Builder sourceWarnings(List<String> value) {
             this.sourceWarnings = value;
@@ -211,22 +185,14 @@ record SkillResourceDiscoverResult(
         }
 
         /**
-         * Sets the {@code errors} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code errors}: Sources that failed to load; the remaining inventory is incomplete.
          */
         public Builder errors(List<String> value) {
             this.errors = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SkillResourceDiscoverResult build() {
             return new SkillResourceDiscoverResult(WireJson.required(skills, "skills"), WireJson.required(warnings, "warnings"), WireJson.required(sourceWarnings, "sourceWarnings"),
                     WireJson.required(errors, "errors"));
@@ -251,15 +217,11 @@ record SkillsResourcesDiscoverParams(
     @JsonProperty("pluginDirectories") List<String> pluginDirectories
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code host}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -268,10 +230,7 @@ record SkillsResourcesDiscoverParams(
         private List<String> pluginDirectories;
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: Host paths and working directory.
          */
         public Builder host(SkillResourceContext value) {
             this.host = value;
@@ -279,22 +238,15 @@ record SkillsResourcesDiscoverParams(
         }
 
         /**
-         * Sets the {@code pluginDirectories} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pluginDirectories}: Explicit plugin directories, appended after persisted and live plugin
+         * sources.
          */
         public Builder pluginDirectories(List<String> value) {
             this.pluginDirectories = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SkillsResourcesDiscoverParams build() {
             return new SkillsResourcesDiscoverParams(WireJson.required(host, "host"), pluginDirectories);
         }
@@ -322,15 +274,11 @@ record SkillsResourcesInstallParams(
     @JsonProperty("userAgent") String userAgent
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code host, source}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -341,10 +289,7 @@ record SkillsResourcesInstallParams(
         private String userAgent;
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: Host paths and working directory.
          */
         public Builder host(SkillResourceContext value) {
             this.host = value;
@@ -352,10 +297,7 @@ record SkillsResourcesInstallParams(
         }
 
         /**
-         * Sets the {@code source} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code source}: Local file, directory, or HTTPS source.
          */
         public Builder source(String value) {
             this.source = value;
@@ -363,10 +305,7 @@ record SkillsResourcesInstallParams(
         }
 
         /**
-         * Sets the {@code project} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code project}: Use the preferred project creation directory instead of personal storage.
          */
         public Builder project(Boolean value) {
             this.project = value;
@@ -374,22 +313,14 @@ record SkillsResourcesInstallParams(
         }
 
         /**
-         * Sets the {@code userAgent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code userAgent}: User agent for the existing runtime HTTPS fetcher.
          */
         public Builder userAgent(String value) {
             this.userAgent = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SkillsResourcesInstallParams build() {
             return new SkillsResourcesInstallParams(WireJson.required(host, "host"), WireJson.required(source, "source"), project, userAgent);
         }
@@ -413,15 +344,11 @@ record SkillsResourcesRemoveParams(
     @JsonProperty("target") String target
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code host, target}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -430,10 +357,7 @@ record SkillsResourcesRemoveParams(
         private String target;
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: Host paths and working directory.
          */
         public Builder host(SkillResourceContext value) {
             this.host = value;
@@ -441,22 +365,14 @@ record SkillsResourcesRemoveParams(
         }
 
         /**
-         * Sets the {@code target} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code target}: Skill name or registered directory.
          */
         public Builder target(String value) {
             this.target = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SkillsResourcesRemoveParams build() {
             return new SkillsResourcesRemoveParams(WireJson.required(host, "host"), WireJson.required(target, "target"));
         }
@@ -482,15 +398,11 @@ record SkillsResourcesSetEnabledParams(
     @JsonProperty("enabled") Boolean enabled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code host, name, enabled}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -500,10 +412,7 @@ record SkillsResourcesSetEnabledParams(
         private Boolean enabled;
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: Host paths and working directory.
          */
         public Builder host(SkillResourceContext value) {
             this.host = value;
@@ -511,10 +420,7 @@ record SkillsResourcesSetEnabledParams(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: Invocation name to enable or disable.
          */
         public Builder name(String value) {
             this.name = value;
@@ -522,22 +428,14 @@ record SkillsResourcesSetEnabledParams(
         }
 
         /**
-         * Sets the {@code enabled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code enabled}: Desired user-scope enablement.
          */
         public Builder enabled(Boolean value) {
             this.enabled = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SkillsResourcesSetEnabledParams build() {
             return new SkillsResourcesSetEnabledParams(WireJson.required(host, "host"), WireJson.required(name, "name"), WireJson.required(enabled, "enabled"));
         }

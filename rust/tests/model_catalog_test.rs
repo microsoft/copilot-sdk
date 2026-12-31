@@ -2,6 +2,8 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod duplex_client;
+
 #[allow(dead_code)]
 mod fake_runtime;
 
@@ -15,7 +17,7 @@ use copilot_sdk::{
 };
 use fake_runtime::{WAIT, read_frame, write_frame};
 use serde_json::json;
-use tokio::io::{AsyncRead, AsyncWrite, duplex};
+use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::time::timeout;
 
 #[tokio::test]
@@ -54,15 +56,7 @@ async fn describe_client_catalog_preserves_raw_capi_model_descriptions() {
             }
         }
     });
-    let (client_write, mut reader) = duplex(8192);
-    let (mut writer, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        env!("CARGO_MANIFEST_DIR").into(),
-    )
-    .unwrap();
+    let (client, mut reader, mut writer) = stream_client();
     let wire_model = raw_model.clone();
     let peer = async move {
         let create = read_frame(&mut reader).await;
@@ -125,16 +119,7 @@ async fn describe_client_catalog_preserves_raw_capi_model_descriptions() {
 }
 
 fn stream_client() -> (Client, tokio::io::DuplexStream, tokio::io::DuplexStream) {
-    let (client_write, reader) = duplex(8192);
-    let (writer, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        env!("CARGO_MANIFEST_DIR").into(),
-    )
-    .unwrap();
-    (client, reader, writer)
+    duplex_client::coding_agent(8192, env!("CARGO_MANIFEST_DIR").into())
 }
 
 /// Answers one `models.list` request, then a `status.get` sentinel, so a

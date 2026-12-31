@@ -1,14 +1,11 @@
-use copilot_sdk::{InProcessRuntimeOptions, OwnedRuntimeOptions, RuntimeConnection};
 use std::ffi::OsString;
 use std::future::Future;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
-use std::ops::Deref;
+use std::net::{TcpListener, TcpStream, ToSocketAddrs};
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
 use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
-use std::pin::Pin;
 use std::process::{Child, Command, Stdio};
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -18,8 +15,9 @@ use copilot_sdk::handler::ApproveAllHandler;
 use copilot_sdk::subscription::{EventSubscription, LifecycleSubscription};
 use copilot_sdk::test_support::default_test_timeout;
 use copilot_sdk::{
-    CliProgram, Client, ClientOptions, CopilotRequestHandler, CreateSessionOptions, SessionEvent,
-    SessionId, SessionLifecycleEvent,
+    CliProgram, Client, ClientOptions, CopilotRequestHandler, CreateSessionOptions,
+    InProcessRuntimeOptions, OwnedRuntimeOptions, RuntimeConnection, SessionEvent, SessionId,
+    SessionLifecycleEvent, SpawnedTcpRuntimeOptions, TcpRuntimeOptions,
 };
 use futures_util::FutureExt;
 use serde_json::json;
@@ -38,7 +36,10 @@ const PROXY_STARTUP_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub const DEFAULT_TEST_TOKEN: &str = "rust-e2e-token";
 
-type TestFuture<'a> = Pin<Box<dyn Future<Output = ()> + 'a>>;
+pub fn free_tcp_port() -> u16 {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind free TCP port");
+    listener.local_addr().expect("local addr").port()
+}
 
 /// Fixed client options for one explicitly declared shared E2E group.
 pub type SharedClientOptions = fn(&E2eContext) -> ClientOptions;
@@ -60,52 +61,9 @@ struct SharedE2eState {
     client: Client,
 }
 
-/// Test facade over a group's shared context and client.
-///
-/// It dereferences to [`E2eContext`] for proxy and fixture helpers, while
-/// [`Self::start_client`] returns a clone of the group's already-started client.
-pub struct SharedE2eContext<'a> {
-    context: &'a mut E2eContext,
-    client: Client,
-}
-
-/// A clone of a group's shared client.
-///
-/// `stop` is deliberately a no-op: tests retain their existing local teardown
-/// shape without shutting down the next test's runtime. The group stops the
-/// actual client after its final expected invocation. Tests that verify
-/// stopping or force-stopping a client stay on the dedicated helper.
-#[derive(Clone)]
-pub struct SharedE2eClient(Client);
-
-impl Deref for SharedE2eClient {
-    type Target = Client;
-
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-
-impl SharedE2eClient {
-    pub async fn stop(&self) -> std::result::Result<(), copilot_sdk::StopErrors> {
-        Ok(())
-    }
-}
-
-impl Deref for SharedE2eContext<'_> {
-    type Target = E2eContext;
-
-    fn deref(&self) -> &Self::Target {
-        self.context
-    }
-}
-
-impl SharedE2eContext<'_> {
-    /// Clone the group client. Shared tests must not call `Client::stop`; the
-    /// group tears it down after its final expected test invocation.
-    pub async fn start_client(&self) -> SharedE2eClient {
-        SharedE2eClient(self.client.clone())
-    }
+/// The standard stdio/default-transport options used by most shared groups.
+pub fn standard_shared_client_options(context: &E2eContext) -> ClientOptions {
+    context.client_options()
 }
 
 impl SharedE2eGroup {
@@ -130,173 +88,155 @@ impl SharedE2eGroup {
             expected_invocations,
         )
     }
-}
 
-/// The standard stdio/default-transport options used by most shared groups.
-pub fn standard_shared_client_options(context: &E2eContext) -> ClientOptions {
-    context.client_options()
-}
-
-/// Run a test against an explicitly declared, file/group-scoped shared client.
-///
-/// Calls using one group serialize, while different groups still use the suite
-/// concurrency limit. Before and after every test, sessions are disconnected and
-/// deleted, the work directory is emptied, and the proxy is reconfigured for the
-/// test's snapshot so exchanges cannot bleed across tests. After the declared
-/// number of invocations completes, the group's client and proxy are stopped.
-pub async fn with_shared_e2e_context<F>(
-    group: &'static SharedE2eGroup,
-    category: &str,
-    snapshot_name: &str,
-    test: F,
-) where
-    F: for<'a> FnOnce(&'a mut SharedE2eContext<'a>) -> TestFuture<'a>,
-{
-    assert_eq!(
-        category, group.category,
-        "shared E2E group category must match the test's snapshots"
-    );
-    let mut state = group.state.lock().await;
-    let _permit = E2E_CONCURRENCY
-        .acquire()
-        .await
-        .expect("E2E concurrency semaphore should stay open");
-    let completed = group.completed_invocations.fetch_add(1, Ordering::Relaxed) + 1;
-    if state.is_none() {
-        let context = E2eContext::new(group.category, snapshot_name)
+    /// Run one snapshot with the group's already-started client and default proxy user.
+    /// Each group serializes its cases and clears sessions and files between them.
+    /// Only the group stops the client. Tests that exercise startup or shutdown
+    /// must use [`with_dedicated_e2e_context`] instead.
+    pub async fn run(
+        &'static self,
+        snapshot_name: &str,
+        test: impl AsyncFnOnce(&E2eContext, Client),
+    ) {
+        let mut state = self.state.lock().await;
+        let _permit = E2E_CONCURRENCY
+            .acquire()
             .await
-            .unwrap_or_else(|err| panic!("create shared E2E context: {err}"));
-        let options = (group.client_options)(&context);
-        let mut startup = SHARED_E2E_RUNTIME.spawn(async move {
-            let client = Client::start(options).await?;
-            client.start_router_for_test();
-            Ok::<_, copilot_sdk::Error>(client)
-        });
-        let client = match tokio::time::timeout(default_test_timeout(), &mut startup).await {
-            Ok(result) => result
-                .expect("join shared E2E client startup")
-                .expect("start shared E2E client"),
-            Err(_) => {
-                startup.abort();
-                let _ = tokio::time::timeout(SHARED_E2E_CLEANUP_TIMEOUT, startup).await;
-                panic!(
-                    "timed out after {:?} starting shared E2E client",
-                    default_test_timeout()
-                );
-            }
-        };
-        *state = Some(SharedE2eState { context, client });
-    }
+            .expect("E2E concurrency semaphore should stay open");
+        let completed = self.completed_invocations.fetch_add(1, Ordering::Relaxed) + 1;
+        if state.is_none() {
+            let context = E2eContext::new(self.category, snapshot_name)
+                .await
+                .unwrap_or_else(|err| panic!("create shared E2E context: {err}"));
+            let options = (self.client_options)(&context);
+            let mut startup = SHARED_E2E_RUNTIME.spawn(async move {
+                let client = Client::start(options).await?;
+                client.start_router_for_test();
+                Ok::<_, copilot_sdk::Error>(client)
+            });
+            let client = match tokio::time::timeout(default_test_timeout(), &mut startup).await {
+                Ok(result) => result
+                    .expect("join shared E2E client startup")
+                    .expect("start shared E2E client"),
+                Err(_) => {
+                    startup.abort();
+                    let _ = tokio::time::timeout(SHARED_E2E_CLEANUP_TIMEOUT, startup).await;
+                    panic!(
+                        "timed out after {:?} starting shared E2E client",
+                        default_test_timeout()
+                    );
+                }
+            };
+            *state = Some(SharedE2eState { context, client });
+        }
 
-    let (result, cleanup_result) = {
-        let state = state.as_mut().expect("shared E2E state initialized");
-        let result = match tokio::time::timeout(
-            SHARED_E2E_CLEANUP_TIMEOUT,
-            state.prepare_test(group.category, snapshot_name),
-        )
-        .await
-        {
-            Ok(Ok(())) => Ok({
-                let mut context = SharedE2eContext {
-                    context: &mut state.context,
-                    client: state.client.clone(),
-                };
-                AssertUnwindSafe(tokio::time::timeout(
+        let (result, cleanup_result) = {
+            let state = state.as_mut().expect("shared E2E state initialized");
+            let result = match tokio::time::timeout(
+                SHARED_E2E_CLEANUP_TIMEOUT,
+                state.prepare_test(self.category, snapshot_name),
+            )
+            .await
+            {
+                Ok(Ok(())) => Ok(AssertUnwindSafe(tokio::time::timeout(
                     default_test_timeout(),
-                    test(&mut context),
+                    Box::pin(test(&state.context, state.client.clone())),
                 ))
                 .catch_unwind()
-                .await
-            }),
-            Ok(Err(error)) => Err(error),
-            Err(_) => Err(std::io::Error::other(format!(
-                "timed out after {SHARED_E2E_CLEANUP_TIMEOUT:?} preparing shared E2E test"
-            ))),
-        };
-        if !matches!(&result, Ok(Ok(Ok(())))) {
-            state.context.print_sdk_diagnostics();
-        }
-        let cleanup_result = match tokio::time::timeout(
-            SHARED_E2E_CLEANUP_TIMEOUT,
-            state.cleanup_after_test(),
-        )
-        .await
-        {
-            Ok(result) => result,
-            Err(_) => {
-                state.client.force_stop();
-                Err(std::io::Error::other(format!(
-                    "timed out after {SHARED_E2E_CLEANUP_TIMEOUT:?} cleaning up shared E2E test"
-                )))
+                .await),
+                Ok(Err(error)) => Err(error),
+                Err(_) => Err(std::io::Error::other(format!(
+                    "timed out after {SHARED_E2E_CLEANUP_TIMEOUT:?} preparing shared E2E test"
+                ))),
+            };
+            if !matches!(&result, Ok(Ok(Ok(())))) {
+                state.context.print_sdk_diagnostics();
             }
-        };
-        (result, cleanup_result)
-    };
-
-    let test_succeeded = matches!(&result, Ok(Ok(Ok(()))));
-    let skip_writing_cache = !test_succeeded || cleanup_result.is_err();
-    let teardown_result = if !test_succeeded
-        || cleanup_result.is_err()
-        || is_filtered_test_run()
-        || completed == group.expected_invocations
-    {
-        state
-            .take()
-            .expect("shared E2E state initialized")
-            .shutdown_bounded(skip_writing_cache)
+            let cleanup_result = match tokio::time::timeout(
+                SHARED_E2E_CLEANUP_TIMEOUT,
+                state.cleanup_after_test(),
+            )
             .await
-    } else {
-        Ok(())
-    };
+            {
+                Ok(result) => result,
+                Err(_) => {
+                    state.client.force_stop();
+                    Err(std::io::Error::other(format!(
+                        "timed out after {SHARED_E2E_CLEANUP_TIMEOUT:?} cleaning up shared E2E test"
+                    )))
+                }
+            };
+            (result, cleanup_result)
+        };
 
-    match result {
-        Ok(Ok(Ok(()))) => {
-            cleanup_result.unwrap_or_else(|error| panic!("clean up shared E2E test: {error}"));
-            teardown_result.unwrap_or_else(|error| panic!("tear down shared E2E group: {error}"));
-        }
-        Ok(Ok(Err(_))) => {
-            if let Err(error) = cleanup_result {
-                eprintln!("failed to clean up timed-out shared E2E test: {error}");
+        let test_succeeded = matches!(&result, Ok(Ok(Ok(()))));
+        let skip_writing_cache = !test_succeeded || cleanup_result.is_err();
+        let teardown_result = if !test_succeeded
+            || cleanup_result.is_err()
+            || is_filtered_test_run()
+            || completed == self.expected_invocations
+        {
+            state
+                .take()
+                .expect("shared E2E state initialized")
+                .shutdown_bounded(skip_writing_cache)
+                .await
+        } else {
+            Ok(())
+        };
+
+        match result {
+            Ok(Ok(Ok(()))) => {
+                cleanup_result.unwrap_or_else(|error| panic!("clean up shared E2E test: {error}"));
+                teardown_result
+                    .unwrap_or_else(|error| panic!("tear down shared E2E group: {error}"));
             }
-            if let Err(error) = teardown_result {
-                eprintln!("failed to tear down shared E2E group after timeout: {error}");
-            }
-            panic!(
-                "timed out after {:?} running shared E2E test {}/{}",
-                default_test_timeout(),
-                group.category,
-                snapshot_name
-            );
-        }
-        Ok(Err(payload)) => {
-            if let Err(error) = cleanup_result {
-                eprintln!("failed to clean up shared E2E test after panic: {error}");
-            }
-            if let Err(error) = teardown_result {
-                eprintln!("failed to tear down shared E2E group after panic: {error}");
-            }
-            std::panic::resume_unwind(payload);
-        }
-        Err(error) => {
-            if let Err(cleanup_error) = cleanup_result {
-                eprintln!(
-                    "failed to clean up shared E2E test after setup failure: {cleanup_error}"
+            Ok(Ok(Err(_))) => {
+                if let Err(error) = cleanup_result {
+                    eprintln!("failed to clean up timed-out shared E2E test: {error}");
+                }
+                if let Err(error) = teardown_result {
+                    eprintln!("failed to tear down shared E2E group after timeout: {error}");
+                }
+                panic!(
+                    "timed out after {:?} running shared E2E test {}/{}",
+                    default_test_timeout(),
+                    self.category,
+                    snapshot_name
                 );
             }
-            if let Err(teardown_error) = teardown_result {
-                eprintln!(
-                    "failed to tear down shared E2E group after setup failure: {teardown_error}"
-                );
+            Ok(Err(payload)) => {
+                if let Err(error) = cleanup_result {
+                    eprintln!("failed to clean up shared E2E test after panic: {error}");
+                }
+                if let Err(error) = teardown_result {
+                    eprintln!("failed to tear down shared E2E group after panic: {error}");
+                }
+                std::panic::resume_unwind(payload);
             }
-            panic!("prepare shared E2E test: {error}");
+            Err(error) => {
+                if let Err(cleanup_error) = cleanup_result {
+                    eprintln!(
+                        "failed to clean up shared E2E test after setup failure: {cleanup_error}"
+                    );
+                }
+                if let Err(teardown_error) = teardown_result {
+                    eprintln!(
+                        "failed to tear down shared E2E group after setup failure: {teardown_error}"
+                    );
+                }
+                panic!("prepare shared E2E test: {error}");
+            }
         }
     }
 }
 
-pub async fn with_dedicated_e2e_context<F>(category: &str, snapshot_name: &str, test: F)
-where
-    F: for<'a> FnOnce(&'a mut E2eContext) -> TestFuture<'a>,
-{
+/// Run a replay with an isolated proxy and default user. The test owns its clients.
+pub async fn with_dedicated_e2e_context(
+    category: &str,
+    snapshot_name: &str,
+    test: impl AsyncFnOnce(&mut E2eContext),
+) {
     let _permit = E2E_CONCURRENCY
         .acquire()
         .await
@@ -305,7 +245,7 @@ where
         .await
         .unwrap_or_else(|err| panic!("create E2E context: {err}"));
 
-    let timed_out = tokio::time::timeout(default_test_timeout(), test(&mut ctx))
+    let timed_out = tokio::time::timeout(default_test_timeout(), Box::pin(test(&mut ctx)))
         .await
         .is_err();
     if timed_out {
@@ -321,37 +261,11 @@ where
     );
 }
 
-pub async fn with_dedicated_group_e2e_context<F>(
-    _group: &'static SharedE2eGroup,
-    category: &str,
-    snapshot_name: &str,
-    test: F,
-) where
-    F: for<'a> FnOnce(&'a mut E2eContext) -> TestFuture<'a>,
-{
-    with_dedicated_e2e_context(category, snapshot_name, test).await;
-}
-
-/// Run a dedicated one-client E2E test.
-///
-/// New tests should call [`with_dedicated_e2e_context`] to make the lifecycle
-/// choice visible at the call site. This name remains for existing dedicated
-/// tests while they are migrated group by group.
-pub async fn with_e2e_context<F>(category: &str, snapshot_name: &str, test: F)
-where
-    F: for<'a> FnOnce(&'a mut E2eContext) -> TestFuture<'a>,
-{
-    with_dedicated_e2e_context(category, snapshot_name, test).await;
-}
-
 /// Like [`with_dedicated_e2e_context`] but starts the CapiProxy without loading a
 /// recorded snapshot. Used by the LLM inference callback tests, whose
 /// registered provider fabricates every model-layer response so no CAPI
 /// replay is needed — only the auth/user endpoints are served by the proxy.
-pub async fn with_dedicated_e2e_context_no_snapshot<F>(test: F)
-where
-    F: for<'a> FnOnce(&'a mut E2eContext) -> TestFuture<'a>,
-{
+pub async fn with_dedicated_e2e_context_no_snapshot(test: impl AsyncFnOnce(&mut E2eContext)) {
     let _permit = E2E_CONCURRENCY
         .acquire()
         .await
@@ -360,7 +274,7 @@ where
         .await
         .unwrap_or_else(|err| panic!("create E2E context: {err}"));
 
-    let timed_out = tokio::time::timeout(default_test_timeout(), test(&mut ctx))
+    let timed_out = tokio::time::timeout(default_test_timeout(), Box::pin(test(&mut ctx)))
         .await
         .is_err();
     ctx.cleanup(timed_out)
@@ -371,15 +285,6 @@ where
         "timed out after {:?} running no-snapshot E2E test",
         default_test_timeout()
     );
-}
-
-/// Dedicated no-snapshot compatibility helper. See
-/// [`with_dedicated_e2e_context_no_snapshot`].
-pub async fn with_e2e_context_no_snapshot<F>(test: F)
-where
-    F: for<'a> FnOnce(&'a mut E2eContext) -> TestFuture<'a>,
-{
-    with_dedicated_e2e_context_no_snapshot(test).await;
 }
 
 pub struct E2eContext {
@@ -554,6 +459,32 @@ impl E2eContext {
         Client::start(self.client_options_with_github_token(DEFAULT_TEST_TOKEN))
             .await
             .expect("start E2E client")
+    }
+
+    pub async fn start_tcp_server(&self, port: u16, token: &str) -> Client {
+        Client::start(
+            self.client_options_with_transport(RuntimeConnection::SpawnedTcp(
+                SpawnedTcpRuntimeOptions {
+                    process: Default::default(),
+                    port,
+                    connection_token: Some(token.to_owned()),
+                },
+            )),
+        )
+        .await
+        .expect("start TCP server client")
+    }
+
+    pub async fn start_external_client(&self, port: u16, token: &str) -> Client {
+        Client::start(self.client_options_with_transport(RuntimeConnection::Tcp(
+            TcpRuntimeOptions {
+                host: "127.0.0.1".to_owned(),
+                port,
+                connection_token: Some(token.to_owned()),
+            },
+        )))
+        .await
+        .expect("start external client")
     }
 
     /// Start a client that hosts the bundled runtime directly in-process over

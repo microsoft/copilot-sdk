@@ -49,7 +49,7 @@ use tokio_tungstenite::tungstenite::Message;
 
 use super::support::{
     DEFAULT_TEST_TOKEN, capi_meta_body, collect_until_idle, is_inference_url,
-    with_e2e_context_no_snapshot,
+    with_dedicated_e2e_context_no_snapshot,
 };
 
 const SYNTHETIC_TEXT: &str = "OK from the synthetic stream.";
@@ -522,65 +522,61 @@ async fn services_http_and_websocket_via_handler() {
     if super::support::skip_inprocess("LLM inference providers are process-global in-process") {
         return;
     }
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let counters = HandlerCounters::default();
-            let http_authority = start_http_upstream().await;
-            let ws_authority = start_ws_upstream(counters.clone()).await;
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let counters = HandlerCounters::default();
+        let http_authority = start_http_upstream().await;
+        let ws_authority = start_ws_upstream(counters.clone()).await;
 
-            let handler = ForwardingHandler {
-                http_authority,
-                ws_authority,
-                counters: counters.clone(),
-            };
-            let client = ctx.start_llm_client(handler).await;
-            let session = client
-                .create_session(ctx.approve_all_session_config().with_github(|group| {
-                    group.with_capi(
-                        copilot_sdk::CapiSessionOptions::new()
-                            .with_enable_web_socket_responses(true),
-                    )
-                }))
-                .await
-                .expect("create session");
+        let handler = ForwardingHandler {
+            http_authority,
+            ws_authority,
+            counters: counters.clone(),
+        };
+        let client = ctx.start_llm_client(handler).await;
+        let session = client
+            .create_session(ctx.approve_all_session_config().with_github(|group| {
+                group.with_capi(
+                    copilot_sdk::CapiSessionOptions::new().with_enable_web_socket_responses(true),
+                )
+            }))
+            .await
+            .expect("create session");
 
-            let result = session
-                .send_and_wait(say_ok())
-                .await
-                .expect("send_and_wait");
-            let _ = session.disconnect().await;
+        let result = session
+            .send_and_wait(say_ok())
+            .await
+            .expect("send_and_wait");
+        let _ = session.disconnect().await;
 
-            assert!(
-                counters.http_requests.load(Ordering::SeqCst) > 0,
-                "expected the HTTP forwarder to fire"
-            );
-            assert!(
-                counters.http_responses.load(Ordering::SeqCst) > 0,
-                "expected the HTTP response mutation to fire"
-            );
-            assert!(
-                counters.ws_request_messages.load(Ordering::SeqCst) > 0,
-                "expected runtime → upstream ws messages"
-            );
-            assert!(
-                counters.ws_response_messages.load(Ordering::SeqCst) > 0,
-                "expected upstream → runtime ws messages"
-            );
-            assert!(
-                counters.upstream_ws_requests.load(Ordering::SeqCst) > 0,
-                "expected the upstream WS to receive request messages"
-            );
+        assert!(
+            counters.http_requests.load(Ordering::SeqCst) > 0,
+            "expected the HTTP forwarder to fire"
+        );
+        assert!(
+            counters.http_responses.load(Ordering::SeqCst) > 0,
+            "expected the HTTP response mutation to fire"
+        );
+        assert!(
+            counters.ws_request_messages.load(Ordering::SeqCst) > 0,
+            "expected runtime → upstream ws messages"
+        );
+        assert!(
+            counters.ws_response_messages.load(Ordering::SeqCst) > 0,
+            "expected upstream → runtime ws messages"
+        );
+        assert!(
+            counters.upstream_ws_requests.load(Ordering::SeqCst) > 0,
+            "expected the upstream WS to receive request messages"
+        );
 
-            // Validate the final assistant response arrived (guards against truncated captures)
-            let text = assistant_text(&result);
-            assert!(
-                text.contains("OK from synthetic") && text.contains("upstream"),
-                "expected synthetic upstream content in assistant reply, got {text:?}"
-            );
+        // Validate the final assistant response arrived (guards against truncated captures)
+        let text = assistant_text(&result);
+        assert!(
+            text.contains("OK from synthetic") && text.contains("upstream"),
+            "expected synthetic upstream content in assistant reply, got {text:?}"
+        );
 
-            client.stop().await.expect("stop client");
-        })
+        client.stop().await.expect("stop client");
     })
     .await;
 }
@@ -651,80 +647,78 @@ async fn preserves_message_source_through_runtime_delivery() {
     if super::support::skip_inprocess("LLM inference providers are process-global in-process") {
         return;
     }
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            let handler = Arc::new(RecordingHandler::default());
-            let client = ctx.start_llm_client(handler.clone()).await;
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let handler = Arc::new(RecordingHandler::default());
+        let client = ctx.start_llm_client(handler.clone()).await;
 
-            let agent = || Some(MessageSource::Agent("sender-id".into()));
-            // Pairwise covering array: every pair of entry point, delivery mode and source
-            // value is exercised without running the full factorial.
-            for (typed_rpc, immediate, source) in [
-                (false, false, None),
-                (false, true, agent()),
-                (true, false, agent()),
-                (true, true, None),
-            ] {
-                let session = client
-                    .create_session(ctx.approve_all_session_config())
-                    .await
-                    .expect("create session");
-                let events = session.subscribe();
-                let wire_source = source.as_ref().map(ToString::to_string);
-                let message_id = if typed_rpc {
-                    let mut request = SendRequest::default();
-                    request.prompt = "Say OK.".to_string();
-                    request.mode = Some(if immediate {
-                        SendMode::Immediate
-                    } else {
-                        SendMode::Enqueue
-                    });
-                    if let Some(source) = source {
-                        request = request.with_source(source);
-                    }
-                    session
-                        .rpc()
-                        .send(request)
-                        .await
-                        .expect("RPC send")
-                        .message_id
+        let agent = || Some(MessageSource::Agent("sender-id".into()));
+        // Pairwise covering array: every pair of entry point, delivery mode and source
+        // value is exercised without running the full factorial.
+        for (typed_rpc, immediate, source) in [
+            (false, false, None),
+            (false, true, agent()),
+            (true, false, agent()),
+            (true, true, None),
+        ] {
+            let session = client
+                .create_session(ctx.approve_all_session_config())
+                .await
+                .expect("create session");
+            let events = session.subscribe();
+            let wire_source = source.as_ref().map(ToString::to_string);
+            let message_id = if typed_rpc {
+                let mut request = SendRequest::default();
+                request.prompt = "Say OK.".to_string();
+                request.mode = Some(if immediate {
+                    SendMode::Immediate
                 } else {
-                    let mut options = say_ok().with_mode(if immediate {
-                        DeliveryMode::Immediate
-                    } else {
-                        DeliveryMode::Enqueue
-                    });
-                    if let Some(source) = source {
-                        options = options.with_source(source);
-                    }
-                    session.send(options).await.expect("send")
-                };
+                    SendMode::Enqueue
+                });
+                if let Some(source) = source {
+                    request = request.with_source(source);
+                }
+                session
+                    .rpc()
+                    .send(request)
+                    .await
+                    .expect("RPC send")
+                    .message_id
+            } else {
+                let mut options = say_ok().with_mode(if immediate {
+                    DeliveryMode::Immediate
+                } else {
+                    DeliveryMode::Enqueue
+                });
+                if let Some(source) = source {
+                    options = options.with_source(source);
+                }
+                session.send(options).await.expect("send")
+            };
 
-                let observed = collect_until_idle(events).await;
-                let messages: Vec<_> = observed
-                    .iter()
-                    .filter(|event| event.event_type == "user.message")
-                    .map(|event| event.typed_data::<UserMessageData>().expect("user message"))
-                    .collect();
-                assert_eq!(messages.len(), 1, "expected one delivered user message");
-                assert_eq!(messages[0].content, "Say OK.");
-                assert_eq!(messages[0].source, wire_source);
-                assert_eq!(messages[0].message_id.as_deref(), Some(message_id.as_str()));
-                assert!(
-                    observed.iter().any(|event| {
-                        event.event_type == "assistant.message"
-                            && event
-                                .typed_data::<AssistantMessageData>()
-                                .is_some_and(|data| data.content == SYNTHETIC_TEXT)
-                    }),
-                    "expected the synthetic provider response"
-                );
+            let observed = collect_until_idle(events).await;
+            let messages: Vec<_> = observed
+                .iter()
+                .filter(|event| event.event_type == "user.message")
+                .map(|event| event.typed_data::<UserMessageData>().expect("user message"))
+                .collect();
+            assert_eq!(messages.len(), 1, "expected one delivered user message");
+            assert_eq!(messages[0].content, "Say OK.");
+            assert_eq!(messages[0].source, wire_source);
+            assert_eq!(messages[0].message_id.as_deref(), Some(message_id.as_str()));
+            assert!(
+                observed.iter().any(|event| {
+                    event.event_type == "assistant.message"
+                        && event
+                            .typed_data::<AssistantMessageData>()
+                            .is_some_and(|data| data.content == SYNTHETIC_TEXT)
+                }),
+                "expected the synthetic provider response"
+            );
 
-                session.disconnect().await.expect("disconnect session");
-            }
-            assert!(!handler.inference_records().is_empty());
-            client.stop().await.expect("stop client");
-        })
+            session.disconnect().await.expect("disconnect session");
+        }
+        assert!(!handler.inference_records().is_empty());
+        client.stop().await.expect("stop client");
     })
     .await;
 }
@@ -734,173 +728,166 @@ async fn threads_session_id_into_inference() {
     if super::support::skip_inprocess("LLM inference providers are process-global in-process") {
         return;
     }
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let handler = Arc::new(RecordingHandler::default());
-            let client = ctx.start_llm_client(handler.clone()).await;
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let handler = Arc::new(RecordingHandler::default());
+        let client = ctx.start_llm_client(handler.clone()).await;
 
-            // CAPI session.
-            let capi_session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create CAPI session");
-            let capi_session_id = capi_session.id().as_str().to_string();
-            let result = session_send(&capi_session).await;
-            let _ = capi_session.disconnect().await;
+        // CAPI session.
+        let capi_session = client
+            .create_session(ctx.approve_all_session_config())
+            .await
+            .expect("create CAPI session");
+        let capi_session_id = capi_session.id().as_str().to_string();
+        let result = session_send(&capi_session).await;
+        let _ = capi_session.disconnect().await;
 
-            let inference = handler.inference_records();
-            assert!(
-                !inference.is_empty(),
-                "expected at least one intercepted inference request"
+        let inference = handler.inference_records();
+        assert!(
+            !inference.is_empty(),
+            "expected at least one intercepted inference request"
+        );
+        for record in &inference {
+            assert_eq!(
+                record.session_id.as_deref(),
+                Some(capi_session_id.as_str()),
+                "CAPI inference request must carry the session id"
             );
-            for record in &inference {
-                assert_eq!(
-                    record.session_id.as_deref(),
-                    Some(capi_session_id.as_str()),
-                    "CAPI inference request must carry the session id"
-                );
-                assert_agent_metadata(record);
-            }
-            assert!(
-                assistant_text(&result).contains("OK from the synthetic"),
-                "expected synthetic content in CAPI reply, got {:?}",
-                assistant_text(&result)
-            );
+            assert_agent_metadata(record);
+        }
+        assert!(
+            assistant_text(&result).contains("OK from the synthetic"),
+            "expected synthetic content in CAPI reply, got {:?}",
+            assistant_text(&result)
+        );
 
-            // BYOK session.
-            let before = handler.inference_records().len();
-            let byok_config = CreateSessionOptions::default()
-                .with_permissions(|group| group.with_on_request(Arc::new(ApproveAllHandler)))
-                .with_model("claude-sonnet-5")
-                .with_inference(|group| {
-                    byok::inference(
-                        group,
-                        ProviderConfig::new("https://byok.invalid/v1")
-                            .with_provider_type("openai")
-                            .with_wire_api("responses")
-                            .with_api_key("byok-secret")
-                            .with_model_id("claude-sonnet-5")
-                            .with_wire_model("claude-sonnet-5"),
-                    )
-                })
-                .with_github(|group| {
-                    group.with_capi(copilot_sdk::CapiSessionOptions::default().with_enabled(false))
-                });
-            let byok_session = client
-                .create_session(byok_config)
-                .await
-                .expect("create BYOK session");
-            let byok_session_id = byok_session.id().as_str().to_string();
-            let result = session_send(&byok_session).await;
-            let _ = byok_session.disconnect().await;
+        // BYOK session.
+        let before = handler.inference_records().len();
+        let byok_config = CreateSessionOptions::default()
+            .with_permissions(|group| group.with_on_request(Arc::new(ApproveAllHandler)))
+            .with_model("claude-sonnet-5")
+            .with_inference(|group| {
+                byok::inference(
+                    group,
+                    ProviderConfig::new("https://byok.invalid/v1")
+                        .with_provider_type("openai")
+                        .with_wire_api("responses")
+                        .with_api_key("byok-secret")
+                        .with_model_id("claude-sonnet-5")
+                        .with_wire_model("claude-sonnet-5"),
+                )
+            })
+            .with_github(|group| {
+                group.with_capi(copilot_sdk::CapiSessionOptions::default().with_enabled(false))
+            });
+        let byok_session = client
+            .create_session(byok_config)
+            .await
+            .expect("create BYOK session");
+        let byok_session_id = byok_session.id().as_str().to_string();
+        let result = session_send(&byok_session).await;
+        let _ = byok_session.disconnect().await;
 
-            let inference = handler.inference_records();
-            assert!(
-                inference.len() > before,
-                "expected at least one intercepted BYOK inference request"
+        let inference = handler.inference_records();
+        assert!(
+            inference.len() > before,
+            "expected at least one intercepted BYOK inference request"
+        );
+        for record in &inference[before..] {
+            assert_eq!(
+                record.session_id.as_deref(),
+                Some(byok_session_id.as_str()),
+                "BYOK inference request must carry the session id"
             );
-            for record in &inference[before..] {
-                assert_eq!(
-                    record.session_id.as_deref(),
-                    Some(byok_session_id.as_str()),
-                    "BYOK inference request must carry the session id"
-                );
-                assert_agent_metadata(record);
-            }
-            assert_ne!(
-                byok_session_id, capi_session_id,
-                "expected per-session ids to differ between turns"
-            );
-            assert!(
-                assistant_text(&result).contains("OK from the synthetic"),
-                "expected synthetic content in BYOK reply, got {:?}",
-                assistant_text(&result)
-            );
+            assert_agent_metadata(record);
+        }
+        assert_ne!(
+            byok_session_id, capi_session_id,
+            "expected per-session ids to differ between turns"
+        );
+        assert!(
+            assistant_text(&result).contains("OK from the synthetic"),
+            "expected synthetic content in BYOK reply, got {:?}",
+            assistant_text(&result)
+        );
 
-            client.stop().await.expect("stop client");
-        })
+        client.stop().await.expect("stop client");
     })
     .await;
 }
 
 #[tokio::test]
 async fn reports_chat_span_traceparent_to_handler() {
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let handler = Arc::new(RecordingHandler::default());
-            let telemetry_path = ctx.work_dir().join("request-handler-trace.jsonl");
-            // Per-client telemetry needs a runtime process of its own, so this runs over
-            // stdio even when the suite defaults to in-process.
-            let client = Client::start(
-                ctx.client_options_with_transport(RuntimeConnection::for_spawned_stdio(
-                    Default::default(),
-                ))
-                .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
-                .with_models(|group| group.with_request_handler(handler.clone()))
-                .with_observability(|group| {
-                    group.with_telemetry(
-                        TelemetryConfig::new()
-                            .with_file_path(&telemetry_path)
-                            .with_exporter_type(OtelExporterType::File)
-                            .with_source_name("rust-request-handler-trace-e2e"),
-                    )
-                }),
-            )
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let handler = Arc::new(RecordingHandler::default());
+        let telemetry_path = ctx.work_dir().join("request-handler-trace.jsonl");
+        // Per-client telemetry needs a runtime process of its own, so this runs over
+        // stdio even when the suite defaults to in-process.
+        let client = Client::start(
+            ctx.client_options_with_transport(RuntimeConnection::for_spawned_stdio(
+                Default::default(),
+            ))
+            .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+            .with_models(|group| group.with_request_handler(handler.clone()))
+            .with_observability(|group| {
+                group.with_telemetry(
+                    TelemetryConfig::new()
+                        .with_file_path(&telemetry_path)
+                        .with_exporter_type(OtelExporterType::File)
+                        .with_source_name("rust-request-handler-trace-e2e"),
+                )
+            }),
+        )
+        .await
+        .expect("start client");
+
+        let session = client
+            .create_session(ctx.approve_all_session_config())
             .await
-            .expect("start client");
+            .expect("create session");
+        let result = session_send(&session).await;
+        let _ = session.disconnect().await;
+        assert!(
+            assistant_text(&result).contains("OK from the synthetic"),
+            "expected synthetic content in reply, got {:?}",
+            assistant_text(&result)
+        );
+        // Stopping the client flushes the file exporter.
+        client.stop().await.expect("stop client");
 
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
-            let result = session_send(&session).await;
-            let _ = session.disconnect().await;
+        let entries = super::telemetry::read_telemetry_entries(&telemetry_path);
+        let chat_spans: Vec<_> = entries
+            .iter()
+            .filter(|entry| {
+                entry["type"] == "span" && entry["attributes"]["gen_ai.operation.name"] == "chat"
+            })
+            .collect();
+
+        let inference = handler.inference_records();
+        assert!(
+            !inference.is_empty(),
+            "expected at least one intercepted inference request"
+        );
+        for record in &inference {
+            let traceparent = record.traceparent.as_deref().unwrap_or_default();
+            let parts: Vec<_> = traceparent.split('-').collect();
+            let is_hex = |s: &str, len: usize| {
+                s.len() == len && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+            };
             assert!(
-                assistant_text(&result).contains("OK from the synthetic"),
-                "expected synthetic content in reply, got {:?}",
-                assistant_text(&result)
+                parts.len() == 4
+                    && parts[0] == "00"
+                    && is_hex(parts[1], 32)
+                    && is_hex(parts[2], 16)
+                    && is_hex(parts[3], 2),
+                "unexpected traceparent {traceparent:?}"
             );
-            // Stopping the client flushes the file exporter.
-            client.stop().await.expect("stop client");
-
-            let entries = super::telemetry::read_telemetry_entries(&telemetry_path);
-            let chat_spans: Vec<_> = entries
-                .iter()
-                .filter(|entry| {
-                    entry["type"] == "span"
-                        && entry["attributes"]["gen_ai.operation.name"] == "chat"
-                })
-                .collect();
-
-            let inference = handler.inference_records();
             assert!(
-                !inference.is_empty(),
-                "expected at least one intercepted inference request"
+                chat_spans
+                    .iter()
+                    .any(|span| span["traceId"] == parts[1] && span["spanId"] == parts[2]),
+                "no exported chat span matches traceparent {traceparent}"
             );
-            for record in &inference {
-                let traceparent = record.traceparent.as_deref().unwrap_or_default();
-                let parts: Vec<_> = traceparent.split('-').collect();
-                let is_hex = |s: &str, len: usize| {
-                    s.len() == len && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-                };
-                assert!(
-                    parts.len() == 4
-                        && parts[0] == "00"
-                        && is_hex(parts[1], 32)
-                        && is_hex(parts[2], 16)
-                        && is_hex(parts[3], 2),
-                    "unexpected traceparent {traceparent:?}"
-                );
-                assert!(
-                    chat_spans
-                        .iter()
-                        .any(|span| span["traceId"] == parts[1] && span["spanId"] == parts[2]),
-                    "no exported chat span matches traceparent {traceparent}"
-                );
-            }
-        })
+        }
     })
     .await;
 }
@@ -977,37 +964,34 @@ async fn observes_runtime_driven_cancel() {
     if super::support::skip_inprocess("LLM inference providers are process-global in-process") {
         return;
     }
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let handler = Arc::new(CancellingHandler::default());
-            let client = ctx.start_llm_client(handler.clone()).await;
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let handler = Arc::new(CancellingHandler::default());
+        let client = ctx.start_llm_client(handler.clone()).await;
+        let session = client
+            .create_session(ctx.approve_all_session_config())
+            .await
+            .expect("create session");
 
-            session.send(say_ok()).await.expect("send");
-            tokio::time::timeout(Duration::from_secs(60), handler.inference_seen.notified())
-                .await
-                .expect("inference entered");
-            session.abort().await.expect("abort");
-            tokio::time::timeout(Duration::from_secs(60), handler.abort_seen.notified())
-                .await
-                .expect("consumer observed cancellation");
-            let _ = session.disconnect().await;
+        session.send(say_ok()).await.expect("send");
+        tokio::time::timeout(Duration::from_secs(60), handler.inference_seen.notified())
+            .await
+            .expect("inference entered");
+        session.abort().await.expect("abort");
+        tokio::time::timeout(Duration::from_secs(60), handler.abort_seen.notified())
+            .await
+            .expect("consumer observed cancellation");
+        let _ = session.disconnect().await;
 
-            assert!(
-                handler.inference_entered.load(Ordering::SeqCst),
-                "expected the inference callback to be entered"
-            );
-            assert!(
-                handler.saw_abort.load(Ordering::SeqCst),
-                "expected the consumer to observe the runtime-driven cancellation"
-            );
+        assert!(
+            handler.inference_entered.load(Ordering::SeqCst),
+            "expected the inference callback to be entered"
+        );
+        assert!(
+            handler.saw_abort.load(Ordering::SeqCst),
+            "expected the consumer to observe the runtime-driven cancellation"
+        );
 
-            client.stop().await.expect("stop client");
-        })
+        client.stop().await.expect("stop client");
     })
     .await;
 }
@@ -1032,84 +1016,81 @@ async fn withdrawn_running_turn_prompt_leaves_persisted_history() {
     if super::support::skip_inprocess("LLM inference providers are process-global in-process") {
         return;
     }
-    with_e2e_context_no_snapshot(|ctx| {
-        Box::pin(async move {
-            ctx.set_default_copilot_user();
-            let handler = Arc::new(CancellingHandler::default());
-            let client = ctx.start_llm_client(handler.clone()).await;
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
-            let session_id = session.id().clone();
+    with_dedicated_e2e_context_no_snapshot(async |ctx| {
+        let handler = Arc::new(CancellingHandler::default());
+        let client = ctx.start_llm_client(handler.clone()).await;
+        let session = client
+            .create_session(ctx.approve_all_session_config())
+            .await
+            .expect("create session");
+        let session_id = session.id().clone();
 
-            let options = say_ok();
-            let prompt = options.prompt.clone();
-            let message_id = session.send(options).await.expect("send");
-            tokio::time::timeout(Duration::from_secs(60), handler.inference_seen.notified())
-                .await
-                .expect("inference entered");
-            let result = session
-                .rpc()
-                .queue()
-                .withdraw_message(QueueWithdrawMessageRequest {
-                    message_id,
-                    expected_prompt: prompt.clone(),
-                })
-                .await
-                .expect("withdraw the running turn's prompt");
-            assert!(
-                result.removed && result.interrupted,
-                "expected the running turn's prompt to be withdrawn, got {result:?}"
-            );
-            let live_prompts = session
-                .get_events()
-                .await
-                .expect("live events")
-                .iter()
-                .filter_map(|event| event.typed_data::<UserMessageData>())
-                .map(|data| data.content)
-                .collect::<Vec<_>>();
-            assert!(
-                !live_prompts.contains(&prompt),
-                "the withdrawn prompt is still in the live session"
-            );
-            session.disconnect().await.expect("disconnect session");
-            client.stop().await.expect("stop client");
+        let options = say_ok();
+        let prompt = options.prompt.clone();
+        let message_id = session.send(options).await.expect("send");
+        tokio::time::timeout(Duration::from_secs(60), handler.inference_seen.notified())
+            .await
+            .expect("inference entered");
+        let result = session
+            .rpc()
+            .queue()
+            .withdraw_message(QueueWithdrawMessageRequest {
+                message_id,
+                expected_prompt: prompt.clone(),
+            })
+            .await
+            .expect("withdraw the running turn's prompt");
+        assert!(
+            result.removed && result.interrupted,
+            "expected the running turn's prompt to be withdrawn, got {result:?}"
+        );
+        let live_prompts = session
+            .get_events()
+            .await
+            .expect("live events")
+            .iter()
+            .filter_map(|event| event.typed_data::<UserMessageData>())
+            .map(|data| data.content)
+            .collect::<Vec<_>>();
+        assert!(
+            !live_prompts.contains(&prompt),
+            "the withdrawn prompt is still in the live session"
+        );
+        session.disconnect().await.expect("disconnect session");
+        client.stop().await.expect("stop client");
 
-            // A resume replays this log, so the prompt must not be in it.
-            let log_path = ctx
-                .home_dir()
-                .join("session-state")
-                .join(session_id.as_str())
-                .join("events.jsonl");
-            let log = std::fs::read_to_string(&log_path).expect("read persisted events");
-            let persisted = log
-                .lines()
-                .map(|line| serde_json::from_str::<Value>(line).expect("persisted event JSON"))
-                .collect::<Vec<_>>();
-            assert!(
-                persisted
-                    .iter()
-                    .any(|event| event["type"] == "session.start"),
-                "expected {} to hold the session",
-                log_path.display()
-            );
-            // The whole turn is removed, not only its prompt: an orphaned turn
-            // event left behind would be replayed by a resume too.
-            let persisted_turn_events = persisted
+        // A resume replays this log, so the prompt must not be in it.
+        let log_path = ctx
+            .home_dir()
+            .join("session-state")
+            .join(session_id.as_str())
+            .join("events.jsonl");
+        let log = std::fs::read_to_string(&log_path).expect("read persisted events");
+        let persisted = log
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).expect("persisted event JSON"))
+            .collect::<Vec<_>>();
+        assert!(
+            persisted
                 .iter()
-                .filter(|event| {
-                    event["type"]
-                        .as_str()
-                        .is_some_and(|kind| WITHDRAWN_TURN_EVENT_TYPES.contains(&kind))
-                })
-                .collect::<Vec<_>>();
-            assert!(
-                persisted_turn_events.is_empty(),
-                "the withdrawn turn is still persisted: {persisted_turn_events:?}"
-            );
-        })
+                .any(|event| event["type"] == "session.start"),
+            "expected {} to hold the session",
+            log_path.display()
+        );
+        // The whole turn is removed, not only its prompt: an orphaned turn
+        // event left behind would be replayed by a resume too.
+        let persisted_turn_events = persisted
+            .iter()
+            .filter(|event| {
+                event["type"]
+                    .as_str()
+                    .is_some_and(|kind| WITHDRAWN_TURN_EVENT_TYPES.contains(&kind))
+            })
+            .collect::<Vec<_>>();
+        assert!(
+            persisted_turn_events.is_empty(),
+            "the withdrawn turn is still persisted: {persisted_turn_events:?}"
+        );
     })
     .await;
 }

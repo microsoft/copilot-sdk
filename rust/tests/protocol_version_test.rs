@@ -1,9 +1,14 @@
 #![allow(clippy::unwrap_used)]
 
+mod duplex_client;
+
+mod framing;
+use framing::{read_framed, write_framed};
+
 use copilot_sdk::Client;
 #[cfg(feature = "runtime")]
 use copilot_sdk::{RuntimeConnection, TcpRuntimeOptions};
-use tokio::io::{AsyncReadExt, AsyncWrite, AsyncWriteExt, duplex};
+use tokio::io::{AsyncReadExt, AsyncWriteExt, duplex};
 
 #[tokio::test]
 async fn custom_streams_forward_entra_and_reject_legacy_servers_without_ping() {
@@ -146,15 +151,8 @@ async fn legacy_ping_fallback_requires_no_entra_configuration() {
 
 #[tokio::test]
 async fn dropping_external_client_closes_its_streams() {
-    let (client_write, mut server_read) = duplex(8192);
-    let (_server_write, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
+    let (client, mut server_read, _server_write) =
+        duplex_client::coding_agent(8192, std::env::temp_dir());
     client
         .register_request_handler("host.shutdown", |_, client| async move {
             client.call("ping", None).await
@@ -174,15 +172,8 @@ async fn dropping_external_client_closes_its_streams() {
 
 #[tokio::test]
 async fn connection_handler_can_await_sdk_replies_before_responding() {
-    let (client_write, mut server_read) = duplex(8192);
-    let (mut server_write, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
+    let (client, mut server_read, mut server_write) =
+        duplex_client::coding_agent(8192, std::env::temp_dir());
     client
         .register_request_handler("host.shutdown", |_, client| async move {
             client.call("ping", None).await
@@ -223,15 +214,7 @@ async fn connection_handler_can_await_sdk_replies_before_responding() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn synchronous_handler_setup_does_not_block_the_reader() {
-    let (client_write, mut server_read) = duplex(8192);
-    let (mut server_write, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        ".".into(),
-    )
-    .unwrap();
+    let (client, mut server_read, mut server_write) = duplex_client::coding_agent(8192, ".".into());
     let (started_tx, mut started) = tokio::sync::mpsc::unbounded_channel();
     let (unblock, gate) = std::sync::mpsc::channel();
     let gate = std::sync::Mutex::new(gate);
@@ -267,15 +250,8 @@ async fn synchronous_handler_setup_does_not_block_the_reader() {
 
 #[tokio::test]
 async fn connection_handlers_reject_duplicate_registration_and_report_errors() {
-    let (client_write, mut server_read) = duplex(8192);
-    let (mut server_write, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
+    let (client, mut server_read, mut server_write) =
+        duplex_client::coding_agent(8192, std::env::temp_dir());
     client
         .register_request_handler("host.shutdown", |_, _| async {
             Err(copilot_sdk::Error::with_message(
@@ -345,15 +321,8 @@ async fn connection_eof_cancels_inbound_handlers() {
             self.0.notify_one();
         }
     }
-    let (client_write, _server_read) = duplex(8192);
-    let (mut server_write, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
+    let (client, _server_read, mut server_write) =
+        duplex_client::coding_agent(8192, std::env::temp_dir());
     let started = Arc::new(Notify::new());
     let cancelled = Arc::new(Notify::new());
     let callback_started = started.clone();
@@ -397,34 +366,6 @@ async fn external_stream_build_cannot_launch_or_discover_a_runtime() {
     );
 }
 
-async fn write_framed(writer: &mut (impl AsyncWrite + Unpin), body: &[u8]) {
-    let header = format!("Content-Length: {}\r\n\r\n", body.len());
-    writer.write_all(header.as_bytes()).await.unwrap();
-    writer.write_all(body).await.unwrap();
-    writer.flush().await.unwrap();
-}
-
-async fn read_framed(reader: &mut (impl tokio::io::AsyncRead + Unpin)) -> serde_json::Value {
-    let mut header = String::new();
-    loop {
-        let mut byte = [0u8; 1];
-        AsyncReadExt::read_exact(reader, &mut byte).await.unwrap();
-        header.push(byte[0] as char);
-        if header.ends_with("\r\n\r\n") {
-            break;
-        }
-    }
-    let length: usize = header
-        .trim()
-        .strip_prefix("Content-Length: ")
-        .unwrap()
-        .parse()
-        .unwrap();
-    let mut buf = vec![0u8; length];
-    AsyncReadExt::read_exact(reader, &mut buf).await.unwrap();
-    serde_json::from_slice(&buf).unwrap()
-}
-
 /// Verify protocol version against a fake server. Mimics a legacy server
 /// that lacks the `connect` JSON-RPC method (-32601 MethodNotFound),
 /// forcing the client to fall back to `ping` — the canonical
@@ -432,15 +373,8 @@ async fn read_framed(reader: &mut (impl tokio::io::AsyncRead + Unpin)) -> serde_
 async fn verify_with_result(
     result: serde_json::Value,
 ) -> (Result<(), copilot_sdk::Error>, Option<u32>) {
-    let (client_write, server_read) = duplex(8192);
-    let (server_write, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
+    let (client, server_read, server_write) =
+        duplex_client::coding_agent(8192, std::env::temp_dir());
 
     let mut server_read = server_read;
     let mut server_write = server_write;
@@ -550,15 +484,8 @@ async fn succeeds_when_version_missing() {
 /// Validates the protocolVersion negotiated through the new RPC.
 #[tokio::test]
 async fn connect_handshake_supplies_protocol_version() {
-    let (client_write, server_read) = duplex(8192);
-    let (server_write, client_read) = duplex(8192);
-    let client = Client::from_streams(
-        copilot_sdk::ClientMode::CodingAgent,
-        client_read,
-        client_write,
-        std::env::temp_dir(),
-    )
-    .unwrap();
+    let (client, server_read, server_write) =
+        duplex_client::coding_agent(8192, std::env::temp_dir());
 
     let mut server_read = server_read;
     let mut server_write = server_write;

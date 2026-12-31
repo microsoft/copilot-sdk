@@ -37,14 +37,13 @@ record McpConfigMergeSourcesResult(
 ) {
 
     /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
+     * {@return a new builder requiring calls to {@code config, workspaceErrors, userConfigErrors, odrServerNames,
+     * odrMsixDisabledServerNames}}
      */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -58,10 +57,8 @@ record McpConfigMergeSourcesResult(
         private List<String> odrMsixDisabledServerNames;
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code config}, even if null: The complete merged configuration, including source
+         * provenance.
          */
         public Builder config(Object value) {
             this.config = value;
@@ -70,10 +67,7 @@ record McpConfigMergeSourcesResult(
         }
 
         /**
-         * Sets the {@code workspaceErrors} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workspaceErrors}: Workspace files or entries that did not load.
          */
         public Builder workspaceErrors(List<McpConfigSourceDiagnostic> value) {
             this.workspaceErrors = value;
@@ -81,10 +75,7 @@ record McpConfigMergeSourcesResult(
         }
 
         /**
-         * Sets the {@code userConfigErrors} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code userConfigErrors}: Invalid user entries omitted while valid siblings remained.
          */
         public Builder userConfigErrors(List<McpConfigSourceDiagnostic> value) {
             this.userConfigErrors = value;
@@ -92,10 +83,8 @@ record McpConfigMergeSourcesResult(
         }
 
         /**
-         * Sets the {@code pluginConfigErrors} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code pluginConfigErrors}: Plugin MCP config files or server entries omitted as invalid, as the
+         * loader's messages; absent when none.
          */
         public Builder pluginConfigErrors(List<String> value) {
             this.pluginConfigErrors = value;
@@ -103,10 +92,7 @@ record McpConfigMergeSourcesResult(
         }
 
         /**
-         * Sets the {@code odrServerNames} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code odrServerNames}: Server names discovered through the on-device registry.
          */
         public Builder odrServerNames(List<String> value) {
             this.odrServerNames = value;
@@ -114,22 +100,15 @@ record McpConfigMergeSourcesResult(
         }
 
         /**
-         * Sets the {@code odrMsixDisabledServerNames} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code odrMsixDisabledServerNames}: Registry servers disabled because their MSIX container
+         * is unavailable.
          */
         public Builder odrMsixDisabledServerNames(List<String> value) {
             this.odrMsixDisabledServerNames = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigMergeSourcesResult build() {
             return new McpConfigMergeSourcesResult(WireJson.required(config, "config", $presence0), WireJson.required(workspaceErrors, "workspaceErrors"),
                     WireJson.required(userConfigErrors, "userConfigErrors"), pluginConfigErrors, WireJson.required(odrServerNames, "odrServerNames"),
@@ -155,15 +134,11 @@ record McpConfigSourceDiagnostic(
     @JsonProperty("reason") String reason
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code path, message, reason}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -173,10 +148,7 @@ record McpConfigSourceDiagnostic(
         private String reason;
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Source file that contains the problem.
          */
         public Builder path(String value) {
             this.path = value;
@@ -184,10 +156,7 @@ record McpConfigSourceDiagnostic(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code message}: Diagnostic from the existing MCP parser.
          */
         public Builder message(String value) {
             this.message = value;
@@ -195,22 +164,14 @@ record McpConfigSourceDiagnostic(
         }
 
         /**
-         * Sets the {@code reason} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code reason}: Either malformed, unreadable, or invalid-server.
          */
         public Builder reason(String value) {
             this.reason = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigSourceDiagnostic build() {
             return new McpConfigSourceDiagnostic(WireJson.required(path, "path"), WireJson.required(message, "message"), WireJson.required(reason, "reason"));
         }

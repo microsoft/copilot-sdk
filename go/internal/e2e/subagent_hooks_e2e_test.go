@@ -166,9 +166,7 @@ func TestSubagentHooksE2E(t *testing.T) {
 	})
 	t.Cleanup(func() { client.ForceStop() })
 
-	t.Run("should apply subagent lifecycle hook outputs", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should apply subagent lifecycle hook outputs", func(t *testing.T) {
 		type hookEntry struct {
 			kind      string
 			toolName  string

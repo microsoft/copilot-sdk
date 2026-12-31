@@ -65,13 +65,7 @@ func newTestSkillProvider() *testSkillProvider {
 
 func TestSkillProviderSessionPayloads(t *testing.T) {
 	t.Run("omits flag without provider and sends flag with provider", func(t *testing.T) {
-		rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-		t.Cleanup(server.Stop)
-		client := &Client{
-			client:   rpcClient,
-			RPC:      rpc.NewServerRPC(rpcClient),
-			sessions: make(map[string]*Session),
-		}
+		client, server := newTestRPCClient(t)
 
 		createParams := make(chan json.RawMessage, 2)
 		resumeParams := make(chan json.RawMessage, 2)
@@ -146,14 +140,7 @@ func TestSkillProviderSessionPayloads(t *testing.T) {
 func TestSkillProviderServesEarlyCallbacksDuringOpen(t *testing.T) {
 	for _, method := range []string{"session.create", "session.resume"} {
 		t.Run(method, func(t *testing.T) {
-			rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-			t.Cleanup(server.Stop)
-			client := &Client{
-				client:   rpcClient,
-				RPC:      rpc.NewServerRPC(rpcClient),
-				sessions: make(map[string]*Session),
-			}
-			client.setupNotificationHandler()
+			client, server := newSkillProviderClient(t)
 
 			earlyResult := make(chan rpc.SkillProviderListResult, 1)
 			server.SetRequestHandler(method, func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
@@ -208,14 +195,7 @@ func TestSkillProviderRejectsCloudBeforeConnect(t *testing.T) {
 }
 
 func TestSkillProviderDispatch(t *testing.T) {
-	rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-	t.Cleanup(server.Stop)
-	client := &Client{
-		client:   rpcClient,
-		RPC:      rpc.NewServerRPC(rpcClient),
-		sessions: make(map[string]*Session),
-	}
-	client.setupNotificationHandler()
+	client, server := newSkillProviderClient(t)
 
 	provider := &testSkillProvider{
 		skills: []rpc.SkillProviderDescriptor{
@@ -231,7 +211,7 @@ func TestSkillProviderDispatch(t *testing.T) {
 		},
 		markdown: map[string]string{"deploy": "# deploy"},
 	}
-	session := newSession("dispatch-session", rpcClient, "", false)
+	session := newSession("dispatch-session", client.client, "", false)
 	session.registerSkillProvider(provider)
 	client.sessions[session.SessionID] = session
 
@@ -269,15 +249,8 @@ func TestSkillProviderDispatch(t *testing.T) {
 }
 
 func TestSkillProviderEmptyListBecomesEmptyArray(t *testing.T) {
-	rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-	t.Cleanup(server.Stop)
-	client := &Client{
-		client:   rpcClient,
-		RPC:      rpc.NewServerRPC(rpcClient),
-		sessions: make(map[string]*Session),
-	}
-	client.setupNotificationHandler()
-	session := newSession("empty-list-session", rpcClient, "", false)
+	client, server := newSkillProviderClient(t)
+	session := newSession("empty-list-session", client.client, "", false)
 	session.registerSkillProvider(&testSkillProvider{})
 	client.sessions[session.SessionID] = session
 
@@ -389,15 +362,8 @@ func TestSkillProviderErrorEnvelopes(t *testing.T) {
 	}
 
 	t.Run("no provider", func(t *testing.T) {
-		rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-		t.Cleanup(server.Stop)
-		client := &Client{
-			client:   rpcClient,
-			RPC:      rpc.NewServerRPC(rpcClient),
-			sessions: make(map[string]*Session),
-		}
-		client.setupNotificationHandler()
-		session := newSession("no-provider-session", rpcClient, "", false)
+		client, server := newSkillProviderClient(t)
+		session := newSession("no-provider-session", client.client, "", false)
 		client.sessions[session.SessionID] = session
 
 		rpcErr := requestSkillProviderError(t, server, "skillProvider.read", map[string]any{
@@ -563,13 +529,7 @@ func (panickyIsError) Is(error) bool { panic("classification panicked") }
 
 func newSkillProviderClient(t *testing.T) (*Client, *jsonrpc2.Client) {
 	t.Helper()
-	rpcClient, server, _ := newRuntimeShutdownRpcPair(t)
-	t.Cleanup(server.Stop)
-	client := &Client{
-		client:   rpcClient,
-		RPC:      rpc.NewServerRPC(rpcClient),
-		sessions: make(map[string]*Session),
-	}
+	client, server := newTestRPCClient(t)
 	client.setupNotificationHandler()
 	return client, server
 }

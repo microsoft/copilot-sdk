@@ -20,14 +20,8 @@ public class ScenarioTestingSendsE2ETests(E2ETestFixture fixture, ITestOutputHel
     public async Task Should_Send_Complete_Scenario_Message_Wire_Shape_And_Skip_Cancelled_Sends()
     {
         var (cliPath, capturePath) = await ScenarioTestingTestCli.CreateAsync(Ctx);
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--behavior", "normal"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--behavior", "normal");
 
         using var activity = new Activity("scenario-client-send");
         activity.SetIdFormat(ActivityIdFormat.W3C);
@@ -144,14 +138,8 @@ public class ScenarioTestingSendsE2ETests(E2ETestFixture fixture, ITestOutputHel
     public async Task Should_Not_Replay_Scenario_Send_After_Ambiguous_Transport_Loss()
     {
         var (cliPath, capturePath) = await ScenarioTestingTestCli.CreateAsync(Ctx);
-        await using var client = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedStdio(
-                path: cliPath,
-                args: ["--capture-file", capturePath, "--behavior", "drop-after-send"]),
-            GitHub = new ClientGitHubOptions { UseLoggedInUser = false }
-        });
+        await using var client = ScenarioTestingTestCli.CreateClient(
+            Ctx, cliPath, capturePath, "--behavior", "drop-after-send");
         await using var session = await Ctx.CreateSessionAsync(client, new CreateSessionOptions
         { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
 

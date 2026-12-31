@@ -33,16 +33,12 @@ record SessionWorkflowPauseAtCheckpointParams(
     @JsonProperty("key") String key
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code runId, executionToken, key}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -54,10 +50,7 @@ record SessionWorkflowPauseAtCheckpointParams(
         private String key;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -66,10 +59,7 @@ record SessionWorkflowPauseAtCheckpointParams(
         }
 
         /**
-         * Sets the {@code runId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code runId}: Workflow run identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder runId(String value) {
@@ -78,10 +68,8 @@ record SessionWorkflowPauseAtCheckpointParams(
         }
 
         /**
-         * Sets the {@code executionToken} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code executionToken}: Opaque token identifying the execution attempt that reached the
+         * checkpoint.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder executionToken(String value) {
@@ -90,10 +78,7 @@ record SessionWorkflowPauseAtCheckpointParams(
         }
 
         /**
-         * Sets the {@code key} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code key}: Stable author-defined checkpoint key.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder key(String value) {
@@ -101,12 +86,7 @@ record SessionWorkflowPauseAtCheckpointParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionWorkflowPauseAtCheckpointParams build() {
             return new SessionWorkflowPauseAtCheckpointParams(sessionId, WireJson.required(runId, "runId"), WireJson.required(executionToken, "executionToken"), WireJson.required(key, "key"));
         }

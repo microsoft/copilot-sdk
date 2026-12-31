@@ -25,9 +25,7 @@ func TestSessionEventLoopLeakE2E(t *testing.T) {
 	// The leak assertion samples the process-wide goroutine count.
 	ctx := testharness.NewTestContext(t)
 
-	t.Run("CreateSession failure does not leak the event loop goroutine", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "CreateSession failure does not leak the event loop goroutine", func(t *testing.T) {
 		// The harness routes GitHub API calls to the replay proxy; an invalid
 		// token must produce a real session.create RPC failure.
 		client := ctx.NewClient()
@@ -46,9 +44,7 @@ func TestSessionEventLoopLeakE2E(t *testing.T) {
 		assertNoGoroutineLeak(t, 20, createFailing)
 	})
 
-	t.Run("ResumeSession failure does not leak the event loop goroutine", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "ResumeSession failure does not leak the event loop goroutine", func(t *testing.T) {
 		client := ctx.NewClient()
 		t.Cleanup(func() { client.ForceStop() })
 

@@ -98,15 +98,11 @@ record GlobalStateDiagnosticsResult(
      */
     GlobalStateDiagnosticsResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code hasState}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -116,10 +112,8 @@ record GlobalStateDiagnosticsResult(
         private String unreadablePath;
 
         /**
-         * Sets the {@code hasState} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code hasState}: Whether the normalized state contains any keys, including keys excluded
+         * from SDK reads.
          */
         public Builder hasState(Boolean value) {
             this.hasState = value;
@@ -127,22 +121,15 @@ record GlobalStateDiagnosticsResult(
         }
 
         /**
-         * Sets the {@code unreadablePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code unreadablePath}: State file that JSONC recovery cannot read as an object; absent for missing
+         * or readable files.
          */
         public Builder unreadablePath(String value) {
             this.unreadablePath = WireJson.trackNull(this.$explicitNulls, "unreadablePath", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GlobalStateDiagnosticsResult build() {
             return new GlobalStateDiagnosticsResult(WireJson.required(hasState, "hasState"), unreadablePath, $explicitNulls);
         }
@@ -180,15 +167,11 @@ record GlobalStateGetDiagnosticsParams(
     @JsonProperty("configDir") String configDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -196,22 +179,16 @@ record GlobalStateGetDiagnosticsParams(
         private String configDir;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Copilot configuration directory to read the state document from, taking
+         * precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read
+         * the directory the server resolved for itself.
          */
         public Builder configDir(String value) {
             this.configDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GlobalStateGetDiagnosticsParams build() {
             return new GlobalStateGetDiagnosticsParams(configDir);
         }
@@ -233,15 +210,11 @@ record GlobalStateLoadForConfigDirParams(
     @JsonProperty("configDir") String configDir
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -249,22 +222,16 @@ record GlobalStateLoadForConfigDirParams(
         private String configDir;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Copilot configuration directory to read the state document from, taking
+         * precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read
+         * the directory the server resolved for itself.
          */
         public Builder configDir(String value) {
             this.configDir = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GlobalStateLoadForConfigDirParams build() {
             return new GlobalStateLoadForConfigDirParams(configDir);
         }
@@ -322,15 +289,11 @@ record GlobalStateLoadResult(
     @JsonProperty("feedbackNudgeLastShownAt") String feedbackNudgeLastShownAt
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -357,10 +320,7 @@ record GlobalStateLoadResult(
         private String feedbackNudgeLastShownAt;
 
         /**
-         * Sets the {@code installedPlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code installedPlugins}: Plugins installed on this machine.
          */
         public Builder installedPlugins(List<InstalledPlugin> value) {
             this.installedPlugins = value;
@@ -368,10 +328,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code recentModelIds} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code recentModelIds}: Models the user selected recently, most recent first.
          */
         public Builder recentModelIds(List<String> value) {
             this.recentModelIds = value;
@@ -379,10 +336,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code firstLaunchAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code firstLaunchAt}: When the host first ran on this machine.
          */
         public Builder firstLaunchAt(String value) {
             this.firstLaunchAt = value;
@@ -390,10 +344,8 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code askedSetupTerminals} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code askedSetupTerminals}: Terminals the user has already been asked to set up, so the host does
+         * not ask twice.
          */
         public Builder askedSetupTerminals(List<String> value) {
             this.askedSetupTerminals = value;
@@ -401,10 +353,8 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code suppressInitFolders} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code suppressInitFolders}: Folders where the user declined the init prompt, so it stays hidden
+         * there.
          */
         public Builder suppressInitFolders(List<String> value) {
             this.suppressInitFolders = value;
@@ -412,10 +362,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code sandboxOnboardingShown} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandboxOnboardingShown}: Whether the sandbox onboarding has been shown.
          */
         public Builder sandboxOnboardingShown(Boolean value) {
             this.sandboxOnboardingShown = value;
@@ -423,10 +370,8 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code sandboxCredentialProxyCaDeclined} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sandboxCredentialProxyCaDeclined}: Whether the user declined to trust the sandbox credential
+         * proxy CA.
          */
         public Builder sandboxCredentialProxyCaDeclined(Boolean value) {
             this.sandboxCredentialProxyCaDeclined = value;
@@ -434,10 +379,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code appTipShown} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code appTipShown}: Whether the app tip has been shown.
          */
         public Builder appTipShown(Boolean value) {
             this.appTipShown = value;
@@ -445,10 +387,8 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code reasoningSummariesCleanupDone} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code reasoningSummariesCleanupDone}: Whether the one-off cleanup of stored reasoning summaries has
+         * run.
          */
         public Builder reasoningSummariesCleanupDone(Boolean value) {
             this.reasoningSummariesCleanupDone = value;
@@ -456,10 +396,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code lastLoggedInUser} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code lastLoggedInUser}: Account used for the most recent sign-in.
          */
         public Builder lastLoggedInUser(LoggedInUser value) {
             this.lastLoggedInUser = value;
@@ -467,10 +404,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code loggedInUsers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code loggedInUsers}: Every account the host has signed in to on this machine.
          */
         public Builder loggedInUsers(List<LoggedInUser> value) {
             this.loggedInUsers = value;
@@ -478,10 +412,8 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code staff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staff}: Whether the user is a GitHub or Microsoft staff member, which unlocks internal-only
+         * behavior.
          */
         public Builder staff(Boolean value) {
             this.staff = value;
@@ -489,10 +421,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code staffGithub} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staffGithub}: Whether the user was recognized as GitHub staff.
          */
         public Builder staffGitHub(Boolean value) {
             this.staffGitHub = value;
@@ -500,10 +429,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code staffMicrosoft} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staffMicrosoft}: Whether the user was recognized as Microsoft staff.
          */
         public Builder staffMicrosoft(Boolean value) {
             this.staffMicrosoft = value;
@@ -511,10 +437,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code staffModelResetAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staffModelResetAt}: When the staff-only model reset last ran.
          */
         public Builder staffModelResetAt(String value) {
             this.staffModelResetAt = value;
@@ -522,10 +445,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code staffLogLevelMigrationAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staffLogLevelMigrationAt}: When the staff-only log level migration last ran.
          */
         public Builder staffLogLevelMigrationAt(String value) {
             this.staffLogLevelMigrationAt = value;
@@ -533,10 +453,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code staffUpdateChannelMigrationAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code staffUpdateChannelMigrationAt}: When the staff-only update channel migration last ran.
          */
         public Builder staffUpdateChannelMigrationAt(String value) {
             this.staffUpdateChannelMigrationAt = value;
@@ -544,10 +461,7 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code trustedFolders} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code trustedFolders}: Folders the user has marked as trusted.
          */
         public Builder trustedFolders(List<String> value) {
             this.trustedFolders = value;
@@ -555,10 +469,8 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code autoFeedbackLastPromptedAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code autoFeedbackLastPromptedAt}: When the Auto-feedback hint was last shown, as an ISO 8601
+         * timestamp. It enforces the once-per-day cap for non-staff users across restarts.
          */
         public Builder autoFeedbackLastPromptedAt(String value) {
             this.autoFeedbackLastPromptedAt = value;
@@ -566,22 +478,15 @@ record GlobalStateLoadResult(
         }
 
         /**
-         * Sets the {@code feedbackNudgeLastShownAt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code feedbackNudgeLastShownAt}: When the bad-session feedback nudge was last shown, as an ISO 8601
+         * timestamp. It enforces the nudge's roughly monthly cap (weekly for staff) across restarts.
          */
         public Builder feedbackNudgeLastShownAt(String value) {
             this.feedbackNudgeLastShownAt = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GlobalStateLoadResult build() {
             return new GlobalStateLoadResult(installedPlugins, recentModelIds, firstLaunchAt, askedSetupTerminals, suppressInitFolders, sandboxOnboardingShown, sandboxCredentialProxyCaDeclined,
                     appTipShown, reasoningSummariesCleanupDone, lastLoggedInUser, loggedInUsers, staff, staffGitHub, staffMicrosoft, staffModelResetAt, staffLogLevelMigrationAt,
@@ -617,15 +522,11 @@ record GlobalStateWriteKeyParams(
      */
     GlobalStateWriteKeyParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code key}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -636,10 +537,10 @@ record GlobalStateWriteKeyParams(
         private Object value;
 
         /**
-         * Sets the {@code configDir} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code configDir}: Copilot configuration directory to write the state document in, taking precedence
+         * over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to write the
+         * directory the server resolved for itself. Mirrors `globalState.loadForConfigDir`, so a caller can read and
+         * write the same directory.
          */
         public Builder configDir(String value) {
             this.configDir = value;
@@ -647,10 +548,8 @@ record GlobalStateWriteKeyParams(
         }
 
         /**
-         * Sets the {@code key} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code key}: Top-level key to write, named as it appears in the result of
+         * `globalState.load`. It must be one of the writable keys that `globalState.writeKey` lists.
          */
         public Builder key(String value) {
             this.key = value;
@@ -658,22 +557,14 @@ record GlobalStateWriteKeyParams(
         }
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code value}: Value to store for the key. Omit it, or pass null, to remove the key instead.
          */
         public Builder value(Object value) {
             this.value = WireJson.trackNull(this.$explicitNulls, "value", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GlobalStateWriteKeyParams build() {
             return new GlobalStateWriteKeyParams(configDir, WireJson.required(key, "key"), value, $explicitNulls);
         }
@@ -715,15 +606,11 @@ record LoggedInUser(
     @JsonProperty("derivedFrom") String derivedFrom
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code host, login}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -734,10 +621,7 @@ record LoggedInUser(
         private String derivedFrom;
 
         /**
-         * Sets the {@code host} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code host}: Host the account belongs to, such as `github.com` or an Enterprise server.
          */
         public Builder host(String value) {
             this.host = value;
@@ -745,10 +629,7 @@ record LoggedInUser(
         }
 
         /**
-         * Sets the {@code login} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code login}: Account login on that host.
          */
         public Builder login(String value) {
             this.login = value;
@@ -756,10 +637,7 @@ record LoggedInUser(
         }
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code kind}: Account kind, when the host recorded one. Consumers must tolerate new strings.
          */
         public Builder kind(String value) {
             this.kind = value;
@@ -767,22 +645,14 @@ record LoggedInUser(
         }
 
         /**
-         * Sets the {@code derivedFrom} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code derivedFrom}: Source account this account was derived from, when one was recorded.
          */
         public Builder derivedFrom(String value) {
             this.derivedFrom = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public LoggedInUser build() {
             return new LoggedInUser(WireJson.required(host, "host"), WireJson.required(login, "login"), kind, derivedFrom);
         }

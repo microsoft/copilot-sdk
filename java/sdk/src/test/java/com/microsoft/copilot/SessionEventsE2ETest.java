@@ -19,7 +19,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +32,6 @@ import com.microsoft.copilot.generated.ToolExecutionStartEvent;
 import com.microsoft.copilot.generated.rpc.SessionMode;
 import com.microsoft.copilot.generated.rpc.SessionModeSetParams;
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 
 /**
  * E2E tests for session events to verify event lifecycle.
@@ -44,18 +43,12 @@ import com.microsoft.copilot.rpc.PermissionHandler;
 @Tag("e2e")
 public class SessionEventsE2ETest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /**
@@ -76,10 +69,8 @@ public class SessionEventsE2ETest {
         ctx.configureForTest("rpc_event_side_effects", "should_emit_mode_changed_event_when_mode_set");
 
         try (CopilotClient client = ctx.createClient();
-                CopilotSession session = client
-                        .createSession(ctx.newSessionConfig().setPermissions(
-                                ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL)))
-                        .get(30, TimeUnit.SECONDS)) {
+                CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get(30,
+                        TimeUnit.SECONDS)) {
             var modeChanged = new CompletableFuture<SessionModeChangedEvent>();
             try (var subscription = session.on(SessionModeChangedEvent.class, modeChanged::complete)) {
                 var params = SessionModeSetParams.builder().sessionId(session.getSessionId()).mode(SessionMode.PLAN)
@@ -108,8 +99,7 @@ public class SessionEventsE2ETest {
         var toolCompletes = new CopyOnWriteArrayList<ToolExecutionCompleteEvent>();
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             session.on(ToolExecutionStartEvent.class, toolStarts::add);
             session.on(ToolExecutionCompleteEvent.class, toolCompletes::add);
@@ -157,8 +147,7 @@ public class SessionEventsE2ETest {
         var idleCallbackCompleted = new AtomicBoolean();
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             try (var subscription = session.on(event -> {
                 allEvents.add(event);
@@ -226,8 +215,7 @@ public class SessionEventsE2ETest {
         var idleReceived = new java.util.concurrent.CompletableFuture<Void>();
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             session.on(event -> {
                 eventTypes.add(event.getType());

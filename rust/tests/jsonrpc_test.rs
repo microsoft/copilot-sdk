@@ -1,39 +1,25 @@
 #![cfg(feature = "test-support")]
 #![allow(clippy::unwrap_used)]
 
+mod framing;
+use framing::{read_framed, read_framed_bytes, write_framed};
+
 use copilot_sdk::test_support::{JsonRpcClient, JsonRpcNotification, JsonRpcRequest};
 use copilot_sdk::{ErrorKind, ProtocolErrorKind};
-use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, duplex};
+use tokio::io::{AsyncReadExt, AsyncWrite, DuplexStream, duplex};
 use tokio::sync::mpsc;
 
-/// Write a Content-Length framed JSON-RPC message to a writer.
-async fn write_framed(writer: &mut (impl AsyncWrite + Unpin), body: &[u8]) {
-    let header = format!("Content-Length: {}\r\n\r\n", body.len());
-    writer.write_all(header.as_bytes()).await.unwrap();
-    writer.write_all(body).await.unwrap();
-    writer.flush().await.unwrap();
+fn client_and_peer() -> (JsonRpcClient, DuplexStream, DuplexStream) {
+    let (client_write, server_read) = duplex(4096);
+    let (server_write, client_read) = duplex(4096);
+    let (notification_tx, _) = mpsc::unbounded_channel();
+    let (request_tx, _) = mpsc::unbounded_channel();
+    let client = JsonRpcClient::new(client_write, client_read, notification_tx, request_tx);
+    (client, server_read, server_write)
 }
 
-async fn read_framed(reader: &mut (impl AsyncRead + Unpin)) -> Vec<u8> {
-    let mut header = String::new();
-    loop {
-        let mut byte = [0u8; 1];
-        reader.read_exact(&mut byte).await.unwrap();
-        header.push(byte[0] as char);
-        if header.ends_with("\r\n\r\n") {
-            break;
-        }
-    }
-
-    let length = header
-        .trim()
-        .strip_prefix("Content-Length: ")
-        .unwrap()
-        .parse()
-        .unwrap();
-    let mut body = vec![0u8; length];
-    reader.read_exact(&mut body).await.unwrap();
-    body
+async fn read_request(reader: &mut DuplexStream) -> JsonRpcRequest {
+    serde_json::from_slice(&read_framed_bytes(reader).await).unwrap()
 }
 
 #[tokio::test]
@@ -57,8 +43,7 @@ async fn unreadable_error_fails_request_and_keeps_reading() {
 
         let peer = async {
             for i in 0..2 {
-                let request: JsonRpcRequest =
-                    serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+                let request = read_request(&mut server_read).await;
                 let payload = if i == 0 {
                     format!(r#""error":{error_json}"#)
                 } else {
@@ -95,17 +80,12 @@ async fn unreadable_error_fails_request_and_keeps_reading() {
 #[tokio::test]
 async fn error_response_round_trip() {
     for method in ["bad.method", "sessions.import", "memories.import"] {
-        let (client_write, mut server_read) = duplex(4096);
-        let (mut server_write, client_read) = duplex(4096);
-        let (notification_tx, _) = mpsc::unbounded_channel();
-        let (request_tx, _) = mpsc::unbounded_channel();
-        let client = JsonRpcClient::new(client_write, client_read, notification_tx, request_tx);
+        let (client, mut server_read, mut server_write) = client_and_peer();
         let message = "Unsupported session record type 'private-import-content'.";
         let data = serde_json::json!({"externalId": "private-import-id"});
 
         let peer = async {
-            let request: JsonRpcRequest =
-                serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+            let request = read_request(&mut server_read).await;
             assert_eq!(request.method, method);
             let response = serde_json::json!({
                 "jsonrpc": "2.0",
@@ -318,8 +298,7 @@ async fn write_failure_stops_writer_and_preserves_pending_response() {
         let first = client.send_request("test.first", None);
         tokio::pin!(first);
         assert!(futures_util::poll!(&mut first).is_pending());
-        let request: JsonRpcRequest =
-            serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+        let request = read_request(&mut server_read).await;
         assert_eq!(request.method, "test.first");
 
         let second = client.send_request("test.second", None);
@@ -400,12 +379,7 @@ async fn write_failure_stops_writer_and_preserves_pending_response() {
 /// Closes RFD-400 finding #4.
 #[tokio::test]
 async fn send_request_cancellation_does_not_leak_pending() {
-    let (client_write, mut server_read) = duplex(4096);
-    let (mut server_write, client_read) = duplex(4096);
-
-    let (notification_tx, _) = mpsc::unbounded_channel();
-    let (request_tx, _) = mpsc::unbounded_channel();
-    let client = JsonRpcClient::new(client_write, client_read, notification_tx, request_tx);
+    let (client, mut server_read, mut server_write) = client_and_peer();
     let client = std::sync::Arc::new(client);
 
     // First request: cancel before the server replies.
@@ -419,34 +393,8 @@ async fn send_request_cancellation_does_not_leak_pending() {
     });
 
     // Read the first request off the wire so we know it was sent.
-    async fn read_one_method(reader: &mut tokio::io::DuplexStream) -> (u64, String) {
-        let mut header = String::new();
-        loop {
-            let mut byte = [0u8; 1];
-            tokio::io::AsyncReadExt::read_exact(reader, &mut byte)
-                .await
-                .unwrap();
-            header.push(byte[0] as char);
-            if header.ends_with("\r\n\r\n") {
-                break;
-            }
-        }
-        let length: usize = header
-            .trim()
-            .strip_prefix("Content-Length: ")
-            .unwrap()
-            .parse()
-            .unwrap();
-        let mut body = vec![0u8; length];
-        tokio::io::AsyncReadExt::read_exact(reader, &mut body)
-            .await
-            .unwrap();
-        let req: JsonRpcRequest = serde_json::from_slice(&body).unwrap();
-        (req.id, req.method)
-    }
-
-    let (first_id, first_method) = read_one_method(&mut server_read).await;
-    assert_eq!(first_method, "first");
+    let first = read_request(&mut server_read).await;
+    assert_eq!(first.method, "first");
 
     // Now cancel the in-flight request.
     cancelled.abort();
@@ -456,18 +404,18 @@ async fn send_request_cancellation_does_not_leak_pending() {
     // log a warning and not blow up.
     let stale_resp = serde_json::json!({
         "jsonrpc": "2.0",
-        "id": first_id,
+        "id": first.id,
         "result": {"echo": "ignored"}
     });
     write_framed(&mut server_write, &serde_json::to_vec(&stale_resp).unwrap()).await;
 
     // Second request: should succeed normally without collision.
     let server_task = tokio::spawn(async move {
-        let (id, method) = read_one_method(&mut server_read).await;
-        assert_eq!(method, "second");
+        let second = read_request(&mut server_read).await;
+        assert_eq!(second.method, "second");
         let resp = serde_json::json!({
             "jsonrpc": "2.0",
-            "id": id,
+            "id": second.id,
             "result": {"ok": true}
         });
         write_framed(&mut server_write, &serde_json::to_vec(&resp).unwrap()).await;
@@ -480,15 +428,10 @@ async fn send_request_cancellation_does_not_leak_pending() {
 
 #[tokio::test]
 async fn unrepairable_frame_remains_fatal() {
-    let (client_write, mut server_read) = duplex(4096);
-    let (mut server_write, client_read) = duplex(4096);
-    let (notification_tx, _) = mpsc::unbounded_channel();
-    let (request_tx, _) = mpsc::unbounded_channel();
-    let client = JsonRpcClient::new(client_write, client_read, notification_tx, request_tx);
+    let (client, mut server_read, mut server_write) = client_and_peer();
 
     let server_task = tokio::spawn(async move {
-        let request: JsonRpcRequest =
-            serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+        let request = read_request(&mut server_read).await;
         let response = format!(
             r#"{{"jsonrpc":"2.0","id":{},"result":{{"surrogate":"\ud83d","escape":"\q"}}}}"#,
             request.id
@@ -522,8 +465,7 @@ async fn deeply_nested_messages_fail_only_their_own_operation() {
     let deep = format!("{}{}", "[".repeat(200), "]".repeat(200));
 
     let peer = async {
-        let first: JsonRpcRequest =
-            serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+        let first = read_request(&mut server_read).await;
         for body in [
             format!(r#"{{"jsonrpc":"2.0","id":5,"method":"hooks.invoke","params":{deep}}}"#),
             format!(r#"{{"jsonrpc":"2.0","id":{},"result":{deep}}}"#, first.id),
@@ -535,8 +477,7 @@ async fn deeply_nested_messages_fail_only_their_own_operation() {
         // order.
         let (mut parse_error, mut next) = (None, None);
         for _ in 0..2 {
-            let frame: serde_json::Value =
-                serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+            let frame = read_framed(&mut server_read).await;
             if frame.get("method").is_some() {
                 next = Some(frame);
             } else {
@@ -589,22 +530,17 @@ async fn deeply_nested_messages_fail_only_their_own_operation() {
 /// repeats the CLI's message without its quoted values.
 #[tokio::test]
 async fn null_id_error_fails_every_pending_request() {
-    let (client_write, mut server_read) = duplex(4096);
-    let (mut server_write, client_read) = duplex(4096);
-    let (notification_tx, _) = mpsc::unbounded_channel();
-    let (request_tx, _) = mpsc::unbounded_channel();
-    let client = JsonRpcClient::new(client_write, client_read, notification_tx, request_tx);
+    let (client, mut server_read, mut server_write) = client_and_peer();
 
     let server_task = tokio::spawn(async move {
-        read_framed(&mut server_read).await;
-        read_framed(&mut server_read).await;
+        read_framed_bytes(&mut server_read).await;
+        read_framed_bytes(&mut server_read).await;
         write_framed(
             &mut server_write,
             br#"{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"invalid type: string \"ghp_secret\", expected u64"}}"#,
         )
         .await;
-        let request: JsonRpcRequest =
-            serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+        let request = read_request(&mut server_read).await;
         let response = serde_json::json!({
             "jsonrpc": "2.0",
             "id": request.id,
@@ -682,8 +618,7 @@ async fn null_id_error_with_nothing_pending_keeps_the_connection() {
     );
 
     let server_task = tokio::spawn(async move {
-        let request: JsonRpcRequest =
-            serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+        let request = read_request(&mut server_read).await;
         assert_eq!(request.method, "test.echo");
         assert_eq!(request.jsonrpc, "2.0");
         assert_eq!(request.params, Some(serde_json::json!({"hello": "world"})));
@@ -712,15 +647,10 @@ async fn null_id_error_with_nothing_pending_keeps_the_connection() {
 
 #[tokio::test]
 async fn valid_pairs_and_escaped_backslashes_are_untouched() {
-    let (client_write, mut server_read) = duplex(4096);
-    let (mut server_write, client_read) = duplex(4096);
-    let (notification_tx, _) = mpsc::unbounded_channel();
-    let (request_tx, _) = mpsc::unbounded_channel();
-    let client = JsonRpcClient::new(client_write, client_read, notification_tx, request_tx);
+    let (client, mut server_read, mut server_write) = client_and_peer();
 
     let peer = async {
-        let request: JsonRpcRequest =
-            serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+        let request = read_request(&mut server_read).await;
         assert_eq!(request.method, "models.list");
         let response = format!(
             r#"{{"jsonrpc":"2.0","id":{},"result":{{"emoji":"\ud83d\ude00","path":"C:\\ud83d","invalid":"invalid \ud83d value"}}}}"#,
@@ -728,8 +658,7 @@ async fn valid_pairs_and_escaped_backslashes_are_untouched() {
         );
         write_framed(&mut server_write, response.as_bytes()).await;
 
-        let next_request: JsonRpcRequest =
-            serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+        let next_request = read_request(&mut server_read).await;
         assert_eq!(next_request.method, "account.getQuota");
         let next_response = serde_json::json!({
             "jsonrpc": "2.0",
@@ -792,8 +721,7 @@ async fn request_after_the_peer_closed_fails_at_once() {
         let client = client.clone();
         async move { client.send_request("test.wait", None).await }
     });
-    let request: JsonRpcRequest =
-        serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+    let request = read_request(&mut server_read).await;
     assert_eq!(request.method, "test.wait");
 
     // The peer closes its side: the read loop ends and fails the waiting request.
@@ -848,8 +776,7 @@ async fn send_and_wait_after_the_peer_closed_writes_no_cancel_frame() {
         let client = client.clone();
         async move { client.send_request("test.wait", None).await }
     });
-    let request: JsonRpcRequest =
-        serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+    let request = read_request(&mut server_read).await;
     assert_eq!(request.method, "test.wait");
 
     // The peer closes its side: the read loop ends and fails the waiting request.
@@ -872,7 +799,7 @@ async fn send_and_wait_after_the_peer_closed_writes_no_cancel_frame() {
     // A frame queued for the writer arrives within moments; none may.
     if let Ok(frame) = tokio::time::timeout(
         std::time::Duration::from_millis(300),
-        read_framed(&mut server_read),
+        read_framed_bytes(&mut server_read),
     )
     .await
     {

@@ -71,15 +71,11 @@ record SettingsRedactValueForDisplayParams(
     @JsonProperty("basePath") List<String> basePath
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code value, basePath}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -89,10 +85,7 @@ record SettingsRedactValueForDisplayParams(
         private List<String> basePath;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code value}, even if null: The value to redact.
          */
         public Builder value(Object value) {
             this.value = value;
@@ -101,22 +94,15 @@ record SettingsRedactValueForDisplayParams(
         }
 
         /**
-         * Sets the {@code basePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code basePath}: Where the value sits in the settings tree, which decides which parts of
+         * it are secret.
          */
         public Builder basePath(List<String> value) {
             this.basePath = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SettingsRedactValueForDisplayParams build() {
             return new SettingsRedactValueForDisplayParams(WireJson.required(value, "value", $presence0), WireJson.required(basePath, "basePath"));
         }
@@ -137,15 +123,11 @@ record SettingsRedactValueForDisplayResult(
     @JsonProperty("value") Object value
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code value}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -154,10 +136,8 @@ record SettingsRedactValueForDisplayResult(
         private boolean $presence0;
 
         /**
-         * Sets the {@code value} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code value}, even if null: The value with every secret-bearing part replaced by a
+         * redacted placeholder.
          */
         public Builder value(Object value) {
             this.value = value;
@@ -165,12 +145,7 @@ record SettingsRedactValueForDisplayResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
         public SettingsRedactValueForDisplayResult build() {
             return new SettingsRedactValueForDisplayResult(WireJson.required(value, "value", $presence0));
         }
@@ -194,15 +169,11 @@ record SettingsRemoveRawKeyParams(
     @JsonProperty("rawKey") String rawKey
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code filePath, rawKey}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -211,10 +182,7 @@ record SettingsRemoveRawKeyParams(
         private String rawKey;
 
         /**
-         * Sets the {@code filePath} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code filePath}: Absolute path of the settings file to edit.
          */
         public Builder filePath(String value) {
             this.filePath = value;
@@ -222,22 +190,15 @@ record SettingsRemoveRawKeyParams(
         }
 
         /**
-         * Sets the {@code rawKey} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code rawKey}: The key to remove, spelled as it appears in the file. It need not be a
+         * recognized setting: this exists to remove keys the loader rejected.
          */
         public Builder rawKey(String value) {
             this.rawKey = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SettingsRemoveRawKeyParams build() {
             return new SettingsRemoveRawKeyParams(WireJson.required(filePath, "filePath"), WireJson.required(rawKey, "rawKey"));
         }
@@ -257,15 +218,11 @@ record SettingsRemoveRawKeyResult(
     @JsonProperty("status") String status
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code status}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -273,22 +230,15 @@ record SettingsRemoveRawKeyResult(
         private String status;
 
         /**
-         * Sets the {@code status} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code status}: `ok` when the edit completed, including an absent key. `invalid` means the
+         * existing file could not be parsed and remained unchanged.
          */
         public Builder status(String value) {
             this.status = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SettingsRemoveRawKeyResult build() {
             return new SettingsRemoveRawKeyResult(WireJson.required(status, "status"));
         }

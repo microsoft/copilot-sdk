@@ -56,16 +56,12 @@ record RemoteGetRegisteredFrontendUrlParams(
     @JsonProperty("publicSessionId") String publicSessionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code publicSessionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -74,10 +70,8 @@ record RemoteGetRegisteredFrontendUrlParams(
         private String publicSessionId;
 
         /**
-         * Sets the {@code publicSessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code publicSessionId}: Public identity of the session that the task link was registered
+         * for.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder publicSessionId(String value) {
@@ -85,12 +79,7 @@ record RemoteGetRegisteredFrontendUrlParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public RemoteGetRegisteredFrontendUrlParams build() {
             return new RemoteGetRegisteredFrontendUrlParams(WireJson.required(publicSessionId, "publicSessionId"));
         }

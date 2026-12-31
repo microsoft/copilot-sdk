@@ -15,7 +15,6 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 import com.microsoft.copilot.rpc.ToolDefinition;
 
 class StringSchemaToolsIT {
@@ -30,9 +29,7 @@ class StringSchemaToolsIT {
             }).overridesBuiltInTool(true);
             try (CopilotClient client = ctx.createClient();
                     CopilotSession session = client
-                            .createSession(ctx.newSessionConfig()
-                                    .setPermissions(ctx.newSessionConfig().getPermissions()
-                                            .setOnRequest(PermissionHandler.APPROVE_ALL))
+                            .createSession(ctx.newApproveAllSessionConfig()
                                     .setTools(ctx.newSessionConfig().getTools().setDefinitions(List.of(tool))))
                             .get(30, TimeUnit.SECONDS)) {
                 var response = session

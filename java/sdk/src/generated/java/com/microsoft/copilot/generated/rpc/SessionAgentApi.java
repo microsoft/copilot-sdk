@@ -216,16 +216,12 @@ record AgentAvailableSnapshotResult(
      */
     AgentAvailableSnapshotResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code agents}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -236,10 +232,9 @@ record AgentAvailableSnapshotResult(
         private Object selectedAgent;
 
         /**
-         * Sets the {@code agents} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code agents}: Available custom-agent definitions in session order, after the agents
+         * lockdown filter. Each record keeps the runtime-owned definition fields, including `hasPromptCallback` and
+         * `hasBuildSystemPrompt` markers for host-registered callbacks.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder agents(List<Object> value) {
@@ -248,10 +243,9 @@ record AgentAvailableSnapshotResult(
         }
 
         /**
-         * Sets the {@code selectedAgent} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code selectedAgent}: Selected custom-agent definition record as the session stores it, with the
+         * same callback markers. Omitted when no custom agent is selected, or when the agents lockdown blocks the
+         * selected agent.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder selectedAgent(Object value) {
@@ -259,12 +253,7 @@ record AgentAvailableSnapshotResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentAvailableSnapshotResult build() {
             return new AgentAvailableSnapshotResult(WireJson.required(agents, "agents"), selectedAgent, $explicitNulls);
         }
@@ -311,16 +300,12 @@ record AgentFetchRemotePromptResult(
      */
     AgentFetchRemotePromptResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -330,10 +315,7 @@ record AgentFetchRemotePromptResult(
         private String prompt;
 
         /**
-         * Sets the {@code prompt} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code prompt}: Authored prompt text. Omitted when the service does not find the agent.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder prompt(String value) {
@@ -341,12 +323,7 @@ record AgentFetchRemotePromptResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public AgentFetchRemotePromptResult build() {
             return new AgentFetchRemotePromptResult(prompt, $explicitNulls);
         }
@@ -389,16 +366,12 @@ record AgentGeneratedMetadata(
     @JsonProperty("instructions") String instructions
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name, description, instructions}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -409,10 +382,7 @@ record AgentGeneratedMetadata(
         private String instructions;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: The nonempty agent name.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder name(String value) {
@@ -421,10 +391,7 @@ record AgentGeneratedMetadata(
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code description}: The nonempty agent description.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder description(String value) {
@@ -433,10 +400,7 @@ record AgentGeneratedMetadata(
         }
 
         /**
-         * Sets the {@code instructions} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code instructions}: The nonempty agent instructions.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder instructions(String value) {
@@ -444,12 +408,7 @@ record AgentGeneratedMetadata(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentGeneratedMetadata build() {
             return new AgentGeneratedMetadata(WireJson.required(name, "name"), WireJson.required(description, "description"), WireJson.required(instructions, "instructions"));
         }
@@ -472,16 +431,12 @@ record AgentMetadataGeneration(
     @JsonProperty("generationId") String generationId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code generationId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -490,10 +445,7 @@ record AgentMetadataGeneration(
         private String generationId;
 
         /**
-         * Sets the {@code generationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code generationId}: The runtime-generated attempt identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder generationId(String value) {
@@ -501,12 +453,7 @@ record AgentMetadataGeneration(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public AgentMetadataGeneration build() {
             return new AgentMetadataGeneration(WireJson.required(generationId, "generationId"));
         }
@@ -695,16 +642,12 @@ record SessionAgentCancelMetadataGenerationParams(
     @JsonProperty("generationId") String generationId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code generationId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -714,10 +657,7 @@ record SessionAgentCancelMetadataGenerationParams(
         private String generationId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -726,10 +666,7 @@ record SessionAgentCancelMetadataGenerationParams(
         }
 
         /**
-         * Sets the {@code generationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code generationId}: The runtime-generated attempt identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder generationId(String value) {
@@ -737,12 +674,7 @@ record SessionAgentCancelMetadataGenerationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionAgentCancelMetadataGenerationParams build() {
             return new SessionAgentCancelMetadataGenerationParams(sessionId, WireJson.required(generationId, "generationId"));
         }
@@ -770,16 +702,12 @@ record SessionAgentFetchRemotePromptParams(
     @JsonProperty("agentName") String agentName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code repoOwner, repoName, agentName}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -791,10 +719,7 @@ record SessionAgentFetchRemotePromptParams(
         private String agentName;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -803,10 +728,7 @@ record SessionAgentFetchRemotePromptParams(
         }
 
         /**
-         * Sets the {@code repoOwner} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repoOwner}: Owner of the repository that defines the remote agent.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repoOwner(String value) {
@@ -815,10 +737,7 @@ record SessionAgentFetchRemotePromptParams(
         }
 
         /**
-         * Sets the {@code repoName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code repoName}: Name of the repository that defines the remote agent.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder repoName(String value) {
@@ -827,10 +746,7 @@ record SessionAgentFetchRemotePromptParams(
         }
 
         /**
-         * Sets the {@code agentName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code agentName}: Name of the remote agent.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder agentName(String value) {
@@ -838,12 +754,7 @@ record SessionAgentFetchRemotePromptParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionAgentFetchRemotePromptParams build() {
             return new SessionAgentFetchRemotePromptParams(sessionId, WireJson.required(repoOwner, "repoOwner"), WireJson.required(repoName, "repoName"), WireJson.required(agentName, "agentName"));
         }
@@ -867,16 +778,12 @@ record SessionAgentGetMetadataGenerationResultParams(
     @JsonProperty("generationId") String generationId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code generationId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -886,10 +793,7 @@ record SessionAgentGetMetadataGenerationResultParams(
         private String generationId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -898,10 +802,7 @@ record SessionAgentGetMetadataGenerationResultParams(
         }
 
         /**
-         * Sets the {@code generationId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code generationId}: The runtime-generated attempt identifier.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder generationId(String value) {
@@ -909,12 +810,7 @@ record SessionAgentGetMetadataGenerationResultParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionAgentGetMetadataGenerationResultParams build() {
             return new SessionAgentGetMetadataGenerationResultParams(sessionId, WireJson.required(generationId, "generationId"));
         }
@@ -940,16 +836,12 @@ record SessionAgentStartMetadataGenerationParams(
     @JsonProperty("availableModels") List<AgentMetadataModel> availableModels
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code description}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -960,10 +852,7 @@ record SessionAgentStartMetadataGenerationParams(
         private List<AgentMetadataModel> availableModels;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -972,10 +861,7 @@ record SessionAgentStartMetadataGenerationParams(
         }
 
         /**
-         * Sets the {@code description} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code description}: The user's description of the agent to create.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder description(String value) {
@@ -984,10 +870,8 @@ record SessionAgentStartMetadataGenerationParams(
         }
 
         /**
-         * Sets the {@code availableModels} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code availableModels}: The displayed models. Omission uses the session cache; an empty list
+         * remains empty before BYOK models are merged.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder availableModels(List<AgentMetadataModel> value) {
@@ -995,12 +879,7 @@ record SessionAgentStartMetadataGenerationParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionAgentStartMetadataGenerationParams build() {
             return new SessionAgentStartMetadataGenerationParams(sessionId, WireJson.required(description, "description"), availableModels);
         }

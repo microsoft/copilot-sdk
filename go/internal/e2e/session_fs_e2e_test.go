@@ -40,8 +40,7 @@ func TestSessionFSE2E(t *testing.T) {
 	})
 	t.Cleanup(func() { client.ForceStop() })
 
-	t.Run("should fork provider storage without a destination session handle", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
+	ctx.RunReplay(t, "should fork provider storage without a destination session handle", func(t *testing.T) {
 		var resolvedMu sync.Mutex
 		var resolved []string
 		forkClient := ctx.NewClient(func(opts *copilot.ClientOptions) {
@@ -90,9 +89,7 @@ func TestSessionFSE2E(t *testing.T) {
 		requireNoError(t, source.Disconnect())
 	})
 
-	t.Run("should view an image that exists only in the binary session fs provider", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should view an image that exists only in the binary session fs provider", func(t *testing.T) {
 		imagePath := "/sdk-provider-image.png"
 		imageBytes, err := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==")
 		requireNoError(t, err)
@@ -162,9 +159,7 @@ func TestSessionFSE2E(t *testing.T) {
 		requireNoError(t, session.Disconnect(), "Failed to disconnect session")
 	})
 
-	t.Run("should load session data from fs provider on resume", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should load session data from fs provider on resume", func(t *testing.T) {
 		session1, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, State: copilot.SessionStateOptions{CreateSessionFSProvider: createSessionFSHandler}})
 		requireNoError(t, err, "Failed to create session")
 		sessionID := session1.SessionID
@@ -205,9 +200,7 @@ func TestSessionFSE2E(t *testing.T) {
 		requireNoError(t, session2.Disconnect(), "Failed to disconnect resumed session")
 	})
 
-	t.Run("should reject setProvider when sessions already exist", func(t *testing.T) {
-		ctx.ConfigureForTest(t)
-
+	ctx.RunReplay(t, "should reject setProvider when sessions already exist", func(t *testing.T) {
 		client1 := ctx.NewClient(func(opts *copilot.ClientOptions) {
 			useTCP(opts, 0, "")
 		})

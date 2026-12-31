@@ -83,16 +83,12 @@ record SessionCanvasProviderRegisterParams(
     @JsonProperty("canvases") List<?> canvases
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId, info, canvases}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -105,10 +101,7 @@ record SessionCanvasProviderRegisterParams(
         private List<?> canvases;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -117,10 +110,7 @@ record SessionCanvasProviderRegisterParams(
         }
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Connection identifier for callback routing
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder connectionId(String value) {
@@ -129,10 +119,7 @@ record SessionCanvasProviderRegisterParams(
         }
 
         /**
-         * Sets the {@code info} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code info}, even if null: Provider metadata supplied by the host
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder info(Object value) {
@@ -142,10 +129,7 @@ record SessionCanvasProviderRegisterParams(
         }
 
         /**
-         * Sets the {@code canvases} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code canvases}: Canvas contributions supplied by the provider
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder canvases(List<?> value) {
@@ -153,12 +137,7 @@ record SessionCanvasProviderRegisterParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionCanvasProviderRegisterParams build() {
             return new SessionCanvasProviderRegisterParams(sessionId, WireJson.required(connectionId, "connectionId"), WireJson.required(info, "info", $presence2),
                     WireJson.required(canvases, "canvases"));
@@ -183,16 +162,12 @@ record SessionCanvasProviderUnregisterParams(
     @JsonProperty("connectionId") String connectionId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code connectionId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -202,10 +177,7 @@ record SessionCanvasProviderUnregisterParams(
         private String connectionId;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -214,10 +186,7 @@ record SessionCanvasProviderUnregisterParams(
         }
 
         /**
-         * Sets the {@code connectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code connectionId}: Connection identifier to unregister
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder connectionId(String value) {
@@ -225,12 +194,7 @@ record SessionCanvasProviderUnregisterParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionCanvasProviderUnregisterParams build() {
             return new SessionCanvasProviderUnregisterParams(sessionId, WireJson.required(connectionId, "connectionId"));
         }

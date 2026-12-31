@@ -448,15 +448,11 @@ record McpConfigState(
      */
     McpConfigState { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code reloadRevision, ensured, ownsHost, gitHubMcpUserOverride}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -470,10 +466,9 @@ record McpConfigState(
         private Object gitHubMcpToolConfig;
 
         /**
-         * Sets the {@code reloadRevision} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code reloadRevision}: Opaque reload revision. With `awaitReload`, the revision of the
+         * admitted configuration. Without it, a readiness token that also changes while managed MCP policy input is
+         * pending.
          */
         public Builder reloadRevision(String value) {
             this.reloadRevision = value;
@@ -481,10 +476,7 @@ record McpConfigState(
         }
 
         /**
-         * Sets the {@code ensured} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ensured}: Whether a host-driven MCP load has completed for this session.
          */
         public Builder ensured(Boolean value) {
             this.ensured = value;
@@ -492,10 +484,8 @@ record McpConfigState(
         }
 
         /**
-         * Sets the {@code ownsHost} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ownsHost}: Whether this session owns its MCP host rather than borrowing a parent
+         * host.
          */
         public Builder ownsHost(Boolean value) {
             this.ownsHost = value;
@@ -503,10 +493,7 @@ record McpConfigState(
         }
 
         /**
-         * Sets the {@code mcpServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code mcpServers}: The host-provided MCP server map, when one is set.
          */
         public Builder mcpServers(Object value) {
             this.mcpServers = WireJson.trackNull(this.$explicitNulls, "mcpServers", value);
@@ -514,10 +501,8 @@ record McpConfigState(
         }
 
         /**
-         * Sets the {@code githubMcpUserOverride} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code githubMcpUserOverride}: Whether the user widened the built-in GitHub MCP tool
+         * surface.
          */
         public Builder gitHubMcpUserOverride(Boolean value) {
             this.gitHubMcpUserOverride = value;
@@ -525,22 +510,14 @@ record McpConfigState(
         }
 
         /**
-         * Sets the {@code githubMcpToolConfig} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code githubMcpToolConfig}: The built-in GitHub MCP tool configuration, when one is set.
          */
         public Builder gitHubMcpToolConfig(Object value) {
             this.gitHubMcpToolConfig = WireJson.trackNull(this.$explicitNulls, "githubMcpToolConfig", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigState build() {
             return new McpConfigState(WireJson.required(reloadRevision, "reloadRevision"), WireJson.required(ensured, "ensured"), WireJson.required(ownsHost, "ownsHost"), mcpServers,
                     WireJson.required(gitHubMcpUserOverride, "githubMcpUserOverride"), gitHubMcpToolConfig, WireJson.explicitNulls($explicitNulls::contains, "mcpServers", "githubMcpToolConfig"));
@@ -577,15 +554,11 @@ record McpConfigureGitHubResult(
     @JsonProperty("changed") Boolean changed
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code changed}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -593,22 +566,14 @@ record McpConfigureGitHubResult(
         private Boolean changed;
 
         /**
-         * Sets the {@code changed} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code changed}: Whether GitHub MCP configuration changed.
          */
         public Builder changed(Boolean value) {
             this.changed = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpConfigureGitHubResult build() {
             return new McpConfigureGitHubResult(WireJson.required(changed, "changed"));
         }
@@ -630,15 +595,11 @@ record McpFailedServer(
     @JsonProperty("error") String error
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code name}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -647,10 +608,7 @@ record McpFailedServer(
         private String error;
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code name}: The config key of the server that failed to connect.
          */
         public Builder name(String value) {
             this.name = value;
@@ -658,22 +616,14 @@ record McpFailedServer(
         }
 
         /**
-         * Sets the {@code error} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code error}: The captured connection failure detail.
          */
         public Builder error(String value) {
             this.error = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpFailedServer build() {
             return new McpFailedServer(WireJson.required(name, "name"), error);
         }
@@ -697,15 +647,11 @@ record McpStartServersResult(
     @JsonProperty("failedServers") List<McpFailedServer> failedServers
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code filteredServers}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -715,10 +661,7 @@ record McpStartServersResult(
         private List<McpFailedServer> failedServers;
 
         /**
-         * Sets the {@code filteredServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code filteredServers}: Servers filtered out before startup
          */
         public Builder filteredServers(List<McpFilteredServer> value) {
             this.filteredServers = value;
@@ -726,10 +669,7 @@ record McpStartServersResult(
         }
 
         /**
-         * Sets the {@code allowedServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code allowedServers}: Non-default servers allowed by policy
          */
         public Builder allowedServers(List<McpAllowedServer> value) {
             this.allowedServers = value;
@@ -737,22 +677,14 @@ record McpStartServersResult(
         }
 
         /**
-         * Sets the {@code failedServers} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code failedServers}: Servers whose connection attempt failed.
          */
         public Builder failedServers(List<McpFailedServer> value) {
             this.failedServers = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpStartServersResult build() {
             return new McpStartServersResult(WireJson.required(filteredServers, "filteredServers"), allowedServers, failedServers);
         }
@@ -777,16 +709,12 @@ record SessionConnectedIdeInfo(
     @JsonProperty("workspaceFolder") String workspaceFolder
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code ideName, workspaceFolder}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -796,10 +724,7 @@ record SessionConnectedIdeInfo(
         private String workspaceFolder;
 
         /**
-         * Sets the {@code ideName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code ideName}: Display name of the connected IDE, for example `VS Code`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ideName(String value) {
@@ -808,10 +733,7 @@ record SessionConnectedIdeInfo(
         }
 
         /**
-         * Sets the {@code workspaceFolder} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workspaceFolder}: Absolute path of the workspace folder the IDE has open.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder workspaceFolder(String value) {
@@ -819,12 +741,7 @@ record SessionConnectedIdeInfo(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionConnectedIdeInfo build() {
             return new SessionConnectedIdeInfo(WireJson.required(ideName, "ideName"), WireJson.required(workspaceFolder, "workspaceFolder"));
         }
@@ -848,15 +765,11 @@ record SessionMcpConfigureGitHubParams(
     @JsonProperty("authInfo") Object authInfo
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code authInfo}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -865,10 +778,7 @@ record SessionMcpConfigureGitHubParams(
         private Object authInfo;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -876,22 +786,15 @@ record SessionMcpConfigureGitHubParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code authInfo}: Credential-free authentication identity for GitHub MCP configuration.
+         * The field retains its legacy opaque schema for compatibility.
          */
         public Builder authInfo(Object value) {
             this.authInfo = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpConfigureGitHubParams build() {
             return new SessionMcpConfigureGitHubParams(sessionId, WireJson.required(authInfo, "authInfo"));
         }
@@ -915,15 +818,11 @@ record SessionMcpGetConfigStateParams(
     @JsonProperty("awaitReload") Boolean awaitReload
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -932,10 +831,7 @@ record SessionMcpGetConfigStateParams(
         private Boolean awaitReload;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -943,22 +839,16 @@ record SessionMcpGetConfigStateParams(
         }
 
         /**
-         * Sets the {@code awaitReload} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code awaitReload}: Wait until no reload holds the session's MCP reload lock, then read the
+         * admitted configuration and its reload revision. When omitted or false, read the current state without
+         * waiting.
          */
         public Builder awaitReload(Boolean value) {
             this.awaitReload = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionMcpGetConfigStateParams build() {
             return new SessionMcpGetConfigStateParams(sessionId, awaitReload);
         }
@@ -996,15 +886,11 @@ record SessionMcpInspectConfigurationParams(
      */
     SessionMcpInspectConfigurationParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code workingDirectory}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1017,10 +903,7 @@ record SessionMcpInspectConfigurationParams(
         private Object additionalConfig;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1028,10 +911,7 @@ record SessionMcpInspectConfigurationParams(
         }
 
         /**
-         * Sets the {@code workingDirectory} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code workingDirectory}: Directory whose workspace sources to inspect.
          */
         public Builder workingDirectory(String value) {
             this.workingDirectory = value;
@@ -1039,10 +919,8 @@ record SessionMcpInspectConfigurationParams(
         }
 
         /**
-         * Sets the {@code includeSessionSources} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code includeSessionSources}: Include the matching session activation snapshot and additional
+         * configuration.
          */
         public Builder includeSessionSources(Boolean value) {
             this.includeSessionSources = value;
@@ -1050,10 +928,8 @@ record SessionMcpInspectConfigurationParams(
         }
 
         /**
-         * Sets the {@code explicitPlugins} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code explicitPlugins}: Explicit host-mounted plugin records, without claiming folder trust or
+         * managed policy.
          */
         public Builder explicitPlugins(List<?> value) {
             this.explicitPlugins = value;
@@ -1061,22 +937,15 @@ record SessionMcpInspectConfigurationParams(
         }
 
         /**
-         * Sets the {@code additionalConfig} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code additionalConfig}: Additional host configuration, used only when includeSessionSources is
+         * true.
          */
         public Builder additionalConfig(Object value) {
             this.additionalConfig = WireJson.trackNull(this.$explicitNulls, "additionalConfig", value);
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpInspectConfigurationParams build() {
             return new SessionMcpInspectConfigurationParams(sessionId, WireJson.required(workingDirectory, "workingDirectory"), includeSessionSources, explicitPlugins, additionalConfig,
                     $explicitNulls);
@@ -1123,15 +992,11 @@ record SessionMcpRegisterExternalClientParams(
     @JsonProperty("config") Object config
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code serverName, client, transport, config}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1143,10 +1008,7 @@ record SessionMcpRegisterExternalClientParams(
         private Object config;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1154,10 +1016,7 @@ record SessionMcpRegisterExternalClientParams(
         }
 
         /**
-         * Sets the {@code serverName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverName}: Logical server name for the external client
          */
         public Builder serverName(String value) {
             this.serverName = value;
@@ -1165,10 +1024,8 @@ record SessionMcpRegisterExternalClientParams(
         }
 
         /**
-         * Sets the {@code client} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code client}: In-process MCP Client instance. Marked internal: cannot be serialized
+         * across the JSON-RPC boundary.
          */
         public Builder client(Object value) {
             this.client = value;
@@ -1176,10 +1033,8 @@ record SessionMcpRegisterExternalClientParams(
         }
 
         /**
-         * Sets the {@code transport} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code transport}: In-process MCP Transport instance. Marked internal: cannot be
+         * serialized across the JSON-RPC boundary.
          */
         public Builder transport(Object value) {
             this.transport = value;
@@ -1187,22 +1042,15 @@ record SessionMcpRegisterExternalClientParams(
         }
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code config}: In-process server config (MCPServerConfig) paired with the in-process
+         * client/transport. Marked internal alongside its companions.
          */
         public Builder config(Object value) {
             this.config = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpRegisterExternalClientParams build() {
             return new SessionMcpRegisterExternalClientParams(sessionId, WireJson.required(serverName, "serverName"), WireJson.required(client, "client"), WireJson.required(transport, "transport"),
                     WireJson.required(config, "config"));
@@ -1227,15 +1075,11 @@ record SessionMcpReleaseSessionDisableParams(
     @JsonProperty("serverName") String serverName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code serverName}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1244,10 +1088,7 @@ record SessionMcpReleaseSessionDisableParams(
         private String serverName;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1255,22 +1096,14 @@ record SessionMcpReleaseSessionDisableParams(
         }
 
         /**
-         * Sets the {@code serverName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverName}: Name of the MCP server whose disable the host saved.
          */
         public Builder serverName(String value) {
             this.serverName = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpReleaseSessionDisableParams build() {
             return new SessionMcpReleaseSessionDisableParams(sessionId, WireJson.required(serverName, "serverName"));
         }
@@ -1294,15 +1127,11 @@ record SessionMcpReloadWithConfigParams(
     @JsonProperty("config") Object config
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code config}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1311,10 +1140,7 @@ record SessionMcpReloadWithConfigParams(
         private Object config;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1322,22 +1148,15 @@ record SessionMcpReloadWithConfigParams(
         }
 
         /**
-         * Sets the {@code config} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code config}: Opaque runtime MCP reload configuration. Marked internal: an in-process
+         * runtime shape (reloadMcpServers throws over the wire).
          */
         public Builder config(Object value) {
             this.config = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpReloadWithConfigParams build() {
             return new SessionMcpReloadWithConfigParams(sessionId, WireJson.required(config, "config"));
         }
@@ -1369,16 +1188,12 @@ record SessionMcpSetConnectedIdeInfoParams(
      */
     SessionMcpSetConnectedIdeInfoParams { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
-    /**
-     * Returns a named builder.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1389,10 +1204,7 @@ record SessionMcpSetConnectedIdeInfoParams(
         private SessionConnectedIdeInfo ide;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1401,10 +1213,8 @@ record SessionMcpSetConnectedIdeInfoParams(
         }
 
         /**
-         * Sets the {@code ide} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code ide}: The connected IDE. Null or omitted clears the recorded IDE, which is how a host reports
+         * that it is disconnected.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder ide(SessionConnectedIdeInfo value) {
@@ -1412,12 +1222,7 @@ record SessionMcpSetConnectedIdeInfoParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public SessionMcpSetConnectedIdeInfoParams build() {
             return new SessionMcpSetConnectedIdeInfoParams(sessionId, ide, $explicitNulls);
         }
@@ -1457,16 +1262,12 @@ record SessionMcpStopPluginServersParams(
     @JsonProperty("pluginName") String pluginName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code pluginName}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -1476,10 +1277,7 @@ record SessionMcpStopPluginServersParams(
         private String pluginName;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder sessionId(String value) {
@@ -1488,10 +1286,7 @@ record SessionMcpStopPluginServersParams(
         }
 
         /**
-         * Sets the {@code pluginName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code pluginName}: Name of the plugin whose owned MCP servers must stop.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder pluginName(String value) {
@@ -1499,12 +1294,7 @@ record SessionMcpStopPluginServersParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpStopPluginServersParams build() {
             return new SessionMcpStopPluginServersParams(sessionId, WireJson.required(pluginName, "pluginName"));
         }
@@ -1528,15 +1318,11 @@ record SessionMcpUnregisterExternalClientParams(
     @JsonProperty("serverName") String serverName
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code serverName}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -1545,10 +1331,7 @@ record SessionMcpUnregisterExternalClientParams(
         private String serverName;
 
         /**
-         * Sets the {@code sessionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code sessionId}: Target session identifier
          */
         public Builder sessionId(String value) {
             this.sessionId = value;
@@ -1556,22 +1339,14 @@ record SessionMcpUnregisterExternalClientParams(
         }
 
         /**
-         * Sets the {@code serverName} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code serverName}: Server name of the external client to unregister
          */
         public Builder serverName(String value) {
             this.serverName = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SessionMcpUnregisterExternalClientParams build() {
             return new SessionMcpUnregisterExternalClientParams(sessionId, WireJson.required(serverName, "serverName"));
         }

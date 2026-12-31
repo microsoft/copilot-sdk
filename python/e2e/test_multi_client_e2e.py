@@ -5,16 +5,13 @@ multiple clients are connected to the same CLI server session.
 """
 
 import asyncio
-import contextlib
 import os
-import shutil
-import tempfile
 
 import pytest
 import pytest_asyncio
 from pydantic import BaseModel, Field
 
-from copilot import CopilotClient, RuntimeConnection, define_tool
+from copilot import CopilotClient, define_tool
 from copilot.rpc import (
     PermissionDecisionApproveOnce,
     PermissionDecisionReject,
@@ -23,65 +20,18 @@ from copilot.session import PermissionHandler, PermissionNoResult
 from copilot.tools import ToolInvocation
 
 from .testharness import wait_for_event
-from .testharness.proxy import CapiProxy
+from .testharness.multi_client import MultiClientServer, external_client
 
 pytestmark = pytest.mark.asyncio(loop_scope="module")
 
 
-class MultiClientContext:
+class MultiClientContext(MultiClientServer):
     """Extended test context that manages two clients connected to the same CLI server."""
 
-    def __init__(self):
-        self.cli_path: str = ""
-        self.home_dir: str = ""
-        self.work_dir: str = ""
-        self.proxy_url: str = ""
-        self._proxy: CapiProxy | None = None
-        self._client1: CopilotClient | None = None
-        self._client2: CopilotClient | None = None
-
     async def setup(self):
-        from .testharness.context import get_cli_path_for_tests
-
-        self.cli_path = get_cli_path_for_tests()
-        self.home_dir = os.path.realpath(tempfile.mkdtemp(prefix="copilot-multi-config-"))
-        self.work_dir = os.path.realpath(tempfile.mkdtemp(prefix="copilot-multi-work-"))
-
-        self._proxy = CapiProxy()
-        self.proxy_url = await self._proxy.start()
-
-        github_token = (
-            "fake-token-for-e2e-tests" if os.environ.get("GITHUB_ACTIONS") == "true" else None
-        )
-
-        # Client 1 uses TCP mode so a second client can connect to the same server
-        self._client1 = CopilotClient(
-            mode="coding-agent",
-            runtime=RuntimeConnection.for_spawned_tcp(
-                path=self.cli_path,
-                connection_token="py-tcp-shared-test-token",
-                working_directory=self.work_dir,
-                env=self.get_env(),
-            ),
-            github={"token": github_token},
-        )
-
-        # Trigger connection by creating and disconnecting an init session
-        init_session = await self._client1.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
-        await init_session.disconnect()
-
-        # Read the actual port from client 1 and create client 2
-        actual_port = self._client1.runtime_port
+        actual_port = await self.start_owner("multi")
         assert actual_port is not None, "Client 1 should have an actual port after connecting"
-
-        self._client2 = CopilotClient(
-            mode="coding-agent",
-            runtime=RuntimeConnection.for_tcp(
-                "127.0.0.1", actual_port, connection_token="py-tcp-shared-test-token"
-            ),
-        )
+        self._client2 = external_client(actual_port)
 
     async def teardown(self, test_failed: bool = False):
         if self._client2:
@@ -98,51 +48,7 @@ class MultiClientContext:
                 pass
             self._client1 = None
 
-        if self._proxy:
-            await self._proxy.stop(skip_writing_cache=test_failed)
-            self._proxy = None
-
-        if self.home_dir and os.path.exists(self.home_dir):
-            shutil.rmtree(self.home_dir, ignore_errors=True)
-        if self.work_dir and os.path.exists(self.work_dir):
-            shutil.rmtree(self.work_dir, ignore_errors=True)
-
-    async def configure_for_test(self, test_file: str, test_name: str):
-        import re
-
-        sanitized_name = re.sub(r"[^a-zA-Z0-9]", "_", test_name).lower()
-        # Use the same snapshot directory structure as the standard context
-        from .testharness.context import SNAPSHOTS_DIR
-
-        snapshot_path = SNAPSHOTS_DIR / test_file / f"{sanitized_name}.yaml"
-        abs_snapshot_path = str(snapshot_path.resolve())
-
-        if self._proxy:
-            await self._proxy.configure(abs_snapshot_path, self.work_dir)
-
-        # Clear temp directories between tests; tolerate Windows holding the
-        # SQLite session-store.db open briefly after the CLI subprocess exits.
-        from pathlib import Path
-
-        for base_dir in (self.home_dir, self.work_dir):
-            for item in Path(base_dir).iterdir():
-                if item.is_dir():
-                    shutil.rmtree(item, ignore_errors=True)
-                else:
-                    with contextlib.suppress(OSError):
-                        item.unlink(missing_ok=True)
-
-    def get_env(self) -> dict:
-        env = os.environ.copy()
-        env.update(
-            {
-                "COPILOT_API_URL": self.proxy_url,
-                "COPILOT_HOME": self.home_dir,
-                "XDG_CONFIG_HOME": self.home_dir,
-                "XDG_STATE_HOME": self.home_dir,
-            }
-        )
-        return env
+        await self.stop_proxy_and_clean_dirs(test_failed)
 
     @property
     def client1(self) -> CopilotClient:

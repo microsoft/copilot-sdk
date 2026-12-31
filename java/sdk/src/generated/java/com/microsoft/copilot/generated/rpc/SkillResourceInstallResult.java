@@ -30,15 +30,11 @@ record SkillResourceInstallResult(
     @JsonProperty("scope") SkillResourceInstallScope scope
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code kind, path}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -49,10 +45,7 @@ record SkillResourceInstallResult(
         private SkillResourceInstallScope scope;
 
         /**
-         * Sets the {@code kind} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code kind}: Source classification.
          */
         public Builder kind(SkillResourceInstallKind value) {
             this.kind = value;
@@ -60,10 +53,7 @@ record SkillResourceInstallResult(
         }
 
         /**
-         * Sets the {@code path} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code path}: Installed definition path or registered directory.
          */
         public Builder path(String value) {
             this.path = value;
@@ -71,10 +61,7 @@ record SkillResourceInstallResult(
         }
 
         /**
-         * Sets the {@code name} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code name}: Skill name, absent for a registered directory.
          */
         public Builder name(String value) {
             this.name = value;
@@ -82,22 +69,14 @@ record SkillResourceInstallResult(
         }
 
         /**
-         * Sets the {@code scope} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code scope}: Destination scope, absent for a registered directory.
          */
         public Builder scope(SkillResourceInstallScope value) {
             this.scope = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public SkillResourceInstallResult build() {
             return new SkillResourceInstallResult(WireJson.required(kind, "kind"), WireJson.required(path, "path"), name, scope);
         }

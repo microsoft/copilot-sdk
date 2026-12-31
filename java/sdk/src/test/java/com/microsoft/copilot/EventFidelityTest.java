@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +20,6 @@ import com.microsoft.copilot.generated.AssistantUsageEvent;
 import com.microsoft.copilot.generated.SessionEvent;
 import com.microsoft.copilot.generated.SessionUsageInfoEvent;
 import com.microsoft.copilot.rpc.MessageOptions;
-import com.microsoft.copilot.rpc.PermissionHandler;
 
 /**
  * E2E tests for event fidelity — verifying the shape, ordering, and presence of
@@ -33,18 +32,12 @@ import com.microsoft.copilot.rpc.PermissionHandler;
 @Tag("e2e")
 public class EventFidelityTest {
 
+    @AutoClose
     private static E2ETestContext ctx;
 
     @BeforeAll
     static void setup() throws Exception {
         ctx = E2ETestContext.create();
-    }
-
-    @AfterAll
-    static void teardown() throws Exception {
-        if (ctx != null) {
-            ctx.close();
-        }
     }
 
     /**
@@ -59,8 +52,7 @@ public class EventFidelityTest {
         ctx.configureForTest("event_fidelity", "should_emit_assistant_usage_event_after_model_call");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             List<SessionEvent> events = new CopyOnWriteArrayList<>();
             session.on(events::add);
@@ -93,8 +85,7 @@ public class EventFidelityTest {
         ctx.configureForTest("event_fidelity", "should_emit_session_usage_info_event_after_model_call");
 
         try (CopilotClient client = ctx.createClient()) {
-            CopilotSession session = client.createSession(ctx.newSessionConfig().setPermissions(
-                    ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL))).get();
+            CopilotSession session = client.createSession(ctx.newApproveAllSessionConfig()).get();
 
             List<SessionEvent> events = new CopyOnWriteArrayList<>();
             session.on(events::add);

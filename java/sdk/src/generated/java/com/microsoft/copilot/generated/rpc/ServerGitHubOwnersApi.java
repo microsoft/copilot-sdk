@@ -79,15 +79,11 @@ record GitHubOwnerOption(
     @JsonProperty("type") String type
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code login, type}} */
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     public static final class Builder {
@@ -96,10 +92,7 @@ record GitHubOwnerOption(
         private String type;
 
         /**
-         * Sets the {@code login} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code login}: The owner's GitHub login.
          */
         public Builder login(String value) {
             this.login = value;
@@ -107,22 +100,15 @@ record GitHubOwnerOption(
         }
 
         /**
-         * Sets the {@code type} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code type}: Which kind of owner this is. The authenticated user's own account is always
+         * reported as `user`.
          */
         public Builder type(String value) {
             this.type = value;
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubOwnerOption build() {
             return new GitHubOwnerOption(WireJson.required(login, "login"), WireJson.required(type, "type"));
         }
@@ -144,16 +130,12 @@ record GitHubOwnersCancelParams(
     @JsonProperty("requestId") Long requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -162,10 +144,7 @@ record GitHubOwnersCancelParams(
         private Long requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request id the listing was started with.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -173,12 +152,7 @@ record GitHubOwnersCancelParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubOwnersCancelParams build() {
             return new GitHubOwnersCancelParams(WireJson.required(requestId, "requestId"));
         }
@@ -201,16 +175,12 @@ record GitHubOwnersCancelResult(
     @JsonProperty("canceled") Boolean canceled
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code canceled}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -219,10 +189,9 @@ record GitHubOwnersCancelResult(
         private Boolean canceled;
 
         /**
-         * Sets the {@code canceled} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code canceled}: True when a listing with the id was running and the cancel stopped it.
+         * False when the id was never registered, was registered but unused, was released after being abandoned, or its
+         * listing had ended. An unused id is released and cannot start a later listing.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder canceled(Boolean value) {
@@ -230,12 +199,7 @@ record GitHubOwnersCancelResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubOwnersCancelResult build() {
             return new GitHubOwnersCancelResult(WireJson.required(canceled, "canceled"));
         }
@@ -260,16 +224,12 @@ record GitHubOwnersListParams(
     @JsonProperty("authInfo") Object authInfo
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId, authInfo}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -280,10 +240,9 @@ record GitHubOwnersListParams(
         private boolean $presence1;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request id from `gitHubOwners.nextRequestId`. An id that was never
+         * registered, canceled before use, released after being abandoned, or already used is refused rather than
+         * silently running uncancellable.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -292,10 +251,9 @@ record GitHubOwnersListParams(
         }
 
         /**
-         * Sets the {@code authInfo} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Must call this setter for {@code authInfo}, even if null: The credential the listing runs under, carried
+         * opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it.
+         * No credential travels: this selects one the runtime already holds.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder authInfo(Object value) {
@@ -304,12 +262,7 @@ record GitHubOwnersListParams(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubOwnersListParams build() {
             return new GitHubOwnersListParams(WireJson.required(requestId, "requestId"), WireJson.required(authInfo, "authInfo", $presence1));
         }
@@ -338,16 +291,12 @@ record GitHubOwnersListResult(
     @JsonProperty("throwError") String throwError
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder with no required setters} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -359,10 +308,8 @@ record GitHubOwnersListResult(
         private String throwError;
 
         /**
-         * Sets the {@code owners} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code owners}: The owners, on success: the authenticated user first, then the organizations they
+         * belong to.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder owners(List<GitHubOwnerOption> value) {
@@ -371,10 +318,8 @@ record GitHubOwnersListResult(
         }
 
         /**
-         * Sets the {@code message} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code message}: Why no owners could be listed, phrased for a user. Present when the listing failed
+         * in a way the caller should render rather than raise.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder message(String value) {
@@ -383,10 +328,8 @@ record GitHubOwnersListResult(
         }
 
         /**
-         * Sets the {@code warning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code warning}: A line the caller should log. Present only alongside `message`, and only for
+         * failures worth recording.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder warning(String value) {
@@ -395,10 +338,9 @@ record GitHubOwnersListResult(
         }
 
         /**
-         * Sets the {@code throwError} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code throwError}: A malformed request or an unreadable credential, which the caller raises instead
+         * of rendering. Kept a field rather than a dispatch error so it stays distinct from `message`, which the caller
+         * renders.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder throwError(String value) {
@@ -406,12 +348,7 @@ record GitHubOwnersListResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} */
         public GitHubOwnersListResult build() {
             return new GitHubOwnersListResult(owners, message, warning, throwError);
         }
@@ -434,16 +371,12 @@ record GitHubOwnersRequestIdResult(
     @JsonProperty("requestId") Long requestId
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code requestId}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -452,10 +385,8 @@ record GitHubOwnersRequestIdResult(
         private Long requestId;
 
         /**
-         * Sets the {@code requestId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code requestId}: Request id to pass to `gitHubOwners.list` and, to abandon it,
+         * `gitHubOwners.cancel`.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder requestId(Long value) {
@@ -463,12 +394,7 @@ record GitHubOwnersRequestIdResult(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public GitHubOwnersRequestIdResult build() {
             return new GitHubOwnersRequestIdResult(WireJson.required(requestId, "requestId"));
         }

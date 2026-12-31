@@ -40,16 +40,12 @@ record McpInvocationAudience(
     @JsonProperty("firstLaunchAtMillis") Double firstLaunchAtMillis
 ) {
 
-    /**
-     * Returns a named builder as an alternative to the implicit positional constructor.
-     * @return a new builder
-     * @since 2.0.0
-     */
+    /** {@return a new builder requiring calls to {@code isStaff, isExperimental, isTeam, streamerMode}} */
     @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
-     * Named construction for this record.
+     * Named alternative to positional construction. Setters take wire values and return this builder.
      * @since 2.0.0
      */
     @com.microsoft.copilot.CopilotExperimental
@@ -64,10 +60,7 @@ record McpInvocationAudience(
         private Double firstLaunchAtMillis;
 
         /**
-         * Sets the {@code isStaff} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isStaff}: Whether this installation belongs to staff.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isStaff(Boolean value) {
@@ -76,10 +69,7 @@ record McpInvocationAudience(
         }
 
         /**
-         * Sets the {@code isStaffGithub} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isStaffGithub}: Whether this installation belongs to GitHub staff.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isStaffGitHub(Boolean value) {
@@ -88,10 +78,7 @@ record McpInvocationAudience(
         }
 
         /**
-         * Sets the {@code isStaffMicrosoft} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code isStaffMicrosoft}: Whether this installation belongs to Microsoft staff.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isStaffMicrosoft(Boolean value) {
@@ -100,10 +87,7 @@ record McpInvocationAudience(
         }
 
         /**
-         * Sets the {@code isExperimental} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isExperimental}: Whether experimental capabilities are enabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isExperimental(Boolean value) {
@@ -112,10 +96,7 @@ record McpInvocationAudience(
         }
 
         /**
-         * Sets the {@code isTeam} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code isTeam}: Whether team capabilities are enabled.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder isTeam(Boolean value) {
@@ -124,10 +105,7 @@ record McpInvocationAudience(
         }
 
         /**
-         * Sets the {@code streamerMode} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Required, non-null {@code streamerMode}: Whether streamer mode is active.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder streamerMode(Boolean value) {
@@ -136,10 +114,7 @@ record McpInvocationAudience(
         }
 
         /**
-         * Sets the {@code firstLaunchAtMillis} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
+         * Optional {@code firstLaunchAtMillis}: First launch time in Unix milliseconds.
          */
         @com.microsoft.copilot.CopilotExperimental
         public Builder firstLaunchAtMillis(Double value) {
@@ -147,12 +122,7 @@ record McpInvocationAudience(
             return this;
         }
 
-        /**
-         * Builds a record after checking required property presence.
-         * @return a new record
-         * @throws IllegalStateException if a required property is missing
-         * @since 2.0.0
-         */
+        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
         public McpInvocationAudience build() {
             return new McpInvocationAudience(WireJson.required(isStaff, "isStaff"), isStaffGitHub, isStaffMicrosoft, WireJson.required(isExperimental, "isExperimental"),
                     WireJson.required(isTeam, "isTeam"), WireJson.required(streamerMode, "streamerMode"), firstLaunchAtMillis);
