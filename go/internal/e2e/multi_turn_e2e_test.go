@@ -28,11 +28,7 @@ func TestMultiTurnE2E(t *testing.T) {
 			mu.Unlock()
 		})
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
-			Prompt: "Create a file called 'greeting.txt' with the content 'Hello from multi-turn test'.",
-		}); err != nil {
-			t.Fatalf("First SendAndWait failed: %v", err)
-		}
+		requireTurnSuccess(t, session, "Create a file called 'greeting.txt' with the content 'Hello from multi-turn test'.", "First SendAndWait failed")
 		// File should have been created with the expected content
 		greetingContent, err := os.ReadFile(filepath.Join(ctx.WorkDir, "greeting.txt"))
 		requireNoError(t, err, "Failed to read greeting.txt")

@@ -59,11 +59,7 @@ pub struct ClientOptions {
     /// Models settings.
     pub models: ClientModelOptions,
 }
-impl std::fmt::Debug for ClientOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ClientOptions").finish_non_exhaustive()
-    }
-}
+opaque_debug!(ClientOptions);
 impl ClientOptions {
     /// Construct client settings with an explicitly selected [`ClientMode`].
     ///
@@ -295,12 +291,7 @@ pub struct ClientPluginOptions {
     /// trusted built-in plugin directory set before sessions can be created.
     pub builtin_directories: Vec<PathBuf>,
 }
-impl std::fmt::Debug for ClientPluginOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ClientPluginOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(ClientPluginOptions);
 impl ClientPluginOptions {
     /// Construct default settings.
     pub fn new() -> Self {
@@ -331,12 +322,7 @@ pub struct ClientExtensionOptions {
     /// of sessions.
     pub launch_provider: Option<Arc<dyn crate::extension_launch_provider::ExtensionLaunchProvider>>,
 }
-impl std::fmt::Debug for ClientExtensionOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ClientExtensionOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(ClientExtensionOptions);
 impl ClientExtensionOptions {
     /// Construct default settings.
     pub fn new() -> Self {
@@ -365,12 +351,7 @@ pub struct ClientInstallationOptions {
     pub confirmation_handler:
         Option<Arc<dyn crate::installation_confirmation::InstallationConfirmationHandler>>,
 }
-impl std::fmt::Debug for ClientInstallationOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ClientInstallationOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(ClientInstallationOptions);
 impl ClientInstallationOptions {
     /// Construct default settings.
     pub fn new() -> Self {
@@ -417,12 +398,7 @@ pub struct ClientGitHubOptions {
     #[doc(hidden)]
     pub on_telemetry: Option<crate::github_telemetry::GitHubTelemetryCallback>,
 }
-impl std::fmt::Debug for ClientGitHubOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ClientGitHubOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(ClientGitHubOptions);
 impl ClientGitHubOptions {
     /// Construct default settings.
     pub fn new() -> Self {
@@ -514,12 +490,7 @@ pub struct ClientObservabilityOptions {
     /// [`ClientGitHubOptions::on_telemetry`] forwarding remain independent.
     pub disable_client_telemetry: bool,
 }
-impl std::fmt::Debug for ClientObservabilityOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ClientObservabilityOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(ClientObservabilityOptions);
 impl ClientObservabilityOptions {
     /// Construct default settings.
     pub fn new() -> Self {
@@ -576,11 +547,7 @@ pub struct ClientModelOptions {
     /// instead of issuing the calls itself.
     pub request_handler: Option<Arc<dyn crate::copilot_request_handler::CopilotRequestHandler>>,
 }
-impl std::fmt::Debug for ClientModelOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ClientModelOptions").finish_non_exhaustive()
-    }
-}
+opaque_debug!(ClientModelOptions);
 impl ClientModelOptions {
     /// Construct default settings.
     pub fn new() -> Self {
@@ -644,12 +611,7 @@ pub struct OwnedRuntimeOptions {
     /// binary altogether, use [`CliProgram::Path`] or `COPILOT_CLI_PATH`.
     pub bundled_cli_extract_directory: Option<PathBuf>,
 }
-impl std::fmt::Debug for OwnedRuntimeOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("OwnedRuntimeOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(OwnedRuntimeOptions);
 impl OwnedRuntimeOptions {
     /// Construct default settings.
     pub fn new() -> Self {
@@ -748,12 +710,7 @@ pub struct InProcessRuntimeOptions {
     /// ```
     pub file_logging_path: Option<PathBuf>,
 }
-impl std::fmt::Debug for InProcessRuntimeOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("InProcessRuntimeOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(InProcessRuntimeOptions);
 impl InProcessRuntimeOptions {
     /// Construct default settings.
     pub fn new() -> Self {

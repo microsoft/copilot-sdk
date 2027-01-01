@@ -184,21 +184,13 @@ public class ClientE2ETests(E2ETestFixture fixture) : IClassFixture<E2ETestFixtu
     {
         const string connectionToken = "client-e2e-runtime-port-token";
 
-        await using var client = Ctx.CreateClient(new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: connectionToken),
-        });
+        await using var client = Ctx.CreateTcpServerClient(connectionToken);
         await client.StartAsync();
         var port = client.RuntimePort
             ?? throw new InvalidOperationException("Client must be using TCP transport.");
 
         // Stopping a client of an external runtime leaves that runtime running, so it keeps the port.
-        await using var external = Ctx.CreateClient(new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: connectionToken),
-        });
+        await using var external = Ctx.CreateTcpPeer(port, connectionToken);
         await external.StartAsync();
         await StopClientAsync(external);
         Assert.Equal(port, external.RuntimePort);
@@ -307,21 +299,13 @@ public class ClientE2ETests(E2ETestFixture fixture) : IClassFixture<E2ETestFixtu
         const string connectionToken = "client-e2e-resume-token";
 
         await using var ctx = await E2ETestContext.CreateAsync();
-        await using var client = ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: connectionToken)
-        });
+        await using var client = ctx.CreateTcpServerClient(connectionToken);
         await using var originalSession = await ctx.CreateSessionAsync(client, new CreateSessionOptions());
 
         var port = client.RuntimePort
             ?? throw new InvalidOperationException("Client must be using TCP transport to support multi-client resume.");
 
-        await using var resumeClient = ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: connectionToken)
-        });
+        await using var resumeClient = ctx.CreateTcpPeer(port, connectionToken);
         await using var resumedSession = await ctx.ResumeSessionAsync(resumeClient, originalSession.SessionId, new());
 
         Assert.Equal(originalSession.SessionId, resumedSession.SessionId);

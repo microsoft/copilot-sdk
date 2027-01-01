@@ -339,27 +339,20 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesMetaClass_withCorrectToolNames() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class MyTools {
-                    @CopilotTool("Sets the current phase")
-                    public String setCurrentPhase(@CopilotToolParam("The phase") String phase) {
-                        return "done";
-                    }
-                    @CopilotTool("Search for items")
-                    public String searchItems(@CopilotToolParam("Keyword") String keyword) {
-                        return "found";
-                    }
-                    @CopilotTool(value = "Custom grep", name = "grep")
-                    public String grepOverride(@CopilotToolParam("Query") String query) {
-                        return "result";
-                    }
+        CompilationResult result = compileToolHolder("MyTools", """
+                @CopilotTool("Sets the current phase")
+                public String setCurrentPhase(@CopilotToolParam("The phase") String phase) {
+                    return "done";
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.MyTools", source)));
+                @CopilotTool("Search for items")
+                public String searchItems(@CopilotToolParam("Keyword") String keyword) {
+                    return "found";
+                }
+                @CopilotTool(value = "Custom grep", name = "grep")
+                public String grepOverride(@CopilotToolParam("Query") String query) {
+                    return "result";
+                }
+                """);
 
         assertNoErrors(result);
         // Verify generated source contains the expected tool names
@@ -417,29 +410,22 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesLoadableCompanions_forStaticNestedClasses() throws Exception {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class NestedHolder {
-                    public static class Tools {
-                        @CopilotTool("Greets a user")
-                        public String greet(@CopilotToolParam("Name") String name) {
-                            return "Hello " + name;
-                        }
+        CompilationResult result = compileToolHolder("NestedHolder", """
+                public static class Tools {
+                    @CopilotTool("Greets a user")
+                    public String greet(@CopilotToolParam("Name") String name) {
+                        return "Hello " + name;
                     }
-                    public static class Group {
-                        public static class Tools {
-                            @CopilotTool("Echoes a word")
-                            public static String echo(@CopilotToolParam("Word") String word) {
-                                return word;
-                            }
+                }
+                public static class Group {
+                    public static class Tools {
+                        @CopilotTool("Echoes a word")
+                        public static String echo(@CopilotToolParam("Word") String word) {
+                            return word;
                         }
                     }
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.NestedHolder", source)));
+                """);
 
         assertNoErrors(result);
         try (URLClassLoader loader = new URLClassLoader(new java.net.URL[]{result.outputDir.toUri().toURL()},
@@ -457,21 +443,14 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesLoadableCompanion_forInnerClass() throws Exception {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class InnerHolder {
-                    public class Tools {
-                        @CopilotTool("Greets a user")
-                        public String greet(@CopilotToolParam("Name") String name) {
-                            return "Hello " + name;
-                        }
+        CompilationResult result = compileToolHolder("InnerHolder", """
+                public class Tools {
+                    @CopilotTool("Greets a user")
+                    public String greet(@CopilotToolParam("Name") String name) {
+                        return "Hello " + name;
                     }
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.InnerHolder", source)));
+                """);
 
         assertNoErrors(result);
         try (URLClassLoader loader = new URLClassLoader(new java.net.URL[]{result.outputDir.toUri().toURL()},
@@ -585,19 +564,13 @@ class CopilotToolProcessorTest {
 
     @Test
     void emitsError_forRequiredWithDefaultValue() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class ConflictTools {
-                    @CopilotTool("Conflicting params")
-                    public String doSomething(@CopilotToolParam(value = "desc", required = true, defaultValue = "hello") String param) {
-                        return "done";
-                    }
-                }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.ConflictTools", source)));
+        CompilationResult result = compileToolHolder("ConflictTools",
+                """
+                        @CopilotTool("Conflicting params")
+                        public String doSomething(@CopilotToolParam(value = "desc", required = true, defaultValue = "hello") String param) {
+                            return "done";
+                        }
+                        """);
 
         assertTrue(hasErrorContaining(result, "required=true"),
                 "Expected compile error for required+defaultValue conflict, got: " + result.diagnostics);
@@ -605,19 +578,12 @@ class CopilotToolProcessorTest {
 
     @Test
     void emitsError_forOptionalPrimitiveWithoutDefaultValue() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class OptionalPrimitiveTools {
-                    @CopilotTool("Optional primitive")
-                    public String doSomething(@CopilotToolParam(value = "Limit", required = false) int limit) {
-                        return "done";
-                    }
+        CompilationResult result = compileToolHolder("OptionalPrimitiveTools", """
+                @CopilotTool("Optional primitive")
+                public String doSomething(@CopilotToolParam(value = "Limit", required = false) int limit) {
+                    return "done";
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.OptionalPrimitiveTools", source)));
+                """);
 
         assertTrue(hasErrorContaining(result, "required=false"),
                 "Expected compile error for optional primitive without defaultValue, got: " + result.diagnostics);
@@ -625,21 +591,13 @@ class CopilotToolProcessorTest {
 
     @Test
     void emitsError_forSingleRecordWrapperDefaultValue() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class SingleRecordDefaultTools {
-                    public record SearchArgs(String query, int limit) {}
-                    @CopilotTool("Single record")
-                    public String search(@CopilotToolParam(defaultValue = "fallback") SearchArgs req) {
-                        return req.query();
-                    }
+        CompilationResult result = compileToolHolder("SingleRecordDefaultTools", """
+                public record SearchArgs(String query, int limit) {}
+                @CopilotTool("Single record")
+                public String search(@CopilotToolParam(defaultValue = "fallback") SearchArgs req) {
+                    return req.query();
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(
-                List.of(inMemorySource("test.SingleRecordDefaultTools", source)));
+                """);
 
         assertTrue(hasErrorContaining(result, "single-record tool parameters"),
                 "Expected compile error for single-record wrapper defaultValue, got: " + result.diagnostics);
@@ -647,21 +605,13 @@ class CopilotToolProcessorTest {
 
     @Test
     void emitsError_forSingleRecordWrapperSchemaWithoutUnsupportedGuidance() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class SingleRecordSchemaTools {
-                    public record SearchArgs(String query, int limit) {}
-                    @CopilotTool("Single record")
-                    public String search(@CopilotToolParam(schema = "{\\"type\\":\\"object\\"}") SearchArgs req) {
-                    return req.query();
-                    }
+        CompilationResult result = compileToolHolder("SingleRecordSchemaTools", """
+                public record SearchArgs(String query, int limit) {}
+                @CopilotTool("Single record")
+                public String search(@CopilotToolParam(schema = "{\\"type\\":\\"object\\"}") SearchArgs req) {
+                return req.query();
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(
-                List.of(inMemorySource("test.SingleRecordSchemaTools", source)));
+                """);
 
         assertTrue(hasErrorContaining(result, "schema=...) is not supported on single-record tool parameters"),
                 "Expected unsupported schema diagnostic, got: " + result.diagnostics);
@@ -671,20 +621,14 @@ class CopilotToolProcessorTest {
 
     @Test
     void emitsError_forSingleRecordWrapperMetadataOverrides() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class SingleRecordMetaTools {
-                    public record SearchArgs(String query, int limit) {}
-                    @CopilotTool("Single record")
-                    public String search(@CopilotToolParam(value = "Search input", required = false, name = "input") SearchArgs req) {
-                        return req.query();
-                    }
-                }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.SingleRecordMetaTools", source)));
+        CompilationResult result = compileToolHolder("SingleRecordMetaTools",
+                """
+                        public record SearchArgs(String query, int limit) {}
+                        @CopilotTool("Single record")
+                        public String search(@CopilotToolParam(value = "Search input", required = false, name = "input") SearchArgs req) {
+                            return req.query();
+                        }
+                        """);
 
         assertTrue(hasErrorContaining(result, "name/value/required"),
                 "Expected compile error for single-record wrapper metadata overrides, got: " + result.diagnostics);
@@ -694,24 +638,17 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatedSchemaOverride_supportsCustomTypeHandlerInvocation() throws Exception {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class AnnotationSchemaTools {
-                    public static class CustomDateTime {
-                        public String value;
-                    }
-                    @CopilotTool("Schedule meeting")
-                    public String schedule(@CopilotToolParam(value = "Meeting time",
-                        schema = "{\\"type\\":\\"object\\",\\"properties\\":{\\"value\\":{\\"type\\":\\"string\\"}}}") CustomDateTime when) {
-                        return "scheduled " + when.value;
-                    }
-                }
-                """;
-
-        CompilationResult compilation = compileWithProcessor(
-                List.of(inMemorySource("test.AnnotationSchemaTools", source)));
+        CompilationResult compilation = compileToolHolder("AnnotationSchemaTools",
+                """
+                        public static class CustomDateTime {
+                            public String value;
+                        }
+                        @CopilotTool("Schedule meeting")
+                        public String schedule(@CopilotToolParam(value = "Meeting time",
+                            schema = "{\\"type\\":\\"object\\",\\"properties\\":{\\"value\\":{\\"type\\":\\"string\\"}}}") CustomDateTime when) {
+                            return "scheduled " + when.value;
+                        }
+                        """);
         assertNoErrors(compilation);
 
         try (URLClassLoader loader = new URLClassLoader(new java.net.URL[]{compilation.outputDir.toUri().toURL()},
@@ -741,22 +678,15 @@ class CopilotToolProcessorTest {
 
     @Test
     void emitsError_forSchemaWithDefaultValue() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class SchemaDefaultConflict {
-                    @CopilotTool("Do something")
-                    public String doIt(
-                            @CopilotToolParam(value = "Input",
-                                schema = "{\\"type\\":\\"string\\"}",
-                                defaultValue = "hello") String input) {
-                        return input;
-                    }
+        CompilationResult result = compileToolHolder("SchemaDefaultConflict", """
+                @CopilotTool("Do something")
+                public String doIt(
+                        @CopilotToolParam(value = "Input",
+                            schema = "{\\"type\\":\\"string\\"}",
+                            defaultValue = "hello") String input) {
+                    return input;
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.SchemaDefaultConflict", source)));
+                """);
 
         assertTrue(hasErrorContaining(result, "schema and defaultValue"),
                 "Expected compile error for schema + defaultValue conflict, got: " + result.diagnostics);
@@ -764,20 +694,13 @@ class CopilotToolProcessorTest {
 
     @Test
     void emitsError_forInvalidSchemaJson() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class InvalidSchemaTools {
-                    @CopilotTool("Do something")
-                    public String doIt(
-                            @CopilotToolParam(value = "Input", schema = "not json") String input) {
-                        return input;
-                    }
+        CompilationResult result = compileToolHolder("InvalidSchemaTools", """
+                @CopilotTool("Do something")
+                public String doIt(
+                        @CopilotToolParam(value = "Input", schema = "not json") String input) {
+                    return input;
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.InvalidSchemaTools", source)));
+                """);
 
         assertTrue(hasErrorContaining(result, "valid JSON object string"),
                 "Expected compile error for invalid schema JSON, got: " + result.diagnostics);
@@ -785,21 +708,13 @@ class CopilotToolProcessorTest {
 
     @Test
     void emitsError_forUnrepresentableSchemaNumber() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class UnrepresentableSchemaNumberTools {
-                    @CopilotTool("Do something")
-                    public String doIt(
-                            @CopilotToolParam(value = "Input", schema = "{\\"maximum\\":1e9999999999}") String input) {
-                        return input;
-                    }
+        CompilationResult result = compileToolHolder("UnrepresentableSchemaNumberTools", """
+                @CopilotTool("Do something")
+                public String doIt(
+                        @CopilotToolParam(value = "Input", schema = "{\\"maximum\\":1e9999999999}") String input) {
+                    return input;
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(
-                List.of(inMemorySource("test.UnrepresentableSchemaNumberTools", source)));
+                """);
 
         assertTrue(hasErrorContaining(result, "Number cannot be represented"),
                 "Expected compile error for unrepresentable schema number, got: " + result.diagnostics);
@@ -807,39 +722,26 @@ class CopilotToolProcessorTest {
 
     @Test
     void compilesSuccessfully_forEmptySchemaFallsThrough() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class EmptySchemaTools {
-                    @CopilotTool("Search")
-                    public String search(@CopilotToolParam(value = "Query", schema = "") String query) {
-                        return query;
-                    }
+        CompilationResult result = compileToolHolder("EmptySchemaTools", """
+                @CopilotTool("Search")
+                public String search(@CopilotToolParam(value = "Query", schema = "") String query) {
+                    return query;
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.EmptySchemaTools", source)));
+                """);
 
         assertNoErrors(result);
     }
 
     @Test
     void generatesSchemaOverride_withLargeObjectsNullAndNumbers() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class ComplexSchemaTools {
-                    @CopilotTool("Complex schema")
-                    public String useSchema(@CopilotToolParam(value = "Input",
-                        schema = "{\\"type\\":\\"object\\",\\"const\\":null,\\"enum\\":[\\"x\\",null],\\"minimum\\":2147483648,\\"k1\\":true,\\"k2\\":true,\\"k3\\":true,\\"k4\\":true,\\"k5\\":true,\\"k6\\":true,\\"k7\\":true}") String input) {
-                        return input;
-                    }
-                }
-                """;
-
-        String generated = compileToolMetadata("test.ComplexSchemaTools", source);
+        String generated = compileHolderMetadata("ComplexSchemaTools",
+                """
+                        @CopilotTool("Complex schema")
+                        public String useSchema(@CopilotToolParam(value = "Input",
+                            schema = "{\\"type\\":\\"object\\",\\"const\\":null,\\"enum\\":[\\"x\\",null],\\"minimum\\":2147483648,\\"k1\\":true,\\"k2\\":true,\\"k3\\":true,\\"k4\\":true,\\"k5\\":true,\\"k6\\":true,\\"k7\\":true}") String input) {
+                            return input;
+                        }
+                        """);
         assertTrue(generated.contains("mapOfNullable("), "Expected arity-independent map helper, got:\n" + generated);
         assertTrue(generated.contains("new java.math.BigDecimal(\"2147483648\")"),
                 "Expected safe numeric source, got:\n" + generated);
@@ -897,19 +799,12 @@ class CopilotToolProcessorTest {
 
     @Test
     void emitsError_forWhitespaceOnlyParamDescription() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class WhitespaceDescTools {
-                    @CopilotTool("Search for items")
-                    public String searchItems(@CopilotToolParam("   ") String query) {
-                        return "results for " + query;
-                    }
+        CompilationResult result = compileToolHolder("WhitespaceDescTools", """
+                @CopilotTool("Search for items")
+                public String searchItems(@CopilotToolParam("   ") String query) {
+                    return "results for " + query;
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.WhitespaceDescTools", source)));
+                """);
 
         assertTrue(hasErrorContaining(result, "blank value (description)"),
                 "Expected compile error for whitespace-only @CopilotToolParam description, got: " + result.diagnostics);
@@ -917,20 +812,13 @@ class CopilotToolProcessorTest {
 
     @Test
     void doesNotEmitBlankError_forSingleRecordWrapperWithDefaultAnnotation() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class RecordWrapperTools {
-                    public record SearchArgs(String query, int limit) {}
-                    @CopilotTool("Search for items")
-                    public String search(@CopilotToolParam SearchArgs args) {
-                        return args.query();
-                    }
+        CompilationResult result = compileToolHolder("RecordWrapperTools", """
+                public record SearchArgs(String query, int limit) {}
+                @CopilotTool("Search for items")
+                public String search(@CopilotToolParam SearchArgs args) {
+                    return args.query();
                 }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.RecordWrapperTools", source)));
+                """);
 
         assertFalse(hasErrorContaining(result, "blank value (description)"),
                 "Single-record wrapper should be exempt from blank description check, got: " + result.diagnostics);
@@ -940,26 +828,19 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesMetadata_withNestedFlags() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class MetaTools {
-                    @CopilotTool(value = "Reports phase", metadata = {
-                        @CopilotTool.MetadataEntry(
-                            key = "github.com/copilot:safeForTelemetry",
-                            value = @CopilotTool.MetadataValue(flags = {
-                                @CopilotTool.MetadataFlag(name = "name", value = true),
-                                @CopilotTool.MetadataFlag(name = "inputsNames", value = false)
-                            }))
-                    })
-                    public String reportPhase(@CopilotToolParam("Phase") String phase) {
-                        return phase;
-                    }
+        String generated = compileHolderMetadata("MetaTools", """
+                @CopilotTool(value = "Reports phase", metadata = {
+                    @CopilotTool.MetadataEntry(
+                        key = "github.com/copilot:safeForTelemetry",
+                        value = @CopilotTool.MetadataValue(flags = {
+                            @CopilotTool.MetadataFlag(name = "name", value = true),
+                            @CopilotTool.MetadataFlag(name = "inputsNames", value = false)
+                        }))
+                })
+                public String reportPhase(@CopilotToolParam("Phase") String phase) {
+                    return phase;
                 }
-                """;
-
-        String generated = compileToolMetadata("test.MetaTools", source);
+                """);
         assertTrue(generated.contains("Map.<String, Object>of(\"github.com/copilot:safeForTelemetry\""),
                 "Expected typed metadata map, got:\n" + generated);
         assertTrue(generated.contains("Map.of(\"name\", true, \"inputsNames\", false)"),
@@ -968,19 +849,12 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesNullMetadata_whenAbsent() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class PlainTools {
-                    @CopilotTool("Plain tool")
-                    public String doSomething(@CopilotToolParam("Input") String input) {
-                        return input;
-                    }
+        String generated = compileHolderMetadata("PlainTools", """
+                @CopilotTool("Plain tool")
+                public String doSomething(@CopilotToolParam("Input") String input) {
+                    return input;
                 }
-                """;
-
-        String generated = compileToolMetadata("test.PlainTools", source);
+                """);
         assertTrue(generated.contains("CompletableFuture.completedFuture(instance.doSomething("),
                 "Expected completedFuture wrapping for String return, got:\n" + generated);
         assertFalse(generated.contains("Map.<String, Object>of("),
@@ -1019,18 +893,11 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesCorrectCode_forVoidReturnType() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class VoidReturn {
-                    @CopilotTool("Void method")
-                    public void doSomething(@CopilotToolParam("Input") String input) {
-                    }
+        String generated = compileHolderMetadata("VoidReturn", """
+                @CopilotTool("Void method")
+                public void doSomething(@CopilotToolParam("Input") String input) {
                 }
-                """;
-
-        String generated = compileToolMetadata("test.VoidReturn", source);
+                """);
         assertTrue(generated.contains("instance.doSomething("), "Expected method call in generated code");
         assertTrue(generated.contains("CompletableFuture.completedFuture(\"Success\")"),
                 "Expected 'Success' return for void methods, got:\n" + generated);
@@ -1060,19 +927,12 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesCorrectCode_forIntReturnType() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class IntReturn {
-                    @CopilotTool("Returns int")
-                    public int doSomething(@CopilotToolParam("Input") String input) {
-                        return 42;
-                    }
+        String generated = compileHolderMetadata("IntReturn", """
+                @CopilotTool("Returns int")
+                public int doSomething(@CopilotToolParam("Input") String input) {
+                    return 42;
                 }
-                """;
-
-        String generated = compileToolMetadata("test.IntReturn", source);
+                """);
         assertTrue(generated.contains("mapper.writeValueAsString(instance.doSomething("),
                 "Expected JSON serialization for int return type, got:\n" + generated);
     }
@@ -1081,22 +941,15 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesCorrectArgExtraction_forPrimitiveAndStringTypes() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class ArgTypes {
-                    @CopilotTool("Mixed args")
-                    public String doSomething(
-                            @CopilotToolParam("Name") String name,
-                            @CopilotToolParam("Count") int count,
-                            @CopilotToolParam("Flag") boolean flag) {
-                        return "done";
-                    }
+        String generated = compileHolderMetadata("ArgTypes", """
+                @CopilotTool("Mixed args")
+                public String doSomething(
+                        @CopilotToolParam("Name") String name,
+                        @CopilotToolParam("Count") int count,
+                        @CopilotToolParam("Flag") boolean flag) {
+                    return "done";
                 }
-                """;
-
-        String generated = compileToolMetadata("test.ArgTypes", source);
+                """);
         assertTrue(generated.contains("(String) args.get(\"name\")"),
                 "Expected String cast for String param, got:\n" + generated);
         assertTrue(generated.contains("((Number) args.get(\"count\")).intValue()"),
@@ -1107,19 +960,12 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesTypeReferenceConversion_forArrayParameters() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class ArrayArgs {
-                    @CopilotTool("Array tool")
-                    public String doSomething(@CopilotToolParam("Ids") String[] ids) {
-                        return String.valueOf(ids.length);
-                    }
+        String generated = compileHolderMetadata("ArrayArgs", """
+                @CopilotTool("Array tool")
+                public String doSomething(@CopilotToolParam("Ids") String[] ids) {
+                    return String.valueOf(ids.length);
                 }
-                """;
-
-        String generated = compileToolMetadata("test.ArrayArgs", source);
+                """);
         assertNotNull(generated, "Expected generated source for ArrayArgs$$CopilotToolMeta");
         assertTrue(generated.contains("new com.fasterxml.jackson.core.type.TypeReference<java.lang.String[]>() {}"),
                 "Expected TypeReference-based conversion for String[] parameter, got:\n" + generated);
@@ -1131,23 +977,16 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesTypeReferenceConversion_forGenericDeclaredParameters() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class GenericArgTypes {
-                    public record MyRecord(String name) {}
-                    @CopilotTool("Generic args")
-                    public String doSomething(
-                            @CopilotToolParam("Ids") java.util.List<java.util.UUID> ids,
-                            @CopilotToolParam("Values") java.util.Map<String, Long> values,
-                            @CopilotToolParam("Records") java.util.List<MyRecord> records) {
-                        return "done";
-                    }
+        String generated = compileHolderMetadata("GenericArgTypes", """
+                public record MyRecord(String name) {}
+                @CopilotTool("Generic args")
+                public String doSomething(
+                        @CopilotToolParam("Ids") java.util.List<java.util.UUID> ids,
+                        @CopilotToolParam("Values") java.util.Map<String, Long> values,
+                        @CopilotToolParam("Records") java.util.List<MyRecord> records) {
+                    return "done";
                 }
-                """;
-
-        String generated = compileToolMetadata("test.GenericArgTypes", source);
+                """);
         assertNotNull(generated, "Expected generated source for GenericArgTypes$$CopilotToolMeta");
 
         assertTrue(
@@ -1194,21 +1033,14 @@ class CopilotToolProcessorTest {
 
     @Test
     void generatesCorrectSchema() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class SchemaTools {
-                    @CopilotTool("Search items")
-                    public String search(
-                            @CopilotToolParam(value = "Query", required = true) String query,
-                            @CopilotToolParam(value = "Limit", required = false) Integer limit) {
-                        return "done";
-                    }
+        String generated = compileHolderMetadata("SchemaTools", """
+                @CopilotTool("Search items")
+                public String search(
+                        @CopilotToolParam(value = "Query", required = true) String query,
+                        @CopilotToolParam(value = "Limit", required = false) Integer limit) {
+                    return "done";
                 }
-                """;
-
-        String generated = compileToolMetadata("test.SchemaTools", source);
+                """);
         // Verify the schema contains the expected keys
         assertTrue(generated.contains("\"type\", \"object\""), "Expected object type in schema");
         assertTrue(generated.contains("\"properties\""), "Expected properties in schema");
@@ -1639,22 +1471,15 @@ class CopilotToolProcessorTest {
 
     @Test
     void emitsTypedDefaultValuesInSchema() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class DefaultTools {
-                    @CopilotTool("Tool with defaults")
-                    public String doWork(
-                            @CopilotToolParam(value = "Limit", required = false, defaultValue = "10") int limit,
-                            @CopilotToolParam(value = "Enabled", required = false, defaultValue = "true") boolean enabled,
-                            @CopilotToolParam(value = "Label", required = false, defaultValue = "hello") String label) {
-                        return "done";
-                    }
+        String generated = compileHolderMetadata("DefaultTools", """
+                @CopilotTool("Tool with defaults")
+                public String doWork(
+                        @CopilotToolParam(value = "Limit", required = false, defaultValue = "10") int limit,
+                        @CopilotToolParam(value = "Enabled", required = false, defaultValue = "true") boolean enabled,
+                        @CopilotToolParam(value = "Label", required = false, defaultValue = "hello") String label) {
+                    return "done";
                 }
-                """;
-
-        String generated = compileToolMetadata("test.DefaultTools", source);
+                """);
         assertNotNull(generated, "Expected generated source for DefaultTools$$CopilotToolMeta");
 
         // Numeric default should be an unquoted literal, not a string
@@ -1670,19 +1495,13 @@ class CopilotToolProcessorTest {
 
     @Test
     void rejectsMismatchedNumericDefaultForIntegralParameters() {
-        String source = """
-                package test;
-                import com.microsoft.copilot.tool.CopilotTool;
-                import com.microsoft.copilot.tool.CopilotToolParam;
-                public class MismatchedDefaults {
-                    @CopilotTool("Tool with bad default")
-                    public String doWork(@CopilotToolParam(value = "Limit", required = false, defaultValue = "1.5") int limit) {
-                        return String.valueOf(limit);
-                    }
-                }
-                """;
-
-        CompilationResult result = compileWithProcessor(List.of(inMemorySource("test.MismatchedDefaults", source)));
+        CompilationResult result = compileToolHolder("MismatchedDefaults",
+                """
+                        @CopilotTool("Tool with bad default")
+                        public String doWork(@CopilotToolParam(value = "Limit", required = false, defaultValue = "1.5") int limit) {
+                            return String.valueOf(limit);
+                        }
+                        """);
         assertTrue(hasErrorContaining(result, "not valid for int parameters"),
                 "Expected compile error for mismatched int defaultValue, got: " + result.diagnostics);
     }
@@ -1867,6 +1686,24 @@ class CopilotToolProcessorTest {
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────────
+
+    private static String toolHolderSource(String name, String members) {
+        return """
+                package test;
+                import com.microsoft.copilot.tool.CopilotTool;
+                import com.microsoft.copilot.tool.CopilotToolParam;
+                public class %s {
+                %s}
+                """.formatted(name, members.indent(4));
+    }
+
+    private CompilationResult compileToolHolder(String name, String members) {
+        return compileWithProcessor(List.of(inMemorySource("test." + name, toolHolderSource(name, members))));
+    }
+
+    private String compileHolderMetadata(String name, String members) {
+        return compileToolMetadata("test." + name, toolHolderSource(name, members));
+    }
 
     private String compileToolMetadata(String className, String source) {
         CompilationResult result = compileWithProcessor(List.of(inMemorySource(className, source)));

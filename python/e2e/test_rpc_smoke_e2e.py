@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from copilot import CopilotClient, RuntimeConnection
+from _session_test_helpers import stdio_client
 from copilot._generated.rpc import _InternalServerRpc, _UserSettingsUpdateRequest
 from copilot.rpc import PingRequest, UserSettingsNormalizeRequest, UserSettingsSetRequest
 from copilot.session import PermissionHandler
@@ -25,9 +25,7 @@ async def test_settings_set_rejects_oversized_integer_without_a_write(tmp_path, 
     original = '{"statusLine":{"command":"echo before","padding":3}}'
     settings_file.write_text(original)
     value = {"command": "echo after", "padding": 2**64 + 1}
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-    )
+    client = stdio_client(CLI_PATH)
 
     async def write():
         await client.rpc.user.settings.set(UserSettingsSetRequest(settings={"statusLine": value}))
@@ -55,9 +53,7 @@ async def test_settings_normalize_rejects_oversized_integer_before_conditional_w
     settings_file = config_dir / "settings.json"
     original = '{"statusLine":{"command":"echo before","padding":-9223372036854775808}}'
     settings_file.write_text(original)
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-    )
+    client = stdio_client(CLI_PATH)
     value = {"status_line": {"padding": -(2**63) - 1}}
     try:
         await client.start()
@@ -95,9 +91,7 @@ async def test_settings_normalize_rejects_oversized_integer_before_conditional_w
 
 
 async def test_generated_rpc_round_trip():
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-    )
+    client = stdio_client(CLI_PATH)
     try:
         await client.start()
 
@@ -105,12 +99,9 @@ async def test_generated_rpc_round_trip():
         assert pong.message == "pong: typed rpc test"
         assert pong.timestamp is not None
 
-        session = await client.create_session(
+        async with await client.create_session(
             permissions={"on_request": PermissionHandler.approve_all}
-        )
-        try:
+        ) as session:
             assert await session.rpc.mode.get() == SessionMode.INTERACTIVE
-        finally:
-            await session.disconnect()
     finally:
         await client.force_stop()

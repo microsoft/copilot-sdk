@@ -156,11 +156,7 @@ public abstract class E2ETestBase : IClassFixture<E2ETestFixture>, IAsyncLifetim
             var port = Client.RuntimePort
                 ?? throw new InvalidOperationException("The shared E2E client must use TCP transport to support multi-client resume.");
 
-            client = Ctx.CreateClient(options: new CopilotClientOptions
-            {
-                Mode = CopilotClientMode.CodingAgent,
-                Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: E2ETestFixture.SharedTcpConnectionToken)
-            });
+            client = Ctx.CreateTcpPeer(port, E2ETestFixture.SharedTcpConnectionToken);
         }
 
         return await Ctx.ResumeSessionAsync(client, sessionId, config);

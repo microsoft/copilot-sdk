@@ -96,12 +96,7 @@ public sealed class GitHubTelemetryTests
     public async Task CreateSession_Opts_Into_Forwarding_When_Handler_Provided()
     {
         await using var server = await FakeTelemetryServer.StartAsync();
-        await using var client = new CopilotClient(new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp(server.Host, server.Port),
-            GitHub = new ClientGitHubOptions { OnTelemetry = _ => Task.CompletedTask }
-        });
+        await using var client = server.CreateClient(CopilotClientMode.CodingAgent, _ => Task.CompletedTask);
         await client.StartAsync();
 
         await client.CreateSessionAsync(new CreateSessionOptions { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
@@ -115,12 +110,7 @@ public sealed class GitHubTelemetryTests
     public async Task ResumeSession_Opts_Into_Forwarding_When_Handler_Provided()
     {
         await using var server = await FakeTelemetryServer.StartAsync();
-        await using var client = new CopilotClient(new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp(server.Host, server.Port),
-            GitHub = new ClientGitHubOptions { OnTelemetry = _ => Task.CompletedTask }
-        });
+        await using var client = server.CreateClient(CopilotClientMode.CodingAgent, _ => Task.CompletedTask);
         await client.StartAsync();
 
         await client.ResumeSessionAsync("session-1", new ResumeSessionOptions { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
@@ -134,12 +124,7 @@ public sealed class GitHubTelemetryTests
     public async Task Connect_Opts_Into_Forwarding_When_Handler_Provided()
     {
         await using var server = await FakeTelemetryServer.StartAsync();
-        await using var client = new CopilotClient(new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp(server.Host, server.Port),
-            GitHub = new ClientGitHubOptions { OnTelemetry = _ => Task.CompletedTask }
-        });
+        await using var client = server.CreateClient(CopilotClientMode.CodingAgent, _ => Task.CompletedTask);
         await client.StartAsync();
 
         var connectParams = server.LastConnectParams ?? throw new InvalidOperationException("connect was not captured.");
@@ -151,11 +136,7 @@ public sealed class GitHubTelemetryTests
     public async Task Connect_Does_Not_Opt_In_Without_Handler()
     {
         await using var server = await FakeTelemetryServer.StartAsync();
-        await using var client = new CopilotClient(new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp(server.Host, server.Port)
-        });
+        await using var client = server.CreateClient(CopilotClientMode.CodingAgent);
         await client.StartAsync();
 
         var connectParams = server.LastConnectParams ?? throw new InvalidOperationException("connect was not captured.");
@@ -243,11 +224,7 @@ public sealed class GitHubTelemetryTests
     public async Task CreateSession_Does_Not_Opt_In_Without_Handler()
     {
         await using var server = await FakeTelemetryServer.StartAsync();
-        await using var client = new CopilotClient(new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp(server.Host, server.Port)
-        });
+        await using var client = server.CreateClient(CopilotClientMode.CodingAgent);
         await client.StartAsync();
 
         await client.CreateSessionAsync(new CreateSessionOptions { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
@@ -264,18 +241,10 @@ public sealed class GitHubTelemetryTests
         var received = new TaskCompletionSource<GitHubTelemetryNotification>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         await using var server = await FakeTelemetryServer.StartAsync();
-        await using var client = new CopilotClient(new CopilotClientOptions
+        await using var client = server.CreateClient(CopilotClientMode.CodingAgent, notification =>
         {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp(server.Host, server.Port),
-            GitHub = new ClientGitHubOptions
-            {
-                OnTelemetry = notification =>
-            {
-                received.TrySetResult(notification);
-                return Task.CompletedTask;
-            }
-            }
+            received.TrySetResult(notification);
+            return Task.CompletedTask;
         });
         await client.StartAsync();
 
@@ -307,18 +276,10 @@ public sealed class GitHubTelemetryTests
         var received = new TaskCompletionSource<GitHubTelemetryNotification>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         await using var server = await FakeTelemetryServer.StartAsync();
-        await using var client = new CopilotClient(new CopilotClientOptions
+        await using var client = server.CreateClient(CopilotClientMode.CodingAgent, notification =>
         {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp(server.Host, server.Port),
-            GitHub = new ClientGitHubOptions
-            {
-                OnTelemetry = notification =>
-            {
-                received.TrySetResult(notification);
-                return Task.CompletedTask;
-            }
-            }
+            received.TrySetResult(notification);
+            return Task.CompletedTask;
         });
         await client.StartAsync();
 
@@ -359,11 +320,7 @@ public sealed class GitHubTelemetryTests
     public async Task CreateSession_EmptyMode_Sends_IsExperimentalMode_False_By_Default()
     {
         await using var server = await FakeTelemetryServer.StartAsync();
-        await using var client = new CopilotClient(new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.Empty,
-            Runtime = RuntimeConnection.ForTcp(server.Host, server.Port)
-        });
+        await using var client = server.CreateClient(CopilotClientMode.Empty);
         await client.StartAsync();
 
         await client.CreateSessionAsync(new CreateSessionOptions
@@ -378,11 +335,7 @@ public sealed class GitHubTelemetryTests
     public async Task ResumeSession_EmptyMode_Sends_IsExperimentalMode_False_By_Default()
     {
         await using var server = await FakeTelemetryServer.StartAsync();
-        await using var client = new CopilotClient(new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.Empty,
-            Runtime = RuntimeConnection.ForTcp(server.Host, server.Port)
-        });
+        await using var client = server.CreateClient(CopilotClientMode.Empty);
         await client.StartAsync();
 
         await client.ResumeSessionAsync("session-1", new ResumeSessionOptions
@@ -409,6 +362,16 @@ public sealed class GitHubTelemetryTests
 
         public string Host => ((IPEndPoint)_listener.LocalEndpoint).Address.ToString();
         public int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
+
+        public CopilotClient CreateClient(CopilotClientMode mode, Func<GitHubTelemetryNotification, Task>? onTelemetry = null)
+        {
+            var options = new CopilotClientOptions { Mode = mode, Runtime = RuntimeConnection.ForTcp(Host, Port) };
+            if (onTelemetry is not null)
+            {
+                options.GitHub = new ClientGitHubOptions { OnTelemetry = onTelemetry };
+            }
+            return new CopilotClient(options);
+        }
 
         public JsonElement? LastCreateParams { get; private set; }
 

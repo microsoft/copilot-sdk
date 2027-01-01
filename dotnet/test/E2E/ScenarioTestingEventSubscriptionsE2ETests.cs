@@ -90,21 +90,13 @@ public class ScenarioTestingEventSubscriptionsE2ETests(E2ETestFixture fixture, I
     public async Task Should_Stop_Closed_And_Replaced_Scenario_Event_Sources()
     {
         const string connectionToken = "scenario-client-events-token";
-        await using var server = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: connectionToken)
-        });
+        await using var server = Ctx.CreateTcpServerClient(connectionToken);
         await server.StartAsync();
         var runtimePort = server.RuntimePort!.Value;
 
         var oldEventCount = 0;
         string sessionId;
-        await using (var firstClient = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", runtimePort, connectionToken: connectionToken)
-        }))
+        await using (var firstClient = Ctx.CreateTcpPeer(runtimePort, connectionToken))
         {
             var firstSession = await Ctx.CreateSessionAsync(firstClient, new CreateSessionOptions
             { Events = new SessionEventOptions { Streaming = true }, Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
@@ -124,11 +116,7 @@ public class ScenarioTestingEventSubscriptionsE2ETests(E2ETestFixture fixture, I
         }
 
         var countAfterClose = Volatile.Read(ref oldEventCount);
-        await using var secondClient = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", runtimePort, connectionToken: connectionToken),
-        });
+        await using var secondClient = Ctx.CreateTcpPeer(runtimePort, connectionToken);
         await using var secondSession = await Ctx.ResumeSessionAsync(secondClient, sessionId, new ResumeSessionOptions
         { Events = new SessionEventOptions { Streaming = true }, Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
 

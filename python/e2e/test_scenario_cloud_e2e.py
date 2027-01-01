@@ -36,12 +36,11 @@ class TestScenarioCloud:
                 steerability_received.set()
 
         try:
-            session = await client.create_session(
+            async with await client.create_session(
                 session_id="scenario-session",
                 events={"on_event": on_event},
                 permissions={"on_request": PermissionHandler.approve_all},
-            )
-            try:
+            ) as session:
                 await session.rpc.remote.notify_steerable_changed(
                     RemoteNotifySteerableChangedRequest(remote_steerable=True)
                 )
@@ -67,8 +66,6 @@ class TestScenarioCloud:
                     "session.send"
                 )
                 assert "session.remote.enable" not in methods
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
@@ -86,7 +83,7 @@ class TestScenarioCloud:
                 session_start_received.set()
 
         try:
-            session = await client.create_session(
+            async with await client.create_session(
                 cloud=CloudSessionOptions(
                     repository=CloudSessionRepository(
                         owner="github",
@@ -96,16 +93,13 @@ class TestScenarioCloud:
                 ),
                 events={"on_event": on_event},
                 permissions={"on_request": PermissionHandler.approve_all},
-            )
-            try:
+            ) as session:
                 await session_start_received.wait()
                 assert session.session_id == "cloud-runtime-session"
                 assert len(start_events) == 1
                 assert start_events[0].data.session_id == session.session_id
                 assert start_events[0].data.producer == "scenario-fake-cli"
                 assert start_events[0].data.remote_steerable is False
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
@@ -119,10 +113,9 @@ class TestScenarioCloud:
             connection = await client.rpc.sessions.connect(
                 ConnectRemoteSessionParams(session_id="remote-resource-id")
             )
-            session = await client.resume_session(
+            async with await client.resume_session(
                 connection.session_id, permissions={"on_request": PermissionHandler.approve_all}
-            )
-            try:
+            ) as session:
                 assert connection.session_id == "runtime-session-id"
                 assert session.session_id == "runtime-session-id"
                 assert connection.metadata.session_id == "remote-resource-id"
@@ -138,7 +131,5 @@ class TestScenarioCloud:
                     request for request in requests if request["method"] == "session.resume"
                 )
                 assert resume["params"]["sessionId"] == "runtime-session-id"
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()

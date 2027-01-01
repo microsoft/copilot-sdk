@@ -8,10 +8,6 @@ import com.microsoft.copilot.rpc.RuntimeConnection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.OutputStream;
-import java.net.InetAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -33,11 +29,8 @@ class UpdateSessionOptionsForModeTest {
      * A connected socket pair where the "server" side auto-replies to every
      * JSON-RPC request with {@code {"success": true}}.
      */
-    private static final class AutoReplyPair implements AutoCloseable {
+    private static final class AutoReplyPair extends RpcSocketPair {
 
-        final Socket clientSocket;
-        final Socket serverSocket;
-        final JsonRpcClient rpcClient;
         private volatile boolean running = true;
         private final Thread replyThread;
         /** The last JSON-RPC params node received by the stub server. */
@@ -46,12 +39,6 @@ class UpdateSessionOptionsForModeTest {
         volatile String lastMethod;
 
         AutoReplyPair() throws Exception {
-            var loopback = InetAddress.getLoopbackAddress();
-            try (var ss = new ServerSocket(0, 1, loopback)) {
-                clientSocket = new Socket(loopback, ss.getLocalPort());
-                serverSocket = ss.accept();
-            }
-            rpcClient = JsonRpcClient.fromSocket(clientSocket);
 
             // Background thread that reads requests and sends back success responses
             replyThread = new Thread(() -> {
@@ -59,26 +46,10 @@ class UpdateSessionOptionsForModeTest {
                     var in = serverSocket.getInputStream();
                     var out = serverSocket.getOutputStream();
                     while (running) {
-                        // Read Content-Length header
-                        var header = new StringBuilder();
-                        int b;
-                        while ((b = in.read()) != -1) {
-                            if (b == '\n' && header.toString().endsWith("\r")) {
-                                break;
-                            }
-                            header.append((char) b);
-                        }
-                        if (b == -1)
+                        JsonNode msg = readMessageOrEof(in);
+                        if (msg == null) {
                             break;
-                        // Skip blank line
-                        in.read(); // '\r'
-                        in.read(); // '\n'
-
-                        String hdr = header.toString().trim();
-                        int colon = hdr.indexOf(':');
-                        int len = Integer.parseInt(hdr.substring(colon + 1).trim());
-                        byte[] body = in.readNBytes(len);
-                        JsonNode msg = MAPPER.readTree(body);
+                        }
 
                         lastMethod = msg.get("method").asText();
                         lastParams = msg.get("params");
@@ -87,7 +58,7 @@ class UpdateSessionOptionsForModeTest {
                         // Send back a success response
                         String response = MAPPER.writeValueAsString(MAPPER.createObjectNode().put("jsonrpc", "2.0")
                                 .put("id", id).set("result", MAPPER.createObjectNode().put("success", true)));
-                        sendRpcMessage(out, response);
+                        writeFrame(out, response.getBytes(StandardCharsets.UTF_8));
                     }
                 } catch (Exception e) {
                     if (running) {
@@ -99,20 +70,10 @@ class UpdateSessionOptionsForModeTest {
             replyThread.start();
         }
 
-        private static void sendRpcMessage(OutputStream out, String json) throws Exception {
-            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
-            String header = "Content-Length: " + bytes.length + "\r\n\r\n";
-            out.write(header.getBytes(StandardCharsets.UTF_8));
-            out.write(bytes);
-            out.flush();
-        }
-
         @Override
         public void close() throws Exception {
             running = false;
-            rpcClient.close();
-            clientSocket.close();
-            serverSocket.close();
+            super.close();
             replyThread.join(3000);
         }
     }

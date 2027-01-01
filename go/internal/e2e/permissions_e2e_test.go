@@ -51,9 +51,7 @@ func TestMissingPermissionDecisionDeniesWrite(t *testing.T) {
 					},
 				},
 			})
-			if err != nil {
-				t.Fatalf("CreateSession: %v", err)
-			}
+			requireNoError(t, err, "CreateSession")
 			t.Cleanup(func() { _ = session.Disconnect() })
 			if _, err := session.RPC.Tools.InitializeAndValidate(t.Context()); err != nil {
 				t.Fatalf("InitializeAndValidate: %v", err)

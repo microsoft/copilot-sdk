@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::Path;
 use std::process::Stdio;
 use std::sync::Arc;
 
@@ -27,29 +27,14 @@ const CIMD_URL: &str = "https://github.com/copilot/cli/client-metadata.json";
 #[tokio::test]
 async fn should_use_cimd_url_instead_of_dynamic_registration() {
     with_dedicated_e2e_context_no_snapshot(async |ctx| {
-        let server = OAuthMcpServer::start_with_cimd(
-            ctx.repo_root()
-                .join("test/harness/test-mcp-oauth-server.mjs"),
-        )
-        .await;
+        let server = OAuthMcpServer::start_with_cimd(ctx.repo_root()).await;
         let server_name = "oauth-cimd-mcp";
         let client = ctx.start_client().await;
         let session = client
             .create_session(
                 ctx.approve_all_session_config()
                     .with_mcp(|group| group.with_auth_client_id_metadata_url(CIMD_URL))
-                    .with_mcp(|group| {
-                        group.with_servers(IndexMap::from([(
-                            server_name.to_string(),
-                            McpServerConfig::Http(McpHttpServerConfig {
-                                tools: Some(vec!["*".to_string()]),
-                                timeout: None,
-                                url: format!("{}/mcp", server.url),
-                                headers: HashMap::new(),
-                                defer_tools: None,
-                            }),
-                        )]))
-                    }),
+                    .with_mcp(|group| group.with_servers(server.config(server_name))),
             )
             .await
             .expect("create session");
@@ -82,11 +67,7 @@ async fn should_use_cimd_url_instead_of_dynamic_registration() {
 #[tokio::test]
 async fn should_satisfy_mcp_oauth_using_host_provided_token() {
     with_dedicated_e2e_context_no_snapshot(async |ctx| {
-        let mut server = OAuthMcpServer::start(
-            ctx.repo_root()
-                .join("test/harness/test-mcp-oauth-server.mjs"),
-        )
-        .await;
+        let mut server = OAuthMcpServer::start(ctx.repo_root()).await;
         let server_name = "oauth-protected-mcp";
         let handler = Arc::new(TokenAuthHandler::default());
         let client = ctx.start_client().await;
@@ -94,18 +75,7 @@ async fn should_satisfy_mcp_oauth_using_host_provided_token() {
             .create_session(
                 ctx.approve_all_session_config()
                     .with_mcp(|group| group.with_on_auth_request(handler.clone()))
-                    .with_mcp(|group| {
-                        group.with_servers(IndexMap::from([(
-                            server_name.to_string(),
-                            McpServerConfig::Http(McpHttpServerConfig {
-                                tools: Some(vec!["*".to_string()]),
-                                timeout: None,
-                                url: format!("{}/mcp", server.url),
-                                headers: HashMap::new(),
-                                defer_tools: None,
-                            }),
-                        )]))
-                    }),
+                    .with_mcp(|group| group.with_servers(server.config(server_name))),
             )
             .await
             .expect("create session");
@@ -176,11 +146,7 @@ async fn should_satisfy_mcp_oauth_using_host_provided_token() {
 #[tokio::test]
 async fn should_forward_configured_scope_without_static_client_to_handler() {
     with_dedicated_e2e_context_no_snapshot(async |ctx| {
-        let mut server = OAuthMcpServer::start(
-            ctx.repo_root()
-                .join("test/harness/test-mcp-oauth-server.mjs"),
-        )
-        .await;
+        let mut server = OAuthMcpServer::start(ctx.repo_root()).await;
         let server_name = "oauth-configured-scope-mcp";
         std::fs::write(
             ctx.home_dir().join("mcp-config.json"),
@@ -249,11 +215,7 @@ async fn should_forward_configured_scope_without_static_client_to_handler() {
 #[tokio::test]
 async fn should_request_replacement_tokens_across_mcp_oauth_lifecycle() {
     with_dedicated_e2e_context_no_snapshot(async |ctx| {
-        let mut server = OAuthMcpServer::start(
-            ctx.repo_root()
-                .join("test/harness/test-mcp-oauth-server.mjs"),
-        )
-        .await;
+        let mut server = OAuthMcpServer::start(ctx.repo_root()).await;
         let server_name = "oauth-lifecycle-mcp";
         let handler = Arc::new(LifecycleAuthHandler::default());
         let client = ctx.start_client().await;
@@ -262,18 +224,7 @@ async fn should_request_replacement_tokens_across_mcp_oauth_lifecycle() {
                 ctx.approve_all_session_config()
                     .with_mcp(|group| group.with_enable_apps(true))
                     .with_mcp(|group| group.with_on_auth_request(handler.clone()))
-                    .with_mcp(|group| {
-                        group.with_servers(IndexMap::from([(
-                            server_name.to_string(),
-                            McpServerConfig::Http(McpHttpServerConfig {
-                                tools: Some(vec!["*".to_string()]),
-                                timeout: None,
-                                url: format!("{}/mcp", server.url),
-                                headers: HashMap::new(),
-                                defer_tools: None,
-                            }),
-                        )]))
-                    }),
+                    .with_mcp(|group| group.with_servers(server.config(server_name))),
             )
             .await
             .expect("create session");
@@ -327,11 +278,7 @@ async fn should_request_replacement_tokens_across_mcp_oauth_lifecycle() {
 #[tokio::test]
 async fn should_cancel_pending_mcp_oauth_request() {
     with_dedicated_e2e_context_no_snapshot(async |ctx| {
-        let mut oauth_server = OAuthMcpServer::start(
-            ctx.repo_root()
-                .join("test/harness/test-mcp-oauth-server.mjs"),
-        )
-        .await;
+        let mut oauth_server = OAuthMcpServer::start(ctx.repo_root()).await;
         let server_name = "oauth-cancelled-mcp";
         let handler = Arc::new(CancelAuthHandler::default());
         let client = ctx.start_client().await;
@@ -339,18 +286,7 @@ async fn should_cancel_pending_mcp_oauth_request() {
             .create_session(
                 ctx.approve_all_session_config()
                     .with_mcp(|group| group.with_on_auth_request(handler.clone()))
-                    .with_mcp(|group| {
-                        group.with_servers(IndexMap::from([(
-                            server_name.to_string(),
-                            McpServerConfig::Http(McpHttpServerConfig {
-                                tools: Some(vec!["*".to_string()]),
-                                timeout: None,
-                                url: format!("{}/mcp", oauth_server.url),
-                                headers: HashMap::new(),
-                                defer_tools: None,
-                            }),
-                        )]))
-                    }),
+                    .with_mcp(|group| group.with_servers(oauth_server.config(server_name))),
             )
             .await
             .expect("create session");
@@ -542,17 +478,30 @@ struct OAuthMcpServer {
 }
 
 impl OAuthMcpServer {
-    async fn start(script: PathBuf) -> Self {
-        Self::start_with_mode(script, false).await
+    fn config(&self, name: &str) -> IndexMap<String, McpServerConfig> {
+        IndexMap::from([(
+            name.to_string(),
+            McpServerConfig::Http(McpHttpServerConfig {
+                tools: Some(vec!["*".to_string()]),
+                timeout: None,
+                url: format!("{}/mcp", self.url),
+                headers: HashMap::new(),
+                defer_tools: None,
+            }),
+        )])
     }
 
-    async fn start_with_cimd(script: PathBuf) -> Self {
-        Self::start_with_mode(script, true).await
+    async fn start(root: &Path) -> Self {
+        Self::start_with_mode(root, false).await
     }
 
-    async fn start_with_mode(script: PathBuf, cimd: bool) -> Self {
+    async fn start_with_cimd(root: &Path) -> Self {
+        Self::start_with_mode(root, true).await
+    }
+
+    async fn start_with_mode(root: &Path, cimd: bool) -> Self {
         let mut child = Command::new("node")
-            .arg(script)
+            .arg(root.join("test/harness/test-mcp-oauth-server.mjs"))
             .env("EXPECTED_TOKEN", EXPECTED_TOKEN)
             .env("CIMD_SUPPORTED", if cimd { "true" } else { "false" })
             .stdout(Stdio::piped())

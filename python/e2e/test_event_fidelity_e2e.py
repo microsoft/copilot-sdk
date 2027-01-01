@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from copilot.session import PermissionHandler
+from _session_test_helpers import create_approve_all_session
 from copilot.session_events import (
     AssistantMessageData,
     AssistantUsageData,
@@ -22,9 +22,7 @@ pytestmark = pytest.mark.asyncio(loop_scope="module")
 
 class TestEventFidelity:
     async def test_should_include_valid_fields_on_all_events(self, ctx: E2ETestContext):
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
         events = []
         unsubscribe = session.on(events.append)
         try:
@@ -55,9 +53,7 @@ class TestEventFidelity:
             await session.disconnect()
 
     async def test_should_emit_assistant_usage_event_after_model_call(self, ctx: E2ETestContext):
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
         events = []
         unsubscribe = session.on(events.append)
         try:
@@ -77,9 +73,7 @@ class TestEventFidelity:
             await session.disconnect()
 
     async def test_should_emit_session_usage_info_event_after_model_call(self, ctx: E2ETestContext):
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
         events = []
         unsubscribe = session.on(events.append)
         try:
@@ -101,9 +95,7 @@ class TestEventFidelity:
     async def test_should_emit_pending_messages_modified_event_when_message_queue_changes(
         self, ctx: E2ETestContext
     ):
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
         events = []
         unsubscribe = session.on(events.append)
         try:
@@ -130,9 +122,7 @@ class TestEventFidelity:
     ):
         Path(ctx.work_dir, "order.txt").write_text("ORDER_CONTENT_42", encoding="utf-8")
 
-        async with await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        ) as session:
+        async with await create_approve_all_session(ctx.client) as session:
             await session.send_and_wait(
                 "Read the file 'order.txt' and tell me what the number is.", timeout=float("inf")
             )

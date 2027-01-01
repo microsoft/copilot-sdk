@@ -33,10 +33,7 @@ async fn should_track_last_session_id_after_session_created() {
             let last_id = client.get_last_session_id().await.expect("get last id");
             assert!(last_id.is_none());
 
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             let session_id = session.id().clone();
 
             session.send_and_wait("Say OK.").await.expect("send");
@@ -65,10 +62,7 @@ async fn should_report_error_when_setting_foreground_session_in_headless_mode() 
     E2E.run(
         "should_report_error_when_setting_foreground_session_in_headless_mode",
         async |ctx, client| {
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
 
             let error = client
                 .set_foreground_session_id(session.id())

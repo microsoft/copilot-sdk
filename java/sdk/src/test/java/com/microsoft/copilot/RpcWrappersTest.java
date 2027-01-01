@@ -12,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static com.microsoft.copilot.ExpectedExceptionLogs.assertThrows;
 
 import java.lang.reflect.RecordComponent;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -1029,62 +1028,23 @@ class RpcWrappersTest {
         return params;
     }
 
-    /**
-     * Helper that creates a loopback socket pair. The client side is used by
-     * {@link JsonRpcClient}; the server side can be read to inspect outbound
-     * messages.
-     */
-    private static final class SocketPair implements AutoCloseable {
-
-        private static final ObjectMapper MAPPER = JsonRpcClient.getObjectMapper();
-
-        private final java.net.Socket clientSocket;
-        private final java.net.Socket serverSocket;
-        private final JsonRpcClient rpcClient;
+    private static final class SocketPair extends RpcSocketPair {
 
         SocketPair() throws Exception {
-            var loopback = java.net.InetAddress.getLoopbackAddress();
-            try (var ss = new java.net.ServerSocket(0, 1, loopback)) {
-                clientSocket = new java.net.Socket(loopback, ss.getLocalPort());
-                serverSocket = ss.accept();
-            }
-            serverSocket.setSoTimeout(3000);
-            rpcClient = JsonRpcClient.fromSocket(clientSocket);
-        }
-
-        JsonRpcClient client() {
-            return rpcClient;
+            super(3000);
         }
 
         StubServer stubServer() {
             return new StubServer(serverSocket);
         }
-
-        @Override
-        public void close() throws Exception {
-            rpcClient.close();
-            clientSocket.close();
-            serverSocket.close();
-        }
     }
 
-    /**
-     * Exchanges raw JSON-RPC messages on the server side of the socket.
-     */
-    private static final class StubServer {
+    private static final class StubServer extends RpcSocketPair.Peer {
 
         private static final ObjectMapper MAPPER = JsonRpcClient.getObjectMapper();
 
-        private final java.io.InputStream in;
-        private final java.io.OutputStream out;
-
         StubServer(java.net.Socket socket) {
-            try {
-                this.in = socket.getInputStream();
-                this.out = socket.getOutputStream();
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+            super(socket);
         }
 
         void respond(JsonNode request, JsonNode result) throws Exception {
@@ -1092,34 +1052,7 @@ class RpcWrappersTest {
             response.put("jsonrpc", "2.0");
             response.set("id", request.get("id"));
             response.set("result", result);
-            byte[] body = MAPPER.writeValueAsBytes(response);
-            out.write(("Content-Length: " + body.length + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
-            out.write(body);
-            out.flush();
-        }
-
-        /**
-         * Reads one JSON-RPC message (Content-Length framed) from the stream.
-         */
-        com.fasterxml.jackson.databind.JsonNode readOneMessage() throws Exception {
-            // Read Content-Length header
-            var header = new StringBuilder();
-            int b;
-            while ((b = in.read()) != -1) {
-                if (b == '\n' && header.toString().endsWith("\r")) {
-                    break;
-                }
-                header.append((char) b);
-            }
-            // Skip blank line
-            in.read(); // '\r'
-            in.read(); // '\n'
-
-            String hdr = header.toString().trim();
-            int colon = hdr.indexOf(':');
-            int len = Integer.parseInt(hdr.substring(colon + 1).trim());
-            byte[] body = in.readNBytes(len);
-            return MAPPER.readTree(body);
+            RpcSocketPair.writeMessage(out, response);
         }
     }
 }

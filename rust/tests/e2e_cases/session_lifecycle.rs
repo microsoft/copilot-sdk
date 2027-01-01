@@ -79,10 +79,7 @@ async fn should_persist_a_session_named_at_create_without_a_turn() {
 #[tokio::test]
 async fn should_delete_session_permanently() {
     E2E.run("should_delete_session_permanently", async |ctx, client| {
-        let session = client
-            .create_session(ctx.approve_all_session_config())
-            .await
-            .expect("create session");
+        let session = ctx.create_approve_all_session(&client).await;
         let session_id = session.id().clone();
 
         session.send_and_wait("Say hi").await.expect("send");

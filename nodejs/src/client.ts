@@ -721,6 +721,178 @@ function toWireLargeOutput(
     return wire;
 }
 
+function toWireToolDefinitions(config: SessionOptionsBase) {
+    return config.tools?.definitions?.map((tool) => ({
+        name: tool.name,
+        title: tool.title,
+        description: tool.description,
+        parameters: toJsonSchema(tool.parameters),
+        overridesBuiltInTool: tool.overridesBuiltInTool,
+        onlyOverridesBuiltInTool: tool.onlyOverridesBuiltInTool,
+        skipPermission: tool.skipPermission,
+        hasHandler: !!tool.handler,
+        defer: tool.defer,
+        exposure: tool.exposure,
+        metadata: tool.metadata,
+        isTerminal: tool.isTerminal,
+        idempotent: tool.idempotent,
+        namespace: tool.namespace,
+        targetBinding: tool.targetBinding,
+    }));
+}
+
+function toWireExtensions(config: SessionOptionsBase) {
+    return {
+        enabled: config.extensions?.enabled,
+        sdkPath: config.extensions?.sdkPath,
+        requireRepositoryTrust: config.extensions?.requireRepositoryTrust,
+        disabledExtensions: config.extensions?.disabledExtensions,
+        identity: config.extensions?.identity,
+    };
+}
+
+function toWireInteraction(config: SessionOptionsBase) {
+    return {
+        commands: config.interaction?.commands?.map((cmd) => ({
+            name: cmd.name,
+            description: cmd.description ?? "",
+        })),
+        requestUserInput: !!config.interaction?.onUserInputRequest,
+        requestElicitation: !!config.interaction?.onElicitationRequest,
+        askUserVariant: config.interaction?.askUserVariant,
+        requestExitPlanMode: !!config.interaction?.onExitPlanModeRequest,
+        requestAutoModeSwitch: !!config.interaction?.onAutoModeSwitchRequest,
+        ...(config.interaction?.onShellAuthenticationRequest
+            ? {
+                  requestShellAuthentication: true,
+              }
+            : {}),
+        ...(config.interaction?.autoModeRecovery
+            ? {
+                  requestAutoModeRecovery: true,
+              }
+            : {}),
+        ...(config.interaction?.fusionFeedback
+            ? {
+                  requestFusionFeedback: true,
+              }
+            : {}),
+    };
+}
+
+function toWireAgents(config: SessionOptionsBase) {
+    return {
+        excludedBuiltinAgents: config.agents?.excludedBuiltinAgents,
+        includedBuiltinAgents: config.agents?.includedBuiltinAgents,
+        definitions: toWireCustomAgents(config.agents?.definitions),
+        localDiscoveryOnly: config.agents?.localDiscoveryOnly,
+        default: config.agents?.default,
+        selected: config.agents?.selected,
+        directories: config.agents?.directories,
+    };
+}
+
+function toWireExecution(config: SessionOptionsBase) {
+    return {
+        limits: config.execution?.limits,
+        maxToolTurns: validateMaxToolTurns(config.execution?.maxToolTurns),
+        autopilot: config.execution?.autopilot,
+    };
+}
+
+function toWireMcp(config: SessionOptionsBase) {
+    return {
+        ...(config.mcp?.enableApps
+            ? {
+                  enableApps: true,
+              }
+            : {}),
+        servers: toWireMcpServers(config.mcp?.servers),
+        oauthTokenStorage: config.mcp?.oauthTokenStorage,
+        authClientIdMetadataUrl: config.mcp?.authClientIdMetadataUrl,
+        envValueMode: "direct",
+        disabledServers: config.mcp?.disabledServers,
+    };
+}
+
+function toWireHooks(config: SessionOptionsBase) {
+    return {
+        hasHandlers: !!(
+            config.hooks?.handlers && Object.values(config.hooks?.handlers).some(Boolean)
+        ),
+        enableRepositoryHooks: config.hooks?.enableRepositoryHooks,
+        enableHostHooks: config.hooks?.enableHostHooks,
+        directories: config.hooks?.directories,
+    };
+}
+
+function toWireSessionState(
+    config: SessionOptionsBase,
+    storeMemory: MemoryConfiguration["storeMemory"]
+) {
+    return {
+        skipEmbeddingRetrieval: config.state?.skipEmbeddingRetrieval,
+        embeddingCacheStorage: config.state?.embeddingCacheStorage,
+        enableCrossSessionStore: config.state?.enableCrossSessionStore,
+        maxImagesRetained: config.state?.maxImagesRetained,
+        infiniteSessions: config.state?.infiniteSessions,
+        memory: toWireMemoryConfiguration(config.state?.memory),
+        ...(storeMemory
+            ? {
+                  hasMemoryStore: true,
+              }
+            : {}),
+    };
+}
+
+function toWireSkills(config: SessionOptionsBase) {
+    return {
+        enabled: config.skills?.enabled,
+        directories: config.skills?.directories,
+        disabledSkills: config.skills?.disabledSkills,
+        ...(config.skills?.provider
+            ? {
+                  hasProvider: true,
+              }
+            : {}),
+    };
+}
+
+function registerSessionHandlers(
+    session: CopilotSession,
+    config: SessionOptionsBase,
+    storeMemory: MemoryConfiguration["storeMemory"]
+) {
+    session.registerPermissionHandler(config.permissions?.onRequest);
+    if (config.permissions?.hostPolicyPreCheck) {
+        session._registerHostPolicyPreCheck(config.permissions.hostPolicyPreCheck.onRequest);
+    }
+    if (config.interaction?.onUserInputRequest) {
+        session.registerUserInputHandler(config.interaction?.onUserInputRequest);
+    }
+    if (config.interaction?.onShellAuthenticationRequest) {
+        session.registerShellAuthenticationHandler(
+            config.interaction?.onShellAuthenticationRequest
+        );
+    }
+    if (config.interaction?.onElicitationRequest) {
+        session.registerElicitationHandler(config.interaction?.onElicitationRequest);
+    }
+    if (config.interaction?.onExitPlanModeRequest) {
+        session.registerExitPlanModeHandler(config.interaction?.onExitPlanModeRequest);
+    }
+    if (config.interaction?.onAutoModeSwitchRequest) {
+        session.registerAutoModeSwitchHandler(config.interaction?.onAutoModeSwitchRequest);
+    }
+    if (config.hooks?.handlers) {
+        session.registerHooks(config.hooks?.handlers);
+    }
+    if (config.skills?.provider) {
+        session.registerSkillProvider(config.skills?.provider);
+    }
+    session._registerMemoryStore(storeMemory);
+}
+
 function toolFilterListToArray(
     value: readonly string[] | ToolSet | undefined
 ): string[] | undefined {
@@ -2780,34 +2952,7 @@ export class CopilotClient {
             if (bearerTokenCallbacks.size > 0) {
                 s.registerBearerTokenProviders(bearerTokenCallbacks);
             }
-            s.registerPermissionHandler(config.permissions?.onRequest);
-            if (config.permissions?.hostPolicyPreCheck) {
-                s._registerHostPolicyPreCheck(config.permissions.hostPolicyPreCheck.onRequest);
-            }
-            if (config.interaction?.onUserInputRequest) {
-                s.registerUserInputHandler(config.interaction?.onUserInputRequest);
-            }
-            if (config.interaction?.onShellAuthenticationRequest) {
-                s.registerShellAuthenticationHandler(
-                    config.interaction?.onShellAuthenticationRequest
-                );
-            }
-            if (config.interaction?.onElicitationRequest) {
-                s.registerElicitationHandler(config.interaction?.onElicitationRequest);
-            }
-            if (config.interaction?.onExitPlanModeRequest) {
-                s.registerExitPlanModeHandler(config.interaction?.onExitPlanModeRequest);
-            }
-            if (config.interaction?.onAutoModeSwitchRequest) {
-                s.registerAutoModeSwitchHandler(config.interaction?.onAutoModeSwitchRequest);
-            }
-            if (config.hooks?.handlers) {
-                s.registerHooks(config.hooks?.handlers);
-            }
-            if (config.skills?.provider) {
-                s.registerSkillProvider(config.skills?.provider);
-            }
-            s._registerMemoryStore(storeMemory);
+            registerSessionHandlers(s, config, storeMemory);
             if (transformCallbacks) {
                 s.registerTransformCallbacks(transformCallbacks);
             }
@@ -2881,23 +3026,7 @@ export class CopilotClient {
                     assignments: config.experiments?.assignments,
                 },
                 tools: {
-                    definitions: config.tools?.definitions?.map((tool) => ({
-                        name: tool.name,
-                        title: tool.title,
-                        description: tool.description,
-                        parameters: toJsonSchema(tool.parameters),
-                        overridesBuiltInTool: tool.overridesBuiltInTool,
-                        onlyOverridesBuiltInTool: tool.onlyOverridesBuiltInTool,
-                        skipPermission: tool.skipPermission,
-                        hasHandler: !!tool.handler,
-                        defer: tool.defer,
-                        exposure: tool.exposure,
-                        metadata: tool.metadata,
-                        isTerminal: tool.isTerminal,
-                        idempotent: tool.idempotent,
-                        namespace: tool.namespace,
-                        targetBinding: tool.targetBinding,
-                    })),
+                    definitions: toWireToolDefinitions(config),
                     search: config.tools?.search,
                     imageGeneration: config.tools?.imageGeneration,
                     programmaticToolCalling: config.tools?.programmaticToolCalling,
@@ -2910,51 +3039,12 @@ export class CopilotClient {
                     requestRenderer: config.canvases?.requestRenderer,
                     provider: config.canvases?.provider,
                 },
-                extensions: {
-                    enabled: config.extensions?.enabled,
-                    sdkPath: config.extensions?.sdkPath,
-                    requireRepositoryTrust: config.extensions?.requireRepositoryTrust,
-                    disabledExtensions: config.extensions?.disabledExtensions,
-                    identity: config.extensions?.identity,
-                },
+                extensions: toWireExtensions(config),
                 extensionSources: config.extensionSources,
                 extensionPaths: config.extensionPaths,
-                interaction: {
-                    commands: config.interaction?.commands?.map((cmd) => ({
-                        name: cmd.name,
-                        description: cmd.description ?? "",
-                    })),
-                    requestUserInput: !!config.interaction?.onUserInputRequest,
-                    requestElicitation: !!config.interaction?.onElicitationRequest,
-                    askUserVariant: config.interaction?.askUserVariant,
-                    requestExitPlanMode: !!config.interaction?.onExitPlanModeRequest,
-                    requestAutoModeSwitch: !!config.interaction?.onAutoModeSwitchRequest,
-                    ...(config.interaction?.onShellAuthenticationRequest
-                        ? {
-                              requestShellAuthentication: true,
-                          }
-                        : {}),
-                    ...(config.interaction?.autoModeRecovery
-                        ? {
-                              requestAutoModeRecovery: true,
-                          }
-                        : {}),
-                    ...(config.interaction?.fusionFeedback
-                        ? {
-                              requestFusionFeedback: true,
-                          }
-                        : {}),
-                },
+                interaction: toWireInteraction(config),
                 systemMessage: wireSystemMessage,
-                agents: {
-                    excludedBuiltinAgents: config.agents?.excludedBuiltinAgents,
-                    includedBuiltinAgents: config.agents?.includedBuiltinAgents,
-                    definitions: toWireCustomAgents(config.agents?.definitions),
-                    localDiscoveryOnly: config.agents?.localDiscoveryOnly,
-                    default: config.agents?.default,
-                    selected: config.agents?.selected,
-                    directories: config.agents?.directories,
-                },
+                agents: toWireAgents(config),
                 github: {
                     capi: config.github?.capi,
                     telemetryEnabled: config.github?.telemetryEnabled,
@@ -2979,11 +3069,7 @@ export class CopilotClient {
                     trustedRoots: config.filesystem?.trustedRoots,
                     additionalDirectories: config.filesystem?.additionalDirectories,
                 },
-                execution: {
-                    limits: config.execution?.limits,
-                    maxToolTurns: validateMaxToolTurns(config.execution?.maxToolTurns),
-                    autopilot: config.execution?.autopilot,
-                },
+                execution: toWireExecution(config),
                 permissions: {
                     request: !!config.permissions?.onRequest,
                     sandbox: config.permissions?.sandbox,
@@ -2992,27 +3078,8 @@ export class CopilotClient {
                         ? { parkOnAutopilotBlock: true }
                         : {}),
                 },
-                mcp: {
-                    ...(config.mcp?.enableApps
-                        ? {
-                              enableApps: true,
-                          }
-                        : {}),
-                    servers: toWireMcpServers(config.mcp?.servers),
-                    oauthTokenStorage: config.mcp?.oauthTokenStorage,
-                    authClientIdMetadataUrl: config.mcp?.authClientIdMetadataUrl,
-                    envValueMode: "direct",
-                    disabledServers: config.mcp?.disabledServers,
-                },
-                hooks: {
-                    hasHandlers: !!(
-                        config.hooks?.handlers &&
-                        Object.values(config.hooks?.handlers).some(Boolean)
-                    ),
-                    enableRepositoryHooks: config.hooks?.enableRepositoryHooks,
-                    enableHostHooks: config.hooks?.enableHostHooks,
-                    directories: config.hooks?.directories,
-                },
+                mcp: toWireMcp(config),
+                hooks: toWireHooks(config),
                 workingDirectory: config.workingDirectory,
                 events: {
                     streaming: config.events?.streaming,
@@ -3033,32 +3100,11 @@ export class CopilotClient {
                     includeAdditionalDirectories: config.instructions?.includeAdditionalDirectories,
                     directories: config.instructions?.directories,
                 },
-                state: {
-                    skipEmbeddingRetrieval: config.state?.skipEmbeddingRetrieval,
-                    embeddingCacheStorage: config.state?.embeddingCacheStorage,
-                    enableCrossSessionStore: config.state?.enableCrossSessionStore,
-                    maxImagesRetained: config.state?.maxImagesRetained,
-                    infiniteSessions: config.state?.infiniteSessions,
-                    memory: toWireMemoryConfiguration(config.state?.memory),
-                    ...(storeMemory
-                        ? {
-                              hasMemoryStore: true,
-                          }
-                        : {}),
-                },
+                state: toWireSessionState(config, storeMemory),
                 git: {
                     enableHostGitOperations: config.git?.enableHostGitOperations,
                 },
-                skills: {
-                    enabled: config.skills?.enabled,
-                    directories: config.skills?.directories,
-                    disabledSkills: config.skills?.disabledSkills,
-                    ...(config.skills?.provider
-                        ? {
-                              hasProvider: true,
-                          }
-                        : {}),
-                },
+                skills: toWireSkills(config),
                 plugins: {
                     directories: config.plugins?.directories,
                 },
@@ -3327,34 +3373,7 @@ export class CopilotClient {
         if (bearerTokenCallbacks.size > 0) {
             session.registerBearerTokenProviders(bearerTokenCallbacks);
         }
-        session.registerPermissionHandler(config.permissions?.onRequest);
-        if (config.permissions?.hostPolicyPreCheck) {
-            session._registerHostPolicyPreCheck(config.permissions.hostPolicyPreCheck.onRequest);
-        }
-        if (config.interaction?.onUserInputRequest) {
-            session.registerUserInputHandler(config.interaction?.onUserInputRequest);
-        }
-        if (config.interaction?.onShellAuthenticationRequest) {
-            session.registerShellAuthenticationHandler(
-                config.interaction?.onShellAuthenticationRequest
-            );
-        }
-        if (config.interaction?.onElicitationRequest) {
-            session.registerElicitationHandler(config.interaction?.onElicitationRequest);
-        }
-        if (config.interaction?.onExitPlanModeRequest) {
-            session.registerExitPlanModeHandler(config.interaction?.onExitPlanModeRequest);
-        }
-        if (config.interaction?.onAutoModeSwitchRequest) {
-            session.registerAutoModeSwitchHandler(config.interaction?.onAutoModeSwitchRequest);
-        }
-        if (config.hooks?.handlers) {
-            session.registerHooks(config.hooks?.handlers);
-        }
-        if (config.skills?.provider) {
-            session.registerSkillProvider(config.skills?.provider);
-        }
-        session._registerMemoryStore(storeMemory);
+        registerSessionHandlers(session, config, storeMemory);
 
         config = this.applyModeDefaults(config);
 
@@ -3444,23 +3463,7 @@ export class CopilotClient {
                 tools: {
                     availableTools: toolFilterOptions.availableTools,
                     excludedTools: toolFilterOptions.excludedTools,
-                    definitions: config.tools?.definitions?.map((tool) => ({
-                        name: tool.name,
-                        title: tool.title,
-                        description: tool.description,
-                        parameters: toJsonSchema(tool.parameters),
-                        overridesBuiltInTool: tool.overridesBuiltInTool,
-                        onlyOverridesBuiltInTool: tool.onlyOverridesBuiltInTool,
-                        skipPermission: tool.skipPermission,
-                        hasHandler: !!tool.handler,
-                        defer: tool.defer,
-                        exposure: tool.exposure,
-                        metadata: tool.metadata,
-                        isTerminal: tool.isTerminal,
-                        idempotent: tool.idempotent,
-                        namespace: tool.namespace,
-                        targetBinding: tool.targetBinding,
-                    })),
+                    definitions: toWireToolDefinitions(config),
                     search: config.tools?.search,
                     imageGeneration: config.tools?.imageGeneration,
                     programmaticToolCalling: config.tools?.programmaticToolCalling,
@@ -3484,26 +3487,14 @@ export class CopilotClient {
                           }
                         : {}),
                 },
-                agents: {
-                    excludedBuiltinAgents: config.agents?.excludedBuiltinAgents,
-                    includedBuiltinAgents: config.agents?.includedBuiltinAgents,
-                    definitions: toWireCustomAgents(config.agents?.definitions),
-                    localDiscoveryOnly: config.agents?.localDiscoveryOnly,
-                    default: config.agents?.default,
-                    selected: config.agents?.selected,
-                    directories: config.agents?.directories,
-                },
+                agents: toWireAgents(config),
                 filesystem: {
                     trackFileChanges: config.filesystem?.trackFileChanges,
                     additionalDirectories: config.filesystem?.additionalDirectories,
                     trustWorkingDirectory: config.filesystem?.trustWorkingDirectory,
                     trustedRoots: config.filesystem?.trustedRoots,
                 },
-                execution: {
-                    limits: config.execution?.limits,
-                    maxToolTurns: validateMaxToolTurns(config.execution?.maxToolTurns),
-                    autopilot: config.execution?.autopilot,
-                },
+                execution: toWireExecution(config),
                 canvases: {
                     definitions: config.canvases?.definitions?.map((canvas) => canvas.declaration),
                     requestRenderer: config.canvases?.requestRenderer,
@@ -3511,41 +3502,10 @@ export class CopilotClient {
                     open: config.canvases?.open,
                 },
                 workflows: workflows?.map(getWorkflowRegistration),
-                extensions: {
-                    enabled: config.extensions?.enabled,
-                    sdkPath: config.extensions?.sdkPath,
-                    requireRepositoryTrust: config.extensions?.requireRepositoryTrust,
-                    disabledExtensions: config.extensions?.disabledExtensions,
-                    identity: config.extensions?.identity,
-                },
+                extensions: toWireExtensions(config),
                 extensionSources: config.extensionSources,
                 extensionPaths: config.extensionPaths,
-                interaction: {
-                    commands: config.interaction?.commands?.map((cmd) => ({
-                        name: cmd.name,
-                        description: cmd.description ?? "",
-                    })),
-                    requestUserInput: !!config.interaction?.onUserInputRequest,
-                    requestElicitation: !!config.interaction?.onElicitationRequest,
-                    askUserVariant: config.interaction?.askUserVariant,
-                    requestExitPlanMode: !!config.interaction?.onExitPlanModeRequest,
-                    requestAutoModeSwitch: !!config.interaction?.onAutoModeSwitchRequest,
-                    ...(config.interaction?.onShellAuthenticationRequest
-                        ? {
-                              requestShellAuthentication: true,
-                          }
-                        : {}),
-                    ...(config.interaction?.autoModeRecovery
-                        ? {
-                              requestAutoModeRecovery: true,
-                          }
-                        : {}),
-                    ...(config.interaction?.fusionFeedback
-                        ? {
-                              requestFusionFeedback: true,
-                          }
-                        : {}),
-                },
+                interaction: toWireInteraction(config),
                 permissions: {
                     request:
                         !!config.permissions?.onRequest &&
@@ -3556,44 +3516,13 @@ export class CopilotClient {
                         ? { parkOnAutopilotBlock: true }
                         : {}),
                 },
-                mcp: {
-                    ...(config.mcp?.enableApps
-                        ? {
-                              enableApps: true,
-                          }
-                        : {}),
-                    servers: toWireMcpServers(config.mcp?.servers),
-                    oauthTokenStorage: config.mcp?.oauthTokenStorage,
-                    authClientIdMetadataUrl: config.mcp?.authClientIdMetadataUrl,
-                    envValueMode: "direct",
-                    disabledServers: config.mcp?.disabledServers,
-                },
-                hooks: {
-                    hasHandlers: !!(
-                        config.hooks?.handlers &&
-                        Object.values(config.hooks?.handlers).some(Boolean)
-                    ),
-                    enableRepositoryHooks: config.hooks?.enableRepositoryHooks,
-                    enableHostHooks: config.hooks?.enableHostHooks,
-                    directories: config.hooks?.directories,
-                },
+                mcp: toWireMcp(config),
+                hooks: toWireHooks(config),
                 workingDirectory: config.workingDirectory,
                 configDirectory: config.configDirectory,
                 enableConfigDiscovery: config.enableConfigDiscovery,
                 sessionLifecycleMode: config.sessionLifecycleMode,
-                state: {
-                    skipEmbeddingRetrieval: config.state?.skipEmbeddingRetrieval,
-                    embeddingCacheStorage: config.state?.embeddingCacheStorage,
-                    enableCrossSessionStore: config.state?.enableCrossSessionStore,
-                    maxImagesRetained: config.state?.maxImagesRetained,
-                    infiniteSessions: config.state?.infiniteSessions,
-                    memory: toWireMemoryConfiguration(config.state?.memory),
-                    ...(storeMemory
-                        ? {
-                              hasMemoryStore: true,
-                          }
-                        : {}),
-                },
+                state: toWireSessionState(config, storeMemory),
                 instructions: {
                     organizationText: config.instructions?.organizationText,
                     onDemandDiscovery: config.instructions?.onDemandDiscovery,
@@ -3603,16 +3532,7 @@ export class CopilotClient {
                 git: {
                     enableHostGitOperations: config.git?.enableHostGitOperations,
                 },
-                skills: {
-                    enabled: config.skills?.enabled,
-                    directories: config.skills?.directories,
-                    disabledSkills: config.skills?.disabledSkills,
-                    ...(config.skills?.provider
-                        ? {
-                              hasProvider: true,
-                          }
-                        : {}),
-                },
+                skills: toWireSkills(config),
                 events: {
                     streaming: config.events?.streaming,
                     includeSubAgentStreamingEvents:

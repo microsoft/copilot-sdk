@@ -29,11 +29,10 @@ class TestScenarioSends:
     ):
         client, capture_path = create_scenario_client(ctx, "send")
         try:
-            session = await client.create_session(
+            async with await client.create_session(
                 session_id="scenario-session",
                 permissions={"on_request": PermissionHandler.approve_all},
-            )
-            try:
+            ) as session:
                 message_id = await session.send(
                     "Run the extension workflow.",
                     attachments=[
@@ -112,8 +111,6 @@ class TestScenarioSends:
                         },
                     }
                 ]
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
@@ -123,11 +120,10 @@ class TestScenarioSends:
     ):
         client, capture_path = create_scenario_client(ctx, "send")
         try:
-            session = await client.create_session(
+            async with await client.create_session(
                 session_id="scenario-session",
                 permissions={"on_request": PermissionHandler.approve_all},
-            )
-            try:
+            ) as session:
                 send_task = asyncio.create_task(session.send("This must not be dispatched."))
                 assert send_task.cancel()
 
@@ -135,8 +131,6 @@ class TestScenarioSends:
                     await send_task
 
                 assert _send_requests(capture_path) == []
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 

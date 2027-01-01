@@ -239,40 +239,6 @@ experimental_wire! { wire_struct;
         "launch" if is_none => pub launch: Option<ExtensionLaunchProfile>,
     }
 
-    /// Host-owned extension installation inputs. The runtime retains the service, process policy, and connection lifecycle.
-    pub(crate) struct ExtensionsConfigureRequest {
-        /// Environment names excluded from inherited child environments.
-        "blockedEnv" => pub blocked_env: Vec<String>,
-        /// Source-qualified extension identifiers disabled by the host.
-        "disabledIds" => pub disabled_ids: Vec<String>,
-        /// Whether disabled identifiers follow the persisted settings on subsequent reloads.
-        "disabledIdsFromSettings" => pub disabled_ids_from_settings: bool,
-        /// Whether this host offers the extension management tools to the model.
-        "exposeManagementTools" if is_none => pub expose_management_tools: Option<bool>,
-        /// Configuration home used for extension discovery and logs.
-        "homeDirectory" => pub home_directory: String,
-        /// Discovery sources allowed by workspace trust. Omit to permit every policy-eligible source.
-        "includeSources" if is_none => pub include_sources: Option<Vec<String>>,
-        /// Existing runtime startup barrier to settle with this installation.
-        "initialStartupToken" if is_none => pub initial_startup_token: Option<String>,
-        /// Whether installation starts extension processes.
-        "launchProcesses" => pub launch_processes: bool,
-        /// Whether extension management tools can change extension state.
-        "managementToolsEnabled" => pub management_tools_enabled: bool,
-        /// Project root used for extension discovery.
-        "projectRoot" => pub project_root: String,
-        /// Whether unchanged activations survive this installation.
-        "retainProcessesIfUnchanged" => pub retain_processes_if_unchanged: bool,
-        /// SDK module path supplied to extension children.
-        "sdkPath" => pub sdk_path: String,
-        /// Session state directory, when workspace storage is enabled.
-        "sessionStatePath" if is_none => pub session_state_path: Option<String>,
-        /// Settings file used to persist extension preferences.
-        "settingsPath" if is_none => pub settings_path: Option<String>,
-        /// Working directory used for extension discovery and child processes.
-        "workingDirectory" => pub working_directory: String,
-    }
-
     /// Source-qualified extension identifier to disable for the session.
     pub struct ExtensionsDisableRequest {
         /// Source-qualified extension ID to disable
@@ -301,12 +267,6 @@ experimental_wire! { wire_struct;
     pub struct ExtensionsSetDisabledRequest {
         /// Source-qualified extension IDs to disable for this session only (for example, `user:my-ext`). Replaces this session's prior per-session override list and composes restrictively (union) with persisted global disables and managed policy.
         "ids" => pub ids: Vec<String>,
-    }
-
-    /// The live extension management gate for the current session service.
-    pub(crate) struct ExtensionsSetManagementToolsRequest {
-        /// Whether extension management tools can change extension state.
-        "enabled" => pub enabled: bool,
     }
 
     /// One Registry string-valued configuration entry for the selected transport.
@@ -415,36 +375,12 @@ experimental_wire! { wire_struct;
         "requestId" => pub request_id: RequestId,
     }
 
-    /// Apply the host's Computer Use platform overlay without starting a server.
-    pub(crate) struct McpComputerUseApplyConfigurationRequest {
-        /// Disabled servers after invocation precedence.
-        "disabledServers" => pub disabled_servers: Vec<String>,
-        /// Explicitly enabled servers.
-        "enabledServers" => pub enabled_servers: Vec<String>,
-        /// Complete server map, including provenance and fields unknown to older clients.
-        "servers" => pub servers: serde_json::Value,
-    }
-
-    /// Effective configuration after the existing platform overlay.
-    pub(crate) struct McpComputerUseApplyConfigurationResult {
-        /// Effective disabled server names.
-        "disabledServers" => pub disabled_servers: Vec<String>,
-        /// Server map with only the platform overlay's changes.
-        "servers" => pub servers: serde_json::Value,
-    }
-
     /// MCP server name and configuration to add to user configuration.
     pub struct McpConfigAddRequest {
         /// MCP server configuration (stdio process or remote HTTP/SSE)
         "config" => pub config: serde_json::Value,
         /// Unique name for the MCP server
         "name" => pub name: String,
-    }
-
-    /// Validates and combines additional MCP documents in source order.
-    pub(crate) struct McpConfigComposeAdditionalRequest {
-        /// Documents in low-to-high precedence order.
-        "sources" => pub sources: Vec<McpAdditionalConfigSource>,
     }
 
     /// Validated additional MCP servers in source precedence order. Runtime-owned filtering remains outside the serialized document.
@@ -465,79 +401,10 @@ experimental_wire! { wire_struct;
         "names" => pub names: Vec<String>,
     }
 
-    /// One regular JSON file in the MCP configuration directory.
-    pub(crate) struct McpConfigFile {
-        /// Birth time in milliseconds since the Unix epoch, using the existing platform fallback when unavailable.
-        "birthtimeMs" => pub birthtime_ms: f64,
-        /// File name relative to the MCP configuration directory.
-        "file" => pub file: String,
-        /// Modification time in milliseconds since the Unix epoch.
-        "mtimeMs" => pub mtime_ms: f64,
-    }
-
-    /// MCP configuration directory selection for metadata enumeration.
-    pub(crate) struct McpConfigFilesRequest {
-        /// Configuration root override. Omitted uses the host's root without changing its authentication owner.
-        "configDir" if is_none => pub config_dir: Option<String>,
-    }
-
-    /// Regular JSON files in the MCP configuration directory, newest modification time first. Unreadable or absent directories return an empty list.
-    pub(crate) struct McpConfigFilesResult {
-        /// File metadata with stable ordering for equal whole-millisecond modification times.
-        #[doc(hidden)]
-        "files" => pub(crate) files: Vec<McpConfigFile>,
-    }
-
-    /// Selects an explicit user MCP configuration root without changing the connection owner.
-    pub(crate) struct McpConfigForConfigDirRequest {
-        /// Configuration root containing the user MCP document.
-        "configDir" => pub config_dir: String,
-    }
-
     /// Optional configuration root for user MCP servers. Omission retains the connection's root.
     pub struct McpConfigListRequest {
         /// Configuration root containing the user MCP document. Only trusted hosts or direct SDK callers can override it.
         "configDir" if is_none => pub config_dir: Option<String>,
-    }
-
-    /// Read-only MCP configuration composition from explicit source inventories. The result grants no execution authority.
-    pub(crate) struct McpConfigMergeSourcesRequest {
-        /// Additional MCP configuration, merged after the other sources.
-        "additionalConfig" if is_none => pub additional_config: Option<serde_json::Value>,
-        /// Host-bundled plugin records, below user and workspace configuration.
-        "builtinPlugins" if is_none => pub builtin_plugins: Option<Vec<serde_json::Value>>,
-        /// Configuration root for the user MCP document.
-        "configDir" => pub config_dir: String,
-        /// Include workspace files only where the runtime confirms folder trust.
-        "includeWorkspaceSources" if is_none => pub include_workspace_sources: Option<bool>,
-        /// Resolved installed, live, and explicit plugin records in precedence order.
-        "installedPlugins" if is_none => pub installed_plugins: Option<Vec<serde_json::Value>>,
-        /// Repository boundary for upward workspace discovery.
-        "repoRoot" if is_none => pub repo_root: Option<String>,
-        /// Folder-trust decision already resolved by an admitted in-process CLI host.
-        /// Other clients must omit this field and use runtime folder-trust discovery.
-        "resolvedWorkspaceTrust" if is_none => pub resolved_workspace_trust: Option<bool>,
-        /// Working directory for workspace discovery and relative source references.
-        "workingDirectory" => pub working_directory: String,
-    }
-
-    /// Persisted MCP document or fresh raw membership selection. Does not change the existing normalized list response.
-    pub(crate) struct McpConfigReadRequest {
-        /// Configuration root override. Omitted uses the host's root without changing its authentication owner.
-        "configDir" if is_none => pub config_dir: Option<String>,
-        /// Configuration name beneath mcp-config. Omitted or empty selects mcp-config.json, with the existing extensionless fallback.
-        "subDir" if is_none => pub sub_dir: Option<String>,
-        /// Result view. Omitted or document returns persisted JSON. Membership returns fresh raw user names without reading or clearing the validated cache.
-        #[doc(hidden)]
-        "view" if is_none => pub(crate) view: Option<McpConfigReadView>,
-    }
-
-    /// Persisted MCP document or raw user membership. Separate from the existing normalized list result to preserve public SDK construction patterns.
-    pub(crate) struct McpConfigReadResult {
-        /// Validated persisted JSON, including unknown document fields. Present only for the document view when the file exists. Installation-owned entries are visible only to the admitted host.
-        "configJson" if is_none => pub config_json: Option<String>,
-        /// Fresh raw user server names, including invalid entries and excluding installation-owned entries. Present only for the membership view.
-        "names" if is_none => pub names: Option<Vec<String>>,
     }
 
     /// MCP server name to remove from user configuration.
@@ -554,23 +421,6 @@ experimental_wire! { wire_struct;
         "config" => pub config: serde_json::Value,
         /// Name of the MCP server to update
         "name" => pub name: String,
-    }
-
-    /// Credential-free authentication identity used to configure GitHub MCP.
-    pub(crate) struct McpConfigureGitHubRequest {
-        /// Credential-free authentication identity for GitHub MCP configuration. The field retains its legacy opaque schema for compatibility.
-        #[doc(hidden)]
-        "authInfo" => pub(crate) auth_info: serde_json::Value,
-    }
-
-    /// Atomic bulk MCP document write. Uses the same runtime-owned installation leases, validation, metadata preservation, and cache update as persisted configuration writes.
-    pub(crate) struct McpConfigWriteRequest {
-        /// Configuration root override. Omitted uses the host's root without changing its authentication owner.
-        "configDir" if is_none => pub config_dir: Option<String>,
-        /// Complete MCP configuration JSON document. Unknown top-level fields remain intact. Invalid server entries use the existing persistence validation rules.
-        "configJson" => pub config_json: String,
-        /// Configuration name beneath mcp-config. Omitted or empty selects mcp-config.json, with the existing extensionless fallback.
-        "subDir" if is_none => pub sub_dir: Option<String>,
     }
 
     /// Name of the MCP server to disable for the session.
@@ -706,87 +556,6 @@ experimental_wire! { wire_struct;
         "tools" => pub tools: Vec<serde_json::Value>,
     }
 
-    /// Selects whether the MCP configuration state read waits for an in-flight reload.
-    pub(crate) struct McpGetConfigStateRequest {
-        /// Wait until no reload holds the session's MCP reload lock, then read the admitted configuration and its reload revision. When omitted or false, read the current state without waiting.
-        "awaitReload" if is_none => pub await_reload: Option<bool>,
-    }
-
-    /// One invocation's GitHub MCP tool overrides.
-    pub(crate) struct McpGitHubInvocationToolOptions {
-        /// Additional tools.
-        "additionalTools" if is_none => pub additional_tools: Option<Vec<String>>,
-        /// Additional toolsets.
-        "additionalToolsets" if is_none => pub additional_toolsets: Option<Vec<String>>,
-        /// Override form deferral when the shared tool resolver supports it.
-        "disableFormDeferral" if is_none => pub disable_form_deferral: Option<bool>,
-        /// Expose all supported tools.
-        "enableAllTools" if is_none => pub enable_all_tools: Option<bool>,
-        /// Select the insiders endpoint.
-        "enableInsidersMode" if is_none => pub enable_insiders_mode: Option<bool>,
-    }
-
-    /// Feature populations for a sessionless capability inspection.
-    pub(crate) struct McpInvocationAudience {
-        /// First launch time in Unix milliseconds.
-        "firstLaunchAtMillis" if is_none => pub first_launch_at_millis: Option<f64>,
-        /// Whether experimental capabilities are enabled.
-        "isExperimental" => pub is_experimental: bool,
-        /// Whether this installation belongs to staff.
-        "isStaff" => pub is_staff: bool,
-        /// Whether this installation belongs to GitHub staff.
-        "isStaffGithub" if is_none => pub is_staff_github: Option<bool>,
-        /// Whether this installation belongs to Microsoft staff.
-        "isStaffMicrosoft" if is_none => pub is_staff_microsoft: Option<bool>,
-        /// Whether team capabilities are enabled.
-        "isTeam" => pub is_team: bool,
-        /// Whether streamer mode is active.
-        "streamerMode" => pub streamer_mode: bool,
-    }
-
-    /// The session tool filters that decide whether the session still has a shell to run `gh` with.
-    pub(crate) struct McpShouldExcludeGitHubToolsRequest {
-        /// The session's tool allowlist, when it set one. Omitted means the session constrains nothing this way.
-        "availableTools" if is_none => pub available_tools: Option<Vec<String>>,
-        /// The session's tool denylist, when it set one. Omitted means the session constrains nothing this way.
-        "excludedTools" if is_none => pub excluded_tools: Option<Vec<String>>,
-        /// How the allowlist and denylist combine when both are set. Omitted uses the default excluded precedence; supply the session's explicit Update selection when present.
-        "toolFilterPrecedence" if is_none => pub tool_filter_precedence: Option<OptionsUpdateToolFilterPrecedence>,
-    }
-
-    /// Resolve the authentication-derived built-in without a session or MCP connection.
-    pub(crate) struct McpGitHubResolveInvocationRequest {
-        /// Existing launch populations; account identity comes only from the connection.
-        #[doc(hidden)]
-        "audience" => pub(crate) audience: McpInvocationAudience,
-        /// Effective disabled servers, after enable overrides.
-        "disabledServers" => pub disabled_servers: Vec<String>,
-        /// Invocation tool overrides, above settings.
-        #[doc(hidden)]
-        "flags" if is_none => pub(crate) flags: Option<McpGitHubInvocationToolOptions>,
-        /// Client integration identifier for the secret-free descriptor.
-        "integrationId" => pub integration_id: String,
-        /// Tool filters used by the session this invocation describes.
-        #[doc(hidden)]
-        "toolFilters" if is_none => pub(crate) tool_filters: Option<McpShouldExcludeGitHubToolsRequest>,
-        /// Effective user and trusted repository settings.
-        "userSettings" => pub user_settings: serde_json::Value,
-        /// Repository context for host detection and shell availability.
-        "workingDirectory" => pub working_directory: String,
-    }
-
-    /// Repository and server state for GitHub MCP exposure.
-    pub(crate) struct McpGitHubWorkspace {
-        /// Server names already disabled by the host.
-        "alreadyDisabled" => pub already_disabled: Vec<String>,
-        /// The repository has an Azure DevOps remote.
-        "hasAzureDevOps" => pub has_azure_dev_ops: bool,
-        /// The repository has a GitHub remote.
-        "hasGithub" => pub has_github: bool,
-        /// A user configured the GitHub MCP server.
-        "userConfiguredGithubMcp" => pub user_configured_github_mcp: bool,
-    }
-
     /// IDE metadata for an existing local MCP endpoint on the runtime host.
     pub struct McpIdeConfig {
         /// Client process identifier sent to the IDE.
@@ -879,72 +648,10 @@ experimental_wire! { wire_struct;
         "serverName" => pub server_name: String,
     }
 
-    /// Names of the MCP servers the runtime supplies itself.
-    pub(crate) struct McpListBuiltinServerNamesResult {
-        /// Every built-in server name. A host disabling the built-ins wholesale suppresses exactly this set.
-        "names" => pub names: Vec<String>,
-    }
-
     /// Server name whose tool list should be returned.
     pub struct McpListToolsRequest {
         /// Name of the connected MCP server whose tools to list.
         "serverName" => pub server_name: String,
-    }
-
-    /// Full host-driven authentication for an arbitrary, possibly unsaved, MCP URL.
-    pub(crate) struct McpOauthAuthenticateRequest {
-        /// Authorization timeout in milliseconds. Defaults to five minutes.
-        "authorizationTimeoutMs" if is_none => pub authorization_timeout_ms: Option<i64>,
-        /// Fail with browser_required when silent authentication cannot complete.
-        "browserless" if is_none => pub browserless: Option<bool>,
-        /// Text displayed after a successful loopback callback.
-        "callbackSuccessMessage" if is_none => pub callback_success_message: Option<String>,
-        /// Client metadata document URL. Omission uses the session identity.
-        "clientIdMetadataUrl" if is_none => pub client_id_metadata_url: Option<String>,
-        /// Display name for new dynamic client registrations.
-        "clientName" if is_none => pub client_name: Option<String>,
-        /// Space-delimited OAuth scopes configured for the server, used when the server challenge omits scope.
-        "configuredScope" if is_none => pub configured_scope: Option<String>,
-        /// Delay before the runtime offers device authorization.
-        "deviceCodeOfferTimeoutMs" if is_none => pub device_code_offer_timeout_ms: Option<i64>,
-        /// Override the device authorization poll interval in milliseconds.
-        "deviceCodePollIntervalMs" if is_none => pub device_code_poll_interval_ms: Option<i64>,
-        /// Correlation identity reserved through prepareFlow.
-        "flowId" => pub flow_id: String,
-        /// Start device authorization instead of a browser flow.
-        "forceDeviceCode" if is_none => pub force_device_code: Option<bool>,
-        /// Bypass cached grants for explicit account selection.
-        "forceReauth" if is_none => pub force_reauth: Option<bool>,
-        /// Preserve previously granted scopes during additional consent.
-        "includeExistingTokenScopes" if is_none => pub include_existing_token_scopes: Option<bool>,
-        /// Preserve replacement policy when another pending flow owns consent.
-        "preservePendingFlowReplacementFlags" if is_none => pub preserve_pending_flow_replacement_flags: Option<bool>,
-        /// Custom callback path for the OAuth loopback redirect URI.
-        "redirectPath" if is_none => pub redirect_path: Option<String>,
-        /// Fixed callback port. A busy port fails without fallback.
-        "redirectPort" if is_none => pub redirect_port: Option<i64>,
-        /// Raw protected-resource metadata already fetched by the host.
-        "resourceMetadata" if is_none => pub resource_metadata: Option<String>,
-        /// Proxy fallback when the session has not published an egress entry.
-        "sandboxProxy" if is_none => pub sandbox_proxy: Option<String>,
-        /// Configured MCP server name, shown in the account broker's sign-in window title.
-        "serverName" if is_none => pub server_name: Option<String>,
-        /// MCP endpoint, without a requirement for saved configuration.
-        "serverUrl" => pub server_url: String,
-        /// Use environment session claims for a hostless compatibility call, while retaining this requester's egress authority.
-        "sessionless" if is_none => pub sessionless: Option<bool>,
-        /// Let the host present the authorization URL without a runtime browser launch.
-        "skipBrowserOpen" if is_none => pub skip_browser_open: Option<bool>,
-        /// Reject the cached access token but permit a refresh grant.
-        "skipCachedAccessToken" if is_none => pub skip_cached_access_token: Option<bool>,
-        /// Static OAuth client settings for this attempt.
-        #[doc(hidden)]
-        "staticClientConfig" if is_none => pub(crate) static_client_config: Option<McpOauthFlowStaticClientConfig>,
-        /// Credential owner. Omission uses the authoritative session store.
-        #[doc(hidden)]
-        "store" if is_none => pub(crate) store: Option<McpOauthFlowStore>,
-        /// Challenge captured by the host, including an empty challenge.
-        "wwwAuthenticateParams" if is_none => pub www_authenticate_params: Option<McpOauthWWWAuthenticateParams>,
     }
 
     /// Identifies the MCP server whose persisted OAuth credentials were updated.
@@ -955,66 +662,12 @@ experimental_wire! { wire_struct;
         "serverName" if is_none => pub server_name: Option<String>,
     }
 
-    /// A remote MCP server whose authorization server should be asked about Dynamic Client Registration.
-    pub(crate) struct McpOauthCheckDcrSupportRequest {
-        /// Raw protected-resource metadata text from the server's `WWW-Authenticate` challenge. Omit to discover the authorization server from the server URL instead.
-        "resourceMetadataText" if is_none => pub resource_metadata_text: Option<String>,
-        /// Proxy the request must travel through. Omit to use the session's own egress settings.
-        "sandboxProxy" if is_none => pub sandbox_proxy: Option<String>,
-        /// URL of the remote MCP server that answered 401.
-        "serverUrl" => pub server_url: String,
-        /// Locally owned session whose egress policy and sandbox proxy constrain the request. Omitted or nonlocal session IDs provide no local session egress state.
-        "sessionId" if is_none => pub session_id: Option<SessionId>,
-    }
-
-    /// Whether the server's authorization server registers clients dynamically.
-    pub(crate) struct McpOauthCheckDcrSupportResult {
-        /// Authorization server the metadata pointed at. Absent when none could be discovered.
-        "authorizationServerUrl" if is_none => pub authorization_server_url: Option<String>,
-        /// Whether the authorization server advertises a client registration endpoint.
-        "supportsDcr" => pub supports_dcr: bool,
-    }
-
     /// Host-delivered callback for a runtime-managed MCP OAuth login.
     pub struct McpOauthCompleteRequest {
         /// Opaque identifier returned by session.mcp.oauth.login for the pending external callback.
         "authorizationId" => pub authorization_id: String,
         /// Full externally visible HTTPS callback URL received by the host, including the authorization response query parameters. Applications behind a reverse proxy must reconstruct the public URL rather than passing an internal proxy URL.
         "callbackUrl" => pub callback_url: String,
-    }
-
-    /// An OAuth challenge from a remote MCP server whose protected-resource metadata should be read.
-    pub(crate) struct McpOauthFetchProtectedResourceMetadataRequest {
-        /// Request headers the configured server sends, as a serialized JSON object. Omit to send none.
-        "headersJson" if is_none => pub headers_json: Option<String>,
-        /// URL of the remote MCP server that answered 401.
-        "requestUrl" => pub request_url: String,
-        /// Metadata URL named in the server's `WWW-Authenticate` challenge. Omit to try conventional metadata endpoints derived from the request URL. It is server-controlled, so it passes the same egress policy check as the request URL.
-        "resourceMetadataUrl" if is_none => pub resource_metadata_url: Option<String>,
-        /// Proxy the request must travel through. Omit to use the session's own egress settings.
-        "sandboxProxy" if is_none => pub sandbox_proxy: Option<String>,
-        /// Locally owned session whose egress policy and sandbox proxy constrain the request. Omitted or nonlocal session IDs provide no local session egress state.
-        "sessionId" if is_none => pub session_id: Option<SessionId>,
-        /// User agent to send. Omit to use the runtime's own.
-        "userAgent" if is_none => pub user_agent: Option<String>,
-    }
-
-    /// Raw protected-resource metadata from the explicit metadata URL or conventional discovery.
-    pub(crate) struct McpOauthFetchProtectedResourceMetadataResult {
-        /// Metadata document exactly as the server returned it, unparsed. Absent when no document could be read from the explicit metadata URL or, when omitted, the conventional metadata endpoints.
-        "metadataText" if is_none => pub metadata_text: Option<String>,
-    }
-
-    /// An authorization server URL to classify.
-    pub(crate) struct McpOauthIsMicrosoftAuthorizationServerRequest {
-        /// Authorization server URL, typically the one `mcp.oauth.checkDcrSupport` discovered.
-        "authorizationServerUrl" => pub authorization_server_url: String,
-    }
-
-    /// Whether the URL is a Microsoft Entra ID authorization server.
-    pub(crate) struct McpOauthIsMicrosoftAuthorizationServerResult {
-        /// Whether the host is one Microsoft Entra ID serves authorization from.
-        "isMicrosoftAuthorizationServer" => pub is_microsoft_authorization_server: bool,
     }
 
     /// Remote MCP server name and optional overrides controlling reauthentication, OAuth client display name, callback handling, and static OAuth client selection.
@@ -1072,44 +725,6 @@ experimental_wire! { wire_struct;
         "requestId" => pub request_id: RequestId,
     }
 
-    /// An OAuth client a server configuration pins, without its secret.
-    pub(crate) struct McpOauthStaticClientConfig {
-        /// Configured OAuth client identifier.
-        "clientId" => pub client_id: String,
-        /// Grant type, carried only when the configuration pins the headless `client_credentials` flow. Absent for the default interactive authorization-code flow.
-        "grantType" if is_none => pub grant_type: Option<McpServerConfigHttpOauthGrantType>,
-        /// Whether the configuration declares a public client. Absent when the configuration does not say, which the flow reads as a public client.
-        "publicClient" if is_none => pub public_client: Option<bool>,
-        /// Configured OAuth scopes joined into one space-delimited scope value. Absent when the configuration specifies no scopes.
-        "scope" if is_none => pub scope: Option<String>,
-    }
-
-    /// A remote MCP server configuration whose pinned OAuth client should be read.
-    pub(crate) struct McpOauthStaticClientConfigRequest {
-        /// The server configuration to read. A configuration that pins no client answers nothing.
-        "config" => pub config: serde_json::Value,
-    }
-
-    /// The OAuth client the configuration pins, when it pins one.
-    pub(crate) struct McpOauthStaticClientConfigResult {
-        /// The pinned client. Absent when the configuration pins no non-empty client id, so the flow should register one dynamically.
-        #[doc(hidden)]
-        "clientConfig" if is_none => pub(crate) client_config: Option<McpOauthStaticClientConfig>,
-    }
-
-    /// Tokenless initialize handshake for a possibly unsaved remote MCP server.
-    pub(crate) struct McpOauthTestConnectionRequest {
-        /// Headers sent during the handshake.
-        "headers" if is_none => pub headers: Option<HashMap<String, String>>,
-        /// Proxy fallback when no session egress entry exists.
-        "sandboxProxy" if is_none => pub sandbox_proxy: Option<String>,
-        /// Transport. Omission selects Streamable HTTP.
-        #[doc(hidden)]
-        "type" if is_none => pub(crate) r#type: Option<McpOauthTestConnectionTransport>,
-        /// Remote endpoint to initialize without an OAuth token.
-        "url" => pub url: String,
-    }
-
     /// A computed MCP install plan. Nothing has been applied: the plan describes what installing would change, and the plan handle is what a later apply operation would consume.
     pub struct McpPlanInstallPlanned {
         /// Discriminator: a plan was computed and nothing was changed
@@ -1146,212 +761,6 @@ experimental_wire! { wire_struct;
         "cursor" if is_none => pub cursor: Option<String>,
         /// Name of the MCP server whose prompts to enumerate
         "serverName" => pub server_name: String,
-    }
-
-    /// Registration parameters for an external MCP client.
-    pub(crate) struct McpRegisterExternalClientRequest {
-        /// In-process MCP Client instance. Marked internal: cannot be serialized across the JSON-RPC boundary.
-        #[doc(hidden)]
-        "client" => pub(crate) client: serde_json::Value,
-        /// In-process server config (MCPServerConfig) paired with the in-process client/transport. Marked internal alongside its companions.
-        #[doc(hidden)]
-        "config" => pub(crate) config: serde_json::Value,
-        /// Logical server name for the external client
-        "serverName" => pub server_name: String,
-        /// In-process MCP Transport instance. Marked internal: cannot be serialized across the JSON-RPC boundary.
-        #[doc(hidden)]
-        "transport" => pub(crate) transport: serde_json::Value,
-    }
-
-    /// Registry search to abandon.
-    pub(crate) struct McpRegistryCancelRequest {
-        /// Request ID from `mcp.registry.allocateRequestId` that the search uses.
-        "requestId" => pub request_id: i64,
-    }
-
-    /// Whether the cancel reached a live search.
-    pub(crate) struct McpRegistryCancelResult {
-        /// True when the cancel stopped a running search. False for unknown or reclaimed IDs, completed or canceled searches, and unused reservations. The cancel releases an unused reservation.
-        "canceled" => pub canceled: bool,
-    }
-
-    /// A resolved MCP registry policy. Send it back unchanged to `mcp.registry.filterConfig`.
-    pub(crate) struct McpRegistryPolicy {
-        /// How the policy filters servers.
-        #[doc(hidden)]
-        "filterKind" => pub(crate) filter_kind: McpRegistryPolicyFilterKind,
-        /// The policy outcome for telemetry, such as `registry`, `no_org_plan`, or `policy_fetch_error`.
-        "outcome" => pub outcome: String,
-        /// Registries that decide which non-default servers are allowed.
-        "registryUrls" => pub registry_urls: Vec<String>,
-    }
-
-    /// An MCP server configuration to filter through a resolved registry policy.
-    pub(crate) struct McpRegistryFilterConfigRequest {
-        /// The configuration to filter, with `mcpServers` keyed by server name. An in-process server carries `serverInstance` as a boolean marker.
-        "config" => pub config: serde_json::Value,
-        /// The policy from `mcp.registry.resolvePolicy`.
-        #[doc(hidden)]
-        "policy" => pub(crate) policy: McpRegistryPolicy,
-    }
-
-    /// A log message the host writes to its own log.
-    pub(crate) struct McpRegistryPolicyLog {
-        /// Message severity.
-        #[doc(hidden)]
-        "level" => pub(crate) level: McpRegistryPolicyLogLevel,
-        /// Message text.
-        "message" => pub message: String,
-    }
-
-    /// The configuration with blocked servers removed, and the policy decision for each non-default server.
-    pub(crate) struct McpRegistryFilterConfigResult {
-        /// Non-default servers that the policy allowed.
-        "allowedServers" => pub allowed_servers: Vec<McpAllowedServer>,
-        /// The request configuration without the blocked servers. Other servers and fields are unchanged.
-        "config" => pub config: serde_json::Value,
-        /// Servers that the policy blocked.
-        "filteredServers" => pub filtered_servers: Vec<McpFilteredServer>,
-        /// Log messages from the filter, in order.
-        #[doc(hidden)]
-        "logs" => pub(crate) logs: Vec<McpRegistryPolicyLog>,
-    }
-
-    /// The account and workspace whose MCP registry policy a host applies to servers it starts itself.
-    pub(crate) struct McpRegistryResolvePolicyRequest {
-        /// The account whose policy applies, carried opaquely as the host's `AuthInfo`. The runtime resolves its credential and never returns it. Omitted resolves the policy without a credential.
-        "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
-        /// Working directory whose repository selects the organization policy. A missing or relative path uses the runtime process directory.
-        "cwd" if is_none => pub cwd: Option<String>,
-        /// The session's third-party MCP policy, as `session.mcp.getThirdPartyPolicy` reports it.
-        "mcp3pEnabled" if is_none => pub mcp3p_enabled: Option<bool>,
-        /// A runtime session whose current credential is preferred when it matches `authInfo`. Omitted, unknown, or mismatched sessions resolve the credential from `authInfo` alone.
-        "sessionId" if is_none => pub session_id: Option<SessionId>,
-        /// User agent for the policy request. Omitted uses the runtime default.
-        "userAgent" if is_none => pub user_agent: Option<String>,
-    }
-
-    /// The resolved MCP registry policy, its telemetry metadata, and its log messages.
-    pub(crate) struct McpRegistryResolvePolicyResult {
-        /// Milliseconds the policy resolution took.
-        "durationMs" => pub duration_ms: i64,
-        /// Error text when the policy fetch failed.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// Error category when the policy fetch failed.
-        "errorType" if is_none => pub error_type: Option<String>,
-        /// True when `authInfo` resolved a non-empty GitHub credential. The credential stays in the runtime.
-        "hasGitHubToken" => pub has_git_hub_token: bool,
-        /// Log messages from the policy resolution, in order.
-        #[doc(hidden)]
-        "logs" => pub(crate) logs: Vec<McpRegistryPolicyLog>,
-        /// Number of organizations in the policy, when the policy was fetched.
-        "orgCount" if is_none => pub org_count: Option<i64>,
-        /// The policy to pass to `mcp.registry.filterConfig`.
-        #[doc(hidden)]
-        "policy" => pub(crate) policy: McpRegistryPolicy,
-        /// Number of configured registries, when the policy was fetched.
-        "registryCount" if is_none => pub registry_count: Option<i64>,
-        /// HTTP status of a failed policy fetch.
-        "statusCode" if is_none => pub status_code: Option<i64>,
-    }
-
-    /// Registry search terms, the credential to search under, and the request id that makes the search cancellable.
-    pub(crate) struct McpRegistrySearchRequest {
-        /// The credential the search runs under, carried opaquely. Hosts usually send credential-free `AuthIdentity`; a `token` identity can be resolved only when it embeds a token, while `env` and `gh-cli` identities can use a token embedded in the request first.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Maximum number of servers to return.
-        "limit" => pub limit: i64,
-        /// Free-text query. Omitted or empty asks the registry for its top servers rather than searching. A value that is not a string is refused.
-        "query" if is_none => pub query: Option<String>,
-        /// Repository used for the policy lookup, as `owner/name`. The policy selects the registry URL and whether the user token goes to the registry. The registry receives this repository only when the policy entry lists it as required context. A value that is not a string is refused.
-        "repository" if is_none => pub repository: Option<String>,
-        /// Request ID from `mcp.registry.allocateRequestId`. The search refuses unknown, reclaimed, or canceled IDs and IDs that another search or request already uses.
-        "requestId" => pub request_id: i64,
-    }
-
-    /// Servers selected from the registry response.
-    pub(crate) struct McpRegistrySearchResult {
-        /// The server objects, carried opaquely. The runtime follows pages, keeps the newest entry per server name, cuts the list to `limit`, and sorts an empty-query result by GitHub stars. Each server object remains unchanged because the registry owns that shape.
-        "servers" => pub servers: serde_json::Value,
-    }
-
-    /// An MCP server whose saved disable replaces its session-only override.
-    pub(crate) struct McpReleaseSessionDisableRequest {
-        /// Name of the MCP server whose disable the host saved.
-        "serverName" => pub server_name: String,
-    }
-
-    /// In-process MCP reload configuration.
-    pub(crate) struct McpReloadConfig {
-        "activeGitHubToken" if is_none => pub active_git_hub_token: Option<String>,
-        /// Server names the CLI enabled for this session via `--enable-mcp-server`.
-        "cliEnabledServers" if is_none => pub cli_enabled_servers: Option<Vec<String>>,
-        "configFilter" if is_none => pub config_filter: Option<serde_json::Value>,
-        /// Caller-resolved settings disables, below CLI enables and explicit session disables.
-        "configuredDisabledServers" if is_none => pub configured_disabled_servers: Option<Vec<String>>,
-        /// Server names explicitly disabled by configuration.
-        "disabledServers" if is_none => pub disabled_servers: Option<Vec<String>>,
-        /// Server names explicitly enabled by configuration.
-        "enabledServers" if is_none => pub enabled_servers: Option<Vec<String>>,
-        "forceRestart" if is_none => pub force_restart: Option<bool>,
-        "githubMcpToolOptions" if is_none => pub github_mcp_tool_options: Option<serde_json::Value>,
-        "githubMcpUserOverride" if is_none => pub github_mcp_user_override: Option<bool>,
-        "includeWorkspaceSources" if is_none => pub include_workspace_sources: Option<bool>,
-        "mcp3pEnabled" if is_none => pub mcp3p_enabled: Option<bool>,
-        /// MCP server configurations indexed by server name.
-        "mcpServers" => pub mcp_servers: HashMap<String, serde_json::Value>,
-        /// Reload reason for the runtime-owned registry policy check.
-        "policyCheckTrigger" if is_none => pub policy_check_trigger: Option<String>,
-        "secretStore" if is_none => pub secret_store: Option<serde_json::Value>,
-        "useCachedToolSnapshots" if is_none => pub use_cached_tool_snapshots: Option<bool>,
-    }
-
-    /// Opaque MCP reload configuration.
-    pub(crate) struct McpReloadWithConfigRequest {
-        /// Opaque runtime MCP reload configuration. Marked internal: an in-process runtime shape (reloadMcpServers throws over the wire).
-        #[doc(hidden)]
-        "config" => pub(crate) config: serde_json::Value,
-    }
-
-    /// Resolve GitHub MCP exposure and optionally build a secretless server descriptor.
-    pub(crate) struct McpResolveGitHubConfigRequest {
-        /// Existing host auth context for an explicit session credential.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// Pinned identity metadata for a host-owned registration.
-        "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
-        /// Build a descriptor using the caller's current account.
-        "buildConfig" if is_none => pub build_config: Option<bool>,
-        /// The runtime's shell and gh availability decision.
-        "excludeGhReplaceableTools" if is_none => pub exclude_gh_replaceable_tools: Option<bool>,
-        /// Enable the FIDES capability.
-        "fidesIfcEnabled" if is_none => pub fides_ifc_enabled: Option<bool>,
-        /// Invocation options, with precedence over settings.
-        "flags" if is_none => pub flags: Option<GitHubMcpOptions>,
-        /// Explicit descriptor options, when the host already resolved exposure.
-        "options" if is_none => pub options: Option<GitHubMcpOptions>,
-        /// Session override to validate and merge after invocation options.
-        "session" if is_none => pub session: Option<serde_json::Value>,
-        /// Persisted user settings in their original shape.
-        "settings" if is_none => pub settings: Option<serde_json::Value>,
-        /// Workspace state for automatic ADO restriction.
-        "workspace" if is_none => pub workspace: Option<McpGitHubWorkspace>,
-    }
-
-    /// Effective GitHub MCP configuration and override attribution.
-    pub(crate) struct McpResolveGitHubConfigResult {
-        /// Secretless descriptor. Omitted when not requested or not authenticated.
-        "configJson" if is_none => pub config_json: Option<String>,
-        /// Effective options after source precedence and capability policy.
-        #[doc(hidden)]
-        "options" => pub(crate) options: GitHubMcpOptions,
-        /// True when the workspace requires web_search-only exposure.
-        "restrictToAdoWebSearch" => pub restrict_to_ado_web_search: bool,
-        /// Validated session options, if present.
-        "session" if is_none => pub session: Option<serde_json::Value>,
-        /// Override attribution: none, flag, settings, or both.
-        "source" => pub source: String,
-        /// True when a source explicitly widens exposure.
-        "userOverrode" => pub user_overrode: bool,
     }
 
     /// MCP server whose resources to enumerate.
@@ -1498,55 +907,6 @@ experimental_wire! { wire_struct;
         "type" => pub r#type: McpServerConfigLocalType,
     }
 
-    /// In-process MCP server configuration used by embedded SDK clients.
-    pub(crate) struct McpServerConfigMemory {
-        /// Configuration warnings recorded while loading the server.
-        "configWarnings" if is_none => pub config_warnings: Option<Vec<String>>,
-        /// Controls whether tools can be loaded on demand.
-        "deferTools" if is_none => pub defer_tools: Option<McpServerConfigDeferTools>,
-        /// Whether secret masking is disabled for calls to this server.
-        "disableSecretMasking" if is_none => pub disable_secret_masking: Option<bool>,
-        /// Whether persisted tool snapshots are disabled.
-        "disableToolCache" if is_none => pub disable_tool_cache: Option<bool>,
-        /// Optional human-readable server name.
-        "displayName" if is_none => pub display_name: Option<String>,
-        /// Event types this server receives as Copilot notifications.
-        "events" if is_none => pub events: Option<Vec<String>>,
-        /// Tool names excluded after the include filter is applied.
-        "excludeTools" if is_none => pub exclude_tools: Option<Vec<String>>,
-        /// Content filtering mode to apply to this server's tools.
-        "filterMapping" if is_none => pub filter_mapping: Option<serde_json::Value>,
-        /// Whether this server is a built-in fallback.
-        "isDefaultServer" if is_none => pub is_default_server: Option<bool>,
-        /// Copilot notification types this server may send to the host.
-        "notifications" if is_none => pub notifications: Option<Vec<String>>,
-        /// Set to `true` to use default OIDC settings.
-        "oidc" if is_none => pub oidc: Option<serde_json::Value>,
-        /// Telemetry-obfuscation policy for this server's tools.
-        "safeForTelemetry" if is_none => pub safe_for_telemetry: Option<serde_json::Value>,
-        /// In-process MCP server instance. This value cannot cross a JSON-RPC boundary.
-        #[doc(hidden)]
-        "serverInstance" => pub(crate) server_instance: serde_json::Value,
-        /// Milliseconds this server may spend connecting before the CLI warns that it is taking longer than expected. Presentation only: it does not change how long the connection is allowed to take.
-        "slowConnectionThresholdMs" if is_none => pub slow_connection_threshold_ms: Option<i64>,
-        /// The origin of this server configuration.
-        "source" if is_none => pub source: Option<McpServerSource>,
-        /// Source file path recorded while loading the config.
-        "sourcePath" if is_none => pub source_path: Option<String>,
-        /// Plugin that provided this server.
-        "sourcePlugin" if is_none => pub source_plugin: Option<String>,
-        /// Whether the providing plugin uses the Open Plugin Spec.
-        "sourcePluginSpec" if is_none => pub source_plugin_spec: Option<bool>,
-        /// Version of the plugin that provided this server.
-        "sourcePluginVersion" if is_none => pub source_plugin_version: Option<String>,
-        /// Timeout in milliseconds for tool discovery and tool calls.
-        "timeout" if is_none => pub timeout: Option<i64>,
-        /// Tools to include. Defaults to all tools if not specified.
-        "tools" if is_none => pub tools: Option<Vec<String>>,
-        #[doc(hidden)]
-        "type" => pub(crate) r#type: McpServerConfigMemoryType,
-    }
-
     /// Stdio MCP server configuration launched as a child process.
     pub struct McpServerConfigStdio {
         /// Command-line arguments passed to the Stdio MCP server process.
@@ -1611,12 +971,6 @@ experimental_wire! { wire_struct;
         "mode" => pub mode: McpSetEnvValueModeDetails,
     }
 
-    /// Whether the gh-replaceable GitHub MCP tools may be clipped for the session described by the request.
-    pub(crate) struct McpShouldExcludeGitHubToolsResult {
-        /// True only when both halves hold: the session's filters still reach the platform shell tool, and the host actually has the `gh` those tools would be replaced by. Feed it straight back as the `excludeGhReplaceableTools` build option.
-        "excludeGhReplaceableTools" => pub exclude_gh_replaceable_tools: bool,
-    }
-
     /// Server name and optional configuration for an individual MCP server start. Omit `config` for a config-free start-by-name of an already-configured server.
     pub struct McpStartServerRequest {
         /// MCP server configuration (stdio, remote HTTP/SSE, or session-only local IDE endpoint). Local IDE endpoints never write persistent configuration. Omit to start with the already-registered configuration.
@@ -1637,12 +991,6 @@ experimental_wire! { wire_struct;
         "transport" if is_none => pub transport: Option<McpServerConfigLocalType>,
     }
 
-    /// Server name identifying the external client to remove.
-    pub(crate) struct McpUnregisterExternalClientRequest {
-        /// Server name of the external client to unregister
-        "serverName" => pub server_name: String,
-    }
-
     /// Applies exactly one retained verified Agent Plugin installation plan.
     pub struct PluginApplyInstallRequest {
         /// Required authenticated bound catalogue and agent-plugin-confirmed-installation capabilities.
@@ -1651,12 +999,6 @@ experimental_wire! { wire_struct;
         "planHandle" => pub plan_handle: String,
         /// Same existing selected session as planning.
         "policySessionId" => pub policy_session_id: String,
-    }
-
-    /// Locates bundled plugin manifests relative to one installed host directory.
-    pub(crate) struct PluginBuiltinDiscoverRequest {
-        /// Host module directory used to locate the installed distribution.
-        "baseDirectory" => pub base_directory: String,
     }
 
     /// Identifies a plugin and its configured marketplace without accepting configuration or policy overrides.
@@ -1675,22 +1017,6 @@ experimental_wire! { wire_struct;
         "description" if is_none => pub description: Option<String>,
         /// Plugin cache path identifying the corresponding installed-plugin record.
         "pluginPath" => pub plugin_path: String,
-    }
-
-    /// Inspects persisted and live plugins under an explicit effective configuration without changing the existing user-only plugins.list API.
-    pub(crate) struct PluginInspectInventoryRequest {
-        /// Trusted caller-composed read configuration, not persisted by inspection.
-        "configOverride" => pub config_override: serde_json::Value,
-        /// Includes pending managed plugins by default. False excludes uninstalled rows before source merging.
-        "includeUninstalled" if is_none => pub include_uninstalled: Option<bool>,
-        /// Effective policy for read-only inspection; mutation guards retain their own authority.
-        "managedSettings" if is_none => pub managed_settings: Option<serde_json::Value>,
-        /// Additional plugin directories in host precedence order.
-        "pluginDirectories" if is_none => pub plugin_directories: Option<Vec<String>>,
-        /// Seeds pre-migration enablement from installed records below explicit overrides.
-        "seedEnabledPluginsFromInstalled" => pub seed_enabled_plugins_from_installed: bool,
-        /// Working directory for repository overlay and live marketplace resolution.
-        "workingDirectory" => pub working_directory: String,
     }
 
     /// A plugin registered from a verified materialisation.
@@ -1743,14 +1069,6 @@ experimental_wire! { wire_struct;
         "version" if is_none => pub version: Option<String>,
     }
 
-    /// One plugin in a host invocation's complete merged inventory.
-    pub(crate) struct PluginInvocationInventoryEntry {
-        /// Whether an explicit host directory supplies this plugin.
-        "external" => pub external: bool,
-        /// Plugin metadata and effective activation.
-        "plugin" => pub plugin: InstalledPluginInfo,
-    }
-
     /// Identifies a marketplace to probe without refreshing its checkout.
     pub struct PluginMarketplaceCheckUpdateRequest {
         /// Configured marketplace name.
@@ -1775,30 +1093,6 @@ experimental_wire! { wire_struct;
         "policySessionId" => pub policy_session_id: String,
     }
 
-    /// Resolves plugin policy through the requesting connection's original credential owner.
-    pub(crate) struct PluginPolicyResolveInvocationRequest {
-        /// Optional active account identity; credentials still resolve through the original owner.
-        "authInfo" if is_none => pub auth_info: Option<AuthIdentity>,
-        /// Reads account and server policy from local caches without network access.
-        "cacheOnly" => pub cache_only: bool,
-        /// Host client identity supplied to the policy helper.
-        "clientName" => pub client_name: String,
-        /// Host home directory for policy and cache locations.
-        "homeDirectory" => pub home_directory: String,
-        /// Host platform in Node platform spelling.
-        "platform" => pub platform: String,
-        /// Whether a configured policy helper may run.
-        "policyHelperEnabled" => pub policy_helper_enabled: bool,
-        /// Retains authoritative source layers for subsequent guarded mutations.
-        "retainPolicy" if is_none => pub retain_policy: Option<bool>,
-        /// Stops on ingestion exceptions instead of reloading the device layer.
-        "strict" => pub strict: bool,
-        /// Host user agent supplied to policy retrieval.
-        "userAgent" => pub user_agent: String,
-        /// Working directory used by a directory-sensitive policy helper.
-        "workingDirectory" => pub working_directory: String,
-    }
-
     /// Built-in plugin to activate.
     pub struct PluginsActivateRequest {
         /// Name of a built-in plugin of this server, for example "browser-use".
@@ -1811,27 +1105,6 @@ experimental_wire! { wire_struct;
         "message" if is_none => pub message: Option<String>,
         /// Whether the plugin's sessionStart hooks ran, or why they did not run.
         "status" => pub status: PluginActivationStatus,
-    }
-
-    /// Resolve managed Browser activation through the connection's original credential owner.
-    pub(crate) struct PluginsBuiltinResolveActivationRequest {
-        /// Existing launch populations for the policy-helper gate.
-        #[doc(hidden)]
-        "audience" => pub(crate) audience: McpInvocationAudience,
-        /// Embedding client identity for the policy helper.
-        "clientName" => pub client_name: String,
-        /// Effective user and trusted repository settings.
-        "userSettings" => pub user_settings: serde_json::Value,
-        /// Working directory for the policy helper.
-        "workingDirectory" => pub working_directory: String,
-    }
-
-    /// Browser activation after the managed-over-user whole-plugin policy.
-    pub(crate) struct PluginsBuiltinResolveActivationResult {
-        /// Whether the bundled Browser may contribute MCP servers.
-        "browserEnabled" => pub browser_enabled: bool,
-        /// Whether policy resolution exceeded the existing two-second budget.
-        "timedOut" => pub timed_out: bool,
     }
 
     /// Trusted built-in plugin directories to use for this runtime process.
@@ -1908,16 +1181,6 @@ experimental_wire! { wire_struct;
         "force" if is_none => pub force: Option<bool>,
         /// Marketplace name to remove
         "name" => pub name: String,
-    }
-
-    /// Resolves active plugin sources with runtime-owned folder trust and managed policy.
-    pub(crate) struct PluginSourcesResolveRequest {
-        /// Configuration root for user settings and persisted installations.
-        "configDir" => pub config_dir: String,
-        /// Explicit plugin directories in host precedence order.
-        "pluginDirectories" if is_none => pub plugin_directories: Option<Vec<String>>,
-        /// Working directory for trusted repository overlays and live marketplaces.
-        "workingDirectory" => pub working_directory: String,
     }
 
     /// Optional flags controlling which side effects the reload performs.
@@ -2072,26 +1335,6 @@ experimental_wire! { wire_struct;
         "userInvocable" if is_none => pub user_invocable: Option<bool>,
     }
 
-    /// Catalog metadata returned by an SDK session's skill provider. Catalogs are limited to 1024 descriptors and 1 MiB of aggregate metadata.
-    pub(crate) struct SkillProviderListResult {
-        /// Skill descriptors in provider order. Invocation names must be unique under case-insensitive comparison.
-        "skills" => pub skills: Vec<SkillProviderDescriptor>,
-    }
-
-    /// Identifies one SDK-provided skill by invocation name.
-    pub(crate) struct SkillProviderReadRequest {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-        /// Invocation name of the skill to read.
-        "name" => pub name: String,
-    }
-
-    /// SKILL.md content returned by an SDK session's skill provider. YAML frontmatter is optional: fields it omits come from the catalog descriptor, fields it declares must match the descriptor, and `allowed-tools` is read only from frontmatter. Supporting files come from the descriptor's `directory`.
-    pub(crate) struct SkillProviderReadResult {
-        /// SKILL.md text, with or without YAML frontmatter, or null when the provider has no skill with the requested name. The runtime enforces a 1 MiB UTF-8 byte limit.
-        "markdown" => pub markdown: Option<String>,
-    }
-
     /// One discovered local skill, without its content.
     pub struct SkillRemoveSourceEntry {
         /// Discovery directory that owns the skill file.
@@ -2100,56 +1343,6 @@ experimental_wire! { wire_struct;
         "name" => pub name: String,
         /// Original discovery source. Removal rejects unsupported or unowned sources.
         "source" => pub source: String,
-    }
-
-    /// Host-owned paths and environment for standalone skill management.
-    pub(crate) struct SkillResourceContext {
-        /// Settings paths and hook environment for the original host.
-        "context" => pub context: UserSettingsHostContext,
-        /// Workspace directory for repository sources and relative paths.
-        "workingDirectory" => pub working_directory: String,
-    }
-
-    /// Loads full local skill records, including disabled records and command metadata.
-    pub(crate) struct SkillResourceDiscoverRequest {
-        /// Host paths and working directory.
-        #[doc(hidden)]
-        "host" => pub(crate) host: SkillResourceContext,
-        /// Explicit plugin directories, appended after persisted and live plugin sources.
-        "pluginDirectories" if is_none => pub plugin_directories: Option<Vec<String>>,
-    }
-
-    /// Registers a skill directory or installs a local or HTTPS skill definition.
-    pub(crate) struct SkillResourceInstallRequest {
-        /// Host paths and working directory.
-        #[doc(hidden)]
-        "host" => pub(crate) host: SkillResourceContext,
-        /// Use the preferred project creation directory instead of personal storage.
-        "project" if is_none => pub project: Option<bool>,
-        /// Local file, directory, or HTTPS source.
-        "source" => pub source: String,
-        /// User agent for the existing runtime HTTPS fetcher.
-        "userAgent" if is_none => pub user_agent: Option<String>,
-    }
-
-    /// Removes a personal or project skill, or unregisters a custom directory.
-    pub(crate) struct SkillResourceRemoveRequest {
-        /// Host paths and working directory.
-        #[doc(hidden)]
-        "host" => pub(crate) host: SkillResourceContext,
-        /// Skill name or registered directory.
-        "target" => pub target: String,
-    }
-
-    /// Atomically changes only one user's disabled skill entry under explicit host paths.
-    pub(crate) struct SkillResourceSetEnabledRequest {
-        /// Desired user-scope enablement.
-        "enabled" => pub enabled: bool,
-        /// Host paths and working directory.
-        #[doc(hidden)]
-        "host" => pub(crate) host: SkillResourceContext,
-        /// Invocation name to enable or disable.
-        "name" => pub name: String,
     }
 
     /// A skill or command directory supplied explicitly by a client.
@@ -2328,14 +1521,6 @@ experimental_wire! { wire_struct;
         "skillDirectories" => pub skill_directories: Vec<String>,
         /// Local skill name, file path, or registered discovery directory.
         "target" => pub target: String,
-    }
-
-    /// Explicit host approval for account-authenticated MCP endpoints.
-    pub(crate) struct McpGitHubAuthPrepareRequest {
-        /// Additional MCP configuration before approved servers leave ordinary configuration.
-        "additionalConfigJson" => pub additional_config_json: String,
-        /// Explicit server-name and exact-origin approvals from the host command line.
-        "specifications" => pub specifications: Vec<String>,
     }
 }
 
@@ -2700,42 +1885,6 @@ wire_struct! {
         "reason" => pub reason: McpInstallationFailureReason,
     }
 
-    /// Authorization URL presented by the original SDK requester.
-    pub(crate) struct McpOauthAuthorizationUrlCallback {
-        /// Authorization URL that the requester must present.
-        "authorizationUrl" => pub authorization_url: String,
-        /// Identity reserved by the original requester.
-        "flowId" => pub flow_id: String,
-        /// Session that owns the authentication attempt.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Dispose an explicit host store without altering the session authorizer's owner.
-    pub(crate) struct McpOauthDisposeStoreRequest {
-        /// Host-selected identity of the explicit store.
-        "storeId" => pub store_id: String,
-    }
-
-    /// Correlation identity reserved before an effectful authentication request.
-    pub(crate) struct McpOauthFlowIdentityRequest {
-        /// Host-chosen identity, unique within this session requester.
-        "flowId" => pub flow_id: String,
-    }
-
-    /// Progress from an OAuth attempt to its original SDK requester.
-    pub(crate) struct McpOauthFlowStatusCallback {
-        /// Identity reserved by the original requester.
-        "flowId" => pub flow_id: String,
-        /// Status detail for the host UI, or null when absent.
-        "message" => pub message: Option<String>,
-        /// Serialized device authorization details, or null when absent.
-        "payloadJson" => pub payload_json: Option<String>,
-        /// Session that owns the authentication attempt.
-        "sessionId" => pub session_id: SessionId,
-        /// Current OAuth flow status.
-        "status" => pub status: String,
-    }
-
     pub struct McpOauthPendingRequestResponseToken {
         /// Access token acquired by the SDK host
         "accessToken" => pub access_token: String,
@@ -2791,48 +1940,6 @@ wire_struct! {
         "httpResponse" if is_none => pub http_response: Option<McpOauthHttpResponse>,
         /// Probe outcome variant discriminator.
         "status" => pub status: McpOauthProbeResultFailedStatus,
-    }
-
-    /// Persist a confidential client's static secret without exposing token-store CRUD.
-    pub(crate) struct McpOauthSaveStaticClientSecretRequest {
-        /// Secret to persist in the selected credential owner.
-        "secret" => pub secret: String,
-        /// Preserve hostless credential and account selection.
-        "sessionless" if is_none => pub sessionless: Option<bool>,
-        /// Credential owner. Omission uses the authoritative session store.
-        #[doc(hidden)]
-        "store" if is_none => pub(crate) store: Option<McpOauthFlowStore>,
-        /// Runtime OAuth credential key.
-        "storeKey" => pub store_key: String,
-    }
-
-    /// A narrow token-validity query against the chosen credential owner.
-    pub(crate) struct McpOauthStoredGrantRequest {
-        /// Preserve hostless credential and account selection.
-        "sessionless" if is_none => pub sessionless: Option<bool>,
-        /// Static client identity required for refresh, when configured.
-        #[doc(hidden)]
-        "staticClientConfig" if is_none => pub(crate) static_client_config: Option<McpOauthFlowStaticClientConfig>,
-        /// Credential owner. Omission uses the authoritative session store.
-        #[doc(hidden)]
-        "store" if is_none => pub(crate) store: Option<McpOauthFlowStore>,
-        /// Runtime OAuth credential key.
-        "storeKey" => pub store_key: String,
-    }
-
-    /// Derive a credential key through the selected account and store owner.
-    pub(crate) struct McpOauthStoreKeyRequest {
-        /// Static OAuth client identity, when configured.
-        "clientId" if is_none => pub client_id: Option<String>,
-        /// Metadata document identity when no static client is configured.
-        "clientIdMetadataUrl" if is_none => pub client_id_metadata_url: Option<String>,
-        /// MCP endpoint whose credentials the key identifies.
-        "serverUrl" => pub server_url: String,
-        /// Preserve hostless credential and account selection.
-        "sessionless" if is_none => pub sessionless: Option<bool>,
-        /// Credential owner. Omission uses the authoritative session store.
-        #[doc(hidden)]
-        "store" if is_none => pub(crate) store: Option<McpOauthFlowStore>,
     }
 
     /// The server accepted an unauthenticated initialize request.
@@ -3320,15 +2427,6 @@ pub struct McpHeadersHandlePendingHeadersRefreshRequestRequest {
     pub result: McpHeadersHandlePendingHeadersRefreshRequest,
 }
 
-/// Original-host request for a session-owned IDE bridge.
-#[doc = experimental_type_docs!()]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct McpIdeClientRequest {
-    /// The operation to apply to the original host's IDE bridge.
-    pub operation: McpIdeClientOperation,
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpInstallationOperationStatusCompleted {
@@ -3745,10 +2843,6 @@ pub type McpPlanSecretReference = String;
 #[doc = experimental_type_docs!()]
 pub type McpSecretsSaveResult = McpSecretSaveResult;
 
-/// Number of extension hosts signaled across the process.
-#[doc = experimental_type_docs!()]
-pub(crate) type ExtensionsBeginProcessShutdownResult = i64;
-
 experimental_wire! { closed_enum;
     /// Which kind of opaque handle was presented
     pub enum CatalogHandleType {
@@ -3852,14 +2946,6 @@ experimental_wire! { closed_enum;
         Light => "light",
         /// Dark UI theme
         Dark => "dark",
-    }
-
-    /// Persisted MCP configuration projection. The default document view returns persisted JSON.
-    pub(crate) enum McpConfigReadView {
-        /// Return the persisted MCP document.
-        Document => "document",
-        /// Return fresh raw user names without reading the validated cache.
-        Membership => "membership",
     }
 
     /// Controls if tools provided by this server can be loaded on demand via tool search (auto) or always included in the initial tool list (never)
@@ -3966,24 +3052,6 @@ experimental_wire! { closed_enum;
         Card => "card",
     }
 
-    /// How a resolved MCP registry policy filters servers.
-    pub(crate) enum McpRegistryPolicyFilterKind {
-        /// The policy allows every server.
-        Noop => "noop",
-        /// The policy blocks every non-default server.
-        BlockAll => "block_all",
-        /// The policy allows only non-default servers that a configured registry lists.
-        Registry => "registry",
-    }
-
-    /// Severity of an MCP registry policy log message.
-    pub(crate) enum McpRegistryPolicyLogLevel {
-        /// Diagnostic detail.
-        Debug => "debug",
-        /// A condition the user should see.
-        Warning => "warning",
-    }
-
     /// Remote transport type. Defaults to "http" when omitted.
     pub enum McpServerConfigHttpType {
         /// Streamable HTTP transport.
@@ -3996,11 +3064,6 @@ experimental_wire! { closed_enum;
     pub enum McpServerConfigLocalType {
         /// Existing Unix socket or Windows named pipe.
         LocalHttp => "local-http",
-    }
-
-    /// In-process MCP transport type.
-    pub(crate) enum McpServerConfigMemoryType {
-        Memory => "memory",
     }
 
     /// Local MCP transport type.
@@ -4443,13 +3506,6 @@ experimental_wire! { untagged_enum;
         Failed(McpOauthProbeResultFailed),
     }
 
-    /// Outcome of the tokenless handshake, with the original challenge when available.
-    pub(crate) enum McpOauthTestConnectionResult {
-        Connected(McpOauthTestConnectionResultConnected),
-        NeedsAuth(McpOauthTestConnectionResultNeedsAuth),
-        Failed(McpOauthTestConnectionResultFailed),
-    }
-
     /// What an install plan is computed from: a candidate handle from a previous search, or a card supplied directly.
     pub enum McpPlanInstallSource {
         Candidate(McpPlanInstallSourceCandidate),
@@ -4595,31 +3651,6 @@ experimental_wire! { shared_wire_struct;
         "servers" => pub servers: HashMap<String, serde_json::Value>,
     }
 
-    /// Fresh user MCP server names, including invalid entries but excluding installation-owned entries. This read does not change the validated configuration cache.
-    pub(crate) struct McpConfigUserServerNamesResult,
-    pub(crate) struct McpConfigUserServerNamesForConfigDirResult {
-        /// User-owned persisted server names, including entries that validation skips.
-        "names" => pub names: Vec<String>,
-    }
-
-    /// A secret-free GitHub descriptor, an ordinary signed-out result, or a bounded degraded result.
-    pub(crate) struct McpGitHubResolveInvocationResult,
-    pub(crate) struct McpGitHubResolveForInvocationResult {
-        /// Built-in descriptor without authentication headers; absent when unavailable.
-        "server" if is_none => pub server: Option<serde_json::Value>,
-        /// Whether the existing two-second resolution budget expired.
-        "timedOut" => pub timed_out: bool,
-        /// Resolution failure detail, distinct from an ordinary signed-out result.
-        "warning" if is_none => pub warning: Option<String>,
-    }
-
-    /// Request id naming a cancellable registry search.
-    pub(crate) struct McpRegistryRequestIdResult,
-    pub(crate) struct McpRegistryAllocateRequestIdResult {
-        /// Request ID for `mcp.registry.search` and `mcp.registry.cancel`. It serves one search. Allocation can reclaim unused IDs at the 1,024-ID reservation limit.
-        "requestId" => pub request_id: i64,
-    }
-
     /// MCP server configurations keyed by server name.
     pub struct McpServersConfig,
     pub struct McpDiscoverPluginServersResult {
@@ -4640,16 +3671,6 @@ experimental_wire! { shared_wire_struct;
         "warnings" => pub warnings: Vec<String>,
     }
 
-    /// Persisted, live, built-in, and host-directory plugins with canonical shadowing and scan diagnostics.
-    pub(crate) struct PluginInvocationInventoryResult,
-    pub(crate) struct PluginsInspectInventoryResult {
-        /// Merged inventory in canonical precedence order.
-        #[doc(hidden)]
-        "plugins" => pub(crate) plugins: Vec<PluginInvocationInventoryEntry>,
-        /// Directory scan warnings in source order.
-        "warnings" => pub warnings: Vec<String>,
-    }
-
     /// Plugins installed in user/global state.
     pub struct PluginListResult,
     pub struct PluginsListResult {
@@ -4657,49 +3678,6 @@ experimental_wire! { shared_wire_struct;
         "plugins" => pub plugins: Vec<InstalledPluginInfo>,
         /// Existing discovery warnings for an invocation-context query. Omitted on legacy calls without workingDirectory or pluginDirectories. Display text can contain untrusted paths and must be sanitized before terminal output.
         "warnings" if is_none => pub warnings: Option<Vec<String>>,
-    }
-
-    /// Resolved plugin policy and authoritative failure posture. Fresh successful resolutions retain the original policy layers for mutation guards; cache-only inspection never changes retained policy.
-    pub(crate) struct PluginPolicyResolveInvocationResult,
-    pub(crate) struct PluginsPolicyResolveForInvocationResult {
-        /// Resolution diagnostics in source order.
-        #[doc(hidden)]
-        "diagnostics" => pub(crate) diagnostics: Vec<PluginPolicyDiagnostic>,
-        /// Whether this host has a configured helper.
-        "policyHelperConfigured" => pub policy_helper_configured: bool,
-        /// Whether helper failure requires refusal.
-        "policyHelperFailClosed" => pub policy_helper_fail_closed: bool,
-        /// Whether the helper failed.
-        "policyHelperLoadFailed" => pub policy_helper_load_failed: bool,
-        /// Server resolution error, when present.
-        "serverFetchError" if is_none => pub server_fetch_error: Option<String>,
-        /// Whether the server policy could not be resolved.
-        "serverFetchFailed" => pub server_fetch_failed: bool,
-        /// Whether required fresh confirmation failed and the caller must refuse.
-        "serverForcedRefreshFailure" => pub server_forced_refresh_failure: bool,
-        /// Raw server policy for hosts that inspect the account layer alone.
-        "serverResponse" if is_none => pub server_response: Option<serde_json::Value>,
-        /// Whether no usable credential was available.
-        "serverTokenUnavailable" => pub server_token_unavailable: bool,
-        /// Effective device, server, and helper settings when available.
-        "settings" if is_none => pub settings: Option<serde_json::Value>,
-    }
-
-    /// Active plugins and the separate persisted inventory, without persisting live directory records.
-    pub(crate) struct PluginSourcesResolveResult,
-    pub(crate) struct PluginsSourcesResolveResult {
-        /// Registered builtins with activation from this configuration root and managed policy.
-        "builtinPlugins" if is_none => pub builtin_plugins: Option<Vec<serde_json::Value>>,
-        /// Live directory records, including inactive records that still own their names.
-        "livePlugins" if is_none => pub live_plugins: Option<Vec<serde_json::Value>>,
-        /// Whether this pass confirmed the live tier instead of using persisted fallback.
-        "liveTierKnown" if is_none => pub live_tier_known: Option<bool>,
-        /// Persisted ambient records, including disabled or shadowed installations.
-        "persistedPlugins" => pub persisted_plugins: Vec<serde_json::Value>,
-        /// Active records, including trusted live marketplaces and explicit directories.
-        "plugins" => pub plugins: Vec<serde_json::Value>,
-        /// Scanner and live-marketplace warnings for this exact source pass.
-        "warnings" => pub warnings: Vec<String>,
     }
 
     /// Result of updating all installed plugins.
@@ -4735,12 +3713,5 @@ experimental_wire! { shared_wire_struct;
     pub struct SkillsGetCacheGenerationResult {
         /// Monotonic runtime cache invalidation generation.
         "generation" => pub generation: i64,
-    }
-
-    /// Configuration after the original engine retains approved account-authenticated servers.
-    pub(crate) struct McpGitHubAuthPrepareResult,
-    pub(crate) struct McpSourcePrepareGitHubAuthResult {
-        /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
-        "additionalConfigJson" => pub additional_config_json: String,
     }
 }

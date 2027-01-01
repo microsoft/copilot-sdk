@@ -10,10 +10,7 @@ async fn should_handle_file_creation_then_reading_across_turns() {
     E2E.run(
         "should_handle_file_creation_then_reading_across_turns",
         async |ctx, client| {
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
 
             let create_events = session.subscribe();
             session

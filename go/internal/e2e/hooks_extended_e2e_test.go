@@ -58,9 +58,7 @@ func TestSessionLifecycleModeE2E(t *testing.T) {
 				}, copilot.SessionLifecycleModePerTurn)
 			}
 			requireNoError(t, err, "Failed to open the per-turn session")
-			if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "Say bye"}); err != nil {
-				t.Fatalf("Failed to complete the turn: %v", err)
-			}
+			requireTurnSuccess(t, session, "Say bye", "Failed to complete the turn")
 			select {
 			case <-ended:
 			case <-time.After(10 * time.Second):
@@ -192,9 +190,7 @@ func TestHooksExtendedE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "Say hi"}); err != nil {
-			t.Fatalf("Failed to send message: %v", err)
-		}
+		requireTurnSuccess(t, session, "Say hi", "Failed to send message")
 
 		mu.Lock()
 		defer mu.Unlock()
@@ -236,9 +232,7 @@ func TestHooksExtendedE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "Failed to create session")
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "Say bye"}); err != nil {
-			t.Fatalf("Failed to send message: %v", err)
-		}
+		requireTurnSuccess(t, session, "Say bye", "Failed to send message")
 		requireNoError(t, session.Disconnect(), "Failed to disconnect session")
 
 		select {

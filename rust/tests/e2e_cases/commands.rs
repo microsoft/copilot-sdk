@@ -126,10 +126,7 @@ async fn session_commands_enqueue_and_respond_to_queued_command() {
     E2E.run(
         "session_with_no_commands_creates_successfully",
         async |ctx, client| {
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             let interest = session
                 .rpc()
                 .event_log()

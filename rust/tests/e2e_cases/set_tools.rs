@@ -7,7 +7,7 @@ use copilot_sdk::tool::ToolHandler;
 use copilot_sdk::{Error, ResumeSessionOptions, Tool, ToolInvocation, ToolResult};
 use serde_json::json;
 
-use super::support::assistant_message_content;
+use super::support::{assistant_message_content, send_for_assistant_message};
 
 // Shared with the other SDKs' set_tools E2E tests, which replay the same
 // snapshots.
@@ -155,11 +155,7 @@ async fn replaces_tools_on_a_created_session() {
                 .await
                 .expect("create session");
 
-            let first = session
-                .send_and_wait(FRUIT_PROMPT)
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let first = send_for_assistant_message(&session, FRUIT_PROMPT).await;
             assert!(assistant_message_content(&first).contains("apple"));
 
             let (replacement, replacement_calls) = lookup_fruit("dragonfruit");
@@ -169,11 +165,7 @@ async fn replaces_tools_on_a_created_session() {
                 .await
                 .expect("replace tools");
 
-            let second = session
-                .send_and_wait(FRUIT_AND_VEGETABLE_PROMPT)
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let second = send_for_assistant_message(&session, FRUIT_AND_VEGETABLE_PROMPT).await;
             let content = assistant_message_content(&second);
             assert!(content.contains("dragonfruit"), "{content}");
             assert!(content.contains("carrot"), "{content}");
@@ -222,11 +214,7 @@ async fn replaces_tools_on_a_resumed_session() {
                 .await
                 .expect("create session");
             let session_id = created.id().clone();
-            let first = created
-                .send_and_wait(FRUIT_PROMPT)
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let first = send_for_assistant_message(&created, FRUIT_PROMPT).await;
             assert!(assistant_message_content(&first).contains("apple"));
             assert_eq!(calls(&created_calls), [42]);
             created.disconnect().await.expect("disconnect session");
@@ -247,11 +235,7 @@ async fn replaces_tools_on_a_resumed_session() {
             let (vegetable, vegetable_calls) = lookup_vegetable();
             resumed.set_tools([vegetable]).await.expect("replace tools");
 
-            let answer = resumed
-                .send_and_wait(VEGETABLE_PROMPT)
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer = send_for_assistant_message(&resumed, VEGETABLE_PROMPT).await;
             assert!(assistant_message_content(&answer).contains("carrot"));
             assert_eq!(calls(&vegetable_calls), [7]);
 
@@ -318,11 +302,7 @@ async fn keeps_the_previous_tools_when_a_replacement_is_rejected() {
                 .await
                 .expect_err("the runtime rejects an invalid tool name");
 
-            let answer = session
-                .send_and_wait(FRUIT_PROMPT)
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer = send_for_assistant_message(&session, FRUIT_PROMPT).await;
             assert!(assistant_message_content(&answer).contains("apple"));
             assert_eq!(calls(&original_calls), [42]);
             assert!(calls(&replacement_calls).is_empty());

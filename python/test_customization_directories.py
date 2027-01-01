@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from _session_test_helpers import loopback_client
 from copilot import CopilotClient, MCPServerConfig, RuntimeConnection
 from copilot._jsonrpc import JsonRpcClient
 from copilot.session import CustomAgentConfig, _MCPRawServerConfig
@@ -94,9 +95,7 @@ async def test_agent_raw_mcp_preserves_authored_fields_on_create_and_resume(monk
 async def test_create_and_resume_preserve_builtin_agent_allowlist(
     monkeypatch, included_builtin_agents
 ):
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     rpc = AsyncMock(spec=JsonRpcClient)
     captured = {}
 
@@ -134,9 +133,7 @@ async def test_create_and_resume_preserve_explicit_empty_plugin_directories(
     # An explicitly empty list must reach the runtime: on resume it unloads the
     # plugins the session mounted from these directories, which omitting the key
     # cannot express.
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     rpc = AsyncMock(spec=JsonRpcClient)
     captured = {}
 
@@ -165,9 +162,7 @@ async def test_create_and_resume_preserve_explicit_empty_plugin_directories(
 async def test_resume_sends_explicit_empty_disabled_skills(monkeypatch, disabled_skills):
     # The runtime replaces a loaded session's disabled skills whenever the key is
     # present, so an empty list must reach it to re-enable them; None keeps them.
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     rpc = AsyncMock(spec=JsonRpcClient)
     captured = {}
 
@@ -192,9 +187,7 @@ async def test_resume_sends_explicit_empty_disabled_skills(monkeypatch, disabled
 
 @pytest.mark.parametrize("roots", [None, [], ["relative-root", "other-root"]])
 async def test_customization_roots_preserved_on_create_and_resume(monkeypatch, roots):
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     rpc = AsyncMock(spec=JsonRpcClient)
     requests = {}
 

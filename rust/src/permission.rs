@@ -1,4 +1,4 @@
-//! Permission policy primitives that produce a [`PermissionHandler`](crate::handler::PermissionHandler).
+//! Permission policy primitives that produce a [`PermissionHandler`].
 //!
 //! Compose these into a session via the builder methods
 //! [`SessionPermissionOptions::approve_all_permissions`](crate::types::SessionPermissionOptions::approve_all_permissions),

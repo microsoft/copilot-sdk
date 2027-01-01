@@ -30,19 +30,16 @@ class TestScenarioSessionSetup:
                 session_start_received.set()
 
         try:
-            session = await client.create_session(
+            async with await client.create_session(
                 session_id="scenario-session",
                 events={"on_event": on_event},
                 permissions={"on_request": PermissionHandler.approve_all},
-            )
-            try:
+            ) as session:
                 await session_start_received.wait()
                 assert session.session_id == "scenario-session"
                 assert len(start_events) == 1
                 assert start_events[0].data.session_id == "scenario-session"
                 assert start_events[0].data.producer == "scenario-fake-cli"
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
@@ -52,11 +49,10 @@ class TestScenarioSessionSetup:
     ):
         client, capture_path = create_scenario_client(ctx, "send")
         try:
-            session = await client.create_session(
+            async with await client.create_session(
                 session_id="scenario-session",
                 permissions={"on_request": PermissionHandler.approve_all},
-            )
-            try:
+            ) as session:
                 await session.rpc.mcp.reload()
                 assert [
                     request["method"] for request in read_scenario_capture(capture_path)["requests"]
@@ -65,7 +61,5 @@ class TestScenarioSessionSetup:
                     "session.create",
                     "session.mcp.reload",
                 ]
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()

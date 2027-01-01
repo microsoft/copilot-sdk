@@ -10,18 +10,18 @@ use copilot_sdk::{
 use serde_json::json;
 use tokio::sync::mpsc;
 
-use super::support::{assistant_message_content, collect_until_idle};
+use super::support::{assistant_message_content, collect_until_idle, send_for_assistant_message};
 
 #[tokio::test]
 async fn should_handle_tool_result_with_failure_resulttype() {
     E2E.run("should_handle_tool_result_with_failure_resulttype", async |ctx, client| {
         let session = create_tool_session(ctx, &client, check_status_tool()).await;
 
-        let answer = session
-            .send_and_wait("Check the status of the service using check_status. If it fails, say 'service is down'.")
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let answer = send_for_assistant_message(
+            &session,
+            "Check the status of the service using check_status. If it fails, say 'service is down'.",
+        )
+        .await;
         assert!(assistant_message_content(&answer)
             .to_lowercase()
             .contains("service is down"));
@@ -37,11 +37,8 @@ async fn should_preserve_tooltelemetry_and_not_stringify_structured_results_for_
         async |ctx, client| {
             let session = create_tool_session(ctx, &client, analyze_code_tool()).await;
 
-            let answer = session
-                .send_and_wait("Analyze the file main.ts for issues.")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer =
+                send_for_assistant_message(&session, "Analyze the file main.ts for issues.").await;
             assert!(
                 assistant_message_content(&answer)
                     .to_lowercase()

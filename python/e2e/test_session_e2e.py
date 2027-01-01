@@ -6,6 +6,7 @@ from datetime import datetime
 
 import pytest
 
+from _session_test_helpers import create_approve_all_session, resume_approve_all_session
 from copilot import CopilotClient, ModelSwitchConfirmationRequiredError, RuntimeConnection
 from copilot.rpc import MetadataContextInfoRequest, SessionModelListRequest
 from copilot.session import PermissionHandler
@@ -170,18 +171,14 @@ class TestSessions:
             assert "secret_tool" not in tool_names
 
     async def test_should_resume_a_session_using_the_same_client(self, ctx: E2ETestContext):
-        session1 = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session1 = await create_approve_all_session(ctx.client)
         session_id = session1.session_id
         answer = await session1.send_and_wait("What is 1+1?", timeout=float("inf"))
         assert answer is not None
         assert "2" in answer.data.content
 
         # Resume using the same client
-        session2 = await ctx.client.resume_session(
-            session_id, permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session2 = await resume_approve_all_session(ctx.client, session_id)
         assert session2.session_id == session_id
         # The completed turn's assistant message is durable; session.idle is not.
         messages = await session2.get_events()
@@ -220,9 +217,7 @@ class TestSessions:
         )
 
         try:
-            session2 = await new_client.resume_session(
-                session_id, permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session2 = await resume_approve_all_session(new_client, session_id)
             assert session2.session_id == session_id
 
             messages = await session2.get_events()
@@ -241,13 +236,9 @@ class TestSessions:
 
     async def test_should_list_sessions(self, ctx: E2ETestContext):
         # Create a couple of sessions and send messages to persist them
-        session1 = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session1 = await create_approve_all_session(ctx.client)
         await session1.send_and_wait("Say hello", timeout=float("inf"))
-        session2 = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session2 = await create_approve_all_session(ctx.client)
         await session2.send_and_wait("Say goodbye", timeout=float("inf"))
 
         sessions = []
@@ -288,9 +279,7 @@ class TestSessions:
 
     async def test_should_delete_session(self, ctx: E2ETestContext):
         # Create a session and send a message to persist it
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
         await session.send_and_wait("Hello", timeout=float("inf"))
         session_id = session.session_id
 
@@ -316,15 +305,11 @@ class TestSessions:
 
         # Verify we cannot resume the deleted session
         with pytest.raises(Exception):
-            await ctx.client.resume_session(
-                session_id, permissions={"on_request": PermissionHandler.approve_all}
-            )
+            await resume_approve_all_session(ctx.client, session_id)
 
     async def test_should_get_session_metadata(self, ctx: E2ETestContext):
         # Create a session and send a message to persist it
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
         await session.send_and_wait("Say hello", timeout=float("inf"))
 
         metadata = None
@@ -354,9 +339,7 @@ class TestSessions:
 
     async def test_should_get_last_session_id(self, ctx: E2ETestContext):
         # Create a session and send a message to persist it
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
         await session.send_and_wait("Say hello", timeout=float("inf"))
 
         last_session_id = None
@@ -375,9 +358,7 @@ class TestSessions:
     async def test_should_abort_a_session(self, ctx: E2ETestContext):
         import asyncio
 
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
 
         # Set up event listeners BEFORE sending to avoid race conditions
         wait_for_tool_start = get_next_event_of_type(session, "tool.execution_start")
@@ -471,9 +452,7 @@ class TestSessions:
     async def test_session_log_emits_events_at_all_levels(self, ctx: E2ETestContext):
         import asyncio
 
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
 
         received_events = []
         notifications_received = asyncio.Event()
@@ -518,9 +497,7 @@ class TestSessions:
             await isolated_ctx.configure_for_test(
                 "session", "should_set_model_with_reasoningeffort"
             )
-            session = await isolated_ctx.client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(isolated_ctx.client)
 
             model_change_event = asyncio.get_event_loop().create_future()
 
@@ -595,9 +572,7 @@ class TestSessions:
         """The synchronous root-idle listener finishes before `send_and_wait` returns."""
         import asyncio
 
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
         events: list[str] = []
         ordering: list[str] = []
         waiter_pending: list[bool] = []
@@ -635,9 +610,7 @@ class TestSessions:
 
     async def test_sendandwait_throws_on_timeout(self, ctx: E2ETestContext):
         """`send_and_wait` raises TimeoutError when the session does not become idle."""
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
 
         try:
             with pytest.raises(TimeoutError) as exc_info:
@@ -657,9 +630,7 @@ class TestSessions:
         """`send_and_wait` raises CancelledError when the surrounding task is cancelled."""
         import asyncio
 
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
 
         tool_start_task = get_next_event_of_type(session, "tool.execution_start")
         idle_task = get_next_event_of_type(session, "session.idle")
@@ -767,9 +738,7 @@ class TestSessions:
         """A throwing handler does not stop subsequent events from being delivered."""
         import asyncio
 
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
 
         event_count = 0
         idle_event = asyncio.Event()
@@ -800,9 +769,7 @@ class TestSessions:
         """
         import asyncio
 
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
 
         disposed = asyncio.Event()
         disconnect_started = False

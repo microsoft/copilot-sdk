@@ -929,12 +929,6 @@ experimental_wire! { wire_struct;
         "workingDirectory" => pub working_directory: String,
     }
 
-    /// MCP server whose sampling requests to check against the approvals saved for the session's location.
-    pub(crate) struct PermissionLocationCheckSamplingApprovalParams {
-        /// Name of the MCP server that sent the sampling request
-        "serverName" => pub server_name: String,
-    }
-
     /// Working directory to resolve into a location-permissions key.
     pub struct PermissionLocationResolveParams {
         /// Working directory whose permission location should be resolved
@@ -1095,14 +1089,6 @@ experimental_wire! { wire_struct;
         "urls" if is_none => pub urls: Option<PermissionUrlsConfig>,
     }
 
-    /// Managed policy to interpret, supplied as either a legacy permissions slice or full settings. The two inputs are mutually exclusive.
-    pub(crate) struct PermissionsEvaluateManagedPolicyParams {
-        /// Legacy permissions-only input: the `permissions` object from a managed settings layer, for example `{"disableBypassPermissionsMode":"disable"}`. Mutually exclusive with settings. Omitted or null means no permissions-only policy applies.
-        "permissions" if is_none => pub permissions: Option<serde_json::Value>,
-        /// Full managed settings object, including root permissions and sandbox.permissions, used to evaluate default and sandboxed bypass restrictions together. Mutually exclusive with permissions. Omit both inputs when no managed policy applies.
-        "settings" if is_none => pub settings: Option<serde_json::Value>,
-    }
-
     /// The policy questions a host asks before granting elevated permissions.
     pub struct PermissionsEvaluateManagedPolicyResult {
         /// True when managed policy blocks bypass-permissions mode in both sandboxed and unsandboxed contexts. A false result does not authorize bypass or establish that a sandbox is available.
@@ -1185,25 +1171,6 @@ experimental_wire! { wire_struct;
         "scope" => pub scope: PermissionsModifyRulesScope,
     }
 
-    /// Permission decision that a host-side handler settled before the session's permission service ran.
-    pub(crate) struct PermissionsRecordPreServiceDecisionRequest {
-        /// Agent mode in effect when the request was delegated.
-        #[doc(hidden)]
-        "agentMode" if is_none => pub(crate) agent_mode: Option<String>,
-        /// Source of the decision, such as `delegated_handler` or `managed_policy`.
-        #[doc(hidden)]
-        "decidedBy" => pub(crate) decided_by: String,
-        /// Permission mode in effect when the request was delegated.
-        #[doc(hidden)]
-        "permissionMode" if is_none => pub(crate) permission_mode: Option<String>,
-        /// Permission request that the handler decided, including all request-specific fields.
-        #[doc(hidden)]
-        "request" => pub(crate) request: serde_json::Value,
-        /// Permission result that the handler settled.
-        #[doc(hidden)]
-        "result" => pub(crate) result: serde_json::Value,
-    }
-
     /// Clears session-scoped tool approvals and optionally clears location-scoped approvals and exact session-approved paths.
     pub struct PermissionsResetSessionApprovalsRequest {
         /// Whether location-scoped approvals and exact session-approved paths are cleared too. Defaults to `true`.
@@ -1234,13 +1201,6 @@ experimental_wire! { wire_struct;
         "providerId" if is_none => pub provider_id: Option<String>,
         /// Whether the client wants `permission.requested` events bridged from the session-owned permission service. CLI clients that render prompt UI set this to `true` for as long as their listener is mounted; headless callers leave it unset (the default is `false`).
         "required" => pub required: bool,
-    }
-
-    /// Whether the runtime, not the terminal host's permission handler, settles the session's custom-tool permission requests in unattended Assisted Autopilot.
-    pub(crate) struct PermissionsSetRuntimeOwnedCustomToolsRequest {
-        /// True when the host's permission handler leaves custom-tool requests to the runtime.
-        #[doc(hidden)]
-        "enabled" => pub(crate) enabled: bool,
     }
 
     /// Whether the URL-permission policy should run in unrestricted mode.
@@ -1350,34 +1310,6 @@ experimental_wire! { wire_struct;
         "taskId" if is_none => pub task_id: Option<String>,
     }
 
-    /// One Mission Control task shaped as remote session metadata, with the host identity hints needed to resolve it.
-    pub(crate) struct RemoteSessionPageEntry {
-        /// ID of the task's current environment, when Mission Control reports one.
-        "environmentId" if is_none => pub environment_id: Option<String>,
-        /// Kind of the task's current environment, when Mission Control reports one.
-        "environmentKind" if is_none => pub environment_kind: Option<String>,
-        /// Whether Mission Control reports at least one underlying session for the task.
-        "hasSession" if is_none => pub has_session: Option<bool>,
-        /// Session ID on the host running the task's latest session, when known.
-        "hostSessionId" if is_none => pub host_session_id: Option<String>,
-        /// Remote session metadata for the task.
-        "metadata" => pub metadata: RemoteSessionMetadataValue,
-    }
-
-    /// Why a remote listing step failed, with the HTTP details needed to rebuild the caller's typed error.
-    pub(crate) struct RemoteSessionPageFailure {
-        /// Category of the failure, such as `github`.
-        "errorKind" if is_none => pub error_kind: Option<String>,
-        /// Parsed error response body, when there was one.
-        "errorPayload" if is_none => pub error_payload: Option<serde_json::Value>,
-        /// Human-readable failure message.
-        "message" => pub message: String,
-        /// HTTP status code of the failed request, when there was a response.
-        "statusCode" if is_none => pub status_code: Option<i64>,
-        /// Whether the step ran out of time.
-        "timedOut" => pub timed_out: bool,
-    }
-
     /// Conversation records accepted by a semantic session import.
     pub struct SemanticSessionImportCounts {
         /// User attachments.
@@ -1478,12 +1410,6 @@ experimental_wire! { wire_struct;
         "eventId" => pub event_id: String,
         /// Existing session event type.
         "eventType" => pub event_type: String,
-    }
-
-    /// Updates the original host's live management-tool gate without reinstalling its extension service.
-    pub(crate) struct SessionExtensionsSetManagementToolsEnabledRequest {
-        /// Whether the host permits extension management tools.
-        "enabled" => pub enabled: bool,
     }
 
     pub(crate) struct SessionFeatureFlagConfiguration {
@@ -1974,54 +1900,6 @@ experimental_wire! { wire_struct;
         "repository" if is_none => pub repository: Option<String>,
     }
 
-    /// One published skill, including source labels supplied by a remote host.
-    pub(crate) struct SessionLoadedSkillSnapshotEntry {
-        /// Tool names allowed by the skill definition.
-        "allowedTools" if is_none => pub allowed_tools: Option<Vec<String>>,
-        /// Freeform argument hint from the definition.
-        "argumentHint" if is_none => pub argument_hint: Option<String>,
-        /// Local resource directory, when the skill has one.
-        "baseDir" if is_none => pub base_dir: Option<String>,
-        /// Canonical slash-command identity.
-        "commandName" if is_none => pub command_name: Option<String>,
-        /// Loaded definition body, when available.
-        "content" if is_none => pub content: Option<String>,
-        /// Human-readable skill purpose.
-        "description" => pub description: String,
-        /// Whether model invocation is disabled.
-        "disableModelInvocation" => pub disable_model_invocation: bool,
-        /// Whether the session enables this skill.
-        "enabled" => pub enabled: bool,
-        /// Absolute local definition path, when the skill has one.
-        "filePath" if is_none => pub file_path: Option<String>,
-        /// Invocation identity supplied by the source.
-        "invocationName" if is_none => pub invocation_name: Option<String>,
-        /// Whether this row comes from a plugin command definition.
-        "isCommand" if is_none => pub is_command: Option<bool>,
-        /// MCP server and resource identity without private activation metadata.
-        "mcpOrigin" if is_none => pub mcp_origin: Option<McpSkillOrigin>,
-        /// Original skill name.
-        "name" => pub name: String,
-        /// Provider's original name before qualification.
-        "originalName" if is_none => pub original_name: Option<String>,
-        /// Owning plugin's opaque identity.
-        "pluginId" if is_none => pub plugin_id: Option<String>,
-        /// Owning plugin's display name.
-        "pluginName" if is_none => pub plugin_name: Option<String>,
-        /// Owning plugin's version.
-        "pluginVersion" if is_none => pub plugin_version: Option<String>,
-        /// Provider-relative resource directory.
-        "relativeDir" if is_none => pub relative_dir: Option<String>,
-        /// Provider-relative definition path.
-        "relativePath" if is_none => pub relative_path: Option<String>,
-        /// Repository boundary for local resource reads.
-        "repositoryBoundary" if is_none => pub repository_boundary: Option<String>,
-        /// Source label as published by the local or remote catalog owner.
-        "source" => pub source: String,
-        /// Whether the user can invoke this skill.
-        "userInvocable" => pub user_invocable: bool,
-    }
-
     /// Enterprise permission policy expressed with the runtime's managed permission-rule syntax.
     pub struct SessionManagedPermissions {
         /// Permission rules that allow matching operations unless another managed source, deny, or ask rule restricts them.
@@ -2144,18 +2022,6 @@ experimental_wire! { wire_struct;
         "accepted" => pub accepted: bool,
         /// Destination title captured by the receiving runtime at message admission.
         "targetSessionName" if is_none => pub target_session_name: Option<String>,
-    }
-
-    /// Inspects MCP source configuration without starting servers. The bound session owns workspace trust.
-    pub(crate) struct SessionMcpInspectConfigurationRequest {
-        /// Additional host configuration, used only when includeSessionSources is true.
-        "additionalConfig" if is_none => pub additional_config: Option<serde_json::Value>,
-        /// Explicit host-mounted plugin records, without claiming folder trust or managed policy.
-        "explicitPlugins" if is_none => pub explicit_plugins: Option<Vec<serde_json::Value>>,
-        /// Include the matching session activation snapshot and additional configuration.
-        "includeSessionSources" if is_none => pub include_session_sources: Option<bool>,
-        /// Directory whose workspace sources to inspect.
-        "workingDirectory" => pub working_directory: String,
     }
 
     /// Records which IDE the host is connected to, or clears it.
@@ -2535,19 +2401,6 @@ experimental_wire! { wire_struct;
         "taskType" if is_none => pub task_type: Option<SessionsOpenHandoffTaskType>,
     }
 
-    /// A typed request to the original host's retained persistence resources.
-    pub(crate) struct SessionPersistenceBarrierRequest {
-        /// Whether the original writer must persist an otherwise empty session.
-        "force" => pub force: bool,
-        /// Native flush failure, combined with retained callback failures at completion.
-        "nativeFailure" if is_none => pub native_failure: Option<String>,
-        /// Runtime-assigned identity for this flush, independent of concurrent flushes.
-        "operationId" => pub operation_id: String,
-        /// Resource barrier to await.
-        #[doc(hidden)]
-        "phase" => pub(crate) phase: SessionPersistenceBarrierPhase,
-    }
-
     pub struct TeamPluginMarketplaceSource {
         /// Folder in the repository that holds the marketplace. Absent means the repository root.
         "path" if is_none => pub path: Option<String>,
@@ -2563,12 +2416,6 @@ experimental_wire! { wire_struct;
     pub struct TeamPluginMarketplace {
         /// Validated GitHub repository source for the marketplace.
         "source" => pub source: TeamPluginMarketplaceSource,
-    }
-
-    /// Inspects extension directories contributed by a changed plugin under the selected session's activation and profile.
-    pub(crate) struct SessionPluginInspectExtensionContributionsRequest {
-        /// Plugin name or marketplace-qualified spec whose in-place change can require extension restarts.
-        "changedPluginSpec" => pub changed_plugin_spec: String,
     }
 
     /// One available plugin, including inactive live plugins and trusted bundled provenance.
@@ -2622,14 +2469,6 @@ experimental_wire! { wire_struct;
     pub struct SessionPluginsRetryManagedResult {
         /// One entry per requested plugin, in request order. When no plugins were requested, one entry per plugin the managed settings require.
         "plugins" => pub plugins: Vec<ManagedPluginRetryEntry>,
-    }
-
-    /// Reads repository resource disables using the bound session's configuration and trust authority.
-    pub(crate) struct SessionRepositoryDisabledNamesRequest {
-        /// Resource disable list to inspect.
-        "key" => pub key: RepositoryDisabledKey,
-        /// Directory whose repository settings to inspect.
-        "workingDirectory" => pub working_directory: String,
     }
 
     /// A content-addressed binary asset with its bytes.
@@ -3015,81 +2854,6 @@ experimental_wire! { wire_struct;
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
 
-    /// A complete skill row for session-owned inspection and catalog publication.
-    pub(crate) struct SessionSkillInventoryEntry {
-        /// Tool names allowed by the skill definition.
-        "allowedTools" if is_none => pub allowed_tools: Option<Vec<String>>,
-        /// Freeform argument hint from the definition.
-        "argumentHint" if is_none => pub argument_hint: Option<String>,
-        /// Local resource directory, when the skill has one.
-        "baseDir" if is_none => pub base_dir: Option<String>,
-        /// Canonical slash-command identity.
-        "commandName" if is_none => pub command_name: Option<String>,
-        /// Loaded definition body, when available.
-        "content" if is_none => pub content: Option<String>,
-        /// Human-readable skill purpose.
-        "description" => pub description: String,
-        /// Whether model invocation is disabled.
-        "disableModelInvocation" => pub disable_model_invocation: bool,
-        /// Whether the session enables this skill.
-        "enabled" => pub enabled: bool,
-        /// Absolute local definition path, when the skill has one.
-        "filePath" if is_none => pub file_path: Option<String>,
-        /// Invocation identity supplied by the source.
-        "invocationName" if is_none => pub invocation_name: Option<String>,
-        /// Whether this row comes from a plugin command definition.
-        "isCommand" if is_none => pub is_command: Option<bool>,
-        /// MCP server and resource identity without private activation metadata.
-        "mcpOrigin" if is_none => pub mcp_origin: Option<McpSkillOrigin>,
-        /// Original skill name.
-        "name" => pub name: String,
-        /// Provider's original name before qualification.
-        "originalName" if is_none => pub original_name: Option<String>,
-        /// Owning plugin's opaque identity.
-        "pluginId" if is_none => pub plugin_id: Option<String>,
-        /// Owning plugin's display name.
-        "pluginName" if is_none => pub plugin_name: Option<String>,
-        /// Owning plugin's version.
-        "pluginVersion" if is_none => pub plugin_version: Option<String>,
-        /// Provider-relative resource directory.
-        "relativeDir" if is_none => pub relative_dir: Option<String>,
-        /// Provider-relative definition path.
-        "relativePath" if is_none => pub relative_path: Option<String>,
-        /// Repository boundary for local resource reads.
-        "repositoryBoundary" if is_none => pub repository_boundary: Option<String>,
-        /// Runtime-owned source classification.
-        "source" => pub source: SkillSource,
-        /// Whether the user can invoke this skill.
-        "userInvocable" => pub user_invocable: bool,
-    }
-
-    /// Install a skill with the selected session's profile and working directory.
-    pub(crate) struct SessionSkillResourceInstallRequest {
-        /// Install into the preferred project directory instead of personal storage.
-        "project" if is_none => pub project: Option<bool>,
-        /// Local definition, directory, or HTTPS source.
-        "source" => pub source: String,
-    }
-
-    /// Remove a skill with the selected session's full inventory and profile.
-    pub(crate) struct SessionSkillResourceRemoveRequest {
-        /// Skill name or registered directory.
-        "target" => pub target: String,
-    }
-
-    /// Full inventory under the selected session's discovery and activation policy.
-    pub(crate) struct SessionSkillsInspectInventoryResult {
-        /// Effective disabled identities, including host and MCP aliases.
-        "disabledSkills" => pub disabled_skills: Vec<String>,
-        /// Source failures that make this inventory incomplete.
-        "errors" => pub errors: Vec<String>,
-        /// Full local and provider rows visible to this session.
-        #[doc(hidden)]
-        "skills" => pub(crate) skills: Vec<SessionSkillInventoryEntry>,
-        /// Nonfatal loader warnings.
-        "warnings" => pub warnings: Vec<String>,
-    }
-
     /// Cheap activity flags from one canonical local session.
     pub struct SessionsListActiveActivity {
         /// Whether a turn, queue processor, or other resume work is active.
@@ -3114,18 +2878,6 @@ experimental_wire! { wire_struct;
         "sessionIds" => pub session_ids: Vec<String>,
     }
 
-    /// Lists persisted local sessions with optional filter and result limit pushdown.
-    pub(crate) struct SessionsListLocalRequest {
-        /// Exact working directory filter, compared after lexical path normalization (case-insensitively on Windows).
-        "cwd" if is_none => pub cwd: Option<String>,
-        /// Whether to include detached sessions. Defaults to `false` when omitted.
-        "includeDetached" if is_none => pub include_detached: Option<bool>,
-        /// Maximum number of matching local sessions to return, ordered newest modified time first with ascending session ID tie-breaking.
-        "limit" if is_none => pub limit: Option<i64>,
-        /// Repository filter (`owner/repo`), matched ASCII case-insensitively.
-        "repository" if is_none => pub repository: Option<String>,
-    }
-
     /// Limit for non-empty local session IDs.
     pub struct SessionsListNonEmptySessionIdsRequest {
         /// Maximum number of session IDs to return.
@@ -3136,34 +2888,6 @@ experimental_wire! { wire_struct;
     pub struct SessionsListNonEmptySessionIdsResult {
         /// Session IDs ordered newest-first.
         "sessionIds" => pub session_ids: Vec<String>,
-    }
-
-    /// Requests the next step of a Mission Control task listing that follows `Link: rel="next"` pagination.
-    pub(crate) struct SessionsListRemotePageRequest {
-        /// Opaque continuation from the previous step's result. Omit to start a listing. Continuations are only valid in the runtime process that returned them.
-        "continuation" if is_none => pub continuation: Option<String>,
-        /// Integration identifier to send to Mission Control, so the listing is attributed to the calling client. Defaults to the runtime's integration identifier.
-        "integrationId" if is_none => pub integration_id: Option<String>,
-        /// Most raw Mission Control records this step may accept, before deduplication or filtering. Pass the listing's remaining record budget: when a step has to drop records from a page to fit, it ends the listing and returns no continuation, because resuming would skip them.
-        "maxRecords" => pub max_records: i32,
-        /// Signed-in account to list tasks for, as an account selection identifier. When set, the step fails rather than falling back to another account if this one is no longer signed in. Defaults to the runtime's current account.
-        "selectionId" if is_none => pub selection_id: Option<String>,
-    }
-
-    /// One step of a Mission Control task listing: up to one active page and one archived page.
-    pub(crate) struct SessionsListRemotePageResult {
-        /// Continuation for the next step. Omitted when the listing is complete or the step failed.
-        "continuation" if is_none => pub continuation: Option<String>,
-        /// Set when the step failed; `sessions` is then empty.
-        #[doc(hidden)]
-        "failure" if is_none => pub(crate) failure: Option<RemoteSessionPageFailure>,
-        /// Raw Mission Control records accepted this step, before deduplication or filtering.
-        "recordCount" => pub record_count: i64,
-        /// Milliseconds Mission Control asked callers to wait before listing again, from a `Retry-After` response header.
-        "retryAfterMs" if is_none => pub retry_after_ms: Option<i64>,
-        /// Remote sessions from this step. Tasks can repeat across steps; callers deduplicate by session ID.
-        #[doc(hidden)]
-        "sessions" => pub(crate) sessions: Vec<RemoteSessionPageEntry>,
     }
 
     /// Optional source filter, metadata-load limit, and context filter applied to the returned sessions.
@@ -3250,18 +2974,6 @@ experimental_wire! { wire_struct;
         "deferRepoHooks" if is_none => pub defer_repo_hooks: Option<bool>,
         /// Active session ID to reload hooks for
         "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Caller-supplied session ID to reserve for a new local session.
-    pub(crate) struct SessionsReserveNewRequest {
-        /// Session ID to reserve
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Outcome of reserving a caller-supplied session ID.
-    pub(crate) struct SessionsReserveNewResult {
-        /// True when this process now holds the in-use lock for the unused session ID. False when the ID already has persisted history or a live owner.
-        "reserved" => pub reserved: bool,
     }
 
     /// Session ID whose pending events should be flushed to disk.
@@ -3908,44 +3620,6 @@ experimental_wire! { wire_struct;
         "toolArgs" => pub tool_args: serde_json::Value,
     }
 
-    /// Input for utility-model session name generation.
-    pub(crate) struct SessionNameGenerateParams {
-        /// Conversation text from which to derive a name.
-        "userMessage" => pub user_message: String,
-        /// Whether a user explicitly requested the name. Defaults to false.
-        "manual" if is_none => pub manual: Option<bool>,
-    }
-
-    /// Input for utility-model prompt refinement without a conversation turn.
-    pub(crate) struct SessionModelRefinePromptParams {
-        /// Draft text to refine. The runtime does not add it to conversation history.
-        "text" => pub text: String,
-        /// Original authenticated local attachment, when the in-process CLI refines an attached draft.
-        "attachId" if is_none => pub attach_id: Option<i64>,
-    }
-
-    /// Conversation and changes for a utility-model branch slug.
-    pub(crate) struct SessionModelGenerateBranchSlugParams {
-        /// Conversation messages in their original order.
-        "conversation" => pub conversation: Vec<String>,
-        /// Summary of the changes the branch will contain.
-        "changeSummary" => pub change_summary: String,
-        /// Original task, when available.
-        "taskPrompt" if is_none => pub task_prompt: Option<String>,
-        /// Prefix for the established derived-name fallback.
-        "fallbackPrefix" => pub fallback_prefix: String,
-    }
-
-    /// Complete wire parameters for a session current model request.
-    pub(crate) struct SessionModelGetCurrentWireParams {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-        /// Reapplies managed model defaults before the read when true or omitted.
-        /// Pass false to read the stored selection without changing the session.
-        #[doc(hidden)]
-        "applyManagedDefaults" if is_none => pub(crate) apply_managed_defaults: Option<bool>,
-    }
-
     /// Host inputs for resolving the default model without retaining an agent's selection.
     pub struct SessionModelResolveDefaultParams {
         /// Original local attachment, supplied only by the trusted CLI bridge.
@@ -3963,89 +3637,6 @@ experimental_wire! { wire_struct;
         "autoAvailable" => pub auto_available: bool,
         /// The host's current GPT-default experiment evaluation.
         "gptDefaultEnabled" => pub gpt_default_enabled: bool,
-    }
-
-    pub(crate) struct SessionModelClearStartupSeedParams {
-        "expectedModel" => pub expected_model: String,
-        /// Provider captured with the startup seed; omission matches only an unqualified seed.
-        "expectedProviderId" if is_none => pub expected_provider_id: Option<String>,
-        /// Session-scoped default-model assignment. When present, the runtime first installs the
-        /// session's standard model inputs (`expectedModel` as the saved settings model, plus
-        /// `configProviderId`, `isStaff` and `gptDefaultModelEnabled`) and then clears the seed, so the
-        /// clear never resolves against empty inputs. The install happens even when the seed is kept.
-        "sessionModelOverride" if is_none => pub session_model_override: Option<String>,
-        /// Saved settings provider installed with `sessionModelOverride`; ignored without it.
-        "configProviderId" if is_none => pub config_provider_id: Option<String>,
-        /// Staff flag installed with `sessionModelOverride`; omission means false.
-        "isStaff" if is_none => pub is_staff: Option<bool>,
-        /// GPT default-model experiment flag installed with `sessionModelOverride`; omission means false.
-        "gptDefaultModelEnabled" if is_none => pub gpt_default_model_enabled: Option<bool>,
-    }
-
-    /// Complete wire parameters for a session model selection policy request.
-    pub(crate) struct SessionModelGetSelectionPolicyWireParams {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-        /// Evaluate this snapshot instead of the session's cached and registered models.
-        /// The session's model-family override is not applied. The result is ready and has one entry
-        /// for the requested ID, even when the catalog lacks it; that entry does not establish model availability.
-        #[doc(hidden)]
-        "snapshot" if is_none => pub(crate) snapshot: Option<ModelSelectionSnapshot>,
-    }
-
-    /// Exclusions applied to a cache-only selection catalog read.
-    pub(crate) struct SessionModelGetSelectionCatalogParams {
-        /// Selection exclusions after the cached/registered merge. Bare IDs match all providers.
-        /// JSON [providerId, modelId] keys match one provider; null matches no provider.
-        "excludedModelIds" if is_none => pub excluded_model_ids: Option<Vec<String>>,
-        /// Azure registry names excluded from each raw source before the cached/registered merge.
-        /// The predicate applies on every read, including newly cached or registered sources.
-        "excludedAzureRegistries" if is_none => pub excluded_azure_registries: Option<Vec<String>>,
-        /// Model kinds excluded after merge: fusion and routing. Other values have no effect.
-        "excludedModelKinds" if is_none => pub excluded_model_kinds: Option<Vec<String>>,
-        /// Excludes Fusion identities offered as enabled, visible tiers by dynamic Auto metadata.
-        "excludeAutoTierModels" if is_none => pub exclude_auto_tier_models: Option<bool>,
-    }
-
-    /// Startup inputs that an interactive host applies once to its own session.
-    pub(crate) struct SessionModelInitializeSelectionParams {
-        /// Model requested on the command line or restored by the host.
-        "cliModel" if is_none => pub cli_model: Option<String>,
-        /// Reasoning effort requested on the command line.
-        "cliReasoningEffort" if is_none => pub cli_reasoning_effort: Option<String>,
-        /// Context tier requested on the command line.
-        "cliContextTier" if is_none => pub cli_context_tier: Option<String>,
-        /// Reasoning effort from host settings, used when the session has none.
-        "fallbackReasoningEffort" if is_none => pub fallback_reasoning_effort: Option<String>,
-        /// Context tier from host settings, used when the session has none.
-        "fallbackContextTier" if is_none => pub fallback_context_tier: Option<String>,
-        /// Whether the signed-in user has staff access.
-        "stateStaff" if is_none => pub state_staff: Option<bool>,
-        /// Masks model names that the catalog marks as hidden in streamer mode.
-        "streamerMode" if is_none => pub streamer_mode: Option<bool>,
-    }
-
-    /// Provider and model inputs that select the catalog a watch lists.
-    pub(crate) struct SessionModelListWatchUpdateContextParams {
-        /// Identifier that `session.model.listWatch.open` returned to this connection.
-        "watchId" => pub watch_id: String,
-        /// Provider configuration context. The runtime rejects an unresolvable context.
-        "providerContextId" if is_none => pub provider_context_id: Option<String>,
-        /// Model named on the command line, used to describe a provider model.
-        "cliModel" if is_none => pub cli_model: Option<String>,
-    }
-
-    /// Options for one model-list refresh.
-    pub(crate) struct SessionModelListWatchRefreshParams {
-        /// Identifier that `session.model.listWatch.open` returned to this connection.
-        "watchId" => pub watch_id: String,
-        /// Bypass the session's model-list cache.
-        "skipCache" => pub skip_cache: bool,
-        /// Opaque account selection that must own the catalog. The runtime waits for that
-        /// account's credentials and retries a catalog that belongs to another account.
-        "expectedSelectionId" if is_none => pub expected_selection_id: Option<String>,
-        /// Keep the last successful catalog when this refresh fails. The default is false.
-        "preserveExistingOnFailure" if is_none => pub preserve_existing_on_failure: Option<bool>,
     }
 
     /// Invokes a tool on a session MCP server through the server's permission policy.
@@ -4070,50 +3661,6 @@ experimental_wire! { wire_struct;
         "clientName" if is_none => pub client_name: Option<String>,
         /// Text shown on the loopback callback page after successful authorisation.
         "callbackSuccessMessage" if is_none => pub callback_success_message: Option<String>,
-    }
-
-    /// Persist a confidential client's static secret without exposing token-store CRUD.
-    pub(crate) struct SessionMcpOauthSaveStaticClientSecretParams {
-        /// Runtime OAuth credential key.
-        "storeKey" => pub store_key: String,
-        /// Preserve hostless credential and account selection.
-        "sessionless" if is_none => pub sessionless: Option<bool>,
-        /// Secret to persist in the selected credential owner.
-        "secret" => pub secret: String,
-        /// Credential owner. Omission uses the authoritative session store.
-        "store" if is_none => pub store: Option<McpOauthFlowStore>,
-    }
-
-    /// Dispose an explicit host store without altering the session authorizer's owner.
-    pub(crate) struct SessionMcpOauthDisposeStoreParams {
-        /// Host-selected identity of the explicit store.
-        "storeId" => pub store_id: String,
-    }
-
-    /// Tokenless initialize handshake for a possibly unsaved remote MCP server.
-    pub(crate) struct SessionMcpOauthTestConnectionParams {
-        /// Remote endpoint to initialize without an OAuth token.
-        "url" => pub url: String,
-        /// Transport. Omission selects Streamable HTTP.
-        "type" if is_none => pub r#type: Option<McpOauthTestConnectionTransport>,
-        /// Headers sent during the handshake.
-        "headers" if is_none => pub headers: Option<HashMap<String, String>>,
-        /// Proxy fallback when no session egress entry exists.
-        "sandboxProxy" if is_none => pub sandbox_proxy: Option<String>,
-    }
-
-    /// Derive a credential key through the selected account and store owner.
-    pub(crate) struct SessionMcpOauthStoreKeyParams {
-        /// MCP endpoint whose credentials the key identifies.
-        "serverUrl" => pub server_url: String,
-        /// Static OAuth client identity, when configured.
-        "clientId" if is_none => pub client_id: Option<String>,
-        /// Metadata document identity when no static client is configured.
-        "clientIdMetadataUrl" if is_none => pub client_id_metadata_url: Option<String>,
-        /// Credential owner. Omission uses the authoritative session store.
-        "store" if is_none => pub store: Option<McpOauthFlowStore>,
-        /// Preserve hostless credential and account selection.
-        "sessionless" if is_none => pub sessionless: Option<bool>,
     }
 
     /// Publishes a controller event through the runtime-owned session log.
@@ -4268,25 +3815,6 @@ experimental_wire! { wire_struct;
         "detail" => pub detail: String,
     }
 
-    /// Permission decision that a host-side handler settled before the session's permission service ran.
-    pub(crate) struct SessionPermissionsRecordPreServiceDecisionParams {
-        /// Permission request that the handler decided, including all request-specific fields.
-        #[doc(hidden)]
-        "request" => pub(crate) request: serde_json::Value,
-        /// Permission result that the handler settled.
-        #[doc(hidden)]
-        "result" => pub(crate) result: serde_json::Value,
-        /// Source of the decision, such as `delegated_handler` or `managed_policy`.
-        #[doc(hidden)]
-        "decidedBy" => pub(crate) decided_by: String,
-        /// Permission mode in effect when the request was delegated.
-        #[doc(hidden)]
-        "permissionMode" if is_none => pub(crate) permission_mode: Option<String>,
-        /// Agent mode in effect when the request was delegated.
-        #[doc(hidden)]
-        "agentMode" if is_none => pub(crate) agent_mode: Option<String>,
-    }
-
     /// Point-in-time snapshot of slow-changing session identifier and state fields
     pub struct SessionMetadataSnapshotResult {
         /// True when the session was detected to be in use by another process at construction time. Local consumers may surface a confirmation prompt before fully attaching. Always false for new sessions.
@@ -4333,16 +3861,6 @@ experimental_wire! { wire_struct;
     pub struct SessionMetadataGetContextAttributionResult {
         /// Per-source context-window attribution, or null if the session has not yet been initialized (no system prompt or tool metadata cached).
         "contextAttribution" => pub context_attribution: Option<SessionMetadataGetContextAttributionResultContextAttribution>,
-    }
-
-    /// Internal absolute code-change totals reported by the owning host.
-    pub(crate) struct SessionUsageSetCodeChangesParams {
-        /// Absolute added-line total, replacing the previous reading.
-        "linesAdded" => pub lines_added: f64,
-        /// Absolute removed-line total, replacing the previous reading.
-        "linesRemoved" => pub lines_removed: f64,
-        /// Absolute changed-file count; omission preserves the previous count.
-        "filesCount" if is_none => pub files_count: Option<f64>,
     }
 }
 
@@ -4398,23 +3916,112 @@ pub struct PermissionDecisionApprovedForLocation {
     pub location_key: String,
 }
 
+/// Pending permission request ID and the decision to apply (approve/reject and scope).
+#[doc = experimental_type_docs!()]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PermissionDecisionRequest {
+    /// Who decided and how. When it says a person decided (`source` `human_response`), the runtime records the decision as the person's (`permission.completed.decisionSource`), but only from the session's authenticated owning connection or the in-process host; a decision from any other caller applies without that authority. Omit it for an unattributed decision.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub decision_context: Option<PermissionDecisionContext>,
+    /// Request ID of the pending permission request
+    pub request_id: RequestId,
+    /// The client's response to the pending permission prompt
+    pub result: PermissionDecision,
+}
+
+/// Location-scoped tool approval to persist.
+#[doc = experimental_type_docs!()]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PermissionLocationAddToolApprovalParams {
+    /// Tool approval to persist and apply
+    pub approval: PermissionsLocationsAddToolApprovalDetails,
+    /// Location key (git root or cwd) to persist the approval to
+    pub location_key: String,
+}
+
+experimental_wire! { empty_record;
+    /// No parameters.
+    pub struct PermissionsClearResumeEscalationRequest {}
+
+    /// No parameters.
+    pub struct PermissionsGetModeRequest {}
+
+    /// No parameters; returns the session's recursive directory grants and exact session-approved paths.
+    pub struct PermissionsPathsListRequest {}
+
+    /// No parameters; returns currently-pending permission requests for the session.
+    pub struct PermissionsPendingRequestsRequest {}
+
+    /// Closes a session: emits shutdown, flushes pending events to disk, releases the in-use lock, disposes the active session. Idempotent: succeeds even if the session is not currently active.
+    pub struct SessionsCloseResult {}
+
+    /// Release the in-use lock held by this process for the given session. No-op when this process does not currently hold a lock for the session.
+    pub struct SessionsReleaseLockResult {}
+
+    /// Reload all hooks (user, plugin, optionally repo) and apply them to the active session. Call after installing or removing plugins so their hooks take effect immediately. No-op when no active session matches the given sessionId.
+    pub struct SessionsReloadPluginHooksResult {}
+
+    /// Flush a session's pending events to disk. No-op when no writer exists for the session (e.g., already closed).
+    pub struct SessionsSaveResult {}
+
+    /// Replace the manager-wide additional plugins. New session creations and subsequent hook reloads see the new set; already-running sessions keep their existing hook installation until the next reload.
+    pub struct SessionsSetAdditionalPluginsResult {}
+
+    /// The merge completed. The record carries the supplied workspace-schema fields, but a stored `fork_count` stays.
+    pub struct SessionsUpdateWorkspaceFieldsResult {}
+
+    /// Refresh metadata for any detached background shells the runtime knows about. Use after a long pause to pick up exit/output state for shells running outside the agent loop.
+    pub struct TasksRefreshResult {}
+
+    /// Wait until all in-flight background tasks (agents + shells) and any follow-up turns scheduled by their completions have settled. Returns when the runtime is fully drained or after an internal timeout (default 10 minutes; configurable via COPILOT_TASK_WAIT_TIMEOUT_SECONDS).
+    pub struct TasksWaitForPendingResult {}
+
+    /// Resolve, build, and validate the runtime tool list for this session. Subagent sessions and consumer flows that need an initialized tool set before `send` invoke this. Default base-class implementation is a no-op for sessions that don't support tool validation.
+    pub struct ToolsInitializeAndValidateResult {}
+
+    /// No parameters; returns the external tool calls of the session and its sub-agents that are still waiting for a result.
+    pub struct ToolsListPendingRequestsRequest {}
+
+    /// Empty result after replacing the calling connection's externally implemented tools.
+    pub struct ToolsSetResult {}
+
+    /// Empty result after applying subagent settings
+    pub struct ToolsUpdateSubagentSettingsResult {}
+
+    /// Acknowledges completion of the scoped plugin MCP server stop.
+    pub struct SessionMcpStopPluginServersResult {}
+
+    /// Persist a steerability change as a `session.remote_steerable_changed` event. Used by the host (CLI / SDK consumer) when it has just finished enabling or disabling steering on a remote exporter that the runtime does not directly own.
+    pub struct SessionRemoteNotifySteerableChangedResult {}
+
+    /// Acknowledgement that a workflow request was accepted.
+    pub struct SessionWorkflowLogResult {}
+
+    /// Acknowledgement that a workflow request was accepted.
+    pub struct SessionWorkflowJournalPutResult {}
+
+    /// Refresh metadata for any detached background shells the runtime knows about. Use after a long pause to pick up exit/output state for shells running outside the agent loop.
+    pub struct SessionTasksRefreshResult {}
+
+    /// Wait until all in-flight background tasks (agents + shells) and any follow-up turns scheduled by their completions have settled. Returns when the runtime is fully drained or after an internal timeout (default 10 minutes; configurable via COPILOT_TASK_WAIT_TIMEOUT_SECONDS).
+    pub struct SessionTasksWaitForPendingResult {}
+
+    /// Resolve, build, and validate the runtime tool list for this session. Subagent sessions and consumer flows that need an initialized tool set before `send` invoke this. Default base-class implementation is a no-op for sessions that don't support tool validation.
+    pub struct SessionToolsInitializeAndValidateResult {}
+
+    /// Empty result after replacing the calling connection's externally implemented tools.
+    pub struct SessionToolsSetResult {}
+
+    /// Empty result after applying subagent settings
+    pub struct SessionToolsUpdateSubagentSettingsResult {}
+
+    /// Notify the session that its working directory context has changed. Emits a `session.context_changed` event so consumers (telemetry, OTel tracker, ACP, the timeline UI) can react. Use this when the host has detected a cwd/branch/repo change outside the session's normal lifecycle (e.g., after a shell command in interactive mode). For a local session, a report whose `cwd` diverges from the session's current working directory is ignored (the call still succeeds but records nothing and emits no event); move a local session's working directory via `metadata.setWorkingDirectory` instead.
+    pub struct SessionMetadataRecordContextChangeResult {}
+}
+
 wire_struct! {
-    /// Legacy durable location approval for an extension.
-    pub(crate) struct PermissionDecisionApproveForLocationApprovalExtensionPermissionAccess {
-        /// Extension name.
-        "extensionName" => pub extension_name: String,
-        /// Approval covering an extension's request to access a permission-gated capability.
-        "kind" => pub kind: PermissionDecisionApproveForLocationApprovalExtensionPermissionAccessKind,
-    }
-
-    /// Legacy durable session approval for an extension.
-    pub(crate) struct PermissionDecisionApproveForSessionApprovalExtensionPermissionAccess {
-        /// Extension name.
-        "extensionName" => pub extension_name: String,
-        /// Approval covering an extension's request to access a permission-gated capability.
-        "kind" => pub kind: PermissionDecisionApproveForSessionApprovalExtensionPermissionAccessKind,
-    }
-
     /// The policy questions a host asks before granting elevated permissions.
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `PermissionsEvaluateManagedPolicyResult` was published.
@@ -4429,14 +4036,6 @@ wire_struct! {
         "permissionRulesActive" => pub permission_rules_active: bool,
         /// True when a managed policy exists but this build could not determine its meaning. Hosts fail closed on it rather than assuming permission was granted.
         "policyUndetermined" => pub policy_undetermined: bool,
-    }
-
-    /// Legacy durable location approval for an extension.
-    pub(crate) struct PermissionsLocationsAddToolApprovalDetailsExtensionPermissionAccess {
-        /// Extension name.
-        "extensionName" => pub extension_name: String,
-        /// Approval covering an extension's request to access a permission-gated capability.
-        "kind" => pub kind: PermissionsLocationsAddToolApprovalDetailsExtensionPermissionAccessKind,
     }
 
     /// Authentication status and account metadata for the session.
@@ -4685,114 +4284,6 @@ wire_struct! {
     }
 }
 
-/// Pending permission request ID and the decision to apply (approve/reject and scope).
-#[doc = experimental_type_docs!()]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PermissionDecisionRequest {
-    /// Who decided and how. When it says a person decided (`source` `human_response`), the runtime records the decision as the person's (`permission.completed.decisionSource`), but only from the session's authenticated owning connection or the in-process host; a decision from any other caller applies without that authority. Omit it for an unattributed decision.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub decision_context: Option<PermissionDecisionContext>,
-    /// Request ID of the pending permission request
-    pub request_id: RequestId,
-    /// The client's response to the pending permission prompt
-    pub result: PermissionDecision,
-}
-
-/// Location-scoped tool approval to persist.
-#[doc = experimental_type_docs!()]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PermissionLocationAddToolApprovalParams {
-    /// Tool approval to persist and apply
-    pub approval: PermissionsLocationsAddToolApprovalDetails,
-    /// Location key (git root or cwd) to persist the approval to
-    pub location_key: String,
-}
-
-experimental_wire! { empty_record;
-    /// No parameters.
-    pub struct PermissionsClearResumeEscalationRequest {}
-
-    /// No parameters.
-    pub struct PermissionsGetModeRequest {}
-
-    /// No parameters; returns the session's recursive directory grants and exact session-approved paths.
-    pub struct PermissionsPathsListRequest {}
-
-    /// No parameters; returns currently-pending permission requests for the session.
-    pub struct PermissionsPendingRequestsRequest {}
-
-    /// Acknowledges completion of one original-host persistence barrier.
-    pub(crate) struct SessionPersistenceBarrierResult {}
-
-    /// Closes a session: emits shutdown, flushes pending events to disk, releases the in-use lock, disposes the active session. Idempotent: succeeds even if the session is not currently active.
-    pub struct SessionsCloseResult {}
-
-    /// Release the in-use lock held by this process for the given session. No-op when this process does not currently hold a lock for the session.
-    pub struct SessionsReleaseLockResult {}
-
-    /// Reload all hooks (user, plugin, optionally repo) and apply them to the active session. Call after installing or removing plugins so their hooks take effect immediately. No-op when no active session matches the given sessionId.
-    pub struct SessionsReloadPluginHooksResult {}
-
-    /// Flush a session's pending events to disk. No-op when no writer exists for the session (e.g., already closed).
-    pub struct SessionsSaveResult {}
-
-    /// Replace the manager-wide additional plugins. New session creations and subsequent hook reloads see the new set; already-running sessions keep their existing hook installation until the next reload.
-    pub struct SessionsSetAdditionalPluginsResult {}
-
-    /// The merge completed. The record carries the supplied workspace-schema fields, but a stored `fork_count` stays.
-    pub struct SessionsUpdateWorkspaceFieldsResult {}
-
-    /// Refresh metadata for any detached background shells the runtime knows about. Use after a long pause to pick up exit/output state for shells running outside the agent loop.
-    pub struct TasksRefreshResult {}
-
-    /// Wait until all in-flight background tasks (agents + shells) and any follow-up turns scheduled by their completions have settled. Returns when the runtime is fully drained or after an internal timeout (default 10 minutes; configurable via COPILOT_TASK_WAIT_TIMEOUT_SECONDS).
-    pub struct TasksWaitForPendingResult {}
-
-    /// Resolve, build, and validate the runtime tool list for this session. Subagent sessions and consumer flows that need an initialized tool set before `send` invoke this. Default base-class implementation is a no-op for sessions that don't support tool validation.
-    pub struct ToolsInitializeAndValidateResult {}
-
-    /// No parameters; returns the external tool calls of the session and its sub-agents that are still waiting for a result.
-    pub struct ToolsListPendingRequestsRequest {}
-
-    /// Empty result after replacing the calling connection's externally implemented tools.
-    pub struct ToolsSetResult {}
-
-    /// Empty result after applying subagent settings
-    pub struct ToolsUpdateSubagentSettingsResult {}
-
-    /// Acknowledges completion of the scoped plugin MCP server stop.
-    pub struct SessionMcpStopPluginServersResult {}
-
-    /// Persist a steerability change as a `session.remote_steerable_changed` event. Used by the host (CLI / SDK consumer) when it has just finished enabling or disabling steering on a remote exporter that the runtime does not directly own.
-    pub struct SessionRemoteNotifySteerableChangedResult {}
-
-    /// Acknowledgement that a workflow request was accepted.
-    pub struct SessionWorkflowLogResult {}
-
-    /// Acknowledgement that a workflow request was accepted.
-    pub struct SessionWorkflowJournalPutResult {}
-
-    /// Refresh metadata for any detached background shells the runtime knows about. Use after a long pause to pick up exit/output state for shells running outside the agent loop.
-    pub struct SessionTasksRefreshResult {}
-
-    /// Wait until all in-flight background tasks (agents + shells) and any follow-up turns scheduled by their completions have settled. Returns when the runtime is fully drained or after an internal timeout (default 10 minutes; configurable via COPILOT_TASK_WAIT_TIMEOUT_SECONDS).
-    pub struct SessionTasksWaitForPendingResult {}
-
-    /// Resolve, build, and validate the runtime tool list for this session. Subagent sessions and consumer flows that need an initialized tool set before `send` invoke this. Default base-class implementation is a no-op for sessions that don't support tool validation.
-    pub struct SessionToolsInitializeAndValidateResult {}
-
-    /// Empty result after replacing the calling connection's externally implemented tools.
-    pub struct SessionToolsSetResult {}
-
-    /// Empty result after applying subagent settings
-    pub struct SessionToolsUpdateSubagentSettingsResult {}
-
-    /// Notify the session that its working directory context has changed. Emits a `session.context_changed` event so consumers (telemetry, OTel tracker, ACP, the timeline UI) can react. Use this when the host has detected a cwd/branch/repo change outside the session's normal lifecycle (e.g., after a shell command in interactive mode). For a local session, a report whose `cwd` diverges from the session's current working directory is ignored (the call still succeeds but records nothing and emits no event); move a local session's working directory via `metadata.setWorkingDirectory` instead.
-    pub struct SessionMetadataRecordContextChangeResult {}
-}
-
 /// Parameters identifying a GitHub authentication to log out.
 #[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -4839,44 +4330,6 @@ pub struct SessionContextAttribution {
     pub prompt_token_limit: i64,
     /// Total token count of the current context window the entries are measured against (system message + conversation messages + tool definitions — the same total reported by /context). Divide an entry's `tokens` by this to derive its share.
     pub total_tokens: i64,
-}
-
-/// Host launch resources and lifecycle options for the original session's extension service.
-#[doc = experimental_type_docs!()]
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct SessionExtensionsConfigureHostRequest {
-    /// Directory that contains the host's CLI distribution.
-    pub cli_dist_dir: String,
-    /// Explicit disabled IDs. When absent, the runtime reads the selected profile.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub disabled_ids: Option<Vec<String>>,
-    /// Existing extension host engine. The original session authority must own its session generation.
-    pub host_server_id: i64,
-    /// Opaque token for the original host's eligibility check after native discovery.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub host_validation_token: Option<String>,
-    /// Explicit source filters. When absent, the runtime uses all allowed sources.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub include_sources: Option<Vec<String>>,
-    /// Existing initial startup token, when configuration belongs to startup.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub initial_startup_token: Option<String>,
-    /// Executable that launches extension processes.
-    pub launcher_program: String,
-    /// Whether this configuration permits extension processes to launch.
-    pub launch_processes: bool,
-    /// Host gate for extension management tools.
-    pub management_tools_enabled: bool,
-    /// Host-mounted plugins outside the persisted installation records.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub mounted_plugins: Option<Vec<serde_json::Value>>,
-    /// Whether compatible unchanged processes remain active.
-    pub retain_processes_if_unchanged: bool,
-    /// Path to the host's extension SDK.
-    pub sdk_path: String,
-    /// Working directory captured by the host for this configuration.
-    pub working_directory: String,
 }
 
 request_options! {
@@ -5580,86 +5033,6 @@ pub struct SessionModelResolveSelectionParams {
     pub environment: ModelResolveSelectionEnvironment,
 }
 
-/// Full host-driven authentication for an arbitrary, possibly unsaved, MCP URL.
-#[doc = experimental_type_docs!()]
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct SessionMcpOauthAuthenticateParams {
-    /// Correlation identity reserved through prepareFlow.
-    pub flow_id: String,
-    /// MCP endpoint, without a requirement for saved configuration.
-    pub server_url: String,
-    /// Use environment session claims for a hostless compatibility call, while retaining this requester's egress authority.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sessionless: Option<bool>,
-    /// Credential owner. Omission uses the authoritative session store.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub store: Option<McpOauthFlowStore>,
-    /// Proxy fallback when the session has not published an egress entry.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sandbox_proxy: Option<String>,
-    /// Static OAuth client settings for this attempt.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub static_client_config: Option<McpOauthFlowStaticClientConfig>,
-    /// Space-delimited OAuth scopes configured for the server, used when the server challenge omits scope.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub configured_scope: Option<String>,
-    /// Bypass cached grants for explicit account selection.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub force_reauth: Option<bool>,
-    /// Fail with browser_required when silent authentication cannot complete.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub browserless: Option<bool>,
-    /// Start device authorization instead of a browser flow.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub force_device_code: Option<bool>,
-    /// Let the host present the authorization URL without a runtime browser launch.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub skip_browser_open: Option<bool>,
-    /// Authorization timeout in milliseconds. Defaults to five minutes.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub authorization_timeout_ms: Option<i64>,
-    /// Override the device authorization poll interval in milliseconds.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub device_code_poll_interval_ms: Option<i64>,
-    /// Delay before the runtime offers device authorization.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub device_code_offer_timeout_ms: Option<i64>,
-    /// Display name for new dynamic client registrations.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub client_name: Option<String>,
-    /// Client metadata document URL. Omission uses the session identity.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub client_id_metadata_url: Option<String>,
-    /// Text displayed after a successful loopback callback.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub callback_success_message: Option<String>,
-    /// Fixed callback port. A busy port fails without fallback.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub redirect_port: Option<i64>,
-    /// Custom callback path for the OAuth loopback redirect URI.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub redirect_path: Option<String>,
-    /// Reject the cached access token but permit a refresh grant.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub skip_cached_access_token: Option<bool>,
-    /// Preserve previously granted scopes during additional consent.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub include_existing_token_scopes: Option<bool>,
-    /// Preserve replacement policy when another pending flow owns consent.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub preserve_pending_flow_replacement_flags: Option<bool>,
-    /// Challenge captured by the host, including an empty challenge.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub www_authenticate_params: Option<McpOauthWWWAuthenticateParams>,
-    /// Raw protected-resource metadata already fetched by the host.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub resource_metadata: Option<String>,
-    /// Configured MCP server name, shown in the account broker's sign-in window title.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub server_name: Option<String>,
-}
-
 request_options! {
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxResetSessionChoicesOptions {
@@ -5672,17 +5045,6 @@ request_options! {
             expected_choice: Option<SandboxSessionChoice> => pub fn(SandboxSessionChoice),
         }
     }
-}
-
-/// Request for an admitted host to use its original remote sandbox owner.
-#[doc = experimental_type_docs!()]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct SessionSandboxInvokeOwnedParams {
-    /// Transport selector; runtime authority and bindings still govern access.
-    pub owner: SandboxTransportOwner,
-    /// Typed operation and its existing request parameters.
-    pub operation: serde_json::Value,
 }
 
 /// Evaluation inputs for the bound session's feature service, not authentication claims.
@@ -5755,15 +5117,6 @@ pub struct SessionMetadataGetContextAttributionResultContextAttribution {
     pub total_tokens: i64,
 }
 
-/// Original-host request for a session-owned IDE bridge.
-#[doc = experimental_type_docs!()]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct SessionMcpSourceIdeClientParams {
-    /// The operation to apply to the original host's IDE bridge.
-    pub operation: McpIdeClientOperation,
-}
-
 /// Current authentication information, or null when no authentication is active.
 #[doc = experimental_type_docs!()]
 pub type SessionAuthInfoResult = Option<AuthIdentity>;
@@ -5779,21 +5132,9 @@ pub type SessionsGetClientMetadataResult = Vec<serde_json::Value>;
 #[doc = experimental_type_docs!()]
 pub type SessionExtensionsSetManagementToolsEnabledResult = bool;
 
-/// Whether Auto is available in the model picker.
-#[doc = experimental_type_docs!()]
-pub(crate) type SessionModelIsAutoAvailableForPickerResult = bool;
-
 /// Policy from cached and registered models without a network request.
 #[doc = experimental_type_docs!()]
 pub type SessionModelGetSelectionPolicyResult = ModelSelectionPolicy;
-
-/// Directory supplied by a host for a repository policy read.
-#[doc = experimental_type_docs!()]
-pub(crate) type SessionModelGetRepositoryPolicyParams = ModelGetRepositoryPolicyRequest;
-
-/// Repository policy and the runtime's process-wide missing-directory notice.
-#[doc = experimental_type_docs!()]
-pub(crate) type SessionModelGetRepositoryPolicyResult = ModelGetRepositoryPolicyResult;
 
 /// A standard MCP tool result, or null when the IDE is disconnected.
 #[doc = experimental_type_docs!()]
@@ -5823,22 +5164,6 @@ pub type SessionMcpGetThirdPartyPolicyResult = bool;
 #[doc = experimental_type_docs!()]
 pub type SessionCancelAllBackgroundAgentsResult = i64;
 
-/// Current authentication information, or null when no authentication is active.
-#[doc = experimental_type_docs!()]
-pub(crate) type SessionGitHubAuthGetCurrentAuthInfoResult = Option<AuthIdentity>;
-
-/// Current authentication information, or null when no authentication is active.
-#[doc = experimental_type_docs!()]
-pub(crate) type SessionGitHubAuthResolveCurrentAuthInfoResult = Option<AuthIdentity>;
-
-/// The resolved credential-owner state, or null when no account is available.
-#[doc = experimental_type_docs!()]
-pub(crate) type SessionGitHubAuthResolveCurrentStateResult = Option<SessionAuthState>;
-
-/// The resolved credential-owner state, or null when no account is available.
-#[doc = experimental_type_docs!()]
-pub(crate) type SessionGitHubAuthApplyCurrentStateResult = Option<SessionAuthState>;
-
 /// Authentication accounts available to the internal session host.
 #[doc = experimental_type_docs!()]
 pub type SessionGitHubAuthGetAllAuthAvailableResult = Vec<SessionAuthStatus>;
@@ -5862,10 +5187,6 @@ pub type SessionAccountLastErrorsResult = Vec<AuthValidationError>;
 /// Session account selection, or null.
 #[doc = experimental_type_docs!()]
 pub type SessionConnectorsGetAccountResult = Option<ConnectorSessionAccount>;
-
-/// The resolved credential-owner state, or null when no account is available.
-#[doc = experimental_type_docs!()]
-pub(crate) type SessionConnectorsGitHubCliAuthorizationAbandonResult = Option<SessionAuthState>;
 
 /// Current retained policy event payload, or null before policy resolution.
 #[doc = experimental_type_docs!()]
@@ -6077,11 +5398,6 @@ constant_enum! {
 
     /// Denied by a permission request hook registered by an extension or plugin
     pub enum PermissionDecisionDeniedByPermissionRequestHookKind { DeniedByPermissionRequestHook => "denied-by-permission-request-hook" }
-
-    /// Approval covering an extension's request to access a permission-gated capability.
-    pub(crate) enum PermissionDecisionApproveForLocationApprovalExtensionPermissionAccessKind { ExtensionPermissionAccess => "extension-permission-access" },
-    pub(crate) enum PermissionDecisionApproveForSessionApprovalExtensionPermissionAccessKind { ExtensionPermissionAccess => "extension-permission-access" },
-    pub(crate) enum PermissionsLocationsAddToolApprovalDetailsExtensionPermissionAccessKind { ExtensionPermissionAccess => "extension-permission-access" }
 
     /// Copilot user lookup outcome.
     pub enum SessionGitHubAuthRefreshCopilotUserResultRefreshedStatus { Refreshed => "refreshed" },
@@ -6953,22 +6269,6 @@ experimental_wire! { shared_wire_struct;
         "approved" => pub approved: bool,
     }
 
-    /// Approved permission request to re-check against the session's current managed rules.
-    pub(crate) struct PermissionsEvaluateManagedDenialRequest,
-    pub(crate) struct SessionPermissionsEvaluateManagedDenialParams {
-        /// Original permission request, including all request-specific fields.
-        #[doc(hidden)]
-        "request" => pub(crate) request: serde_json::Value,
-    }
-
-    /// Managed-rule verdict for an approved permission request.
-    pub(crate) struct PermissionsEvaluateManagedDenialResult,
-    pub(crate) struct SessionPermissionsEvaluateManagedDenialResult {
-        /// Denial that replaces the approval; absent when managed rules allow the request.
-        #[doc(hidden)]
-        "denial" if is_none => pub(crate) denial: Option<PermissionDecision>,
-    }
-
     /// Effective permission escalation and the original launch baseline.
     pub struct PermissionsGetAllowAllResult,
     pub struct SessionPermissionsGetAllowAllResult {
@@ -7101,15 +6401,6 @@ experimental_wire! { shared_wire_struct;
         "eventId" => pub event_id: String,
     }
 
-    /// Distinguishes an absent extension service from an installed service with an empty inventory.
-    pub(crate) struct SessionExtensionsInspectServiceResult,
-    pub(crate) struct SessionExtensionsConfigureHostResult {
-        /// Whether the original session has an attached extension service.
-        "configured" => pub configured: bool,
-        /// Current discovered extensions and their status.
-        "inventory" => pub inventory: ExtensionList,
-    }
-
     /// Result of a semantic session import.
     pub struct SessionImportResult,
     pub struct SessionsImportResult {
@@ -7215,13 +6506,6 @@ experimental_wire! { shared_wire_struct;
         "status" => pub status: SessionsOpenStatus,
     }
 
-    /// Flushes durable session state through its original runtime and client owners.
-    pub(crate) struct SessionPersistenceFlushRequest,
-    pub(crate) struct SessionPersistenceFlushParams {
-        /// Persist an otherwise empty session when true. Defaults to false.
-        "force" if is_none => pub force: Option<bool>,
-    }
-
     /// Soft plugin defaults for this session, without persistent user preferences or hard policy.
     pub struct SessionPluginDefaults,
     pub struct SessionPluginsGetDefaultsResult {
@@ -7233,25 +6517,6 @@ experimental_wire! { shared_wire_struct;
         "generation" => pub generation: String,
         /// Team-only defaults for hosts that retain activation inputs. Managed assignments are read live by the runtime resolver and must not be retained as Team defaults.
         "teamDefaultEnabledPlugins" => pub team_default_enabled_plugins: HashMap<String, bool>,
-    }
-
-    /// Whether a changed active plugin contributes extension directories, including empty directories.
-    pub(crate) struct SessionPluginInspectExtensionContributionsResult,
-    pub(crate) struct SessionPluginsInspectExtensionContributionsResult {
-        /// True when directories exist or the session has no authoritative activation snapshot.
-        "shipsExtensions" => pub ships_extensions: bool,
-        /// Canonical extension discovery diagnostics, in resolver order.
-        #[doc(hidden)]
-        "warnings" => pub(crate) warnings: Vec<PluginPolicyDiagnostic>,
-    }
-
-    /// Available plugin inventory under the selected session's settings, policy, source roots, and trusted bundle registration.
-    pub(crate) struct SessionPluginInventoryResult,
-    pub(crate) struct SessionPluginsInspectInventoryResult {
-        /// Registered bundles before shadowing, for availability and trust checks.
-        "builtinPlugins" => pub builtin_plugins: Vec<SessionPluginInventoryEntry>,
-        /// Installed, live, and explicit plugins, including disabled entries.
-        "plugins" => pub plugins: Vec<SessionPluginInventoryEntry>,
     }
 
     /// Outcome of the prune operation: deleted IDs, dry-run candidates, skipped IDs, total bytes freed, and the dry-run flag.
@@ -7326,14 +6591,6 @@ experimental_wire! { shared_wire_struct;
     pub struct SessionsGetSizesResult {
         /// Map of sessionId -> on-disk size in bytes for the session's workspace directory
         "sizes" => pub sizes: HashMap<String, i64>,
-    }
-
-    /// Already published skill records without discovery or catalog refresh.
-    pub(crate) struct SessionSkillsLoadedSnapshotResult,
-    pub(crate) struct SessionSkillsGetLoadedSnapshotResult {
-        /// Visible local and provider records in their current catalog order, including disabled skills.
-        #[doc(hidden)]
-        "skills" => pub(crate) skills: Vec<SessionLoadedSkillSnapshotEntry>,
     }
 
     /// Telemetry engagement ID for the session, when available.
@@ -7516,37 +6773,5 @@ experimental_wire! { shared_wire_struct;
     pub struct SessionToolsGetSubagentSettingsResult {
         /// Live subagent settings override, or current persisted settings when no override is active; null when no settings block exists
         "subagents" => pub subagents: Option<SubagentSettingsConfig>,
-    }
-
-    /// Identifies the target session.
-    pub(crate) struct SessionExtensionsGetHostStateParams,
-    pub(crate) struct SessionExtensionsShutdownParams,
-    pub(crate) struct SessionModelIsAutoAvailableForPickerParams,
-    pub(crate) struct SessionModelListWatchOpenParams,
-    pub(crate) struct SessionCustomizationsGetPolicyParams,
-    pub(crate) struct SessionAgentGetAvailableSnapshotParams,
-    pub(crate) struct SessionCapabilitiesGetLocalParams {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Correlation identity reserved before an effectful authentication request.
-    pub(crate) struct SessionMcpOauthPrepareFlowParams,
-    pub(crate) struct SessionMcpOauthCancelFlowParams {
-        /// Host-chosen identity, unique within this session requester.
-        "flowId" => pub flow_id: String,
-    }
-
-    /// A narrow token-validity query against the chosen credential owner.
-    pub(crate) struct SessionMcpOauthHasValidTokensParams,
-    pub(crate) struct SessionMcpOauthTryRefreshTokensParams {
-        /// Runtime OAuth credential key.
-        "storeKey" => pub store_key: String,
-        /// Preserve hostless credential and account selection.
-        "sessionless" if is_none => pub sessionless: Option<bool>,
-        /// Credential owner. Omission uses the authoritative session store.
-        "store" if is_none => pub store: Option<McpOauthFlowStore>,
-        /// Static client identity required for refresh, when configured.
-        "staticClientConfig" if is_none => pub static_client_config: Option<McpOauthFlowStaticClientConfig>,
     }
 }

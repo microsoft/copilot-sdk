@@ -19,10 +19,7 @@ async fn should_include_valid_fields_on_all_events() {
     E2E.run(
         "should_include_valid_fields_on_all_events",
         async |ctx, client| {
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             let events = session.subscribe();
 
             session
@@ -76,10 +73,7 @@ async fn should_emit_pending_messages_modified_event_when_message_queue_changes(
     E2E.run(
         "should_emit_pending_messages_modified_event_when_message_queue_changes",
         async |ctx, client| {
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             let events = session.subscribe();
 
             session
@@ -114,10 +108,7 @@ async fn should_preserve_message_order_in_getmessages_after_tool_use() {
         async |ctx, client| {
             std::fs::write(ctx.work_dir().join("order.txt"), "ORDER_CONTENT_42")
                 .expect("write order file");
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
 
             session
                 .send_and_wait("Read the file 'order.txt' and tell me what the number is.")

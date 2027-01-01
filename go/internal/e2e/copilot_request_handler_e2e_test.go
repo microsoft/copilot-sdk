@@ -129,13 +129,9 @@ func TestCopilotRequestHandler(t *testing.T) {
 	httpURL, wsURL := startFakeUpstreams(t, counters)
 
 	httpBase, err := url.Parse(httpURL)
-	if err != nil {
-		t.Fatalf("Failed to parse upstream URL: %v", err)
-	}
+	requireNoError(t, err, "Failed to parse upstream URL")
 	wsBase, err := url.Parse(wsURL)
-	if err != nil {
-		t.Fatalf("Failed to parse upstream ws URL: %v", err)
-	}
+	requireNoError(t, err, "Failed to parse upstream ws URL")
 
 	handler := &copilot.CopilotRequestHandler{
 		Transport: &rewritingRoundTripper{
@@ -166,19 +162,13 @@ func TestCopilotRequestHandler(t *testing.T) {
 	client := newCopilotRequestClient(ctx, handler)
 	t.Cleanup(func() { client.ForceStop() })
 
-	if err := client.Start(t.Context()); err != nil {
-		t.Fatalf("Failed to start client: %v", err)
-	}
+	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
 	session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, GitHub: copilot.SessionGitHubOptions{Capi: &copilot.CapiSessionOptions{EnableWebSocketResponses: copilot.Bool(true)}}})
-	if err != nil {
-		t.Fatalf("Failed to create session: %v", err)
-	}
+	requireNoError(t, err, "Failed to create session")
 
 	result, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "Say OK."})
-	if err != nil {
-		t.Fatalf("send_and_wait failed: %v", err)
-	}
+	requireNoError(t, err, "send_and_wait failed")
 	_ = session.Disconnect()
 
 	// The HTTP seam fired — the runtime issued model-layer GETs (catalog,

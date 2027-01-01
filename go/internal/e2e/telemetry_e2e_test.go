@@ -45,9 +45,7 @@ func TestTelemetryE2E(t *testing.T) {
 			})
 
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Tools: copilot.SessionToolOptions{Definitions: []copilot.Tool{echoTool}}, Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
-		if err != nil {
-			t.Fatalf("CreateSession failed: %v", err)
-		}
+		requireNoError(t, err, "CreateSession failed")
 		sessionID := session.SessionID
 
 		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
@@ -56,9 +54,7 @@ func TestTelemetryE2E(t *testing.T) {
 			t.Fatalf("Send failed: %v", err)
 		}
 		final, err := finalMessage.Wait(t.Context())
-		if err != nil {
-			t.Fatalf("Failed to wait for final assistant message: %v", err)
-		}
+		requireNoError(t, err, "Failed to wait for final assistant message")
 		assistant, ok := final.Data.(*copilot.AssistantMessageData)
 		if !ok {
 			t.Fatalf("Expected AssistantMessageData, got %T", final.Data)
@@ -73,9 +69,7 @@ func TestTelemetryE2E(t *testing.T) {
 		}
 
 		entries, err := readTelemetryEntries(t, telemetryPath)
-		if err != nil {
-			t.Fatalf("readTelemetryEntries failed: %v", err)
-		}
+		requireNoError(t, err, "readTelemetryEntries failed")
 
 		var spans []map[string]any
 		for _, e := range entries {
@@ -169,9 +163,7 @@ func TestTelemetryE2E(t *testing.T) {
 			t.Errorf("Expected gen_ai.tool.call.arguments=%q, got %q", expectedArgs, got)
 		}
 		var toolResult map[string]string
-		if err := json.Unmarshal([]byte(stringAttr(toolSpan, "gen_ai.tool.call.result")), &toolResult); err != nil {
-			t.Fatalf("Invalid gen_ai.tool.call.result JSON: %v", err)
-		}
+		requireNoError(t, json.Unmarshal([]byte(stringAttr(toolSpan, "gen_ai.tool.call.result")), &toolResult), "Invalid gen_ai.tool.call.result JSON")
 		if len(toolResult) != 1 || toolResult["value"] != marker {
 			t.Errorf("Expected gen_ai.tool.call.result={\"value\":%q}, got %#v", marker, toolResult)
 		}
@@ -183,9 +175,7 @@ func TestTelemetryE2E(t *testing.T) {
 		telemetryPath := filepath.Join(ctx.WorkDir, fmt.Sprintf("telemetry-%s.jsonl", randomHex(t)))
 		const sourceName = "go-sdk-subagent-telemetry-e2e"
 		const prompt = "Use the task tool in sync mode to ask a general-purpose agent to read subagent-otel.txt with the view tool. Then reply with SUBAGENT_OTEL_DONE."
-		if err := os.WriteFile(filepath.Join(ctx.WorkDir, "subagent-otel.txt"), []byte("SUBAGENT_OTEL_FILE_CONTENT"), 0600); err != nil {
-			t.Fatalf("WriteFile failed: %v", err)
-		}
+		requireNoError(t, os.WriteFile(filepath.Join(ctx.WorkDir, "subagent-otel.txt"), []byte("SUBAGENT_OTEL_FILE_CONTENT"), 0600), "WriteFile failed")
 		client := ctx.NewClient(func(opts *copilot.ClientOptions) {
 			opts.Observability.Telemetry = &copilot.TelemetryConfig{
 				FilePath: telemetryPath, ExporterType: "file", SourceName: sourceName,
@@ -194,9 +184,7 @@ func TestTelemetryE2E(t *testing.T) {
 		})
 		t.Cleanup(func() { client.ForceStop() })
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
-		if err != nil {
-			t.Fatalf("CreateSession failed: %v", err)
-		}
+		requireNoError(t, err, "CreateSession failed")
 		sessionID := session.SessionID
 		finalMessage := testharness.SubscribeToFinalAssistantMessage(session)
 		defer finalMessage.Close()
@@ -204,22 +192,16 @@ func TestTelemetryE2E(t *testing.T) {
 			t.Fatalf("Send failed: %v", err)
 		}
 		final, err := finalMessage.Wait(t.Context())
-		if err != nil {
-			t.Fatalf("Wait failed: %v", err)
-		}
+		requireNoError(t, err, "Wait failed")
 		assistant, ok := final.Data.(*copilot.AssistantMessageData)
 		if !ok || !strings.Contains(assistant.Content, "SUBAGENT_OTEL_DONE") {
 			t.Fatalf("Expected final response with SUBAGENT_OTEL_DONE, got %v", final.Data)
 		}
 		session.Disconnect()
-		if err := client.Stop(); err != nil {
-			t.Fatalf("Stop failed: %v", err)
-		}
+		requireNoError(t, client.Stop(), "Stop failed")
 
 		entries, err := readTelemetryEntries(t, telemetryPath)
-		if err != nil {
-			t.Fatalf("readTelemetryEntries failed: %v", err)
-		}
+		requireNoError(t, err, "readTelemetryEntries failed")
 		var spans []map[string]any
 		for _, entry := range entries {
 			if telemetryType(entry) == "span" {

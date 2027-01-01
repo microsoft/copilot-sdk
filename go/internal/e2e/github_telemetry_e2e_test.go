@@ -30,9 +30,7 @@ func TestGitHubTelemetryE2E(t *testing.T) {
 		t.Cleanup(func() { client.ForceStop() })
 
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
-		if err != nil {
-			t.Fatalf("CreateSession failed: %v", err)
-		}
+		requireNoError(t, err, "CreateSession failed")
 		t.Cleanup(func() { session.Disconnect() })
 
 		var notification *rpc.GitHubTelemetryNotification

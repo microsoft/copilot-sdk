@@ -1409,19 +1409,6 @@ experimental_wire! { wire_struct;
         "status" => pub status: ExtensionStatus,
     }
 
-    /// Retained outcome of the original host's extension reconciliation.
-    pub(crate) struct ExtensionsHostReconciliation {
-        /// Shared configuration revision within this runtime host.
-        "configurationRevision" => pub configuration_revision: i64,
-        /// Current host preference.
-        #[doc(hidden)]
-        "mode" => pub(crate) mode: ExtensionHostMode,
-        /// Admission or completion remains pending.
-        "pending" => pub pending: bool,
-        /// Running count after completion or adoption. Absent before any outcome.
-        "runningCount" if is_none => pub running_count: Option<i64>,
-    }
-
     /// Binary result returned by a tool for the model
     pub struct ExternalToolTextResultForLlmBinaryResultsForLlm {
         /// Base64-encoded binary data
@@ -1518,28 +1505,6 @@ experimental_wire! { wire_struct;
         "trigger_mode" => pub trigger_mode: ForgeProposalTriggerMode,
         /// Last transition time in ISO 8601 format.
         "updated_at" => pub updated_at: String,
-    }
-
-    /// Options for the built-in GitHub MCP server.
-    pub(crate) struct GitHubMcpOptions {
-        /// Additional tools to expose.
-        "additionalTools" if is_none => pub additional_tools: Option<Vec<String>>,
-        /// Additional toolsets to expose.
-        "additionalToolsets" if is_none => pub additional_toolsets: Option<Vec<String>>,
-        /// Integration attribution for requests.
-        "copilotIntegrationId" if is_none => pub copilot_integration_id: Option<String>,
-        /// Disable deferred form loading.
-        "disableFormDeferral" if is_none => pub disable_form_deferral: Option<bool>,
-        /// Expose all supported tools.
-        "enableAllTools" if is_none => pub enable_all_tools: Option<bool>,
-        /// Enable FIDES tools.
-        "enableFidesIfc" if is_none => pub enable_fides_ifc: Option<bool>,
-        /// Enable insiders mode.
-        "enableInsidersMode" if is_none => pub enable_insiders_mode: Option<bool>,
-        /// Enable MCP app responses.
-        "enableMcpApps" if is_none => pub enable_mcp_apps: Option<bool>,
-        /// Exclude tools that the host's gh CLI can replace.
-        "excludeGhReplaceableTools" if is_none => pub exclude_gh_replaceable_tools: Option<bool>,
     }
 
     /// Installed plugin record from global state, with marketplace, version, install time, enabled state, cache path, and source.
@@ -1798,114 +1763,6 @@ experimental_wire! { wire_struct;
         "upgradeUrl" if is_none => pub upgrade_url: Option<String>,
     }
 
-    /// Authoritative budget measurements and policy metadata, independent of provider.
-    pub(crate) struct ProviderQuotaBudgetMetadata {
-        /// Exact measured consumption in the budget's unit.
-        "consumed" => pub consumed: f64,
-        /// Exact budget entitlement, retaining incumbent fractional-unit compatibility.
-        "entitlement" => pub entitlement: f64,
-        /// Usage beyond entitlement, in the budget's unit.
-        "overage" => pub overage: f64,
-        /// Whether additional usage is allowed when the budget is exhausted.
-        "overageAllowedWhenExhausted" => pub overage_allowed_when_exhausted: bool,
-        /// Optional additional-usage budget cap.
-        "overageLimit" if is_none => pub overage_limit: Option<f64>,
-        /// Service-reported remaining percentage for authoritative budget presentation.
-        "remainingPercentage" => pub remaining_percentage: f64,
-        /// Reset instant in epoch milliseconds when this budget actually defines a window.
-        "resetAtEpochMs" if is_none => pub reset_at_epoch_ms: Option<f64>,
-        /// Whether the reset instant is an estimate.
-        "resetEstimated" if is_none => pub reset_estimated: Option<bool>,
-        /// Whether this budget uses token-based billing.
-        "tokenBasedBilling" if is_none => pub token_based_billing: Option<bool>,
-        /// Whether the budget has unlimited entitlement.
-        "unlimited" => pub unlimited: bool,
-        /// Whether service policy allows continued usage after exhaustion.
-        "usageAllowedWhenExhausted" => pub usage_allowed_when_exhausted: bool,
-    }
-
-    /// An authoritative monthly usage reading for the observation's provider, account, and service.
-    pub(crate) struct ProviderMonthlyUsage {
-        /// Nonnegative finite consumption reported by the service, preserving zero and fractions. Present only when state is available; never computed from tokens or balance differences.
-        "consumedQuantity" if is_none => pub consumed_quantity: Option<f64>,
-        /// Start of the service-reported monthly billing cycle, in UTC RFC 3339.
-        "cycleStart" if is_none => pub cycle_start: Option<String>,
-        /// Service read time in UTC RFC 3339, not a ledger reconciliation watermark or confirmation of the latest inference charge.
-        "queriedAt" if is_none => pub queried_at: Option<String>,
-        /// End of the service-reported monthly billing cycle, in UTC RFC 3339.
-        "resetOn" if is_none => pub reset_on: Option<String>,
-        /// Identity scope of the reading within its provider and service.
-        #[doc(hidden)]
-        "scope" => pub(crate) scope: ProviderMonthlyUsageScope,
-        /// Availability of monthly consumption. Missing or unavailable usage must never be interpreted as zero.
-        #[doc(hidden)]
-        "state" => pub(crate) state: ProviderMonthlyUsageState,
-        /// Unit of consumedQuantity; independent of the parent observation's balance unit.
-        #[doc(hidden)]
-        "unit" => pub(crate) unit: ProviderQuotaUnit,
-    }
-
-    /// An account quota reading. Absence of a quantity is unknown, never zero.
-    pub(crate) struct ProviderQuotaState {
-        /// Whether the service permits access, independently of balance.
-        #[doc(hidden)]
-        "accessState" => pub(crate) access_state: ProviderQuotaAccessState,
-        /// Service error code or client acquisition category, separate from the business-state reason.
-        "acquisitionError" if is_none => pub acquisition_error: Option<String>,
-        /// Acquisition outcome. Unavailable/failed readings have no service verdict; access/capacity unavailable are compatibility placeholders only.
-        "acquisitionStatus" if is_none => pub acquisition_status: Option<M365QuotaAcquisitionStatus>,
-        /// Independently reported signed 64-bit balance. For Microsoft 365, -1 means no applicable cap limits the balance. Zero does not override the service verdict.
-        "availableQuantity" if is_none => pub available_quantity: Option<i64>,
-        /// Optional metadata for an authoritative budget. Advisory balances and admission-only observations do not populate this.
-        #[doc(hidden)]
-        "budgetMetadata" if is_none => pub(crate) budget_metadata: Option<ProviderQuotaBudgetMetadata>,
-        /// Service capacity state; missing quantities do not imply exhaustion.
-        #[doc(hidden)]
-        "capacityState" => pub(crate) capacity_state: ProviderQuotaCapacityState,
-        /// Key for the backwards-compatible snapshots projection, when the authoritative budget supports that contract.
-        "compatibilityKey" if is_none => pub compatibility_key: Option<String>,
-        /// Independently reported signed 64-bit entitlement. -1 is an unlimited sentinel, not a capacity-state rewrite; omission and null are preserved.
-        "entitledQuantity" if is_none => pub entitled_quantity: Option<i64>,
-        /// Explicit service admission flag, when reported.
-        "hasQuota" if is_none => pub has_quota: Option<bool>,
-        /// HTTP status from acquisition, when available.
-        "httpStatus" if is_none => pub http_status: Option<i64>,
-        /// Service-reported monthly consumption, independent of quota balances and per-call or session cost. Omitted when the service does not report monthly usage.
-        #[doc(hidden)]
-        "monthlyUsage" if is_none => pub(crate) monthly_usage: Option<ProviderMonthlyUsage>,
-        /// Whether this is a GET account reading or a pre-response admission observation. Observations are never merged across kinds.
-        #[doc(hidden)]
-        "observationKind" if is_none => pub(crate) observation_kind: Option<ProviderQuotaObservationKind>,
-        /// When the runtime observed this reading, not a charge timestamp or guarantee that consumption has settled.
-        "observedAt" if is_none => pub observed_at: Option<String>,
-        /// Provider/account whose service reported this state.
-        "provider" => pub provider: ModelProviderRef,
-        /// Whether quantities are authoritative budget measurements, advisory balances, or absent. Use meters for the percentage remaining.
-        #[doc(hidden)]
-        "quantityKind" if is_none => pub(crate) quantity_kind: Option<ProviderQuotaQuantityKind>,
-        /// Service-owned quota identifier within this provider.
-        "quotaId" => pub quota_id: String,
-        /// Service-reported explanation for the state.
-        "reason" if is_none => pub reason: Option<String>,
-        /// Service name owning this reading.
-        "service" if is_none => pub service: Option<String>,
-        /// Service-reported quota source.
-        "source" if is_none => pub source: Option<String>,
-        /// Unit of entitledQuantity and availableQuantity.
-        #[doc(hidden)]
-        "unit" => pub(crate) unit: ProviderQuotaUnit,
-    }
-
-    /// UI capabilities of this runtime's session representation, named as in `SessionCapabilities.ui`.
-    pub(crate) struct LocalSessionUICapabilities {
-        /// Whether a canvas renderer is available.
-        "canvases" => pub canvases: bool,
-        /// Whether a structured input responder is available.
-        "elicitation" => pub elicitation: bool,
-        /// Whether an interactive MCP Apps renderer is available.
-        "mcpApps" => pub mcp_apps: bool,
-    }
-
     /// Complete parsed definition for editor previews and inline skill expansion.
     pub struct LocalSkillDefinition {
         /// Allowed tool specifications from frontmatter.
@@ -2090,16 +1947,6 @@ experimental_wire! { wire_struct;
         "uri" => pub uri: String,
     }
 
-    /// A source file or server entry that the MCP composition omitted.
-    pub(crate) struct McpConfigSourceDiagnostic {
-        /// Diagnostic from the existing MCP parser.
-        "message" => pub message: String,
-        /// Source file that contains the problem.
-        "path" => pub path: String,
-        /// Either malformed, unreadable, or invalid-server.
-        "reason" => pub reason: String,
-    }
-
     /// Observational state for a matching already materialized MCP server.
     pub struct McpConfiguredServerState {
         /// Observed connection error, when the materialized server failed.
@@ -2248,20 +2095,6 @@ experimental_wire! { wire_struct;
         "title" if is_none => pub title: Option<String>,
         /// Normalized MCP Apps discovery metadata. An empty object indicates that a valid `_meta.ui` block was present without recognized fields.
         "ui" if is_none => pub ui: Option<McpToolUi>,
-    }
-
-    /// A pre-registered OAuth client for this attempt.
-    pub(crate) struct McpOauthFlowStaticClientConfig {
-        /// Pre-registered client identifier.
-        "clientId" => pub client_id: String,
-        /// Ephemeral secret that the runtime never persists.
-        "clientSecret" if is_none => pub client_secret: Option<String>,
-        /// OAuth grant override.
-        "grantType" if is_none => pub grant_type: Option<McpOauthLoginGrantType>,
-        /// Whether this client has no secret. Defaults to true.
-        "publicClient" if is_none => pub public_client: Option<bool>,
-        /// Scope used when the server omits its challenge scope.
-        "scope" if is_none => pub scope: Option<String>,
     }
 
     /// An argument accepted by an MCP prompt.
@@ -2661,39 +2494,6 @@ experimental_wire! { wire_struct;
         "state" if is_none => pub state: Option<String>,
     }
 
-    /// Directory supplied by a host for a repository policy read.
-    pub(crate) struct ModelGetRepositoryPolicyRequest {
-        /// Host directory to inspect. Missing or empty means deny all, not the session directory.
-        #[doc(hidden)]
-        "cwd" if is_none => pub(crate) cwd: Option<String>,
-    }
-
-    /// Repository restrictions without the session's separate host allowlist.
-    pub(crate) struct RepositoryAllowedModelPolicy {
-        /// Replacement for a restricted model, when the policy specifies one.
-        #[doc(hidden)]
-        "fallbackModel" if is_none => pub(crate) fallback_model: Option<String>,
-        /// Allowed model identifier patterns.
-        #[doc(hidden)]
-        "globs" => pub(crate) globs: Vec<String>,
-        /// Policy origin: default, local, or empty.
-        #[doc(hidden)]
-        "source" => pub(crate) source: String,
-        /// Runtime display label for the policy origin.
-        #[doc(hidden)]
-        "sourceLabel" => pub(crate) source_label: String,
-    }
-
-    /// Repository policy and the runtime's process-wide missing-directory notice.
-    pub(crate) struct ModelGetRepositoryPolicyResult {
-        /// Canonical repository restrictions for the supplied directory.
-        #[doc(hidden)]
-        "policy" => pub(crate) policy: RepositoryAllowedModelPolicy,
-        /// Missing-directory notice, returned only once per runtime process.
-        #[doc(hidden)]
-        "warning" if is_none => pub(crate) warning: Option<String>,
-    }
-
     /// A caller-owned catalog and the model whose policy is requested.
     pub(crate) struct ModelSelectionSnapshot {
         /// Ordered catalog entries, such as the list from `session.model.list` or `models.list`.
@@ -2713,62 +2513,6 @@ experimental_wire! { wire_struct;
         "environment" => pub environment: serde_json::Value,
         /// User home directory used when resolving persisted settings.
         "homeDirectory" => pub home_directory: String,
-    }
-
-    /// The final status of one Copilot Free activation.
-    pub(crate) struct ModelListWatchActivationStatus {
-        /// Catalog attempts that the activation made.
-        "attempts" => pub attempts: i64,
-        /// Milliseconds since the activation started.
-        "durationMs" => pub duration_ms: i64,
-        /// First listed model on success.
-        "modelId" if is_none => pub model_id: Option<String>,
-        /// Copilot feature settings page on timeout.
-        "settingsUrl" if is_none => pub settings_url: Option<String>,
-        /// Status kind.
-        #[doc(hidden)]
-        "type" => pub(crate) r#type: ModelListWatchActivationStatusType,
-    }
-
-    /// A failed catalog request, as the runtime presents it.
-    pub(crate) struct ModelListWatchError {
-        /// Sanitized message for display.
-        "message" => pub message: String,
-        /// Structured provider error, when the runtime recognized one.
-        "wireErrorJson" if is_none => pub wire_error_json: Option<String>,
-    }
-
-    /// One model-list result for a watch.
-    pub(crate) struct ModelListWatchOutcome {
-        /// Auto routing metadata for the account.
-        "auto" if is_none => pub auto: Option<serde_json::Value>,
-        /// True on a list that predates the session's Copilot credentials and has no owner yet.
-        "awaitingCopilotAuth" if is_none => pub awaiting_copilot_auth: Option<bool>,
-        /// Whether dynamic Auto tiers are enabled for the session.
-        "dynamicAutoTiers" if is_none => pub dynamic_auto_tiers: Option<bool>,
-        /// Failure details. Present on error.
-        #[doc(hidden)]
-        "error" if is_none => pub(crate) error: Option<ModelListWatchError>,
-        /// Available models, with the same entries as `session.model.list`. Present on success.
-        "list" if is_none => pub list: Option<Vec<serde_json::Value>>,
-        /// Cost categories for the full catalog, as `id` and `priceCategory` pairs.
-        "modelPriceCategories" if is_none => pub model_price_categories: Option<Vec<serde_json::Value>>,
-        /// Quota snapshots keyed by quota type.
-        "quotaSnapshots" if is_none => pub quota_snapshots: Option<serde_json::Value>,
-        /// Login of the account whose credentials listed the catalog.
-        "resolvedAuthLogin" if is_none => pub resolved_auth_login: Option<String>,
-        /// Outcome kind.
-        #[doc(hidden)]
-        "type" => pub(crate) r#type: ModelListWatchOutcomeType,
-    }
-
-    /// A model-list outcome that the runtime published for the watch's current generation.
-    pub(crate) struct ModelListWatchPublication {
-        /// Decimal watch generation of the outcome.
-        "generation" => pub generation: String,
-        /// Published outcome.
-        #[doc(hidden)]
-        "outcome" => pub(crate) outcome: ModelListWatchOutcome,
     }
 
     /// The runtime's classification and explanation of a model authorization failure.
@@ -2883,58 +2627,6 @@ experimental_wire! { wire_struct;
         "model" if is_none => pub model: Option<String>,
         /// Saved provider ID.
         "modelProviderId" if is_none => pub model_provider_id: Option<String>,
-    }
-
-    /// Runtime policy for one cached catalog entry.
-    pub(crate) struct ModelSelectionCatalogEntry {
-        /// Whether this entry survives selection exclusions and runtime allowed-model policy before categorization.
-        "admitted" => pub admitted: bool,
-        /// Default reasoning effort, when a reasoning choice exists.
-        "defaultReasoningEffort" if is_none => pub default_reasoning_effort: Option<String>,
-        /// Whether this identity executes a Fusion workflow.
-        "fusion" => pub fusion: bool,
-        /// Whether this source participates after catalog exclusions and registered-model deduplication.
-        /// This precedes selection exclusions and allowed-model policy.
-        "includedInCatalog" => pub included_in_catalog: bool,
-        /// Raw model metadata, using the catalog's capability and billing field names.
-        /// This contains catalog data only, never authentication or session state.
-        "metadata" => pub metadata: serde_json::Value,
-        /// Model identity.
-        "modelId" => pub model_id: String,
-        /// Premium-request multiplier for this exact catalog entry.
-        "multiplier" => pub multiplier: f64,
-        /// Whether runtime policy requires user enablement for this catalog entry.
-        "needsEnablement" => pub needs_enablement: bool,
-        /// Provider identity, when the catalog qualifies the model.
-        "providerId" if is_none => pub provider_id: Option<String>,
-        /// Entitled reasoning choices, empty when the runtime controls reasoning per turn.
-        "reasoningEfforts" => pub reasoning_efforts: Vec<String>,
-        /// Runtime reasoning control kind: reasoning or effort.
-        "reasoningPickerType" => pub reasoning_picker_type: String,
-        /// Whether this identity routes to a concrete model per turn.
-        "routing" => pub routing: bool,
-        /// Whether default-context pricing may include the one-hour cache write price.
-        "showOneHourCacheWritePriceDefault" => pub show_one_hour_cache_write_price_default: bool,
-        /// Whether long-context pricing may include the one-hour cache write price.
-        "showOneHourCacheWritePriceLong" => pub show_one_hour_cache_write_price_long: bool,
-    }
-
-    /// Runtime categorization for an unavailable model, including absent catalog identities.
-    pub(crate) struct ModelSelectionCatalogUnavailable {
-        /// Source index into models, omitted for synthetic subscription entries.
-        "catalogIndex" if is_none => pub catalog_index: Option<i64>,
-        /// Model identity.
-        "id" => pub id: String,
-        /// Premium-request multiplier.
-        "multiplier" => pub multiplier: f64,
-        /// Catalog name, or the built-in identity when no catalog entry exists.
-        "name" => pub name: String,
-        /// Token billing price category, when known.
-        "priceCategory" if is_none => pub price_category: Option<String>,
-        /// Runtime availability reason.
-        "reason" => pub reason: String,
-        /// Runtime policy reason description.
-        "reasonLabel" => pub reason_label: String,
     }
 
     pub struct ModelSwitchConfirmation {
@@ -3076,14 +2768,6 @@ experimental_wire! { wire_struct;
         "marketplace" => pub marketplace: String,
         /// "installed-inventory" means installation state is unavailable and must not drive installation controls.
         "scope" if is_none => pub scope: Option<String>,
-    }
-
-    /// A diagnostic from plugin policy resolution.
-    pub(crate) struct PluginPolicyDiagnostic {
-        /// Diagnostic severity: debug, info, warning, or error.
-        "level" => pub level: String,
-        /// Diagnostic text for the host's private log.
-        "message" => pub message: String,
     }
 
     /// Context used for effective plugin resolution.
@@ -3371,24 +3055,6 @@ experimental_wire! { wire_struct;
         "name" => pub name: String,
         /// HTTPS hostnames suggested by a local known-provider mapping. An empty list requires the user to supply injection hosts before adding a masking entry. These suggestions do not allow network access.
         "suggestedInjectHosts" => pub suggested_inject_hosts: Vec<String>,
-    }
-
-    /// One local RPC attachment, not the current route for a session ID.
-    pub(crate) struct SandboxTransportOwnerLocalRpc {
-        /// Identity of the original authenticated attachment.
-        "attachId" => pub attach_id: i64,
-        /// Original sandbox transport owner discriminator.
-        "kind" => pub kind: SandboxTransportOwnerLocalRpcKind,
-    }
-
-    /// One AHP connection and its runtime-bound session channel.
-    pub(crate) struct SandboxTransportOwnerAhp {
-        /// Original sandbox transport owner discriminator.
-        "kind" => pub kind: SandboxTransportOwnerAhpKind,
-        /// Identity of the original relay connection.
-        "relayId" => pub relay_id: i64,
-        /// Owner-side session channel bound to the local presentation session.
-        "sessionUri" => pub session_uri: String,
     }
 
     /// Runtime owner and explicit choice that a conditional reset must still match.
@@ -4978,14 +4644,6 @@ experimental_wire! { closed_enum;
         Builtin => "builtin",
     }
 
-    /// The request-local callback's admission boundary.
-    pub(crate) enum AhpSessionAdmissionPhase {
-        /// Recheck the original guard after runtime-owned deferred work.
-        Check => "check",
-        /// Acknowledge admission immediately before the runtime commits the host write.
-        Admit => "admit",
-    }
-
     /// Outcome of applying the session-idle Autopilot continuation policy.
     pub enum AutopilotEvaluateIdleContinuationOutcome {
         /// The policy admitted and scheduled another Autopilot turn.
@@ -5729,16 +5387,6 @@ experimental_wire! { closed_enum;
         Starting => "starting",
     }
 
-    /// Extension preference, independent of workspace readiness.
-    pub(crate) enum ExtensionHostMode {
-        /// Do not run extension processes or offer management tools.
-        Disabled => "disabled",
-        /// Run extension processes without management tools.
-        LoadOnly => "load_only",
-        /// Run extension processes and offer management tools.
-        LoadAndAugment => "load_and_augment",
-    }
-
     /// Extension source category permitted by managed policy.
     pub enum ManagedExtensionSource {
         /// Standalone extensions supplied by the host, including runtime built-ins.
@@ -5974,74 +5622,6 @@ experimental_wire! { closed_enum;
         Unavailable => "unavailable",
     }
 
-    /// Capacity is independent of whether a numeric balance was supplied.
-    pub(crate) enum ProviderQuotaCapacityState {
-        /// Capacity is available.
-        Available => "available",
-        /// The service explicitly reports exhaustion.
-        Exhausted => "exhausted",
-        /// The reported entitlement is unlimited.
-        Unlimited => "unlimited",
-        /// No billable quota is required.
-        NotRequired => "not_required",
-        /// The service reports that capacity is not applicable.
-        NotApplicable => "not_applicable",
-        /// No recognized capacity state was supplied.
-        UnknownValue => "unknown",
-        /// Client-only compatibility placeholder when acquisitionStatus is unavailable or failed; not an observed service verdict.
-        Unavailable => "unavailable",
-    }
-
-    /// Identity scope of a monthly usage reading.
-    pub(crate) enum ProviderMonthlyUsageScope {
-        /// Consumption of the authenticated user within the parent observation's service and returned cycle.
-        User => "user",
-        /// The service did not establish a recognized usage scope.
-        UnknownValue => "unknown",
-    }
-
-    /// Availability of a service's monthly consumption reading.
-    pub(crate) enum ProviderMonthlyUsageState {
-        /// The service reported a usable consumption reading, including an explicit zero.
-        Available => "available",
-        /// The service found no usage policy; no consumption amount is known.
-        NoPolicy => "no_policy",
-        /// The read failed or its data could not be used; consumption is unknown.
-        Unavailable => "unavailable",
-        /// The service reported an unrecognized usage state.
-        UnknownValue => "unknown",
-    }
-
-    /// Units explicitly reported by a quota provider.
-    pub(crate) enum ProviderQuotaUnit {
-        /// AI credits, not tokens or currency.
-        AiCredits => "ai_credits",
-        /// Requests charged against an entitlement.
-        Requests => "requests",
-        /// Model tokens.
-        Tokens => "tokens",
-        /// The observation does not establish a quantity unit.
-        UnknownValue => "unknown",
-    }
-
-    /// Timing and purpose of a provider quota observation.
-    pub(crate) enum ProviderQuotaObservationKind {
-        /// An explicit account read; consumption may still be subject to service aggregation delay.
-        AccountSnapshot => "account_snapshot",
-        /// A verdict attached before an inference response. May be cached; never a post-charge balance.
-        AdmissionState => "admission_state",
-    }
-
-    /// Interpretation permitted for independently reported quantities.
-    pub(crate) enum ProviderQuotaQuantityKind {
-        /// Quantities form an authoritative available-of-entitled budget suitable for percentage presentation.
-        AuthoritativeBudget => "authoritative_budget",
-        /// Reported balances do not establish permission, personal consumption, reset time, or post-charge balance.
-        AdvisoryBalance => "advisory_balance",
-        /// No quantity measurement, as with admission-only response headers.
-        None => "none",
-    }
-
     /// Source tiers that can supply a local skill definition.
     pub enum LocalSkillDefinitionSource {
         /// The current project.
@@ -6152,14 +5732,6 @@ experimental_wire! { closed_enum;
         Connected => "connected",
     }
 
-    /// Remote protocol selected for the tokenless handshake.
-    pub(crate) enum McpOauthTestConnectionTransport {
-        /// Streamable HTTP.
-        Http => "http",
-        /// Legacy HTTP with server-sent events.
-        Sse => "sse",
-    }
-
     /// The sender role of an MCP prompt message.
     pub enum McpPromptRole {
         /// A message from the user.
@@ -6258,32 +5830,6 @@ experimental_wire! { closed_enum;
         Unconfigured => "unconfigured",
     }
 
-    /// The kind of a model policy enablement result.
-    pub(crate) enum ModelEnablePolicyResultType {
-        /// The policy is enabled.
-        Success => "success",
-        /// The policy was not enabled.
-        Error => "error",
-    }
-
-    /// The kind of a Copilot Free activation status.
-    pub(crate) enum ModelListWatchActivationStatusType {
-        /// The account lists Copilot Free models.
-        Success => "success",
-        /// The account did not list models after every attempt.
-        TimeoutWarning => "timeout_warning",
-    }
-
-    /// The kind of a model-list outcome.
-    pub(crate) enum ModelListWatchOutcomeType {
-        /// The catalog was listed.
-        Success => "success",
-        /// The session has no usable credentials.
-        Noauth => "noauth",
-        /// The catalog request failed.
-        Error => "error",
-    }
-
     /// When the runtime may run an adapter without an explicit user action.
     pub enum ModelProviderAutomaticDiscoveryMode {
         /// The adapter declares that automatic discovery is safe when the other policy fields are satisfied.
@@ -6342,16 +5888,6 @@ experimental_wire! { closed_enum;
         Completions => "completions",
         /// Newer responses request shape.
         Responses => "responses",
-    }
-
-    /// Account identity against which catalog costs apply.
-    pub(crate) enum ModelSelectionBillingIdentity {
-        /// No online Copilot billing account is available.
-        UnknownValue => "unknown",
-        /// The Copilot account uses token billing.
-        TokenBased => "token-based",
-        /// The Copilot account uses premium-request billing.
-        PremiumRequests => "premium-requests",
     }
 
     /// Whether the requested preference was already effective or was accepted for later transactional activation.
@@ -6476,18 +6012,6 @@ experimental_wire! { closed_enum;
         Command => "command",
     }
 
-    /// One atomic settings mutation.
-    pub(crate) enum SettingsEditOperation {
-        /// Set one scalar value.
-        Set => "set",
-        /// Add one string to a list, unless present.
-        AddItem => "add-item",
-        /// Remove one string from a list, unless absent.
-        RemoveItem => "remove-item",
-        /// Remove the setting without supplying a value.
-        Remove => "remove",
-    }
-
     /// A resource disable list to which a repository may contribute names.
     pub enum RepositoryDisabledKey {
         /// MCP servers disabled by the repository.
@@ -6556,36 +6080,12 @@ experimental_wire! { closed_enum;
         Powershell => "powershell",
     }
 
-    /// An original-host persistence barrier stage.
-    pub(crate) enum SessionPersistenceBarrierPhase {
-        /// Wait for the original owner's initial workspace metadata.
-        Prepare => "prepare",
-        /// Drain the original owner's retained write callbacks.
-        WriteCallbacks => "writeCallbacks",
-        /// Release callback results and preserve their original failures.
-        Complete => "complete",
-        /// Drain the original owner's live tracker or pending teardown.
-        Tracking => "tracking",
-        /// Release results retained by a canceled flush.
-        Cancel => "cancel",
-    }
-
     /// Sharing status for a synced session. "repo" makes the session visible to anyone with read access to the repository; "unshared" restricts it to the creator and collaborators.
     pub enum SessionVisibilityStatus {
         /// The session is visible to repository readers.
         Repo => "repo",
         /// The session is restricted to its creator and collaborators.
         Unshared => "unshared",
-    }
-
-    /// Whether one atomic settings edit changed a file.
-    pub(crate) enum SettingsEditStatus {
-        /// The edit changed the setting and was stored.
-        Changed => "changed",
-        /// The setting already had the requested state.
-        Unchanged => "unchanged",
-        /// The existing settings file could not be edited safely; nothing was written.
-        Invalid => "invalid",
     }
 
     /// The source of an installed or registered skill.
@@ -6646,14 +6146,6 @@ experimental_wire! { closed_enum;
         Autopilot => "autopilot",
         /// Exit plan mode and continue in autopilot mode with parallel subagent execution.
         AutopilotFleet => "autopilot_fleet",
-    }
-
-    /// Availability of the utility-model result.
-    pub(crate) enum UtilityPromptResultKind {
-        /// Generation produced a value.
-        Success => "success",
-        /// Generation could not produce a value.
-        Unavailable => "unavailable",
     }
 
     /// Current or terminal state of a workflow run.
@@ -6791,10 +6283,6 @@ constant_enum! {
     pub enum McpOauthFlowStorePersistentKind { Persistent => "persistent" },
     pub enum McpOauthFlowStoreCallbackKind { Callback => "callback" }
 
-    /// Original sandbox transport owner discriminator.
-    pub(crate) enum SandboxTransportOwnerLocalRpcKind { LocalRpc => "localRpc" },
-    pub(crate) enum SandboxTransportOwnerAhpKind { Ahp => "ahp" }
-
     /// Task kind, always agent.
     pub enum UIBackgroundAgentTaskType { Agent => "agent" }
 
@@ -6860,20 +6348,6 @@ experimental_wire! { untagged_enum;
         Progress(McpIdeClientOperationProgress),
     }
 
-    /// Credential owner for a host-driven OAuth flow.
-    pub(crate) enum McpOauthFlowStore {
-        Session(McpOauthFlowStoreSession),
-        Memory(McpOauthFlowStoreMemory),
-        Persistent(McpOauthFlowStorePersistent),
-        Callback(McpOauthFlowStoreCallback),
-    }
-
-    /// Original authenticated transport for an owner-side sandbox operation.
-    pub(crate) enum SandboxTransportOwner {
-        LocalRpc(SandboxTransportOwnerLocalRpc),
-        Ahp(SandboxTransportOwnerAhp),
-    }
-
     /// A form or URL elicitation prompt.
     pub enum UIElicitationPrompt {
         Form(UIFormElicitationPrompt),
@@ -6889,34 +6363,6 @@ experimental_wire! { shared_wire_struct;
         "error" if is_none => pub error: Option<String>,
         /// Whether the abort completed successfully
         "success" => pub success: bool,
-    }
-
-    /// The verdict of the `forceLoginOrgs` enterprise sign-in pin for one credential. A managed device may pin Copilot to an approved set of GitHub organizations so a developer cannot sign in with a personal — or another enterprise's — account and escape every control that keys off the signed-in identity. A host must refuse to proceed when `allowed` is false; the remaining fields explain the refusal rather than qualifying it.
-    pub(crate) struct ForceLoginOrgsDecision,
-    pub(crate) struct ManagedSettingsResolveDeviceForceLoginOrgsGateResult {
-        /// Whether the client may proceed. True whenever no pin is in force, so an unmanaged host is never blocked.
-        "allowed" => pub allowed: bool,
-        /// A stable kebab-case reason code when refused: `org-not-approved`, `unverifiable-credential`, `policy-undetermined`, `policy-invalid`, `not-signed-in`, or `membership-unknown`. Omitted when allowed. Treat an unrecognized code as a refusal rather than mapping it to an allow: a code this host has not been taught about still denied the credential.
-        "denial" if is_none => pub denial: Option<String>,
-        /// Whether a pin applies at all. Distinguishes "allowed because unmanaged" from "allowed because the account is approved", which a diagnostics surface needs and which also decides whether a bring-your-own-key provider may serve inference.
-        "enforced" => pub enforced: bool,
-        /// The approved organization the account matched, when allowed under a pin.
-        "matchedOrg" if is_none => pub matched_org: Option<String>,
-        /// A developer-facing explanation of the refusal. Omitted when allowed.
-        "message" if is_none => pub message: Option<String>,
-        /// Error-level detail from managed-policy discovery — which file failed to load, which field failed validation. Carried on the decision rather than left to the log because a refusal can exit the process before a log sink exists, which would discard the only actionable diagnostic a misconfigured managed device produces.
-        "policyDiagnostics" => pub policy_diagnostics: Vec<String>,
-        /// The approved organization logins, as configured. Enterprise configuration rather than user data, so it is safe to name in a message or a log line.
-        "requiredOrgs" => pub required_orgs: Vec<String>,
-    }
-
-    /// Already loaded and selected custom-agent definitions without discovery, plugin admission, or events.
-    pub(crate) struct AgentAvailableSnapshotResult,
-    pub(crate) struct SessionAgentGetAvailableSnapshotResult {
-        /// Available custom-agent definitions in session order, after the agents lockdown filter. Each record keeps the runtime-owned definition fields, including `hasPromptCallback` and `hasBuildSystemPrompt` markers for host-registered callbacks.
-        "agents" => pub agents: Vec<serde_json::Value>,
-        /// Selected custom-agent definition record as the session stores it, with the same callback markers. Omitted when no custom agent is selected, or when the agents lockdown blocks the selected agent.
-        "selectedAgent" if is_none => pub selected_agent: Option<serde_json::Value>,
     }
 
     /// The authored prompt of a remote custom agent.
@@ -6940,13 +6386,6 @@ experimental_wire! { shared_wire_struct;
         "agents" => pub agents: Vec<AgentInfo>,
     }
 
-    /// A metadata attempt owned by the accepting connection and session incarnation.
-    pub(crate) struct AgentMetadataGeneration,
-    pub(crate) struct SessionAgentStartMetadataGenerationResult {
-        /// The runtime-generated attempt identifier.
-        "generationId" => pub generation_id: String,
-    }
-
     /// Custom agents available to the session after reloading definitions from disk.
     pub struct AgentReloadResult,
     pub struct SessionAgentReloadResult {
@@ -6959,13 +6398,6 @@ experimental_wire! { shared_wire_struct;
     pub struct SessionAgentSelectResult {
         /// The newly selected custom agent
         "agent" => pub agent: AgentInfo,
-    }
-
-    /// A decision for one callback, with JavaScript errors retained by its originating client.
-    pub(crate) struct AhpSessionAdmissionCallbackResult,
-    pub(crate) struct RemoteCheckSendAdmissionResult {
-        /// Whether this invocation may cross the requested admission boundary.
-        "allowed" => pub allowed: bool,
     }
 
     /// Request for one phase of replacing an attached session's transport subscription.
@@ -7007,16 +6439,6 @@ experimental_wire! { shared_wire_struct;
         "draftText" if is_none => pub draft_text: Option<String>,
         /// Serialized peer view, when the visible surfaces change.
         "viewJson" if is_none => pub view_json: Option<String>,
-    }
-
-    /// One trusted CLI host's message and its invocation-local admission identity.
-    pub(crate) struct AhpSessionSendAdmissionRequest,
-    pub(crate) struct SessionRemoteSendWithAdmissionParams {
-        /// Opaque identity registered by the originating client before this request.
-        "admissionId" => pub admission_id: String,
-        /// Serialized canonical SendRequest, including clientTurnId and all supplied message options.
-        /// The runtime validates these options and owns their preparation and routing.
-        "requestJson" => pub request_json: String,
     }
 
     /// Pointer to a GitHub repository.
@@ -7275,23 +6697,6 @@ experimental_wire! { shared_wire_struct;
         "serviceTier" if is_none => pub service_tier: Option<ServiceTierOptions>,
     }
 
-    /// Current enterprise restrictions on session customizations. Malformed managed policy fails closed. MCP also remains restricted while its policy is pending; other surfaces reflect resolved policy.
-    pub(crate) struct CustomizationPolicy,
-    pub(crate) struct SessionCustomizationsGetPolicyResult {
-        /// Whether only managed and managed-plugin hooks are eligible.
-        #[doc(hidden)]
-        "allowManagedHooksOnly" => pub(crate) allow_managed_hooks_only: bool,
-        /// Whether only managed MCP servers are eligible.
-        #[doc(hidden)]
-        "allowManagedMcpServersOnly" => pub(crate) allow_managed_mcp_servers_only: bool,
-        /// Surfaces whose user and workspace customizations are blocked: skills, agents, hooks, mcp, or extensions.
-        #[doc(hidden)]
-        "lockedSurfaces" => pub(crate) locked_surfaces: Vec<String>,
-        /// Plugin keys forced on by managed policy. Only a full plugin-name@marketplace-name identity authorizes a plugin under managed-only restrictions; bare names do not.
-        #[doc(hidden)]
-        "managedForceEnabledPluginKeys" => pub(crate) managed_force_enabled_plugin_keys: Vec<String>,
-    }
-
     /// Result of collecting a session debug bundle.
     pub struct DebugCollectLogsResult,
     pub struct SessionDebugCollectLogsResult {
@@ -7412,19 +6817,6 @@ experimental_wire! { shared_wire_struct;
         "standalone" => pub standalone: StandaloneExtensionAdmission,
     }
 
-    /// Canonical extension policy and readiness for an existing local session.
-    pub(crate) struct ExtensionsHostState,
-    pub(crate) struct SessionExtensionsGetHostStateResult {
-        /// Configuration directory from the canonical session settings, when set.
-        "configDir" if is_none => pub config_dir: Option<String>,
-        /// Extension configuration, session negotiation, or initial extension startup remains active.
-        "initialStartupPending" => pub initial_startup_pending: bool,
-        /// Retained extension outcome when the original application supplies readiness.
-        "reconciliation" if is_none => pub reconciliation: Option<ExtensionsHostReconciliation>,
-        /// An SDK create or resume explicitly disabled extensions for this session.
-        "userOptedOut" => pub user_opted_out: bool,
-    }
-
     /// Current service state, without configuration documents or credentials.
     pub struct FeatureFlagServiceSnapshot,
     pub struct SessionFeatureFlagsConfigureResult,
@@ -7470,13 +6862,6 @@ experimental_wire! { shared_wire_struct;
         "snapshot" => pub snapshot: FeatureFlagServiceSnapshot,
     }
 
-    /// The AHP companion log of an owned process log.
-    pub(crate) struct FileLogAhpPathResult,
-    pub(crate) struct LoggingFileAhpPathResult {
-        /// The companion file, once its writer has created it. Absent before then and after close.
-        "path" if is_none => pub path: Option<String>,
-    }
-
     /// Identifies a file logger owned by the originating SDK connection generation.
     pub struct FileLogResource,
     pub struct LoggingFileOpenResult {
@@ -7492,33 +6877,11 @@ experimental_wire! { shared_wire_struct;
         "trusted" => pub trusted: bool,
     }
 
-    /// Generating proposal created by the runtime.
-    pub(crate) struct ForgeProposalBeginResult,
-    pub(crate) struct SessionsForgeProposalsBeginResult {
-        /// New proposal in the generating state, with its runtime-assigned identifier.
-        "proposal" => pub proposal: ForgeProposalRecord,
-    }
-
-    /// Exact binary before-generation capture of one proposal.
-    pub(crate) struct ForgeProposalBinaryBeforeResult,
-    pub(crate) struct SessionsForgeProposalsBinaryBeforeResult {
-        /// Path-to-base64 capture. Absent when the proposal has no exact capture; an empty map still
-        /// marks an exact capture.
-        "contents" if is_none => pub contents: Option<HashMap<String, String>>,
-    }
-
     /// Number of generations that the canonical store marked failed.
     pub struct ForgeProposalFailStaleResult,
     pub struct SessionsForgeProposalsFailStaleResult {
         /// Number of changed proposal rows.
         "count" => pub count: i64,
-    }
-
-    /// Canonical Forge proposals in one scope.
-    pub(crate) struct ForgeProposalListResult,
-    pub(crate) struct SessionsForgeProposalsListResult {
-        /// Matching proposals, most recently updated first.
-        "proposals" => pub proposals: Vec<ForgeProposalRecord>,
     }
 
     /// Existing ready proposal or completed generation; null for an ineligible automatic generation.
@@ -7528,25 +6891,11 @@ experimental_wire! { shared_wire_struct;
         "proposal" => pub proposal: Option<ForgeProposalRecord>,
     }
 
-    /// Whether the canonical store changed the proposal.
-    pub(crate) struct ForgeProposalTransitionResult,
-    pub(crate) struct SessionsForgeProposalsTransitionResult {
-        /// False when the proposal does not exist or its status was not expected.
-        "transitioned" => pub transitioned: bool,
-    }
-
     /// Stored before-generation capture, or null when no capture exists.
     pub struct ForgeProposalWorkspaceBeforeResult,
     pub struct SessionsForgeProposalsWorkspaceBeforeResult {
         /// Original path-to-content mapping; an empty map remains distinct from no capture.
         "contents" => pub contents: Option<HashMap<String, String>>,
-    }
-
-    /// The URL returned by GitHub after it creates the secret gist.
-    pub(crate) struct GitHubCreateSecretGistResult,
-    pub(crate) struct SessionGitHubCreateSecretGistResult {
-        /// The URL of the new secret gist.
-        "url" => pub url: String,
     }
 
     /// Indicates whether the external tool call result was handled successfully.
@@ -7590,14 +6939,6 @@ experimental_wire! { shared_wire_struct;
         "summaryContent" if is_none => pub summary_content: Option<String>,
         /// Number of tokens freed by compaction
         "tokensRemoved" => pub tokens_removed: i64,
-    }
-
-    /// The session's chat history with deferred shell output hydrated.
-    pub(crate) struct HistoryGetChatMessagesResult,
-    pub(crate) struct SessionHistoryGetChatMessagesResult {
-        /// Chat completion messages in conversation order, without runtime-private fields.
-        #[doc(hidden)]
-        "messages" => pub(crate) messages: Vec<serde_json::Value>,
     }
 
     /// Conversation history to append through the session's canonical event writer.
@@ -7664,23 +7005,6 @@ experimental_wire! { shared_wire_struct;
         "eventsRemoved" => pub events_removed: i64,
     }
 
-    /// Whether the session's local state directory holds durable evidence of earlier file-change tracking.
-    pub(crate) struct HistoryWasFileChangeTrackingActiveResult,
-    pub(crate) struct SessionHistoryWasFileChangeTrackingActiveResult {
-        /// True when file-change tracking was active in an earlier run of this session, so a resume can continue tracking without a capture gap.
-        #[doc(hidden)]
-        "active" => pub(crate) active: bool,
-    }
-
-    /// Callback file sinks currently stored for the session.
-    pub(crate) struct HostCallbackFileSinksResult,
-    pub(crate) struct SessionHostGetCallbackFileSinksResult {
-        /// Session events log directory override, when one is set.
-        "eventsLogDirectory" if is_none => pub events_log_directory: Option<String>,
-        /// Trajectory output file, when one is set.
-        "trajectoryFile" if is_none => pub trajectory_file: Option<String>,
-    }
-
     /// Queue scheduling work released by a host control update.
     pub struct HostUpdateControlsResult,
     pub struct SessionHostUpdateControlsResult {
@@ -7730,36 +7054,6 @@ experimental_wire! { shared_wire_struct;
         "interrupted" => pub interrupted: bool,
     }
 
-    /// One cursor-addressed page of retained experimental runtime lifecycle diagnostic events.
-    pub(crate) struct LifecycleDiagnosticsReadResult,
-    pub(crate) struct SessionDiagnosticsLifecycleReadResult {
-        /// Opaque cursor for the next independent lifecycle diagnostics read.
-        "cursor" => pub cursor: String,
-        /// Whether the requested cursor remained within the retained activation window.
-        "cursorStatus" => pub cursor_status: DiagnosticCursorStatus,
-        /// Number of events lost before this page when known. Omitted when an activation change makes the count unknowable.
-        "droppedCount" if is_none => pub dropped_count: Option<i64>,
-        /// Retained lifecycle diagnostic events beginning at the requested cursor.
-        "events" => pub events: Vec<LifecycleDiagnosticEvent>,
-        /// Whether additional retained lifecycle diagnostic events follow this page.
-        "hasMore" => pub has_more: bool,
-    }
-
-    /// This runtime's current session capabilities, in the `SessionCapabilities` shape.
-    pub(crate) struct LocalSessionCapabilities,
-    pub(crate) struct SessionCapabilitiesGetLocalResult {
-        /// Billing and feature entitlements for the active session.
-        "entitlements" => pub entitlements: SessionEntitlements,
-        /// Original provider readings for the active account, including observation times.
-        #[doc(hidden)]
-        "providerQuotas" if is_none => pub(crate) provider_quotas: Option<Vec<ProviderQuotaState>>,
-        /// Cached budgets for the same account as the entitlements, keyed by quota identifier.
-        "snapshots" => pub snapshots: HashMap<String, CopilotQuotaSnapshot>,
-        /// UI capabilities of this runtime's session representation.
-        #[doc(hidden)]
-        "ui" => pub(crate) ui: LocalSessionUICapabilities,
-    }
-
     /// Local definitions and diagnostics from an admitted runtime session.
     pub struct LocalSkillDefinitionList,
     pub struct SessionSkillsGetDefinitionsResult {
@@ -7771,13 +7065,6 @@ experimental_wire! { shared_wire_struct;
         "skills" => pub skills: Vec<LocalSkillDefinition>,
         /// Nonfatal diagnostics for loaded definitions.
         "warnings" => pub warnings: Vec<String>,
-    }
-
-    /// Which stored location permissions were dropped because their directory is gone.
-    pub(crate) struct LocationPermissionsCleanupResult,
-    pub(crate) struct PermissionsLocationsCleanupOrphanedResult {
-        /// Location keys whose grants were removed. Empty when every stored location still exists.
-        "removedLocationKeys" => pub removed_location_keys: Vec<String>,
     }
 
     /// Identifier of the session event that was emitted for the log message.
@@ -7974,42 +7261,6 @@ experimental_wire! { shared_wire_struct;
         "cancelled" => pub cancelled: bool,
     }
 
-    /// The composed MCP configuration and all omitted-source diagnostics.
-    pub(crate) struct McpConfigMergeSourcesResult,
-    pub(crate) struct SessionMcpInspectConfigurationResult {
-        /// The complete merged configuration, including source provenance.
-        "config" => pub config: serde_json::Value,
-        /// Registry servers disabled because their MSIX container is unavailable.
-        "odrMsixDisabledServerNames" => pub odr_msix_disabled_server_names: Vec<String>,
-        /// Server names discovered through the on-device registry.
-        "odrServerNames" => pub odr_server_names: Vec<String>,
-        /// Plugin MCP config files or server entries omitted as invalid, as the loader's messages; absent when none.
-        "pluginConfigErrors" if is_none => pub plugin_config_errors: Option<Vec<String>>,
-        /// Invalid user entries omitted while valid siblings remained.
-        #[doc(hidden)]
-        "userConfigErrors" => pub(crate) user_config_errors: Vec<McpConfigSourceDiagnostic>,
-        /// Workspace files or entries that did not load.
-        #[doc(hidden)]
-        "workspaceErrors" => pub(crate) workspace_errors: Vec<McpConfigSourceDiagnostic>,
-    }
-
-    /// The session's host-provided MCP configuration and its reload revision.
-    pub(crate) struct McpConfigState,
-    pub(crate) struct SessionMcpGetConfigStateResult {
-        /// Whether a host-driven MCP load has completed for this session.
-        "ensured" => pub ensured: bool,
-        /// The built-in GitHub MCP tool configuration, when one is set.
-        "githubMcpToolConfig" if is_none => pub github_mcp_tool_config: Option<serde_json::Value>,
-        /// Whether the user widened the built-in GitHub MCP tool surface.
-        "githubMcpUserOverride" => pub github_mcp_user_override: bool,
-        /// The host-provided MCP server map, when one is set.
-        "mcpServers" if is_none => pub mcp_servers: Option<serde_json::Value>,
-        /// Whether this session owns its MCP host rather than borrowing a parent host.
-        "ownsHost" => pub owns_host: bool,
-        /// Opaque reload revision. With `awaitReload`, the revision of the admitted configuration. Without it, a readiness token that also changes while managed MCP policy input is pending.
-        "reloadRevision" => pub reload_revision: String,
-    }
-
     /// Effective MCP configuration with optional live observations from matching already materialized servers.
     pub struct McpConfiguredServerList,
     pub struct SessionMcpListConfiguredResult {
@@ -8068,17 +7319,6 @@ experimental_wire! { shared_wire_struct;
     pub struct SessionMcpListToolsResult {
         /// Tools exposed by the server.
         "tools" => pub tools: Vec<McpTools>,
-    }
-
-    /// Token projection for the existing host-delegated provider.
-    pub(crate) struct McpOauthAuthenticateResult,
-    pub(crate) struct SessionMcpOauthAuthenticateResult {
-        /// Access token from the runtime-owned store.
-        "accessToken" => pub access_token: String,
-        /// Remaining lifetime in seconds when the issuer supplied an expiry.
-        "expiresIn" if is_none => pub expires_in: Option<i64>,
-        /// Token scheme. Defaults to Bearer.
-        "tokenType" => pub token_type: String,
     }
 
     /// Targets only the original prepared/applying owned login on this exact session requester.
@@ -8260,32 +7500,6 @@ experimental_wire! { shared_wire_struct;
         "totalTokens" => pub total_tokens: i64,
     }
 
-    /// Identifying metadata held by the live session, read without workspace I/O or execution-directory restoration.
-    pub(crate) struct MetadataGetLiveMetadataResult,
-    pub(crate) struct SessionMetadataGetLiveMetadataResult {
-        /// Whether the host granted authoritative trust to the session's workspace. False when trust comes only from persisted folder-trust state.
-        #[doc(hidden)]
-        "authoritativeWorkspaceTrust" if is_none => pub(crate) authoritative_workspace_trust: Option<bool>,
-        /// SDK client name that identifies the session's consumer, when one is set.
-        #[doc(hidden)]
-        "clientName" if is_none => pub(crate) client_name: Option<String>,
-        /// ID of the parent session that spawned this detached session, when the session is detached.
-        #[doc(hidden)]
-        "detachedFromSpawningParentSessionId" if is_none => pub(crate) detached_from_spawning_parent_session_id: Option<String>,
-        /// Whether runtime discovery of supported configuration is enabled for the session.
-        #[doc(hidden)]
-        "enableConfigDiscovery" if is_none => pub(crate) enable_config_discovery: Option<bool>,
-        /// Repository name in the session's current options, when one is set.
-        #[doc(hidden)]
-        "repositoryName" if is_none => pub(crate) repository_name: Option<String>,
-        /// ISO 8601 time when the session started.
-        #[doc(hidden)]
-        "startTime" => pub(crate) start_time: String,
-        /// Current session summary, when one is set.
-        #[doc(hidden)]
-        "summary" if is_none => pub(crate) summary: Option<String>,
-    }
-
     /// Working directory context options. Git access follows the original session host's authority.
     pub struct MetadataGetWorkingDirectoryContextRequest,
     pub struct SessionMetadataGetWorkingDirectoryContextParams {
@@ -8344,30 +7558,6 @@ experimental_wire! { shared_wire_struct;
         "workingDirectory" => pub working_directory: String,
     }
 
-    pub(crate) struct ModelApplyRequestedSessionLimitsRequest,
-    pub(crate) struct SessionModelApplyRequestedSessionLimitsParams {
-        /// AI-credit limit the host requested for this resume.
-        "maxAiCredits" => pub max_ai_credits: f64,
-    }
-
-    pub(crate) struct ModelApplyRequestedSessionLimitsResult,
-    pub(crate) struct SessionModelApplyRequestedSessionLimitsResult {
-        /// Why the session keeps its recorded limit. Absent when the requested limit is the session's limit.
-        "rejection" if is_none => pub rejection: Option<String>,
-    }
-
-    /// Client-version deprecation warnings for the session's selected model, returned at most once for each session.
-    pub(crate) struct ModelClaimStartupDeprecationWarningsResult,
-    pub(crate) struct SessionModelClaimStartupDeprecationWarningsResult {
-        /// Warning messages to show, in catalog order. Empty until the session has a model catalog and a selected model, and empty after an earlier call returned them.
-        "warnings" => pub warnings: Vec<String>,
-    }
-
-    pub(crate) struct ModelClearStartupSeedResult,
-    pub(crate) struct SessionModelClearStartupSeedResult {
-        "cleared" => pub cleared: bool,
-    }
-
     /// Options for the client's session-authenticated description catalog.
     pub struct ModelDescribeClientCatalogRequest,
     pub struct SessionModelDescribeClientCatalogParams {
@@ -8382,48 +7572,6 @@ experimental_wire! { shared_wire_struct;
         /// Complete model descriptions with their original CAPI field names.
         /// These include `billing.token_prices`, `capabilities.supports.tool_calls`, and snake_case token limits.
         "models" => pub models: Vec<serde_json::Value>,
-    }
-
-    /// A model whose organization policy the user asks to enable.
-    pub(crate) struct ModelEnablePolicyRequest,
-    pub(crate) struct SessionModelEnablePolicyParams {
-        /// Catalog model identifier.
-        "modelId" => pub model_id: String,
-    }
-
-    /// The result of a model policy enablement.
-    pub(crate) struct ModelEnablePolicyResult,
-    pub(crate) struct SessionModelEnablePolicyResult {
-        /// Whether the user can enable the policy, when the service reported it.
-        "canBeEnabled" if is_none => pub can_be_enabled: Option<bool>,
-        /// Failure message. Present on error.
-        "error" if is_none => pub error: Option<String>,
-        /// Result kind.
-        #[doc(hidden)]
-        "type" => pub(crate) r#type: ModelEnablePolicyResultType,
-    }
-
-    /// A generated or derived branch slug.
-    pub(crate) struct ModelGenerateBranchSlugResult,
-    pub(crate) struct SessionModelGenerateBranchSlugResult {
-        /// Branch slug under the runtime's existing fallback policy.
-        "slug" => pub slug: String,
-    }
-
-    /// The complementary-family critic model for the session's selected model.
-    pub(crate) struct ModelGetComplementaryCriticResult,
-    pub(crate) struct SessionModelGetComplementaryCriticResult {
-        /// The critic model ID. Omitted when the session has no cached model catalog, when the
-        /// catalog has no supported price category for the selected model, or when the
-        /// complementary critic is not in the catalog.
-        "modelId" if is_none => pub model_id: Option<String>,
-    }
-
-    /// The provider's initial reasoning effort, when applicable.
-    pub(crate) struct ModelGetProviderReasoningDefaultResult,
-    pub(crate) struct SessionModelGetProviderReasoningDefaultResult {
-        /// The effort to apply, omitted when no provider default applies.
-        "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
     }
 
     /// Reasoning-summaries presentation policy for the session's current model.
@@ -8445,66 +7593,6 @@ experimental_wire! { shared_wire_struct;
         "showReasoningHeaders" => pub show_reasoning_headers: bool,
         /// Default reasoning visibility, and only meaningful once `ready` is true: false when the session produces no summaries, else the persisted setting, else the experiment's default. While `ready` is true it is omitted only when all three are unavailable, that is when the session produces summaries, no `persistedShowReasoning` was supplied, and `experimentSettled` is false. While `ready` is false there is no model policy to report and this field is always omitted, so an absent value alone does not imply a pending experiment.
         "visibility" if is_none => pub visibility: Option<bool>,
-    }
-
-    /// Outcome of the one-time reasoning-summaries settings cleanup.
-    pub(crate) struct ModelInitializeReasoningSummariesResult,
-    pub(crate) struct SessionModelInitializeReasoningSummariesResult {
-        /// Whether this call deleted the redundant `showReasoning` setting from the settings document.
-        "configCleared" => pub config_cleared: bool,
-        /// False until the session has a model catalog and a selected model. While false, the runtime changes no file.
-        "ready" => pub ready: bool,
-    }
-
-    /// The next Copilot Free activation status.
-    pub(crate) struct ModelListWatchNextActivationStatusResult,
-    pub(crate) struct SessionModelListWatchNextActivationStatusResult {
-        /// Next status. Omitted when the watch closed.
-        #[doc(hidden)]
-        "status" if is_none => pub(crate) status: Option<ModelListWatchActivationStatus>,
-    }
-
-    /// The next published model-list outcome.
-    pub(crate) struct ModelListWatchNextOutcomeResult,
-    pub(crate) struct SessionModelListWatchNextOutcomeResult {
-        /// Next publication. Omitted when the watch closed.
-        #[doc(hidden)]
-        "publication" if is_none => pub(crate) publication: Option<ModelListWatchPublication>,
-    }
-
-    /// A new model-list watch.
-    pub(crate) struct ModelListWatchOpenResult,
-    pub(crate) struct SessionModelListWatchOpenResult {
-        /// Identifier for later `session.model.listWatch.*` calls from this connection.
-        "watchId" => pub watch_id: String,
-    }
-
-    /// The generation that a refresh started and the outcome it committed.
-    pub(crate) struct ModelListWatchRefreshResult,
-    pub(crate) struct SessionModelListWatchRefreshResult {
-        /// Decimal watch generation. A larger generation supersedes a smaller one.
-        "generation" => pub generation: String,
-        /// Committed outcome. Omitted when a newer refresh superseded this one or the runtime
-        /// ignored a catalog for another account.
-        #[doc(hidden)]
-        "outcome" if is_none => pub(crate) outcome: Option<ModelListWatchOutcome>,
-    }
-
-    /// A model-list watch that the calling connection opened on the session.
-    pub(crate) struct ModelListWatchRequest,
-    pub(crate) struct SessionModelListWatchNextOutcomeParams,
-    pub(crate) struct SessionModelListWatchStartCopilotFreeActivationParams,
-    pub(crate) struct SessionModelListWatchNextActivationStatusParams,
-    pub(crate) struct SessionModelListWatchCloseParams {
-        /// Identifier that `session.model.listWatch.open` returned to this connection.
-        "watchId" => pub watch_id: String,
-    }
-
-    /// Whether a Copilot Free activation started.
-    pub(crate) struct ModelListWatchStartCopilotFreeActivationResult,
-    pub(crate) struct SessionModelListWatchStartCopilotFreeActivationResult {
-        /// False when an activation for this watch is already running.
-        "started" => pub started: bool,
     }
 
     /// Model-catalog failure facts without host-specific presentation text.
@@ -8617,52 +7705,6 @@ experimental_wire! { shared_wire_struct;
         "source" => pub source: String,
     }
 
-    /// Immutable catalog and runtime selection facts, without discovery or Auto resolution.
-    pub(crate) struct ModelSelectionCatalog,
-    pub(crate) struct SessionModelGetSelectionCatalogResult {
-        /// Whether Auto is available under the current cached account and catalog facts.
-        "autoAvailable" => pub auto_available: bool,
-        /// Live resolved discount, or catalog hint only before live billing resolves.
-        "autoDiscountPercent" if is_none => pub auto_discount_percent: Option<f64>,
-        /// Cached service Auto tiers, when discovery supplied them.
-        "autoTierMetadata" if is_none => pub auto_tier_metadata: Option<AutoTierMetadata>,
-        /// Available standard model indices into models, in runtime preference order.
-        "available" => pub available: Vec<i64>,
-        /// Authenticated billing identity, unknown for offline or provider-only sessions.
-        #[doc(hidden)]
-        "billingIdentity" => pub(crate) billing_identity: ModelSelectionBillingIdentity,
-        /// Whether this account can upgrade its subscription.
-        "canUpgradePlan" => pub can_upgrade_plan: bool,
-        /// Available custom model indices into models.
-        "customModels" => pub custom_models: Vec<i64>,
-        /// Runtime catalog default identity, independent of the current selection.
-        "defaultModelId" if is_none => pub default_model_id: Option<String>,
-        /// Whether the runtime permits dynamic Auto tiers.
-        "dynamicAutoTiers" => pub dynamic_auto_tiers: bool,
-        /// Invalid custom model indices into models.
-        "invalidCustomModels" => pub invalid_custom_models: Vec<i64>,
-        /// Managed model identity after catalog alias resolution.
-        "managedModelId" if is_none => pub managed_model_id: Option<String>,
-        /// All cached source candidates followed by registered candidates, in stable source order.
-        /// Membership identifies merge survivors before selection policy; category indices identify admitted entries.
-        #[doc(hidden)]
-        "models" => pub(crate) models: Vec<ModelSelectionCatalogEntry>,
-        /// Normalized account plan tier.
-        "planTier" => pub plan_tier: String,
-        /// Models that require enablement or administrator policy changes.
-        #[doc(hidden)]
-        "policyBlocked" => pub(crate) policy_blocked: Vec<ModelSelectionCatalogUnavailable>,
-        /// Whether discovery loaded a cache or a provider registered catalog models.
-        "ready" => pub ready: bool,
-        /// Account settings URL, without credentials.
-        "settingsLink" if is_none => pub settings_link: Option<String>,
-        /// Models unavailable under the current subscription.
-        #[doc(hidden)]
-        "subscriptionUnavailable" => pub(crate) subscription_unavailable: Vec<ModelSelectionCatalogUnavailable>,
-        /// Whether the account uses token billing.
-        "tokenBasedBilling" => pub token_based_billing: bool,
-    }
-
     /// The applied host allowlist and effective session model policy after intersection.
     pub struct ModelSetAllowedModelsResult,
     pub struct SessionModelSetAllowedModelsResult {
@@ -8703,50 +7745,6 @@ experimental_wire! { shared_wire_struct;
         "requiresEnablement" => pub requires_enablement: bool,
         /// The selected model, when the session has one.
         "selectedModel" if is_none => pub selected_model: Option<String>,
-    }
-
-    /// The session's model selection and the display facts derived from it.
-    pub(crate) struct ModelStatus,
-    pub(crate) struct SessionModelGetStatusResult,
-    pub(crate) struct SessionModelInitializeSelectionResult {
-        /// Whether the account can select Auto.
-        "autoModeAvailable" => pub auto_mode_available: bool,
-        /// Fingerprint of the billing account, stable across token refreshes.
-        "autoModeBillingAuthIdentity" if is_none => pub auto_mode_billing_auth_identity: Option<String>,
-        /// Whether the Auto billing lookup failed.
-        "autoModeDiscountLookupFailed" => pub auto_mode_discount_lookup_failed: bool,
-        /// Rounded Auto discount percent from live billing.
-        "autoModeDiscountPercent" if is_none => pub auto_mode_discount_percent: Option<f64>,
-        /// Unrounded fractional Auto discount from live billing, never a catalog fallback.
-        "autoModeDiscountRate" if is_none => pub auto_mode_discount_rate: Option<f64>,
-        /// Whether live Auto billing resolved for the current account, also without a discount.
-        "autoModeDiscountResolved" => pub auto_mode_discount_resolved: bool,
-        /// Model that Auto routed to.
-        "autoModeResolvedModel" if is_none => pub auto_mode_resolved_model: Option<String>,
-        /// Committed Auto tier. Omitted for provider-default routing.
-        "autoTier" if is_none => pub auto_tier: Option<String>,
-        /// Context tier of the selection.
-        "contextTier" if is_none => pub context_tier: Option<String>,
-        /// One-time warning when the requested model was replaced.
-        "fallbackMessage" if is_none => pub fallback_message: Option<String>,
-        /// One-time warning when the requested reasoning effort was rejected.
-        "invalidReasoningEffortMessage" if is_none => pub invalid_reasoning_effort_message: Option<String>,
-        /// Whether the selected model is Auto.
-        "isAuto" => pub is_auto: bool,
-        /// Error text when a configured provider offers no supported model.
-        "missingModelMessage" if is_none => pub missing_model_message: Option<String>,
-        /// Model label for a status line, empty when no model is selected.
-        "modelDisplay" => pub model_display: String,
-        /// Requested Auto tier that a later turn commits.
-        "pendingAutoTier" if is_none => pub pending_auto_tier: Option<String>,
-        /// False while the session's model catalog is not loaded yet.
-        "ready" => pub ready: bool,
-        /// Reasoning effort of the selection.
-        "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
-        /// Selected model identifier.
-        "selectedModel" if is_none => pub selected_model: Option<String>,
-        /// Provider of the selected model.
-        "selectedProviderId" if is_none => pub selected_provider_id: Option<String>,
     }
 
     /// Immediate acknowledgement and Auto preference snapshot after a switch request. This result never implies that a pending preference committed.
@@ -9200,13 +8198,6 @@ experimental_wire! { shared_wire_struct;
         "handle" => pub handle: String,
     }
 
-    /// Reports whether this call created the attachment. An existing attachment remains unchanged.
-    pub(crate) struct RemoteAttachMissionControlResult,
-    pub(crate) struct SessionRemoteAttachMissionControlResult {
-        /// True when this call starts polling; false when the session already has an attachment.
-        "started" => pub started: bool,
-    }
-
     /// Wrapper for the singleton's current status.
     pub struct RemoteControlStatusResult,
     pub struct SessionsStartRemoteControlResult,
@@ -9262,15 +8253,6 @@ experimental_wire! { shared_wire_struct;
         "metadata" => pub metadata: ConnectedRemoteSessionMetadata,
         /// SDK session ID for the connected remote session.
         "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Reports cloud host readiness and the existing startup error when the host did not start. The caller retains cleanup ownership.
-    pub(crate) struct RemoteWaitForStartResult,
-    pub(crate) struct SessionRemoteWaitForStartResult {
-        /// Startup error when started is false; absent on success.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// True only after the attached cloud task publishes session.start.
-        "started" => pub started: bool,
     }
 
     /// The advisory repository disable list. A read failure returns no names and a diagnostic, rather than blocking a listing or mutation.
@@ -9342,13 +8324,6 @@ experimental_wire! { shared_wire_struct;
     pub struct SessionSandboxGrantPathWithoutRerunForRequestResult {
         /// Whether this call resolved the pending request and added the path to the session's sandbox policy.
         "success" => pub success: bool,
-    }
-
-    /// Existing result of the sandbox operation on its original transport owner.
-    pub(crate) struct SandboxInvokeOwnedResult,
-    pub(crate) struct SessionSandboxInvokeOwnedResult {
-        /// Operation-specific result, including null for operations without a value.
-        "value" => pub value: serde_json::Value,
     }
 
     /// Saved preference to adopt after clearing this session's temporary choices.
@@ -9512,15 +8487,6 @@ experimental_wire! { shared_wire_struct;
         "authInfo" => pub auth_info: AuthIdentity,
         /// Opaque credential-source identity, independent of Copilot user metadata.
         "selectionId" => pub selection_id: String,
-    }
-
-    /// Outcome of an atomic user or repository settings edit.
-    pub(crate) struct SettingsEditResult,
-    pub(crate) struct UserSettingsEditResult,
-    pub(crate) struct RepoSettingsEditResult {
-        /// Changed, unchanged or invalid existing file. Rejected input, validation failures and I/O errors remain RPC errors.
-        #[doc(hidden)]
-        "status" => pub(crate) status: SettingsEditStatus,
     }
 
     /// Identifier of the spawned shell process, usable with shell.kill while the process is running.
@@ -9698,19 +8664,6 @@ experimental_wire! { shared_wire_struct;
         "success" => pub success: bool,
         /// Tool call id emitted for the shell execution
         "toolCallId" => pub tool_call_id: String,
-    }
-
-    /// Utility generation outcome under the session's model and credential policy.
-    pub(crate) struct UtilityPromptResult,
-    pub(crate) struct SessionNameGenerateResult,
-    pub(crate) struct SessionModelRefinePromptResult {
-        /// Whether generation produced a value.
-        #[doc(hidden)]
-        "kind" => pub(crate) kind: UtilityPromptResultKind,
-        /// User-facing explanation, when the requested operation needs one.
-        "message" if is_none => pub message: Option<String>,
-        /// Generated value, or absent when the utility model is unavailable.
-        "value" if is_none => pub value: Option<String>,
     }
 
     /// Current sharing status and shareable GitHub URL for a session.

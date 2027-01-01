@@ -5,14 +5,14 @@
 //!
 //! **Experimental.** May change or be removed in future releases.
 //!
-//! Configure them with [`NetworkConfig`](crate::network::NetworkConfig) on
+//! Configure them with [`NetworkConfig`] on
 //! [`ClientOptions::with_network`](crate::ClientOptions::with_network), or for a
 //! client created with [`Client::from_streams`](crate::Client::from_streams), with
 //! [`Client::register_network`](crate::Client::register_network), for
 //! example when the runtime runs in WSL or a container and should use VS Code's
 //! proxy settings, the host's Kerberos tickets or its proxy credentials. Each
 //! registered callback replaces the runtime's own handling for the traffic
-//! selected by [`NetworkConfig::scope`](crate::network::NetworkConfig::scope);
+//! selected by [`NetworkConfig::scope`];
 //! without it, the runtime handles that part itself. The registration ends when
 //! the connection closes.
 

@@ -15,20 +15,12 @@ public class ScenarioTestingLifecycleRecoveryE2ETests(E2ETestFixture fixture, IT
     public async Task Should_Suspend_Disconnect_And_Resume_Scenario_State_Without_Delete()
     {
         const string connectionToken = "scenario-client-lifecycle-token";
-        await using var server = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: connectionToken)
-        });
+        await using var server = Ctx.CreateTcpServerClient(connectionToken);
         await server.StartAsync();
         var runtimePort = server.RuntimePort!.Value;
 
         string sessionId;
-        await using (var firstClient = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", runtimePort, connectionToken: connectionToken)
-        }))
+        await using (var firstClient = Ctx.CreateTcpPeer(runtimePort, connectionToken))
         {
             var firstSession = await Ctx.CreateSessionAsync(firstClient, new CreateSessionOptions
             { Events = new SessionEventOptions { Streaming = true }, Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
@@ -45,11 +37,7 @@ public class ScenarioTestingLifecycleRecoveryE2ETests(E2ETestFixture fixture, IT
             await firstClient.ForceStopAsync();
         }
 
-        await using var secondClient = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", runtimePort, connectionToken: connectionToken),
-        });
+        await using var secondClient = Ctx.CreateTcpPeer(runtimePort, connectionToken);
         await using var resumed = await Ctx.ResumeSessionAsync(secondClient, sessionId, new ResumeSessionOptions
         { Events = new SessionEventOptions { Streaming = true }, Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
 

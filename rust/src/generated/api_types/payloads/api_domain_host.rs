@@ -85,63 +85,12 @@ experimental_wire! { wire_struct;
         "reason" => pub reason: AccountAuthenticateFailure,
     }
 
-    /// Selects the credential an account read uses.
-    pub(crate) struct AccountCredentialSessionRequest {
-        /// A session this connection owns. Its account supplies the credential. Omission selects the connection's account.
-        #[doc(hidden)]
-        "sessionId" if is_none => pub(crate) session_id: Option<SessionId>,
-    }
-
-    /// The authentication identity whose shared wording should be rendered.
-    pub(crate) struct AccountDescribeAuthInfoRequest {
-        /// Identity to describe.
-        "identity" => pub identity: AuthIdentity,
-    }
-
-    /// The wording the runtime uses for an authentication identity.
-    pub(crate) struct AccountDescribeAuthInfoResult {
-        /// One-line description of the identity, suitable after a verb such as "Switched to".
-        "description" => pub description: String,
-        /// Sign-in banner announcing the authenticated user.
-        "message" => pub message: String,
-    }
-
     /// Current authentication state
     pub struct AccountGetCurrentAuthResult {
         /// Authentication errors from the last auth attempt, if any
         "authErrors" if is_none => pub auth_errors: Option<Vec<String>>,
         /// Current authentication information, if authenticated
         "authInfo" if is_none => pub auth_info: Option<AuthIdentity>,
-    }
-
-    /// The authentication identity whose gist support should be reported.
-    pub(crate) struct AccountGetGistSupportRequest {
-        /// Identity to evaluate.
-        "identity" => pub identity: AuthIdentity,
-    }
-
-    /// Whether the identity can create gists, and why not when it cannot.
-    pub(crate) struct AccountGetGistSupportResult {
-        /// Machine-readable reason category when unsupported.
-        "kind" if is_none => pub kind: Option<String>,
-        /// Human-readable explanation to show where the gist action would have been.
-        "reason" if is_none => pub reason: Option<String>,
-        /// True when the identity can create gists.
-        "supported" => pub supported: bool,
-    }
-
-    /// Configured names of the GitHub host to resolve.
-    pub(crate) struct AccountGetHostUrlRequest {
-        /// Host from the Copilot-specific setting, which wins when both are set. A bare hostname is normalized to `https://`.
-        "copilotGhHost" if is_none => pub copilot_gh_host: Option<String>,
-        /// Host from the general GitHub CLI setting, used when the Copilot-specific one is absent.
-        "ghHost" if is_none => pub gh_host: Option<String>,
-    }
-
-    /// Absolute base URL of the GitHub host.
-    pub(crate) struct AccountGetHostUrlResult {
-        /// Absolute base URL, for example `https://github.com`.
-        "url" => pub url: String,
     }
 
     /// Select a saved account or supply a GitHub token. Omit both for the connection's default account.
@@ -182,73 +131,6 @@ experimental_wire! { wire_struct;
         "quotaSnapshots" => pub quota_snapshots: HashMap<String, AccountQuotaSnapshot>,
     }
 
-    /// The environment variable supplying a classic personal access token, when one is set.
-    pub(crate) struct AccountGetTokenEnvVarResult {
-        /// Variable name, for example `GH_TOKEN`. Absent when no classic token is present in the environment.
-        "name" if is_none => pub name: Option<String>,
-    }
-
-    /// A path to resolve against the selected GitHub host.
-    pub(crate) struct AccountGetWebUrlRequest {
-        /// Identity whose host the path resolves against. Omit identity to use the public github.com host.
-        "identity" if is_none => pub identity: Option<AuthIdentity>,
-        /// Host-relative path, without a leading slash, for example `settings/copilot/features`.
-        "path" => pub path: String,
-    }
-
-    /// An absolute URL on the selected GitHub host.
-    pub(crate) struct AccountGetWebUrlResult {
-        /// Absolute URL for the requested path.
-        "url" => pub url: String,
-    }
-
-    /// The immutable configuration for one pre-session authentication owner.
-    pub(crate) struct ProcessLoginContext {
-        /// The original configuration directory. Omission preserves the default root.
-        "configDir" if is_none => pub config_dir: Option<String>,
-        /// The host environment snapshot used throughout credential resolution.
-        "environment" => pub environment: HashMap<String, String>,
-    }
-
-    /// The host facts used for the post-login organization policy evaluation.
-    pub(crate) struct ProcessLoginPolicyContext {
-        /// The current host environment, including policy provenance restrictions.
-        "environment" => pub environment: HashMap<String, String>,
-        /// The original user's home directory.
-        "homeDirectory" => pub home_directory: String,
-        /// The original host platform, such as win32, darwin, or linux.
-        "platform" => pub platform: String,
-        /// The original host's Node.js version for the existing policy user agent.
-        "processVersion" => pub process_version: String,
-    }
-
-    /// An account offered by the original login persistence operation.
-    pub(crate) struct ProcessLoginAccount {
-        /// The account host.
-        "host" => pub host: String,
-        /// The account provider kind.
-        "kind" => pub kind: String,
-        /// The account login.
-        "login" => pub login: String,
-        /// The opaque account selector.
-        "selectionId" => pub selection_id: String,
-    }
-
-    /// The original login persistence result, without credentials.
-    pub(crate) struct ProcessLoginPersistence {
-        /// The offered accounts, when account selection is required.
-        #[doc(hidden)]
-        "accounts" if is_none => pub(crate) accounts: Option<Vec<ProcessLoginAccount>>,
-        /// The runtime's original user description, when host and login are available.
-        "description" if is_none => pub description: Option<String>,
-        /// The authenticated host, when available.
-        "host" if is_none => pub host: Option<String>,
-        /// The authenticated login, when available.
-        "login" if is_none => pub login: Option<String>,
-        /// The original completed, needs-plaintext-consent, needs-account-selection, or declined status.
-        "status" => pub status: String,
-    }
-
     /// Credentials to validate and store. Omit login to resolve the authenticated user from the token.
     pub struct AccountLoginRequest {
         /// GitHub host URL
@@ -277,42 +159,6 @@ experimental_wire! { wire_struct;
     pub struct AccountSetActiveRequest {
         /// Opaque account identifier from account.list. The runtime resolves the credential and checks its eligibility for this session.
         "accountId" => pub account_id: String,
-    }
-
-    /// The authentication identity to enroll in Copilot Free.
-    pub(crate) struct AccountSubscribeCopilotFreeRequest {
-        /// Identity to enroll, in the shape `session.gitHubAuth.getCurrentAuthInfo` returns. The runtime resolves the credential for it, so no credential is sent.
-        "identity" => pub identity: AuthIdentity,
-    }
-
-    /// What came of a Copilot Free enrollment attempt.
-    pub(crate) struct AccountSubscribeCopilotFreeResult {
-        /// `subscribed` when GitHub answered, and `status` then carries its answer. `no-token` when no credential could be resolved for the identity, which is the caller's cue to ask the user to sign in again rather than to report a failure. `failed` when the attempt itself errored, and `message` then explains it.
-        "kind" => pub kind: String,
-        /// Explanation to show the user. Present on `failed`, and optionally alongside a `subscribed` status.
-        "message" if is_none => pub message: Option<String>,
-        /// GitHub's enrollment status when `kind` is `subscribed`, for example `subscribed` or `already_subscribed`. Absent otherwise.
-        "status" if is_none => pub status: Option<String>,
-    }
-
-    /// Advances a browser reauthorization flow. A plaintext decision is accepted only after the runtime requests consent.
-    pub(crate) struct AccountWebReauthorizeAdvanceRequest {
-        /// Explicit storage decision after a needs-plaintext-consent result.
-        "allowPlaintext" if is_none => pub allow_plaintext: Option<bool>,
-        /// Identifier returned by webReauthorize.begin.
-        "flowId" => pub flow_id: String,
-    }
-
-    /// The saved GitHub.com OAuth account to reauthorize through this connection's original account owner.
-    pub(crate) struct AccountWebReauthorizeBeginRequest {
-        /// Opaque credential selector returned by account.getAllUsers.
-        "selectionId" => pub selection_id: String,
-    }
-
-    /// An opaque browser reauthorization identifier owned by this connection.
-    pub(crate) struct AccountWebReauthorizeRequest {
-        /// Identifier returned by webReauthorize.begin.
-        "flowId" => pub flow_id: String,
     }
 
     /// A credential-free account choice after sign-in.
@@ -550,18 +396,6 @@ experimental_wire! { wire_struct;
         "remote" if is_none => pub remote: Option<String>,
     }
 
-    /// The remote the checked-out branch tracks.
-    pub(crate) struct GitCurrentBranchRemoteResult {
-        /// Name of the tracked remote. Reports `origin` whenever the working tree has no tracking configuration to read, including on a detached HEAD, so this is never null and never empty.
-        "remote" => pub remote: String,
-    }
-
-    /// Working-tree path a git query applies to.
-    pub(crate) struct GitCwdRequest {
-        /// Absolute path to a directory inside the git working tree to query.
-        "cwd" => pub cwd: String,
-    }
-
     /// Repository and optional remote whose default branch to resolve.
     pub struct GitDefaultBranchRequest {
         /// Absolute working-tree directory.
@@ -624,99 +458,6 @@ experimental_wire! { wire_struct;
         "resolveWorktrees" if is_none => pub resolve_worktrees: Option<bool>,
     }
 
-    /// One check reported against a pull request's head commit.
-    pub(crate) struct GitHubPullRequestCheck {
-        /// Name the check reports itself under.
-        "name" => pub name: String,
-        /// Rolled-up state of the check.
-        #[doc(hidden)]
-        "status" => pub(crate) status: GitHubPullRequestCheckStatus,
-    }
-
-    /// The pull request a branch is open against, with the review state a caller needs to summarize it without a second request.
-    pub(crate) struct GitHubBranchPullRequest {
-        /// Lines added across the pull request.
-        "additions" => pub additions: i64,
-        /// Pull request description body. Empty when the pull request has none.
-        "body" => pub body: String,
-        /// Number of files the pull request changes.
-        "changedFiles" => pub changed_files: i64,
-        /// Checks reported against the pull request's head commit.
-        #[doc(hidden)]
-        "checks" => pub(crate) checks: Vec<GitHubPullRequestCheck>,
-        /// Number of comments on the pull request.
-        "comments" => pub comments: i64,
-        /// Lines deleted across the pull request.
-        "deletions" => pub deletions: i64,
-        /// Head branch name the pull request was opened from.
-        "headRefName" => pub head_ref_name: String,
-        /// Whether the pull request is a draft.
-        "isDraft" => pub is_draft: bool,
-        /// Label names applied to the pull request.
-        "labels" => pub labels: Vec<String>,
-        /// Pull request number within its repository.
-        "number" => pub number: i64,
-        /// Owner login of the repository the pull request was opened against.
-        "owner" => pub owner: String,
-        /// Name of the repository the pull request was opened against.
-        "repo" => pub repo: String,
-        /// Logins of the requested reviewers.
-        "reviewers" => pub reviewers: Vec<String>,
-        /// Pull request state as GitHub reports it, such as `OPEN`, `CLOSED` or `MERGED`.
-        "state" => pub state: String,
-        /// Pull request title.
-        "title" => pub title: String,
-        /// Web URL of the pull request.
-        "url" => pub url: String,
-    }
-
-    /// Owner and name of a GitHub repository. Deliberately distinct from `GitHubRepositoryIdentity`, which also carries a host: a by-id lookup takes the host as an input and the API's answer reports none, so there is no host here to report faithfully.
-    pub(crate) struct GitHubRepositoryOwnerName {
-        /// Repository name, without the owner prefix or the `.git` suffix.
-        "name" => pub name: String,
-        /// Repository owner login (user or organization).
-        "owner" => pub owner: String,
-    }
-
-    /// Selects the pull request a branch is open against, and the credential to look it up under. The branch is searched across every repository in `baseRepositories`, which lets a fork's branch find the pull request it opened against upstream.
-    pub(crate) struct GitHubBranchPullRequestLookupRequest {
-        /// The credential the lookup runs under, carried opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it. Required: the search answers per-account, so a pull request invisible to this credential is reported as absent rather than refused.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Repositories to search for the pull request, in preference order. A fork supplies both its own repository and its upstream, because the branch may have opened the pull request against either.
-        #[doc(hidden)]
-        "baseRepositories" => pub(crate) base_repositories: Vec<GitHubRepositoryOwnerName>,
-        /// Head branch name to find the pull request for, without a `refs/heads/` prefix.
-        "branch" => pub branch: String,
-        /// Login that must own the pull request's head branch. A branch name alone is ambiguous across forks, so a candidate whose head is owned by anyone else is discarded.
-        "headOwner" => pub head_owner: String,
-        /// Whether a closed or merged pull request counts as a match. False considers only open ones, so a caller acting on the branch's current pull request does not resurface a merged one.
-        "includeClosed" => pub include_closed: bool,
-    }
-
-    /// The text content of one secret gist file.
-    pub(crate) struct GitHubSecretGistFile {
-        /// The complete text content of the file.
-        "content" => pub content: String,
-    }
-
-    /// Creates a secret gist through the bound session's original credential owner.
-    pub(crate) struct GitHubCreateSecretGistRequest {
-        /// The description that GitHub stores with the gist.
-        "description" => pub description: String,
-        /// File names mapped to their text content.
-        #[doc(hidden)]
-        "files" => pub(crate) files: HashMap<String, GitHubSecretGistFile>,
-        /// The purpose that selects account restrictions and error messages.
-        #[doc(hidden)]
-        "useCase" => pub(crate) use_case: GitHubSecretGistUseCase,
-    }
-
-    /// Whether cancellation reached a registered GitHub request.
-    pub(crate) struct GitHubFetchCancelResult {
-        /// True when cancellation reached a registered request.
-        "canceled" => pub canceled: bool,
-    }
-
     /// One HTTP header in an ordered list.
     pub(crate) struct GitHubFetchHeader {
         /// HTTP header name. The list preserves order and repeated names.
@@ -731,21 +472,6 @@ experimental_wire! { wire_struct;
         "message" => pub message: String,
         /// Parsed response body serialized as JSON, when available.
         "responseBodyJson" if is_none => pub response_body_json: Option<String>,
-    }
-
-    /// Arguments for a named authenticated operation.
-    pub(crate) struct GitHubFetchOperationRequest {
-        /// JSON request body, preserved as supplied.
-        "bodyJson" if is_none => pub body_json: Option<String>,
-        /// The operation to execute.
-        #[doc(hidden)]
-        "operation" => pub(crate) operation: GitHubFetchOperation,
-        /// Named operation arguments, such as owner, repo, or jobId.
-        "params" => pub params: HashMap<String, String>,
-        /// A fresh request id.
-        "requestId" => pub request_id: i64,
-        /// Session whose auth manager to use. Omission selects the process manager.
-        "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
 
     /// A pre-resolved address for a GitHub request.
@@ -764,270 +490,6 @@ experimental_wire! { wire_struct;
         "noProxy" if is_none => pub no_proxy: Option<String>,
     }
 
-    /// Optional overrides for the runtime retry policy.
-    pub(crate) struct GitHubFetchRetryConfig {
-        /// Delay multiplier; the runtime default is two.
-        "backoffFactor" if is_none => pub backoff_factor: Option<f64>,
-        /// Initial retry delay; the runtime default is five seconds.
-        "defaultRetryDelaySeconds" if is_none => pub default_retry_delay_seconds: Option<f64>,
-        /// Whether repeated failures open the runtime circuit breaker. Defaults to true.
-        "enableCircuitBreaker" if is_none => pub enable_circuit_breaker: Option<bool>,
-        /// Maximum retries; the runtime default is five.
-        "maxRetries" if is_none => pub max_retries: Option<i64>,
-    }
-
-    /// A GitHub API request without caller-supplied auth identity or credential fields.
-    pub(crate) struct GitHubFetchRequest {
-        /// Whether the request permits loopback addresses. Defaults to true.
-        "allowLocalhost" if is_none => pub allow_localhost: Option<bool>,
-        /// API label used in runtime diagnostics.
-        "apiName" => pub api_name: String,
-        /// Request bytes encoded as base64. Absent for a request without a body.
-        "bodyBase64" if is_none => pub body_base64: Option<String>,
-        /// Maximum response body size in bytes.
-        "bodyLimitBytes" if is_none => pub body_limit_bytes: Option<i64>,
-        /// Whether the request bypasses idle connections.
-        "disableConnectionReuse" if is_none => pub disable_connection_reuse: Option<bool>,
-        /// Caller-supplied HTTP headers.
-        #[doc(hidden)]
-        "headers" => pub(crate) headers: Vec<GitHubFetchHeader>,
-        /// HTTP method.
-        "method" => pub method: String,
-        /// Addresses to pin for this request, without another DNS lookup.
-        "pinnedAddresses" if is_none => pub pinned_addresses: Option<Vec<GitHubFetchPinnedAddress>>,
-        /// Explicit proxy environment. Omission uses the process environment.
-        "proxyEnv" if is_none => pub proxy_env: Option<GitHubFetchProxyEnvironment>,
-        /// Whether the proxy uses Negotiate authentication.
-        "proxyNegotiateAuth" if is_none => pub proxy_negotiate_auth: Option<bool>,
-        /// Optional service principal for proxy Negotiate authentication.
-        "proxyNegotiateSpn" if is_none => pub proxy_negotiate_spn: Option<String>,
-        /// Response read timeout in milliseconds. Defaults to 700000.
-        "readTimeoutMs" if is_none => pub read_timeout_ms: Option<i64>,
-        /// Redirect behavior. Defaults to following redirects.
-        "redirect" if is_none => pub redirect: Option<String>,
-        /// A fresh request id.
-        "requestId" => pub request_id: i64,
-        /// Optional retry overrides.
-        #[doc(hidden)]
-        "retryOptions" if is_none => pub(crate) retry_options: Option<GitHubFetchRetryConfig>,
-        /// Session whose auth manager to use. Omission selects the process manager.
-        "sessionId" if is_none => pub session_id: Option<SessionId>,
-        /// Total request timeout in milliseconds.
-        "timeoutMs" if is_none => pub timeout_ms: Option<i64>,
-        /// Absolute URL on the resolved GitHub API origin.
-        "url" => pub url: String,
-    }
-
-    /// A GitHub login the authenticated user may act as: their own account, or an organization they belong to.
-    pub(crate) struct GitHubOwnerOption {
-        /// The owner's GitHub login.
-        "login" => pub login: String,
-        /// Which kind of owner this is. The authenticated user's own account is always reported as `user`.
-        "type" => pub r#type: String,
-    }
-
-    /// The owner listing to abandon.
-    pub(crate) struct GitHubOwnersCancelRequest {
-        /// Request id the listing was started with.
-        "requestId" => pub request_id: i64,
-    }
-
-    /// Whether the id named a running owner listing.
-    pub(crate) struct GitHubOwnersCancelResult {
-        /// True when a listing with the id was running and the cancel stopped it. False when the id was never registered, was registered but unused, was released after being abandoned, or its listing had ended. An unused id is released and cannot start a later listing.
-        "canceled" => pub canceled: bool,
-    }
-
-    /// Credential to list owners under, and the request id that makes the listing cancellable.
-    pub(crate) struct GitHubOwnersListRequest {
-        /// The credential the listing runs under, carried opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it. No credential travels: this selects one the runtime already holds.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Request id from `gitHubOwners.nextRequestId`. An id that was never registered, canceled before use, released after being abandoned, or already used is refused rather than silently running uncancellable.
-        "requestId" => pub request_id: i64,
-    }
-
-    /// Outcome of an owner listing. Exactly one of `owners` and `message` is present, except that `throwError` reports a failure the caller is expected to raise rather than render.
-    pub(crate) struct GitHubOwnersListResult {
-        /// Why no owners could be listed, phrased for a user. Present when the listing failed in a way the caller should render rather than raise.
-        "message" if is_none => pub message: Option<String>,
-        /// The owners, on success: the authenticated user first, then the organizations they belong to.
-        #[doc(hidden)]
-        "owners" if is_none => pub(crate) owners: Option<Vec<GitHubOwnerOption>>,
-        /// A malformed request or an unreadable credential, which the caller raises instead of rendering. Kept a field rather than a dispatch error so it stays distinct from `message`, which the caller renders.
-        "throwError" if is_none => pub throw_error: Option<String>,
-        /// A line the caller should log. Present only alongside `message`, and only for failures worth recording.
-        "warning" if is_none => pub warning: Option<String>,
-    }
-
-    /// An unused release allocation that this caller will never dispatch. This is separate from cancellation before a request arrives.
-    pub(crate) struct GitHubReleaseAbandonRequestParams {
-        /// The unused request id owned by this connection.
-        "requestId" => pub request_id: i64,
-    }
-
-    /// Whether the runtime retired an unused allocation without affecting active work.
-    pub(crate) struct GitHubReleaseAbandonRequestResult {
-        /// True only when this connection owned an unclaimed allocation with no active guard. False for active, foreign, unknown or previously retired ids. A successful abandonment prevents any later use of that id.
-        "abandoned" => pub abandoned: bool,
-    }
-
-    /// The release lookup or asset download to abandon.
-    pub(crate) struct GitHubReleaseCancelRequest {
-        /// Request id the lookup or download was started with.
-        "requestId" => pub request_id: i64,
-    }
-
-    /// Whether the cancel reached live work.
-    pub(crate) struct GitHubReleaseCancelResult {
-        /// True when the cancel reached a registered lookup or download; that call's own result still says how it ended. False when the id names none, which is the normal answer for work that already finished.
-        "canceled" => pub canceled: bool,
-    }
-
-    /// Which release asset to download, the credential to download it under, and the request id that makes the download cancellable.
-    pub(crate) struct GitHubReleaseDownloadAssetRequest {
-        /// The asset's `browser_download_url` from the release JSON: an HTTPS release download URL of a repository that `gitHubRelease.lookup` serves.
-        "assetUrl" => pub asset_url: String,
-        /// The credential the download runs under, carried opaquely because its shape is the host's own and the runtime only resolves a token from it. No credential travels: this selects one the runtime already holds. Omitted when the caller has no credential, which still succeeds against the public release repository at a lower rate limit.
-        "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
-        /// True runs the download under this connection's selected account, as `gitHubRelease.getSnapshot` does, instead of authInfo. It excludes authInfo and snapshotRequestId. If the account cannot be captured, for example after a rejected login or revocation, the download continues anonymously. Omission preserves ordinary downloads.
-        "connectionAccount" if is_none => pub connection_account: Option<bool>,
-        /// Expected SHA-256 of the asset: 64 hex digits in either case, or the release asset's `digest` value as is (`sha256:` and the hex digits). When given and the downloaded bytes differ, the file is removed and the result is `digest-mismatch`.
-        "expectedSha256" if is_none => pub expected_sha256: Option<String>,
-        /// Request id from `gitHubRelease.allocateRequestId`. An id that was never registered, or one already used, is refused rather than silently running uncancellable.
-        "requestId" => pub request_id: i64,
-        /// Snapshot request id from this connection. The download retains that snapshot's original credential source instead of authInfo. Missing, foreign, canceled, or revoked references fail without fallback. Omission preserves ordinary downloads. The download still uses its own requestId for progress and cancellation.
-        "snapshotRequestId" if is_none => pub snapshot_request_id: Option<i64>,
-    }
-
-    /// Outcome of an asset download. Each field is present only for the kinds its description names.
-    pub(crate) struct GitHubReleaseDownloadAssetResult {
-        /// How the download ended.
-        #[doc(hidden)]
-        "kind" => pub(crate) kind: GitHubReleaseDownloadKind,
-        /// Why the download produced no file, phrased for a user, for `digest-mismatch` and `failed`.
-        "message" if is_none => pub message: Option<String>,
-        /// Absolute path of the downloaded file, for `downloaded`. The file is alone in a fresh directory that the caller deletes once it has used the file.
-        "path" if is_none => pub path: Option<String>,
-        /// SHA-256 of the downloaded bytes as lowercase hex, for `downloaded` and `digest-mismatch`.
-        "sha256" if is_none => pub sha256: Option<String>,
-        /// Size of the downloaded file in bytes, for `downloaded`.
-        "sizeBytes" if is_none => pub size_bytes: Option<i64>,
-        /// HTTP status of the final response, for `http-error`.
-        "status" if is_none => pub status: Option<i64>,
-        /// HTTP status text of the final response, for `http-error`.
-        "statusText" if is_none => pub status_text: Option<String>,
-    }
-
-    /// The download whose progress to report.
-    pub(crate) struct GitHubReleaseDownloadProgressRequest {
-        /// Request id the download was started with.
-        "requestId" => pub request_id: i64,
-    }
-
-    /// Which release to look up, the credential to look it up under, and the request id that makes the lookup cancellable.
-    pub(crate) struct GitHubReleaseLookupRequest {
-        /// The credential the lookup runs under, carried opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it. No credential travels: this selects one the runtime already holds. Omitted when the caller has no credential, which still succeeds against the public release repository at a lower rate limit.
-        "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
-        /// True runs the lookup under this connection's selected account, as `gitHubRelease.getSnapshot` does, instead of authInfo. It excludes authInfo. If the account cannot be captured, for example after a rejected login or revocation, the lookup uses the standard environment token, else no credential. Omission preserves ordinary lookups.
-        "connectionAccount" if is_none => pub connection_account: Option<bool>,
-        /// Which release to look up.
-        #[doc(hidden)]
-        "query" => pub(crate) query: GitHubReleaseQuery,
-        /// Request id from `gitHubRelease.allocateRequestId`. An id that was never registered, or one already used, is refused rather than silently running uncancellable.
-        "requestId" => pub request_id: i64,
-        /// The tag to look up. Required by the `tag` query and ignored by the others.
-        "value" if is_none => pub value: Option<String>,
-    }
-
-    /// Outcome of a release lookup. `releaseJson` is present only for `found`, and `message` only for the kinds that carry an explanation.
-    pub(crate) struct GitHubReleaseLookupResult {
-        /// How the lookup ended.
-        #[doc(hidden)]
-        "kind" => pub(crate) kind: GitHubReleaseLookupKind,
-        /// Why the lookup produced no release, phrased for a user.
-        "message" if is_none => pub message: Option<String>,
-        /// The release as GitHub's own JSON, verbatim. Carried as text rather than a modelled type so the contract does not have to track every field of GitHub's release payload, and so a caller reads the same shape the REST API documents.
-        "releaseJson" if is_none => pub release_json: Option<String>,
-    }
-
-    /// An asset in the release snapshot. GitHub field names remain unchanged.
-    pub(crate) struct GitHubReleaseSnapshotAsset {
-        /// The published download URL.
-        "browser_download_url" => pub browser_download_url: String,
-        /// The published asset filename.
-        "name" => pub name: String,
-    }
-
-    /// Release facts needed for update selection and admission. GitHub field names remain unchanged.
-    pub(crate) struct GitHubReleaseSnapshotEntry {
-        /// The published release assets.
-        #[doc(hidden)]
-        "assets" => pub(crate) assets: Vec<GitHubReleaseSnapshotAsset>,
-        /// Whether GitHub marks this release as a draft.
-        "draft" => pub draft: bool,
-        /// Whether GitHub marks this release as a prerelease.
-        "prerelease" => pub prerelease: bool,
-        /// The release tag.
-        "tag_name" => pub tag_name: String,
-    }
-
-    /// Immutable options for one connection-owned release snapshot.
-    pub(crate) struct GitHubReleaseSnapshotRequest {
-        /// The version embedded in the caller's build.
-        "buildVersion" => pub build_version: String,
-        /// Optional runtime version override. Invalid or noncanonical values do not replace buildVersion.
-        "cliVersionOverride" if is_none => pub cli_version_override: Option<String>,
-        /// The embedded package identity. Omission uses the existing development-version fallback rule.
-        #[doc(hidden)]
-        "packageIdentity" if is_none => pub(crate) package_identity: Option<GitHubReleasePackageIdentity>,
-        /// An unused id from gitHubRelease.allocateRequestId. Reuse the same id and options to read the same snapshot.
-        "requestId" => pub request_id: i64,
-        /// The release channel used for update selection.
-        #[doc(hidden)]
-        "updateChannel" => pub(crate) update_channel: GitHubReleaseUpdateChannel,
-    }
-
-    /// The release lookup succeeded.
-    pub(crate) struct GitHubReleaseSnapshotResultSuccess {
-        /// The newest release in the selected update channel, when one exists.
-        #[doc(hidden)]
-        "automaticUpdateCandidate" if is_none => pub(crate) automatic_update_candidate: Option<GitHubReleaseSnapshotEntry>,
-        /// Whether the running release is eligible for release admission.
-        "eligible" => pub eligible: bool,
-        /// Up to three stable releases, newest first.
-        #[doc(hidden)]
-        "latestStableReleases" => pub(crate) latest_stable_releases: Vec<GitHubReleaseSnapshotEntry>,
-        /// The original lookup duration in milliseconds.
-        "lookupDurationMs" => pub lookup_duration_ms: f64,
-        "outcome" => pub outcome: GitHubReleaseSnapshotResultSuccessOutcome,
-        /// Prereleases newer than the newest stable release, newest first.
-        #[doc(hidden)]
-        "prereleasesNewerThanLatestStable" => pub(crate) prereleases_newer_than_latest_stable: Vec<GitHubReleaseSnapshotEntry>,
-        /// The effective running version after the existing override rules.
-        "runningVersion" => pub running_version: String,
-        /// The original update channel.
-        #[doc(hidden)]
-        "updateChannel" => pub(crate) update_channel: GitHubReleaseUpdateChannel,
-    }
-
-    /// The release lookup failed.
-    pub(crate) struct GitHubReleaseSnapshotResultFailed {
-        /// The original user-facing lookup failure.
-        "error" => pub error: String,
-        /// The original lookup duration in milliseconds.
-        "lookupDurationMs" => pub lookup_duration_ms: f64,
-        "outcome" => pub outcome: GitHubReleaseSnapshotResultFailedOutcome,
-        /// The original update channel.
-        #[doc(hidden)]
-        "updateChannel" => pub(crate) update_channel: GitHubReleaseUpdateChannel,
-    }
-
-    /// Working-tree path whose owning GitHub repository should be resolved.
-    pub(crate) struct GitHubRepositoryAtPathRequest {
-        /// Absolute path to a directory inside the git working tree to resolve.
-        "path" => pub path: String,
-    }
-
     /// Owner, name, and host of a GitHub repository, as resolved from a git remote URL.
     pub struct GitHubRepositoryIdentity {
         /// Host the remote points at, for example `github.com` or a GitHub Enterprise hostname.
@@ -1036,22 +498,6 @@ experimental_wire! { wire_struct;
         "name" => pub name: String,
         /// Repository owner login (user or organization).
         "owner" => pub owner: String,
-    }
-
-    /// The GitHub repository that owns the requested path, when the selected remote (`origin`, else the first) is on a GitHub host.
-    pub(crate) struct GitHubRepositoryAtPathResult {
-        /// Resolved repository identity, or null when the selected remote resolves to no GitHub host.
-        "repository" if is_none => pub repository: Option<GitHubRepositoryIdentity>,
-    }
-
-    /// Selects a GitHub repository by its numeric repository id, and the credential to look it up under.
-    pub(crate) struct GitHubRepositoryByIdRequest {
-        /// Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// The credential the lookup runs under, carried opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it. Required: the endpoint answers per-account, so a repository invisible to this credential is reported as absent rather than refused.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// GitHub's own numeric identifier for the repository, as carried by API payloads that reference a repository by id rather than by owner and name.
-        "repositoryId" => pub repository_id: i64,
     }
 
     /// Client environment metadata describing the process that produced a telemetry event.
@@ -1184,18 +630,6 @@ experimental_wire! { wire_struct;
         "path" => pub path: String,
     }
 
-    /// A GitHub repository one of a working tree's remotes points at.
-    pub(crate) struct GitRemoteRepository {
-        /// GitHub host serving the repository, which is not `github.com` for a GitHub Enterprise remote.
-        "host" => pub host: String,
-        /// Repository name, without the owner.
-        "name" => pub name: String,
-        /// Account or organization owning the repository.
-        "owner" => pub owner: String,
-        /// Name of the first remote that produced this distinct repository entry, such as `origin` or `upstream`.
-        "remoteName" => pub remote_name: String,
-    }
-
     /// The remote names configured in a checkout.
     pub struct GitRemotesResult {
         /// Remote names in Git's order.
@@ -1210,19 +644,6 @@ experimental_wire! { wire_struct;
         "hostType" => pub host_type: SessionWorkingDirectoryContextHostType,
         /// Repository identifier.
         "identifier" => pub identifier: String,
-    }
-
-    /// Git working tree whose GitHub remotes should be listed.
-    pub(crate) struct GitReposFromRemotesRequest {
-        /// Absolute path to the root of the git working tree.
-        "gitRoot" => pub git_root: String,
-    }
-
-    /// The GitHub repositories a working tree's remotes point at.
-    pub(crate) struct GitReposFromRemotesResult {
-        /// One entry per distinct GitHub repository, in the order git reports the first remote for each repository. Empty when no remote points at a GitHub host, which a caller should read as `not connected to GitHub`. Failing to read the remotes is an error, not an empty list.
-        #[doc(hidden)]
-        "repositories" => pub(crate) repositories: Vec<GitRemoteRepository>,
     }
 
     /// A worktree for an issue or pull request.
@@ -1267,36 +688,6 @@ experimental_wire! { wire_struct;
         "gitRoot" => pub git_root: String,
         /// Maximum number of files to include.
         "maxFiles" => pub max_files: i64,
-    }
-
-    /// Attaches Mission Control polling and steering to this locally retained remote-session facade. Credentials remain with the runtime owner and resolve for each request.
-    pub(crate) struct RemoteAttachMissionControlRequest {
-        /// Registered credential owner, when the host uses one.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// Identity whose credential and endpoints the runtime resolves.
-        "authInfo" => pub auth_info: AuthIdentity,
-        /// Explicit Mission Control endpoint; omission derives it from the identity.
-        "baseUrl" if is_none => pub base_url: Option<String>,
-        /// Explicit frontend origin; omission derives it from the identity.
-        "frontendBaseUrl" if is_none => pub frontend_base_url: Option<String>,
-        /// Integration identifier sent to Mission Control.
-        "integrationId" => pub integration_id: String,
-        /// Previously observed events, including events excluded from replay.
-        "observedEventsJson" => pub observed_events_json: String,
-        /// Poll interval in milliseconds; omission uses the runtime default.
-        "pollIntervalMs" if is_none => pub poll_interval_ms: Option<i64>,
-        /// Public facade identifier used for the host's frontend URL registration.
-        "publicSessionId" => pub public_session_id: String,
-        /// Whether this facade permits steering.
-        "remoteSteerable" => pub remote_steerable: bool,
-        /// Repository name associated with the remote task.
-        "repositoryName" if is_none => pub repository_name: Option<String>,
-        /// Repository owner associated with the remote task.
-        "repositoryOwner" if is_none => pub repository_owner: Option<String>,
-        /// Whether the attachment provides remote JSON-RPC commands.
-        "rpcEnabled" => pub rpc_enabled: bool,
-        /// Cloud task whose events and commands this session follows.
-        "taskId" => pub task_id: String,
     }
 
     /// Remote control is connected to a local session.
@@ -1353,12 +744,6 @@ experimental_wire! { wire_struct;
         "attachId" if is_none => pub attach_id: Option<i64>,
     }
 
-    /// Reads the task link this host registered for a session it does not own.
-    pub(crate) struct RemoteGetRegisteredFrontendUrlRequest {
-        /// Public identity of the session that the task link was registered for.
-        "publicSessionId" => pub public_session_id: String,
-    }
-
     /// Authenticate resources using the connection owner's renewable credential.
     pub struct RemoteHostAuthenticateResourcesRequest {
         /// Additional protected resources to answer alongside advertised requirements.
@@ -1405,12 +790,6 @@ experimental_wire! { wire_struct;
     pub struct RemoteNotifySteerableChangedRequest {
         /// Whether the session now supports remote steering via GitHub. The runtime persists this as a `session.remote_steerable_changed` event so resume/replay sees the up-to-date capability.
         "remoteSteerable" => pub remote_steerable: bool,
-    }
-
-    /// Waits for the attached cloud task to publish session.start. Does not create a task or shut down the retained session.
-    pub(crate) struct RemoteWaitForStartRequest {
-        /// Maximum wait in milliseconds; omission uses the cloud startup default.
-        "timeoutMs" if is_none => pub timeout_ms: Option<i64>,
     }
 
     /// Compaction summary checkpoint to persist.
@@ -1552,16 +931,6 @@ experimental_wire! { wire_struct;
         /// Autopilot objective file content.
         "content" => pub content: String,
     }
-
-    /// One request-owned admission decision, sent only to its originating SDK connection.
-    pub(crate) struct RemoteCheckSendAdmissionParams {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-        /// Invocation identity supplied by the same client that owns the send.
-        "admissionId" => pub admission_id: String,
-        /// Recheck a deferred guard, or acknowledge the final irreversible admission.
-        "phase" => pub phase: AhpSessionAdmissionPhase,
-    }
 }
 
 wire_struct! {
@@ -1609,150 +978,6 @@ wire_struct! {
         "baseAccountId" => pub base_account_id: String,
         /// Account provider to authenticate.
         "kind" => pub kind: AccountAuthenticateBeginRequestMicrosoft365CopilotKind,
-    }
-
-    /// Creates a connection-owned authentication handle without starting a login flow.
-    pub(crate) struct AccountLoginProcessRequestOpen {
-        /// The original immutable authentication configuration.
-        #[doc(hidden)]
-        "context" => pub(crate) context: ProcessLoginContext,
-        "operation" => pub operation: AccountLoginProcessRequestOpenOperation,
-    }
-
-    /// Validates and persists a token through the original authentication handle.
-    pub(crate) struct AccountLoginProcessRequestToken {
-        /// The normalized GitHub host.
-        "host" => pub host: String,
-        "operation" => pub operation: AccountLoginProcessRequestTokenOperation,
-        /// The opaque handle returned by open.
-        "ownerId" => pub owner_id: String,
-        /// The user-supplied token. It is never returned.
-        "token" => pub token: String,
-    }
-
-    /// Starts the original device-code flow.
-    pub(crate) struct AccountLoginProcessRequestStartDevice {
-        /// The normalized GitHub host.
-        "host" => pub host: String,
-        "operation" => pub operation: AccountLoginProcessRequestStartDeviceOperation,
-        /// The opaque handle returned by open.
-        "ownerId" => pub owner_id: String,
-    }
-
-    /// Starts the original loopback browser flow with its existing deadline and PKCE behavior.
-    pub(crate) struct AccountLoginProcessRequestStartWeb {
-        /// The normalized GitHub host.
-        "host" => pub host: String,
-        "operation" => pub operation: AccountLoginProcessRequestStartWebOperation,
-        /// The opaque handle returned by open.
-        "ownerId" => pub owner_id: String,
-    }
-
-    /// Completes the owner's current authorization flow.
-    pub(crate) struct AccountLoginProcessRequestComplete {
-        "operation" => pub operation: AccountLoginProcessRequestCompleteOperation,
-        /// The opaque handle returned by open.
-        "ownerId" => pub owner_id: String,
-    }
-
-    /// Opens the authorization page for the owner's current flow.
-    pub(crate) struct AccountLoginProcessRequestOpenBrowser {
-        "operation" => pub operation: AccountLoginProcessRequestOpenBrowserOperation,
-        /// The opaque handle returned by open.
-        "ownerId" => pub owner_id: String,
-    }
-
-    /// Cancels the owner's active login operation or authorization flow without closing its credential owner.
-    pub(crate) struct AccountLoginProcessRequestCancelFlow {
-        "operation" => pub operation: AccountLoginProcessRequestCancelFlowOperation,
-        /// The opaque handle returned by open.
-        "ownerId" => pub owner_id: String,
-    }
-
-    /// Continues the same pending persistence operation after plaintext consent.
-    pub(crate) struct AccountLoginProcessRequestContinue {
-        /// Whether the user consented to plaintext credential storage.
-        "allowPlaintext" => pub allow_plaintext: bool,
-        "operation" => pub operation: AccountLoginProcessRequestContinueOperation,
-        /// The opaque handle returned by open.
-        "ownerId" => pub owner_id: String,
-    }
-
-    /// Evaluates both organization policy channels against the owner's current credential.
-    pub(crate) struct AccountLoginProcessRequestPolicy {
-        /// The original host's current policy inputs.
-        #[doc(hidden)]
-        "context" => pub(crate) context: ProcessLoginPolicyContext,
-        "operation" => pub operation: AccountLoginProcessRequestPolicyOperation,
-        /// The opaque handle returned by open.
-        "ownerId" => pub owner_id: String,
-    }
-
-    /// Removes only the credential that this owner currently resolves.
-    pub(crate) struct AccountLoginProcessRequestDiscard {
-        "operation" => pub operation: AccountLoginProcessRequestDiscardOperation,
-        /// The opaque handle returned by open.
-        "ownerId" => pub owner_id: String,
-    }
-
-    /// Cancels pending authorization and releases this owner.
-    pub(crate) struct AccountLoginProcessRequestClose {
-        "operation" => pub operation: AccountLoginProcessRequestCloseOperation,
-        /// The opaque handle returned by open.
-        "ownerId" => pub owner_id: String,
-    }
-
-    /// The original authentication owner is ready.
-    pub(crate) struct AccountLoginProcessResultOpened {
-        "kind" => pub kind: AccountLoginProcessResultOpenedKind,
-        /// The opaque owner identifier, usable only by this connection.
-        "ownerId" => pub owner_id: String,
-    }
-
-    /// The device-code instructions to present to the user.
-    pub(crate) struct AccountLoginProcessResultDeviceCode {
-        "kind" => pub kind: AccountLoginProcessResultDeviceCodeKind,
-        /// The code the user enters.
-        "userCode" => pub user_code: String,
-        /// The authorization page.
-        "verificationUri" => pub verification_uri: String,
-    }
-
-    /// The authorization page for the original loopback flow.
-    pub(crate) struct AccountLoginProcessResultWeb {
-        "kind" => pub kind: AccountLoginProcessResultWebKind,
-        /// The authorization URL.
-        "url" => pub url: String,
-    }
-
-    /// A persistence operation completed or requires user input.
-    pub(crate) struct AccountLoginProcessResultPersistence {
-        "kind" => pub kind: AccountLoginProcessResultPersistenceKind,
-        /// The original persistence result.
-        #[doc(hidden)]
-        "result" => pub(crate) result: ProcessLoginPersistence,
-    }
-
-    /// The organization policy verdict.
-    pub(crate) struct AccountLoginProcessResultPolicy {
-        /// The verdict from both original policy channels.
-        #[doc(hidden)]
-        "decision" => pub(crate) decision: ForceLoginOrgsDecision,
-        "kind" => pub kind: AccountLoginProcessResultPolicyKind,
-        /// Original policy warnings for the host's configured logger.
-        "warnings" => pub warnings: Vec<String>,
-    }
-
-    /// The current credential removal result.
-    pub(crate) struct AccountLoginProcessResultDiscarded {
-        "kind" => pub kind: AccountLoginProcessResultDiscardedKind,
-        /// Whether a credential was removed.
-        "removed" => pub removed: bool,
-    }
-
-    /// The requested browser or cleanup action completed.
-    pub(crate) struct AccountLoginProcessResultDone {
-        "kind" => pub kind: AccountLoginProcessResultDoneKind,
     }
 
     pub struct DiagnosticsReadResultEntriesItem {
@@ -2324,10 +1549,6 @@ pub type AuthValidationErrors = Vec<AuthValidationError>;
 #[doc = experimental_type_docs!()]
 pub type ClientMetadata = HashMap<String, String>;
 
-/// The resolved credential-owner state, or null when no account is available.
-#[doc = experimental_type_docs!()]
-pub(crate) type AccountResolveCurrentStateResult = Option<SessionAuthState>;
-
 /// List of all authenticated users
 #[doc = experimental_type_docs!()]
 pub type AccountGetAllUsersResult = Vec<AccountAllUsers>;
@@ -2363,31 +1584,6 @@ constant_enum! {
     pub enum AccountAuthenticateStepCompletedKind { Completed => "completed" },
     pub enum AccountAuthenticateStepFailedKind { Failed => "failed" }
 
-    pub(crate) enum AccountLoginProcessRequestOpenOperation { Open => "open" },
-    pub(crate) enum AccountLoginProcessRequestTokenOperation { Token => "token" },
-    pub(crate) enum AccountLoginProcessRequestStartDeviceOperation { StartDevice => "startDevice" },
-    pub(crate) enum AccountLoginProcessRequestStartWebOperation { StartWeb => "startWeb" },
-    pub(crate) enum AccountLoginProcessRequestCompleteOperation { Complete => "complete" },
-    pub(crate) enum AccountLoginProcessRequestOpenBrowserOperation { OpenBrowser => "openBrowser" },
-    pub(crate) enum AccountLoginProcessRequestCancelFlowOperation { CancelFlow => "cancelFlow" },
-    pub(crate) enum AccountLoginProcessRequestContinueOperation { Continue => "continue" },
-    pub(crate) enum AccountLoginProcessRequestPolicyOperation { Policy => "policy" },
-    pub(crate) enum AccountLoginProcessRequestDiscardOperation { Discard => "discard" },
-    pub(crate) enum AccountLoginProcessRequestCloseOperation { Close => "close" },
-    pub(crate) enum AccountLoginProcessResultOpenedKind { Opened => "opened" },
-    pub(crate) enum AccountLoginProcessResultDeviceCodeKind { DeviceCode => "deviceCode" },
-    pub(crate) enum AccountLoginProcessResultWebKind { Web => "web" },
-    pub(crate) enum AccountLoginProcessResultPersistenceKind { Persistence => "persistence" },
-    pub(crate) enum AccountLoginProcessResultPolicyKind { Policy => "policy" },
-    pub(crate) enum AccountLoginProcessResultDiscardedKind { Discarded => "discarded" },
-    pub(crate) enum AccountLoginProcessResultDoneKind { Done => "done" },
-    pub enum GitHubFetchResultResponseKind { Response => "response" },
-    pub enum GitHubFetchResultCircuitBreakerKind { CircuitBreaker => "circuit-breaker" },
-    pub enum GitHubFetchResultProxyResponseKind { ProxyResponse => "proxy-response" },
-    pub enum GitHubFetchResultFailedKind { Failed => "failed" },
-    pub(crate) enum GitHubReleaseSnapshotResultSuccessOutcome { Success => "success" },
-    pub(crate) enum GitHubReleaseSnapshotResultFailedOutcome { Failed => "failed" }
-
     /// Login flow step variant discriminator.
     pub enum AuthLoginStepOpenUrlKind { OpenUrl => "open-url" },
     pub enum AuthLoginStepInputRequiredKind { InputRequired => "input-required" },
@@ -2400,6 +1596,11 @@ constant_enum! {
     /// Diagnostic source identifying the typed details payload.
     pub enum DiagnosticEntrySource { Mcp => "mcp" },
     pub enum DiagnosticsReadResultEntriesItemSource { Mcp => "mcp" }
+
+    pub enum GitHubFetchResultResponseKind { Response => "response" },
+    pub enum GitHubFetchResultCircuitBreakerKind { CircuitBreaker => "circuit-breaker" },
+    pub enum GitHubFetchResultProxyResponseKind { ProxyResponse => "proxy-response" },
+    pub enum GitHubFetchResultFailedKind { Failed => "failed" }
 
     /// GitHub credential response variant discriminator.
     pub enum GitHubTokenAcquireResultTokenKind { Token => "token" },
@@ -2562,120 +1763,6 @@ experimental_wire! { closed_enum;
         Renamed => "renamed",
     }
 
-    /// Rolled-up state of one pull-request check. GitHub's own conclusions are collapsed to these three so a caller renders a check without enumerating every API conclusion.
-    pub(crate) enum GitHubPullRequestCheckStatus {
-        /// The check concluded successfully, or was neutral or skipped.
-        Pass => "pass",
-        /// The check concluded unsuccessfully, timed out, or was cancelled.
-        Fail => "fail",
-        /// The check has not concluded, or reported a conclusion with no settled meaning.
-        Pending => "pending",
-    }
-
-    /// Why a branch pull-request lookup reported what it did. The three unsuccessful outcomes are kept apart because each one asks the caller for something different.
-    pub(crate) enum GitHubBranchPullRequestLookupStatus {
-        /// A matching pull request was found and is carried in `pullRequest`.
-        Found => "found",
-        /// The credential resolved to no usable token, so the caller must authenticate.
-        NoToken => "no-token",
-        /// The search succeeded and the branch has no matching pull request.
-        NoPr => "no-pr",
-        /// The search itself could not be completed, so whether a pull request exists is unknown.
-        LookupFailed => "lookup-failed",
-    }
-
-    /// The export purpose that selects existing account policy and error messages.
-    pub(crate) enum GitHubSecretGistUseCase {
-        /// Export a session transcript under the existing session account policy.
-        Session => "session",
-        /// Export a research report under the existing research account policy.
-        Research => "research",
-        /// Export debug logs under the existing debug account policy.
-        Debug => "debug",
-        /// Export a prompt-mode session transcript and report upload errors without a share prefix.
-        Export => "export",
-    }
-
-    /// A runtime-owned GitHub or Copilot operation.
-    pub(crate) enum GitHubFetchOperation {
-        /// Check repository access.
-        RepositoryAccess => "repository-access",
-        /// Look up a branch.
-        BranchExists => "branch-exists",
-        /// Create a Copilot job.
-        JobCreate => "job-create",
-        /// Read a Copilot job.
-        JobStatus => "job-status",
-        /// List remote sessions.
-        SessionsList => "sessions-list",
-        /// Read one remote session.
-        SessionStatus => "session-status",
-        /// Resolve pull requests through GraphQL.
-        PullRequestsGraphql => "pull-requests-graphql",
-        /// Read a pull request.
-        PullRequest => "pull-request",
-        /// Read pull request files.
-        PullRequestFiles => "pull-request-files",
-    }
-
-    /// How an asset download ended. A caller tells a refused response from a transport failure or a cancellation by this alone, without parsing `message`.
-    pub(crate) enum GitHubReleaseDownloadKind {
-        /// The asset is on disk at `path`.
-        Downloaded => "downloaded",
-        /// GitHub answered with a status other than 2xx, including after the retry without the credential. `status` and `statusText` describe it.
-        HttpError => "http-error",
-        /// The downloaded bytes did not match `expectedSha256`, and the file was removed.
-        DigestMismatch => "digest-mismatch",
-        /// `gitHubRelease.cancel` abandoned the download, and any partial file was removed.
-        Cancelled => "cancelled",
-        /// The download failed for any other reason, described by `message`.
-        Failed => "failed",
-    }
-
-    /// How a release lookup ended. A caller tells a conclusive absence from a transport error by this alone, without parsing `message`.
-    pub(crate) enum GitHubReleaseLookupKind {
-        /// A release was found, and `releaseJson` carries it.
-        Found => "found",
-        /// The tag names no release. Conclusive, not a failure.
-        NotFound => "not-found",
-        /// The repository publishes no release matching the query at all.
-        NoRelease => "no-release",
-        /// GitHub refused the request for rate limiting. `message` is phrased for the user and already accounts for whether the lookup ran authenticated.
-        RateLimited => "rate-limited",
-        /// The lookup failed for any other reason, described by `message`.
-        Failed => "failed",
-    }
-
-    /// Which release to look up. Enumerated rather than free text because the runtime accepts exactly these and rejects anything else.
-    pub(crate) enum GitHubReleaseQuery {
-        /// The newest stable command-line release.
-        LatestStable => "latest-stable",
-        /// The newest prerelease command-line release, which is found by scanning recent releases rather than by asking for the latest one.
-        LatestPrerelease => "latest-prerelease",
-        /// The newest release of the desktop application.
-        LatestApp => "latest-app",
-        /// The release a specific tag names, supplied in `value`.
-        Tag => "tag",
-        /// Recent releases for process-scoped update and metrics decisions.
-        ReleaseList => "release-list",
-    }
-
-    /// Whether the caller runs a development build or a release package.
-    pub(crate) enum GitHubReleasePackageIdentity {
-        /// Development builds are not eligible for release admission.
-        Dev => "dev",
-        /// The caller runs a release package.
-        Release => "release",
-    }
-
-    /// The release channel used for update selection.
-    pub(crate) enum GitHubReleaseUpdateChannel {
-        /// Select the newest stable release.
-        Stable => "stable",
-        /// Select the newest published release marked as a prerelease. A stable-only feed has no candidate.
-        Prerelease => "prerelease",
-    }
-
     /// Per-session remote mode. "off" disables remote, "export" exports session events to GitHub without enabling remote steering, "on" enables both export and remote steering.
     pub enum RemoteSessionMode {
         /// Disable remote session export and steering.
@@ -2714,32 +1801,6 @@ experimental_wire! { untagged_enum;
         Failed(AccountAuthenticateStepFailed),
     }
 
-    /// A pre-session login action. Every action after open retains the same credential and persistence owner.
-    pub(crate) enum AccountLoginProcessRequest {
-        Open(AccountLoginProcessRequestOpen),
-        Token(AccountLoginProcessRequestToken),
-        StartDevice(AccountLoginProcessRequestStartDevice),
-        StartWeb(AccountLoginProcessRequestStartWeb),
-        Complete(AccountLoginProcessRequestComplete),
-        OpenBrowser(AccountLoginProcessRequestOpenBrowser),
-        CancelFlow(AccountLoginProcessRequestCancelFlow),
-        Continue(AccountLoginProcessRequestContinue),
-        Policy(AccountLoginProcessRequestPolicy),
-        Discard(AccountLoginProcessRequestDiscard),
-        Close(AccountLoginProcessRequestClose),
-    }
-
-    /// The result of one connection-owned pre-session login action.
-    pub(crate) enum AccountLoginProcessResult {
-        Opened(AccountLoginProcessResultOpened),
-        DeviceCode(AccountLoginProcessResultDeviceCode),
-        Web(AccountLoginProcessResultWeb),
-        Persistence(AccountLoginProcessResultPersistence),
-        Policy(AccountLoginProcessResultPolicy),
-        Discarded(AccountLoginProcessResultDiscarded),
-        Done(AccountLoginProcessResultDone),
-    }
-
     /// One step in an interactive login flow. The consumer acts on the step and calls advance to proceed. Browser-open is encoded as two distinct steps by design: `open-url` is CONSUMER-driven (the provider surfaces the authorize URL and the consumer opens it — github.com/GHEC web), while `needs-interaction` is PROVIDER-driven (the provider opens the browser or broker UI itself and does not surface a URL — Entra). A device-code flow surfaces its one-time code as `device-code`; the consumer shows the code, may open the verification URI, and calls advance, which resolves once the user has authorized the device.
     pub enum AuthLoginStep {
         OpenUrl(AuthLoginStepOpenUrl),
@@ -2749,20 +1810,6 @@ experimental_wire! { untagged_enum;
         Completed(AuthLoginStepCompleted),
         Error(AuthLoginStepError),
         DeviceCode(AuthLoginStepDeviceCode),
-    }
-
-    /// The HTTP response or a classified request failure.
-    pub(crate) enum GitHubFetchResult {
-        Response(GitHubFetchResultResponse),
-        CircuitBreaker(GitHubFetchResultCircuitBreaker),
-        ProxyResponse(GitHubFetchResultProxyResponse),
-        Failed(GitHubFetchResultFailed),
-    }
-
-    /// The shared release result with its original lookup duration. Runtime worker faults remain RPC errors.
-    pub(crate) enum GitHubReleaseSnapshotResult {
-        Success(GitHubReleaseSnapshotResultSuccess),
-        Failed(GitHubReleaseSnapshotResultFailed),
     }
 
     /// SDK host response to a GitHub credential request.
@@ -2863,53 +1910,6 @@ experimental_wire! { shared_wire_struct;
         "branch" => pub branch: String,
         /// Worktree directory.
         "path" => pub path: String,
-    }
-
-    /// Outcome of a branch pull-request lookup. `status` carries why, because 'not authenticated', 'no pull request' and 'the search failed' are three different answers and only the first two are conclusive.
-    pub(crate) struct GitHubBranchPullRequestLookupResult,
-    pub(crate) struct GitHubRepositoryLookupBranchPullRequestResult {
-        /// The matching pull request, or null for every status other than `found`.
-        "pullRequest" if is_none => pub pull_request: Option<GitHubBranchPullRequest>,
-        /// Why the lookup reported what it did.
-        #[doc(hidden)]
-        "status" => pub(crate) status: GitHubBranchPullRequestLookupStatus,
-    }
-
-    /// One registered GitHub request, shared by execution and cancellation.
-    pub(crate) struct GitHubFetchRequestId,
-    pub(crate) struct GitHubFetchAllocateRequestIdResult {
-        /// One fresh id from `gitHubFetch.allocateRequestId`.
-        "requestId" => pub request_id: i64,
-    }
-
-    /// A freshly registered request id. Registering it before the listing starts is what lets a cancel that races the request still find the owner listing slot. The id serves one listing only. Long-abandoned unused ids can be released by later allocations.
-    pub(crate) struct GitHubOwnersRequestIdResult,
-    pub(crate) struct GitHubOwnersNextRequestIdResult {
-        /// Request id to pass to `gitHubOwners.list` and, to abandon it, `gitHubOwners.cancel`.
-        "requestId" => pub request_id: i64,
-    }
-
-    /// Byte progress of a running download.
-    pub(crate) struct GitHubReleaseDownloadProgressResult,
-    pub(crate) struct GitHubReleaseGetDownloadProgressResult {
-        /// Bytes written so far.
-        "receivedBytes" => pub received_bytes: i64,
-        /// Size the server announced for the body. Omitted when it announced none.
-        "totalBytes" if is_none => pub total_bytes: Option<i64>,
-    }
-
-    /// A freshly registered request id. Registering it before the work starts is what lets a cancel that races the request still find something to cancel.
-    pub(crate) struct GitHubReleaseRequestIdResult,
-    pub(crate) struct GitHubReleaseAllocateRequestIdResult {
-        /// Request id to pass to `gitHubRelease.lookup` or `gitHubRelease.downloadAsset` and, to abandon the work, `gitHubRelease.cancel`.
-        "requestId" => pub request_id: i64,
-    }
-
-    /// The repository the requested id names, when the credential can see one.
-    pub(crate) struct GitHubRepositoryByIdResult,
-    pub(crate) struct GitHubRepositoryGetByIdResult {
-        /// Owner and name of the repository, or null when the id names no repository visible to the credential.
-        "repository" if is_none => pub repository: Option<GitHubRepositoryOwnerName>,
     }
 
     /// A completed move or an actionable recovery message.

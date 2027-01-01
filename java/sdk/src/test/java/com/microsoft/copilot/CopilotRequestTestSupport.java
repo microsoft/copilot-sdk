@@ -288,7 +288,11 @@ final class CopilotRequestTestSupport {
     }
 
     static HttpResponse<InputStream> jsonResponse(String body) {
-        return new StubHttpResponse(200, "application/json", body);
+        return jsonResponse(200, body);
+    }
+
+    static HttpResponse<InputStream> jsonResponse(int status, String body) {
+        return new StubHttpResponse(status, "application/json", body);
     }
 
     static HttpResponse<InputStream> sseResponse(String body) {

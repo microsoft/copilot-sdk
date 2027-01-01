@@ -22,10 +22,7 @@ async fn should_receive_session_created_lifecycle_event() {
         async |ctx| {
             let client = ctx.start_client().await;
             let created = client.subscribe_lifecycle();
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
 
             let event =
                 wait_for_lifecycle_event(created, "session.created lifecycle event", |event| {
@@ -185,10 +182,7 @@ async fn should_receive_session_updated_lifecycle_event_for_non_ephemeral_activi
         "should_receive_session_updated_lifecycle_event_for_non_ephemeral_activity",
         async |ctx| {
             let client = ctx.start_client().await;
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             let updated = client.subscribe_lifecycle();
 
             session
@@ -223,10 +217,7 @@ async fn should_receive_session_deleted_lifecycle_event_when_deleted() {
         "should_receive_session_deleted_lifecycle_event_when_deleted",
         async |ctx| {
             let client = ctx.start_client().await;
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             let session_id = session.id().clone();
             session
                 .send_and_wait("Say SESSION_DELETED_OK exactly.")

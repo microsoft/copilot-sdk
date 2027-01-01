@@ -316,7 +316,7 @@ class TestTools:
                 country_called.set_result(country)
             return ToolResult(text_result_for_llm=f"COUNTRY_{country.upper()}")
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             tools={
                 "definitions": [
@@ -344,9 +344,7 @@ class TestTools:
                     ),
                 ]
             },
-        )
-
-        try:
+        ) as session:
             assistant_message = await session.send_and_wait(
                 "Use lookup_city with 'Paris' and lookup_country with 'France' at the same time,"
                 " then combine both results in your reply.",
@@ -362,5 +360,3 @@ class TestTools:
             content = assistant_message.data.content or ""
             assert "CITY_PARIS" in content
             assert "COUNTRY_FRANCE" in content
-        finally:
-            await session.disconnect()

@@ -188,15 +188,14 @@ class TestSessionFs:
     ):
         provider_root = Path(ctx.work_dir) / "view-provider"
         file_path = "/sdk-provider-note.txt"
-        session = await session_fs_client.create_session(
+        async with await session_fs_client.create_session(
             permissions={"on_request": PermissionHandler.approve_all},
             state={
                 "create_session_fs_provider": lambda session: _TestSessionFsProvider(
                     provider_root, session.session_id, timestamp_tz=timestamp_tz
                 )
             },
-        )
-        try:
+        ) as session:
             stored_path = provider_path(provider_root, session.session_id, file_path)
             stored_path.parent.mkdir(parents=True, exist_ok=True)
             stored_path.write_text("provider note\n", encoding="utf-8")
@@ -209,8 +208,6 @@ class TestSessionFs:
             assert isinstance(result, dict)
             assert result["resultType"] == "success", result
             assert result["textResultForLlm"] == "provider note\n"
-        finally:
-            await session.disconnect()
 
     async def test_should_view_an_image_that_exists_only_in_the_binary_session_fs_provider(
         self, ctx: E2ETestContext

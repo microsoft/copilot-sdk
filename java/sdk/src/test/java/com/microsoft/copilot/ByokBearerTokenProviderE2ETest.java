@@ -7,27 +7,19 @@ package com.microsoft.copilot;
 import org.junit.jupiter.api.Tag;
 
 import static com.microsoft.copilot.CopilotRequestTestSupport.buildNonInferenceResponse;
+import static com.microsoft.copilot.CopilotRequestTestSupport.jsonResponse;
 import static com.microsoft.copilot.CopilotRequestTestSupport.newLlmClient;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpHeaders;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
-
-import javax.net.ssl.SSLSession;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -147,7 +139,7 @@ public class ByokBearerTokenProviderE2ETest {
             if (host != null && host.endsWith(".invalid")) {
                 captures.add(new CapturedRequest(request.uri().getHost(),
                         request.headers().firstValue("Authorization").orElse(null)));
-                return new StubHttpResponse(404, "{\"error\":{\"message\":\"fake byok endpoint\"}}");
+                return jsonResponse(404, "{\"error\":{\"message\":\"fake byok endpoint\"}}");
             }
             return buildNonInferenceResponse(request.uri().toString());
         }
@@ -159,59 +151,6 @@ public class ByokBearerTokenProviderE2ETest {
                 }
             }
             return null;
-        }
-    }
-
-    private static final class StubHttpResponse implements HttpResponse<InputStream> {
-
-        private final int status;
-        private final HttpHeaders headers;
-        private final byte[] body;
-
-        StubHttpResponse(int status, String body) {
-            this.status = status;
-            this.body = body.getBytes(StandardCharsets.UTF_8);
-            this.headers = HttpHeaders.of(Map.of("content-type", List.of("application/json")), (k, v) -> true);
-        }
-
-        @Override
-        public int statusCode() {
-            return status;
-        }
-
-        @Override
-        public HttpRequest request() {
-            return null;
-        }
-
-        @Override
-        public Optional<HttpResponse<InputStream>> previousResponse() {
-            return Optional.empty();
-        }
-
-        @Override
-        public HttpHeaders headers() {
-            return headers;
-        }
-
-        @Override
-        public InputStream body() {
-            return new ByteArrayInputStream(body);
-        }
-
-        @Override
-        public Optional<SSLSession> sslSession() {
-            return Optional.empty();
-        }
-
-        @Override
-        public URI uri() {
-            return null;
-        }
-
-        @Override
-        public HttpClient.Version version() {
-            return HttpClient.Version.HTTP_1_1;
         }
     }
 

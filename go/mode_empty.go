@@ -117,107 +117,45 @@ func (c *Client) systemMessageForMode(supplied *SystemMessageConfig) *SystemMess
 
 // applyConfigDefaultsForMode fills in empty-mode defaults on the session
 // config in place. App-supplied values win.
-func (c *Client) applyConfigDefaultsForMode(config *sessionOptions) {
+func (c *Client) applyConfigDefaultsForMode(config *sessionSetup) {
 	if c.options.Mode != ModeEmpty {
 		return
 	}
-	if config.EnableExperimentalMode == nil {
-		f := false
-		config.EnableExperimentalMode = &f
+	if config.Experiments.EnableExperimentalMode == nil {
+		config.Experiments.EnableExperimentalMode = Bool(false)
 	}
-	if config.EnableSessionTelemetry == nil {
-		f := false
-		config.EnableSessionTelemetry = &f
+	if config.GitHub.TelemetryEnabled == nil {
+		config.GitHub.TelemetryEnabled = Bool(false)
 	}
-	if config.SkipEmbeddingRetrieval == nil {
-		t := true
-		config.SkipEmbeddingRetrieval = &t
+	if config.State.SkipEmbeddingRetrieval == nil {
+		config.State.SkipEmbeddingRetrieval = Bool(true)
 	}
-	if config.EmbeddingCacheStorage == nil {
-		inMemory := "in-memory"
-		config.EmbeddingCacheStorage = &inMemory
+	if config.State.EmbeddingCacheStorage == nil {
+		config.State.EmbeddingCacheStorage = String("in-memory")
 	}
-	if config.EnableOnDemandInstructionDiscovery == nil {
-		f := false
-		config.EnableOnDemandInstructionDiscovery = &f
+	if config.Instructions.OnDemandDiscovery == nil {
+		config.Instructions.OnDemandDiscovery = Bool(false)
 	}
-	if config.EnableFileHooks == nil {
-		f := false
-		config.EnableFileHooks = &f
+	if config.Hooks.EnableRepositoryHooks == nil {
+		config.Hooks.EnableRepositoryHooks = Bool(false)
 	}
-	if config.EnableHostGitOperations == nil {
-		f := false
-		config.EnableHostGitOperations = &f
+	if config.Git.EnableHostGitOperations == nil {
+		config.Git.EnableHostGitOperations = Bool(false)
 	}
-	if config.EnableSessionStore == nil {
-		f := false
-		config.EnableSessionStore = &f
+	if config.State.EnableCrossSessionStore == nil {
+		config.State.EnableCrossSessionStore = Bool(false)
 	}
-	if config.EnableSkills == nil {
-		f := false
-		config.EnableSkills = &f
+	if config.Skills.Enabled == nil {
+		config.Skills.Enabled = Bool(false)
 	}
-	if config.Memory == nil {
-		config.Memory = &MemoryConfiguration{Enabled: false}
+	if config.State.Memory == nil {
+		config.State.Memory = &MemoryConfiguration{Enabled: false}
 	}
-	if config.MCPOAuthTokenStorage == "" {
-		config.MCPOAuthTokenStorage = "in-memory"
+	if config.MCP.OAuthTokenStorage == "" {
+		config.MCP.OAuthTokenStorage = "in-memory"
 	}
-	if config.CustomAgentsLocalOnly == nil {
-		localOnly := true
-		config.CustomAgentsLocalOnly = &localOnly
-	}
-}
-
-func (c *Client) applyResumeDefaultsForMode(config *resumeOptions) {
-	if c.options.Mode != ModeEmpty {
-		return
-	}
-	if config.EnableExperimentalMode == nil {
-		f := false
-		config.EnableExperimentalMode = &f
-	}
-	if config.EnableSessionTelemetry == nil {
-		f := false
-		config.EnableSessionTelemetry = &f
-	}
-	if config.SkipEmbeddingRetrieval == nil {
-		t := true
-		config.SkipEmbeddingRetrieval = &t
-	}
-	if config.EmbeddingCacheStorage == nil {
-		inMemory := "in-memory"
-		config.EmbeddingCacheStorage = &inMemory
-	}
-	if config.EnableOnDemandInstructionDiscovery == nil {
-		f := false
-		config.EnableOnDemandInstructionDiscovery = &f
-	}
-	if config.EnableFileHooks == nil {
-		f := false
-		config.EnableFileHooks = &f
-	}
-	if config.EnableHostGitOperations == nil {
-		f := false
-		config.EnableHostGitOperations = &f
-	}
-	if config.EnableSessionStore == nil {
-		f := false
-		config.EnableSessionStore = &f
-	}
-	if config.EnableSkills == nil {
-		f := false
-		config.EnableSkills = &f
-	}
-	if config.Memory == nil {
-		config.Memory = &MemoryConfiguration{Enabled: false}
-	}
-	if config.MCPOAuthTokenStorage == "" {
-		config.MCPOAuthTokenStorage = "in-memory"
-	}
-	if config.CustomAgentsLocalOnly == nil {
-		localOnly := true
-		config.CustomAgentsLocalOnly = &localOnly
+	if config.Agents.LocalDiscoveryOnly == nil {
+		config.Agents.LocalDiscoveryOnly = Bool(true)
 	}
 }
 
@@ -226,50 +164,51 @@ func (c *Client) applyResumeDefaultsForMode(config *resumeOptions) {
 // four overridable feature flags default to safe values; caller values win.
 // plugins.installed=[] is unconditional in empty mode. skills.includedBuiltinSkills
 // defaults to [] but callers can explicitly allow selected runtime-bundled skills.
-func (c *Client) updateSessionOptionsForMode(ctx context.Context, session *Session, base optBackInFields, deleteOnFailure bool) (*rpc.SessionUpdateOptionsParams, error) {
+func (c *Client) updateSessionOptionsForMode(ctx context.Context, session *Session, config *sessionSetup, deleteOnFailure bool) (*rpc.SessionUpdateOptionsParams, error) {
+	skipInstructions := config.Instructions.SkipCustomInstructions
+	localOnly := config.Agents.LocalDiscoveryOnly
+	coauthor := config.Git.CoauthorEnabled
+	manageSchedule := config.Tools.ManageScheduleEnabled
+	includedSkills := config.Skills.IncludedBuiltinSkills
 	patch := &rpc.SessionUpdateOptionsParams{}
 	hasAny := false
 	if c.options.Mode == ModeEmpty {
-		if base.SkipCustomInstructions == nil {
-			t := true
-			base.SkipCustomInstructions = &t
+		if skipInstructions == nil {
+			skipInstructions = Bool(true)
 		}
-		if base.CustomAgentsLocalOnly == nil {
-			t := true
-			base.CustomAgentsLocalOnly = &t
+		if localOnly == nil {
+			localOnly = Bool(true)
 		}
-		if base.CoauthorEnabled == nil {
-			f := false
-			base.CoauthorEnabled = &f
+		if coauthor == nil {
+			coauthor = Bool(false)
 		}
-		if base.ManageScheduleEnabled == nil {
-			f := false
-			base.ManageScheduleEnabled = &f
+		if manageSchedule == nil {
+			manageSchedule = Bool(false)
 		}
 		patch.Plugins = &rpc.SessionUpdatePluginOptions{Installed: []rpc.SessionInstalledPlugin{}}
-		if base.IncludedBuiltinSkills == nil {
-			base.IncludedBuiltinSkills = []string{}
+		if includedSkills == nil {
+			includedSkills = []string{}
 		}
 		hasAny = true
 	}
-	if base.SkipCustomInstructions != nil {
-		patch.Instructions = &rpc.SessionUpdateInstructionOptions{SkipCustomInstructions: base.SkipCustomInstructions}
+	if skipInstructions != nil {
+		patch.Instructions = &rpc.SessionUpdateInstructionOptions{SkipCustomInstructions: skipInstructions}
 		hasAny = true
 	}
-	if base.CustomAgentsLocalOnly != nil {
-		patch.Agents = &rpc.SessionUpdateAgentOptions{LocalDiscoveryOnly: base.CustomAgentsLocalOnly}
+	if localOnly != nil {
+		patch.Agents = &rpc.SessionUpdateAgentOptions{LocalDiscoveryOnly: localOnly}
 		hasAny = true
 	}
-	if base.CoauthorEnabled != nil {
-		patch.Git = &rpc.SessionUpdateGitOptions{CoauthorEnabled: base.CoauthorEnabled}
+	if coauthor != nil {
+		patch.Git = &rpc.SessionUpdateGitOptions{CoauthorEnabled: coauthor}
 		hasAny = true
 	}
-	if base.ManageScheduleEnabled != nil {
-		patch.Tools = &rpc.SessionUpdateToolOptions{ManageScheduleEnabled: base.ManageScheduleEnabled}
+	if manageSchedule != nil {
+		patch.Tools = &rpc.SessionUpdateToolOptions{ManageScheduleEnabled: manageSchedule}
 		hasAny = true
 	}
-	if base.IncludedBuiltinSkills != nil {
-		patch.Skills = &rpc.SessionUpdateSkillOptions{IncludedBuiltinSkills: base.IncludedBuiltinSkills}
+	if includedSkills != nil {
+		patch.Skills = &rpc.SessionUpdateSkillOptions{IncludedBuiltinSkills: includedSkills}
 		hasAny = true
 	}
 	if !hasAny {
@@ -290,14 +229,4 @@ func (c *Client) updateSessionOptionsForMode(ctx context.Context, session *Sessi
 		return nil, fmt.Errorf("failed to apply mode-specific session options: %w", err)
 	}
 	return patch, nil
-}
-
-// optBackInFields is the subset of sessionOptions / resumeOptions shared
-// by [Client.updateSessionOptionsForMode].
-type optBackInFields struct {
-	SkipCustomInstructions *bool
-	CustomAgentsLocalOnly  *bool
-	CoauthorEnabled        *bool
-	ManageScheduleEnabled  *bool
-	IncludedBuiltinSkills  []string
 }

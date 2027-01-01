@@ -1,10 +1,41 @@
-"""Live-event test helpers without E2E runtime or proxy initialization."""
+"""Session test helpers without E2E runtime or proxy initialization."""
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable, Coroutine
+from typing import Any
 
-from copilot.session import CopilotSession
+from copilot import CopilotClient, RuntimeConnection
+from copilot.client import CloudSessionOptions, CloudSessionRepository
+from copilot.session import CopilotSession, PermissionHandler
 from copilot.session_events import SessionErrorData, SessionEvent
+
+
+def loopback_client() -> CopilotClient:
+    return CopilotClient(mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234))
+
+
+def stdio_client(cli_path: str) -> CopilotClient:
+    return CopilotClient(
+        mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=cli_path)
+    )
+
+
+def sdk_cloud_session_options() -> CloudSessionOptions:
+    return CloudSessionOptions(
+        repository=CloudSessionRepository(owner="github", name="copilot-sdk", branch="main")
+    )
+
+
+def create_approve_all_session(client: CopilotClient) -> Awaitable[CopilotSession]:
+    return client.create_session(permissions={"on_request": PermissionHandler.approve_all})
+
+
+def resume_approve_all_session(
+    client: CopilotClient, session_id: str
+) -> Coroutine[Any, Any, CopilotSession]:
+    return client.resume_session(
+        session_id, permissions={"on_request": PermissionHandler.approve_all}
+    )
 
 
 def wait_for_event(

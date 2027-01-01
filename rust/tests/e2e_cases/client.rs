@@ -190,10 +190,7 @@ async fn should_not_throw_when_disposing_session_after_stopping_client() {
         "should_not_throw_when_disposing_session_after_stopping_client",
         async |ctx| {
             let client = ctx.start_client().await;
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
 
             client.stop().await.expect("stop client");
             drop(session);

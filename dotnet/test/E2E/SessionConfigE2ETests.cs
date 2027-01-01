@@ -562,11 +562,7 @@ public class SessionConfigE2ETests(E2ETestFixture fixture, ITestOutputHelper out
         var sessionId = session1.SessionId;
         var port = client.RuntimePort
             ?? throw new InvalidOperationException("The handler-backed E2E client must use TCP transport to support multi-client resume.");
-        await using var resumeClient = Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: connectionToken)
-        });
+        await using var resumeClient = Ctx.CreateTcpPeer(port, connectionToken);
 
         var session2 = await Ctx.ResumeSessionAsync(resumeClient, sessionId, new ResumeSessionOptions
         { GitHub = new SessionGitHubOptions { Capi = new CapiSessionOptions { Enabled = false } }, Model = "claude-sonnet-5", Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll }, Inference = ByokTestOptions.Inference(CreateAnthropicProvider(), new SessionInferenceOptions { EnableCitations = true }) });

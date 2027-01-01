@@ -96,12 +96,11 @@ class TestScenarioCanvas:
         client, capture_path = create_scenario_client(ctx, f"canvas-error-{operation}")
         handler = _ScenarioCanvasHandler(operation)
         try:
-            session = await client.create_session(
+            async with await client.create_session(
                 session_id="scenario-session",
                 canvases={"definitions": [_counter_canvas()], "handler": handler},
                 permissions={"on_request": PermissionHandler.approve_all},
-            )
-            try:
+            ):
                 calls = _operation_calls(handler, operation)
                 assert len(calls) == 1
                 assert calls[0].session_id == "scenario-session"
@@ -127,8 +126,6 @@ class TestScenarioCanvas:
                         },
                     }
                 ]
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
@@ -139,12 +136,11 @@ class TestScenarioCanvas:
         client, capture_path = create_scenario_client(ctx, "canvas-error-open")
         handler = _ScenarioCanvasHandler("open", structured=False)
         try:
-            session = await client.create_session(
+            async with await client.create_session(
                 session_id="scenario-session",
                 canvases={"definitions": [_counter_canvas()], "handler": handler},
                 permissions={"on_request": PermissionHandler.approve_all},
-            )
-            try:
+            ):
                 capture = read_scenario_capture(capture_path)
                 assert capture["callbackResponses"][0]["error"] == {
                     "code": -32603,
@@ -154,8 +150,6 @@ class TestScenarioCanvas:
                         "message": "open failed unexpectedly",
                     },
                 }
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 

@@ -1,14 +1,14 @@
 use std::ffi::OsString;
 use std::future::Future;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream, ToSocketAddrs};
+use std::net::{TcpStream, ToSocketAddrs};
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
 use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::LazyLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, LazyLock, OnceLock};
 use std::time::{Duration, Instant};
 
 use copilot_sdk::handler::ApproveAllHandler;
@@ -22,6 +22,7 @@ use copilot_sdk::{
 use futures_util::FutureExt;
 use serde_json::json;
 use tokio::sync::{Mutex, Semaphore};
+use tracing::{instrument::WithSubscriber, span};
 
 static E2E_CONCURRENCY: LazyLock<Semaphore> = LazyLock::new(|| Semaphore::new(e2e_concurrency()));
 static SHARED_E2E_RUNTIME: LazyLock<tokio::runtime::Runtime> = LazyLock::new(|| {
@@ -36,9 +37,42 @@ const PROXY_STARTUP_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub const DEFAULT_TEST_TOKEN: &str = "rust-e2e-token";
 
-pub fn free_tcp_port() -> u16 {
-    let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind free TCP port");
-    listener.local_addr().expect("local addr").port()
+// Client::spawn_tcp consumes the CLI's readiness line. Both the port wait and
+// connect events on the startup future carry the assigned port as a number.
+#[derive(Default)]
+struct ListeningPort(OnceLock<u16>);
+
+impl tracing::field::Visit for &ListeningPort {
+    fn record_u64(&mut self, field: &tracing::field::Field, value: u64) {
+        if field.name() == "port" && value != 0 {
+            let port = u16::try_from(value).expect("valid TCP port");
+            assert_eq!(*self.0.get_or_init(|| port), port, "conflicting TCP ports");
+        }
+    }
+
+    fn record_debug(&mut self, _: &tracing::field::Field, _: &dyn std::fmt::Debug) {}
+}
+
+impl tracing::Subscriber for ListeningPort {
+    fn enabled(&self, metadata: &tracing::Metadata<'_>) -> bool {
+        metadata.is_event()
+            && metadata.target() == "copilot_sdk"
+            && metadata.fields().field("port").is_some()
+    }
+
+    fn event(&self, event: &tracing::Event<'_>) {
+        let mut visitor = self;
+        event.record(&mut visitor);
+    }
+
+    fn new_span(&self, _: &span::Attributes<'_>) -> span::Id {
+        unreachable!("only events are enabled")
+    }
+
+    fn record(&self, _: &span::Id, _: &span::Record<'_>) {}
+    fn record_follows_from(&self, _: &span::Id, _: &span::Id) {}
+    fn enter(&self, _: &span::Id) {}
+    fn exit(&self, _: &span::Id) {}
 }
 
 /// Fixed client options for one explicitly declared shared E2E group.
@@ -461,18 +495,37 @@ impl E2eContext {
             .expect("start E2E client")
     }
 
-    pub async fn start_tcp_server(&self, port: u16, token: &str) -> Client {
-        Client::start(
-            self.client_options_with_transport(RuntimeConnection::SpawnedTcp(
-                SpawnedTcpRuntimeOptions {
-                    process: Default::default(),
-                    port,
-                    connection_token: Some(token.to_owned()),
-                },
-            )),
+    pub async fn start_tcp_server(&self, token: &str) -> (Client, u16) {
+        self.start_tcp_server_with_options(token, std::convert::identity)
+            .await
+    }
+
+    pub async fn start_tcp_server_with_options(
+        &self,
+        token: &str,
+        configure: impl FnOnce(ClientOptions) -> ClientOptions,
+    ) -> (Client, u16) {
+        let options = self.client_options_with_transport(RuntimeConnection::SpawnedTcp(
+            SpawnedTcpRuntimeOptions {
+                process: Default::default(),
+                port: 0,
+                connection_token: Some(token.to_owned()),
+            },
+        ));
+        // With just one dispatcher, tracing can cache a callsite as disabled
+        // if a concurrent client without a subscriber reaches it first.
+        static UNSCOPED: LazyLock<tracing::Dispatch> =
+            LazyLock::new(|| tracing::Dispatch::new(tracing::subscriber::NoSubscriber::default()));
+        LazyLock::force(&UNSCOPED);
+        let port = Arc::new(ListeningPort::default());
+        let server = Client::start(configure(options))
+            .with_subscriber(port.clone())
+            .await
+            .expect("start TCP server client");
+        (
+            server,
+            *port.0.get().expect("SDK reported the listening port"),
         )
-        .await
-        .expect("start TCP server client")
     }
 
     pub async fn start_external_client(&self, port: u16, token: &str) -> Client {
@@ -522,6 +575,16 @@ impl E2eContext {
             .with_working_directory(self.work_dir())
             .with_permissions(|group| group.with_on_request(std::sync::Arc::new(ApproveAllHandler)))
             .with_github(|group| group.with_token(DEFAULT_TEST_TOKEN))
+    }
+
+    pub async fn create_approve_all_session(
+        &self,
+        client: &Client,
+    ) -> copilot_sdk::session::Session {
+        client
+            .create_session(self.approve_all_session_config())
+            .await
+            .expect("create session")
     }
 
     pub fn set_default_copilot_user(&self) {
@@ -1086,6 +1149,17 @@ pub fn capi_meta_body(models: serde_json::Value) -> serde_json::Value {
             ],
         },
     })
+}
+
+pub async fn send_for_assistant_message(
+    session: &copilot_sdk::session::Session,
+    prompt: &str,
+) -> SessionEvent {
+    session
+        .send_and_wait(prompt)
+        .await
+        .expect("send")
+        .expect("assistant message")
 }
 
 pub fn assistant_message_content(event: &SessionEvent) -> String {

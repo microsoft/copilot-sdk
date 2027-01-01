@@ -113,9 +113,7 @@ func TestSessionConfigE2E(t *testing.T) {
 		requireNoError(t, err, "Failed to create session")
 
 		// Turn 1: vision off — no image_url expected
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: viewImagePrompt}); err != nil {
-			t.Fatalf("Failed to send message: %v", err)
-		}
+		requireTurnSuccess(t, session, viewImagePrompt, "Failed to send message")
 
 		trafficAfterT1, err := ctx.GetExchanges()
 		requireNoError(t, err, "Failed to get exchanges")
@@ -135,9 +133,7 @@ func TestSessionConfigE2E(t *testing.T) {
 		}
 
 		// Turn 2: vision on — image_url expected in new exchanges
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: viewImagePrompt}); err != nil {
-			t.Fatalf("Failed to send second message: %v", err)
-		}
+		requireTurnSuccess(t, session, viewImagePrompt, "Failed to send second message")
 
 		trafficAfterT2, err := ctx.GetExchanges()
 		requireNoError(t, err, "Failed to get exchanges after turn 2")
@@ -157,9 +153,7 @@ func TestSessionConfigE2E(t *testing.T) {
 		requireNoError(t, err, "Failed to create session")
 
 		// Turn 1: vision on — image_url expected
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: viewImagePrompt}); err != nil {
-			t.Fatalf("Failed to send message: %v", err)
-		}
+		requireTurnSuccess(t, session, viewImagePrompt, "Failed to send message")
 
 		trafficAfterT1, err := ctx.GetExchanges()
 		requireNoError(t, err, "Failed to get exchanges")
@@ -179,9 +173,7 @@ func TestSessionConfigE2E(t *testing.T) {
 		}
 
 		// Turn 2: vision off — no image_url expected in new exchanges
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: viewImagePrompt}); err != nil {
-			t.Fatalf("Failed to send second message: %v", err)
-		}
+		requireTurnSuccess(t, session, viewImagePrompt, "Failed to send second message")
 
 		trafficAfterT2, err := ctx.GetExchanges()
 		requireNoError(t, err, "Failed to get exchanges after turn 2")
@@ -327,13 +319,9 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		_, err = session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "What is 1+1?"})
 		requireNoError(t, err, "SendAndWait failed")
 
-		exchanges, err := ctx.GetExchanges()
-		requireNoError(t, err, "GetExchanges failed")
-		if len(exchanges) != 1 {
-			t.Fatalf("Expected exactly 1 exchange, got %d", len(exchanges))
-		}
-		if !exchangeHasHeader(exchanges[0], "user-agent", clientName) {
-			t.Errorf("Expected user-agent to contain %q, got %v", clientName, exchanges[0].RequestHeaders)
+		exchange := requireSingleExchange(t, ctx)
+		if !exchangeHasHeader(exchange, "user-agent", clientName) {
+			t.Errorf("Expected user-agent to contain %q, got %v", clientName, exchange.RequestHeaders)
 		}
 	})
 
@@ -347,16 +335,12 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 			t.Errorf("Expected response to contain '2', got %v", message)
 		}
 
-		exchanges, err := ctx.GetExchanges()
-		requireNoError(t, err, "GetExchanges failed")
-		if len(exchanges) != 1 {
-			t.Fatalf("Expected exactly 1 exchange, got %d", len(exchanges))
+		exchange := requireSingleExchange(t, ctx)
+		if !exchangeHasHeader(exchange, "authorization", "Bearer test-provider-key") {
+			t.Errorf("Expected authorization header to contain 'Bearer test-provider-key', got %v", exchange.RequestHeaders)
 		}
-		if !exchangeHasHeader(exchanges[0], "authorization", "Bearer test-provider-key") {
-			t.Errorf("Expected authorization header to contain 'Bearer test-provider-key', got %v", exchanges[0].RequestHeaders)
-		}
-		if !exchangeHasHeader(exchanges[0], providerHeaderName, "create-provider-header") {
-			t.Errorf("Expected %s header to contain 'create-provider-header', got %v", providerHeaderName, exchanges[0].RequestHeaders)
+		if !exchangeHasHeader(exchange, providerHeaderName, "create-provider-header") {
+			t.Errorf("Expected %s header to contain 'create-provider-header', got %v", providerHeaderName, exchange.RequestHeaders)
 		}
 	})
 
@@ -376,16 +360,12 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 			t.Errorf("Expected response to contain '4', got %v", message)
 		}
 
-		exchanges, err := ctx.GetExchanges()
-		requireNoError(t, err, "GetExchanges failed")
-		if len(exchanges) != 1 {
-			t.Fatalf("Expected exactly 1 exchange, got %d", len(exchanges))
+		exchange := requireSingleExchange(t, ctx)
+		if !exchangeHasHeader(exchange, "authorization", "Bearer test-provider-key") {
+			t.Errorf("Expected authorization header to contain 'Bearer test-provider-key', got %v", exchange.RequestHeaders)
 		}
-		if !exchangeHasHeader(exchanges[0], "authorization", "Bearer test-provider-key") {
-			t.Errorf("Expected authorization header to contain 'Bearer test-provider-key', got %v", exchanges[0].RequestHeaders)
-		}
-		if !exchangeHasHeader(exchanges[0], providerHeaderName, "resume-provider-header") {
-			t.Errorf("Expected %s header to contain 'resume-provider-header', got %v", providerHeaderName, exchanges[0].RequestHeaders)
+		if !exchangeHasHeader(exchange, providerHeaderName, "resume-provider-header") {
+			t.Errorf("Expected %s header to contain 'resume-provider-header', got %v", providerHeaderName, exchange.RequestHeaders)
 		}
 	})
 
@@ -413,13 +393,9 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		_, err = session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "What is 1+1?"})
 		requireNoError(t, err, "SendAndWait failed")
 
-		exchanges, err := ctx.GetExchanges()
-		requireNoError(t, err, "GetExchanges failed")
-		if len(exchanges) != 1 {
-			t.Fatalf("Expected exactly 1 exchange, got %d", len(exchanges))
-		}
-		if exchanges[0].Request.Model != "test-wire-model" {
-			t.Errorf("Expected request model to be 'test-wire-model', got %q", exchanges[0].Request.Model)
+		exchange := requireSingleExchange(t, ctx)
+		if exchange.Request.Model != "test-wire-model" {
+			t.Errorf("Expected request model to be 'test-wire-model', got %q", exchange.Request.Model)
 		}
 	})
 
@@ -439,13 +415,9 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 		_, err = session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "What is 1+1?"})
 		requireNoError(t, err, "SendAndWait failed")
 
-		exchanges, err := ctx.GetExchanges()
-		requireNoError(t, err, "GetExchanges failed")
-		if len(exchanges) != 1 {
-			t.Fatalf("Expected exactly 1 exchange, got %d", len(exchanges))
-		}
-		if exchanges[0].Request.Model != "claude-sonnet-5" {
-			t.Errorf("Expected request model to be 'claude-sonnet-5', got %q", exchanges[0].Request.Model)
+		exchange := requireSingleExchange(t, ctx)
+		if exchange.Request.Model != "claude-sonnet-5" {
+			t.Errorf("Expected request model to be 'claude-sonnet-5', got %q", exchange.Request.Model)
 		}
 	})
 
@@ -510,12 +482,8 @@ func TestSessionConfigExtrasE2E(t *testing.T) {
 			t.Errorf("Expected response to contain 'RESUME_SYSTEM_MESSAGE_SENTINEL', got %v", message)
 		}
 
-		exchanges, err := ctx.GetExchanges()
-		requireNoError(t, err, "GetExchanges failed")
-		if len(exchanges) != 1 {
-			t.Fatalf("Expected exactly 1 exchange, got %d", len(exchanges))
-		}
-		if !strings.Contains(getSystemMessage(exchanges[0]), resumeInstruction) {
+		exchange := requireSingleExchange(t, ctx)
+		if !strings.Contains(getSystemMessage(exchange), resumeInstruction) {
 			t.Errorf("Expected system message to contain %q", resumeInstruction)
 		}
 	})

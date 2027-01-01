@@ -212,37 +212,6 @@ experimental_wire! { wire_struct;
         /// Workflow invocation options.
         "options" if is_none => pub options: Option<WorkflowRunOptions>,
     }
-
-    /// Internal parameters for resuming a workflow run from a tool.
-    pub(crate) struct WorkflowToolResumeRequest {
-        /// Optional per-invocation resource ceiling overrides.
-        "limits" if is_none => pub limits: Option<WorkflowRunLimits>,
-        /// Workflow run identifier.
-        "runId" => pub run_id: String,
-        /// Opaque identifier of the originating tool call.
-        "toolCallId" if is_none => pub tool_call_id: Option<String>,
-    }
-
-    /// Options for an internal tool-originated workflow invocation.
-    pub(crate) struct WorkflowToolRunOptions {
-        /// Per-invocation resource ceiling overrides.
-        "limits" if is_none => pub limits: Option<WorkflowRunLimits>,
-        /// Run identifier whose journal and progress should seed this resumed run.
-        "resumeFromRunId" if is_none => pub resume_from_run_id: Option<String>,
-    }
-
-    /// Internal parameters for invoking a registered workflow from a tool.
-    pub(crate) struct WorkflowToolRunRequest {
-        /// Workflow input value.
-        "args" => pub args: serde_json::Value,
-        /// Registered workflow name.
-        "name" => pub name: String,
-        /// Tool-originated workflow invocation options.
-        #[doc(hidden)]
-        "options" if is_none => pub(crate) options: Option<WorkflowToolRunOptions>,
-        /// Opaque identifier of the originating tool call.
-        "toolCallId" if is_none => pub tool_call_id: Option<String>,
-    }
 }
 
 experimental_wire! { empty_record;

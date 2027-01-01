@@ -299,6 +299,18 @@ public sealed class E2ETestContext : IAsyncDisposable
         return env!;
     }
 
+    internal CopilotClient CreateTcpServerClient(string connectionToken) => CreateClient(new CopilotClientOptions
+    {
+        Mode = CopilotClientMode.CodingAgent,
+        Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: connectionToken)
+    });
+
+    internal CopilotClient CreateTcpPeer(int port, string connectionToken) => CreateClient(new CopilotClientOptions
+    {
+        Mode = CopilotClientMode.CodingAgent,
+        Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: connectionToken)
+    });
+
     public CopilotClient CreateClient(
         CopilotClientOptions? options = null,
         bool autoInjectGitHubToken = true,

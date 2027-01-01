@@ -46,11 +46,7 @@ public abstract class MultiClientFixture(string connectionToken) : IAsyncLifetim
     }
 
     internal CopilotClient CreatePeer(int port) =>
-        Ctx.CreateClient(options: new CopilotClientOptions
-        {
-            Mode = CopilotClientMode.CodingAgent,
-            Runtime = RuntimeConnection.ForTcp("127.0.0.1", port, connectionToken: connectionToken)
-        });
+        Ctx.CreateTcpPeer(port, connectionToken);
 
     public async Task DisposeAsync()
     {

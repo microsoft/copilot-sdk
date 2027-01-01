@@ -12,6 +12,7 @@ import asyncio
 import pytest
 import pytest_asyncio
 
+from _session_test_helpers import create_approve_all_session
 from copilot import CopilotClient
 from copilot.session import (
     ElicitationContext,
@@ -105,9 +106,7 @@ class TestUiElicitationMultiClient:
         from copilot.session import CommandDefinition
         from copilot.session_events import CommandsChangedData
 
-        session1 = await mctx.client1.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session1 = await create_approve_all_session(mctx.client1)
 
         commands_changed = asyncio.Event()
         captured: list = []
@@ -123,7 +122,7 @@ class TestUiElicitationMultiClient:
         async def deploy_handler(_ctx):
             return None
 
-        session2 = await mctx.client2.resume_session(
+        async with await mctx.client2.resume_session(
             session1.session_id,
             permissions={"on_request": PermissionHandler.approve_all},
             interaction={
@@ -135,24 +134,18 @@ class TestUiElicitationMultiClient:
                     ),
                 ]
             },
-        )
-
-        try:
+        ):
             await commands_changed.wait()
             assert captured
             commands = captured[-1].commands or []
             assert any(c.name == "deploy" and c.description == "Deploy the app" for c in commands)
-        finally:
-            await session2.disconnect()
 
     async def test_capabilities_changed_when_elicitation_provider_disconnects(
         self, mctx: ElicitationMultiClientContext
     ):
         """capabilities.changed fires when elicitation provider disconnects."""
         # Client 1 creates session without elicitation
-        session1 = await mctx.client1.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session1 = await create_approve_all_session(mctx.client1)
         assert session1.capabilities.get("ui", {}).get("elicitation") in (False, None)
 
         # Wait for elicitation to become available

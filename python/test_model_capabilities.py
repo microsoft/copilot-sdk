@@ -4,13 +4,12 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+from _session_test_helpers import loopback_client
 from copilot import (
-    CopilotClient,
     Model,
     ModelCapabilitiesLimits,
     ModelCapabilitiesOverride,
     ModelCapabilitiesOverrideLimits,
-    RuntimeConnection,
 )
 from copilot.session import CopilotSession, PermissionHandler
 
@@ -45,9 +44,7 @@ async def test_session_operations_forward_capability_limits(operation):
         return response
 
     rpc = Mock(request=AsyncMock(side_effect=request))
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     client._client = rpc
     client._state = "connected"
     capabilities = ModelCapabilitiesOverride(
@@ -88,9 +85,7 @@ async def test_session_operations_forward_provider_context_limit(operation, cont
         return response
 
     rpc = Mock(request=AsyncMock(side_effect=request))
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     client._client = rpc
     client._state = "connected"
     model = {"id": "custom", "provider": "example", "max_prompt_tokens": 900_000}
@@ -123,9 +118,7 @@ async def test_session_operations_forward_provider_context_limit(operation, cont
 
 
 def test_named_model_capabilities_use_the_same_wire_contract():
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     capabilities = ModelCapabilitiesOverride(
         limits=ModelCapabilitiesOverrideLimits(max_context_window_tokens=1_048_576)
     )
@@ -149,9 +142,7 @@ async def test_session_operations_preserve_local_model_metadata(operation):
         return response
 
     rpc = Mock(request=AsyncMock(side_effect=request))
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     client._client = rpc
     client._state = "connected"
     annotation = {"source": "azureml", "future": [None, True, 9007199254740993]}

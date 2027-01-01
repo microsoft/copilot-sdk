@@ -1,6 +1,6 @@
 //! System message transform callbacks for customizing agent prompts.
 //!
-//! Implement [`SystemMessageTransform`](crate::transforms::SystemMessageTransform) to intercept and modify system prompt
+//! Implement [`SystemMessageTransform`] to intercept and modify system prompt
 //! sections during session creation. The CLI sends the current content for
 //! each section the transform registered, and the SDK returns the modified
 //! content.

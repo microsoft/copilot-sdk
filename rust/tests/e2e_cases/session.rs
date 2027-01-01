@@ -272,10 +272,7 @@ async fn should_throw_error_when_resuming_non_existent_session() {
 #[tokio::test]
 async fn should_abort_a_session() {
     E2E.run("should_abort_a_session", async |ctx, client| {
-        let session = client
-            .create_session(ctx.approve_all_session_config())
-            .await
-            .expect("create session");
+        let session = ctx.create_approve_all_session(&client).await;
         let tool_start = tokio::spawn(wait_for_event(
             session.subscribe(),
             "tool.execution_start",
@@ -371,10 +368,7 @@ async fn should_resume_a_session_using_a_new_client() {
         "should_resume_a_session_using_a_new_client",
         async |ctx| {
             let client = ctx.start_client().await;
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             let session_id = session.id().clone();
 
             assert!(ask(&session, "What is 1+1?").await.contains('2'));
@@ -507,10 +501,7 @@ async fn sendandwait_blocks_until_session_idle_and_returns_final_assistant_messa
     E2E.run(
         "sendandwait_blocks_until_session_idle_and_returns_final_assistant_message",
         async |ctx, client| {
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             let mut events = session.subscribe();
 
             let response = session
@@ -548,10 +539,7 @@ async fn sendandwait_blocks_until_session_idle_and_returns_final_assistant_messa
 #[tokio::test]
 async fn should_get_session_metadata_by_id() {
     E2E.run("should_get_session_metadata_by_id", async |ctx, client| {
-        let session = client
-            .create_session(ctx.approve_all_session_config())
-            .await
-            .expect("create session");
+        let session = ctx.create_approve_all_session(&client).await;
         let session_id = session.id().clone();
 
         session.send_and_wait("Say hello").await.expect("send");
@@ -591,10 +579,7 @@ async fn should_get_session_metadata_by_id() {
 #[tokio::test]
 async fn sendandwait_throws_on_timeout() {
     E2E.run("sendandwait_throws_on_timeout", async |ctx, client| {
-        let session = client
-            .create_session(ctx.approve_all_session_config())
-            .await
-            .expect("create session");
+        let session = ctx.create_approve_all_session(&client).await;
         let idle = tokio::spawn(wait_for_event(
             session.subscribe(),
             "session.idle after timeout abort",
@@ -657,10 +642,7 @@ async fn should_set_model_with_reasoningeffort() {
         "should_set_model_with_reasoningeffort",
         async |ctx| {
             let client = ctx.start_client().await;
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             let model_changed = tokio::spawn(wait_for_event(
                 session.subscribe(),
                 "session.model_change with reasoning effort",
@@ -829,10 +811,7 @@ async fn should_log_messages_at_various_levels() {
     E2E.run(
         "should_log_messages_at_various_levels",
         async |ctx, client| {
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             let mut events = session.subscribe();
 
             session.log("Info message", None).await.expect("info log");
@@ -957,10 +936,7 @@ async fn should_send_with_file_attachment() {
     E2E.run("should_send_with_file_attachment", async |ctx, client| {
         let file_path = ctx.work_dir().join("attached-file.txt");
         std::fs::write(&file_path, "FILE_ATTACHMENT_SENTINEL").expect("write attached file");
-        let session = client
-            .create_session(ctx.approve_all_session_config())
-            .await
-            .expect("create session");
+        let session = ctx.create_approve_all_session(&client).await;
 
         session
             .send_and_wait(
@@ -1009,10 +985,7 @@ async fn should_send_with_directory_attachment() {
                 "DIRECTORY_ATTACHMENT_SENTINEL",
             )
             .expect("write attached directory file");
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
 
             session
                 .send_and_wait(
@@ -1055,10 +1028,7 @@ async fn should_send_with_selection_attachment() {
                 "class C { string Value = \"SELECTION_SENTINEL\"; }",
             )
             .expect("write selection file");
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
 
             session
                 .send_and_wait(
@@ -1110,10 +1080,7 @@ async fn should_send_with_selection_attachment() {
 #[tokio::test]
 async fn should_send_with_github_reference_attachment() {
     E2E.run("should_send_with_github_reference_attachment", async |ctx, client| {
-        let session = client
-            .create_session(ctx.approve_all_session_config())
-            .await
-            .expect("create session");
+        let session = ctx.create_approve_all_session(&client).await;
 
         session
             .send_and_wait(MessageOptions::new("Using only the GitHub reference metadata in this message, summarize the reference. Do not call any tools.").with_attachments(vec![

@@ -5,6 +5,7 @@ from uuid import uuid4
 
 import pytest
 
+from _session_test_helpers import create_approve_all_session, stdio_client
 from copilot import (
     CopilotClient,
     RuntimeConnection,
@@ -18,9 +19,7 @@ from .testharness import CLI_PATH, DEFAULT_GITHUB_TOKEN, E2ETestContext
 class TestClient:
     @pytest.mark.asyncio
     async def test_should_start_and_connect_to_server_using_stdio(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-        )
+        client = stdio_client(CLI_PATH)
 
         try:
             await client.start()
@@ -101,9 +100,7 @@ class TestClient:
     async def test_should_raise_exception_group_on_failed_cleanup(self):
         import asyncio
 
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-        )
+        client = stdio_client(CLI_PATH)
 
         try:
             await client.create_session(permissions={"on_request": PermissionHandler.approve_all})
@@ -198,9 +195,7 @@ class TestClient:
 
             # Verify subsequent calls also fail (don't hang)
             with pytest.raises(Exception) as exc_info2:
-                session = await client.create_session(
-                    permissions={"on_request": PermissionHandler.approve_all}
-                )
+                session = await create_approve_all_session(client)
                 await session.send("test")
             # Retirement rejects new session admission; before it wins, process exit
             # preserves stderr or the broken transport reports EINVAL/EPIPE.
@@ -220,15 +215,11 @@ class TestClient:
     @pytest.mark.asyncio
     async def test_should_not_throw_when_disposing_session_after_stopping_client(self):
         """Disconnecting a session after the client is stopped must not raise."""
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-        )
+        client = stdio_client(CLI_PATH)
 
         try:
             await client.start()
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
 
             # Stop the client first; subsequent session disconnect should be harmless.
             await client.stop()
@@ -241,9 +232,7 @@ class TestClient:
     @pytest.mark.asyncio
     async def test_should_resume_session_without_permission_handler(self):
         """`resume_session` allows omitting an `on_permission_request` handler."""
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-        )
+        client = stdio_client(CLI_PATH)
 
         try:
             await client.start()

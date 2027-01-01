@@ -4450,24 +4450,26 @@ func TestSessionRequests_FieldWireFormat(t *testing.T) {
 	t.Run("create", func(t *testing.T) {
 		flexTimeout := int64(120)
 		check(t, createSessionRequest{
-			ClientName:                         "my-app",
-			Name:                               "named at create",
-			ReasoningSummary:                   ReasoningSummaryConcise,
-			ContextTier:                        ContextTierLongContext,
-			ServiceTier:                        &ServiceTierOptions{Tier: rpc.ServiceTierFlex, TimeoutSeconds: &flexTimeout},
-			EnableConfigDiscovery:              Bool(false),
-			Memory:                             &MemoryConfiguration{Enabled: true, Mode: MemoryModeUserPrompt},
-			Agent:                              "test-agent",
-			InstructionDirectories:             []string{`C:\extra-instructions`, `C:\more-instructions`},
-			MCPOAuthTokenStorage:               "in-memory",
-			RequestElicitation:                 Bool(true),
-			RequestExitPlanMode:                Bool(true),
-			RequestAutoModeSwitch:              Bool(true),
-			RequestMCPApps:                     Bool(true),
-			IsExperimentalMode:                 Bool(false),
-			EnableSessionTelemetry:             Bool(false),
-			EnableOnDemandInstructionDiscovery: Bool(false),
-			MaxImagesRetained:                  Int(4),
+			Name: "named at create",
+			sessionRequestFields: sessionRequestFields{
+				ClientName:                         "my-app",
+				ReasoningSummary:                   ReasoningSummaryConcise,
+				ContextTier:                        ContextTierLongContext,
+				ServiceTier:                        &ServiceTierOptions{Tier: rpc.ServiceTierFlex, TimeoutSeconds: &flexTimeout},
+				EnableConfigDiscovery:              Bool(false),
+				Memory:                             &MemoryConfiguration{Enabled: true, Mode: MemoryModeUserPrompt},
+				Agent:                              "test-agent",
+				InstructionDirectories:             []string{`C:\extra-instructions`, `C:\more-instructions`},
+				MCPOAuthTokenStorage:               "in-memory",
+				RequestElicitation:                 Bool(true),
+				RequestExitPlanMode:                Bool(true),
+				RequestAutoModeSwitch:              Bool(true),
+				RequestMCPApps:                     Bool(true),
+				IsExperimentalMode:                 Bool(false),
+				EnableSessionTelemetry:             Bool(false),
+				EnableOnDemandInstructionDiscovery: Bool(false),
+				MaxImagesRetained:                  Int(4),
+			},
 		}, createSessionRequest{}, map[string]any{
 			"clientName":                         "my-app",
 			"name":                               "named at create",
@@ -4492,25 +4494,27 @@ func TestSessionRequests_FieldWireFormat(t *testing.T) {
 
 	t.Run("resume", func(t *testing.T) {
 		check(t, resumeSessionRequest{
-			SessionID:                          "s1",
-			ClientName:                         "my-app",
-			ReasoningSummary:                   ReasoningSummaryNone,
-			ContextTier:                        ContextTierDefault,
-			ServiceTier:                        &ServiceTierOptions{Tier: rpc.ServiceTierDefault},
-			EnableConfigDiscovery:              Bool(false),
-			Memory:                             &MemoryConfiguration{Enabled: false, Mode: MemoryModeSystemPrompt},
-			Agent:                              "test-agent",
-			InstructionDirectories:             []string{`C:\resume-instructions`},
-			MCPOAuthTokenStorage:               "persistent",
-			RequestElicitation:                 Bool(true),
-			RequestExitPlanMode:                Bool(true),
-			RequestAutoModeSwitch:              Bool(true),
-			RequestMCPApps:                     Bool(true),
-			IsExperimentalMode:                 Bool(true),
-			ContinuePendingWork:                Bool(false),
-			EnableSessionTelemetry:             Bool(false),
-			EnableOnDemandInstructionDiscovery: Bool(true),
-			MaxImagesRetained:                  Int(4),
+			SessionID:           "s1",
+			ContinuePendingWork: Bool(false),
+			sessionRequestFields: sessionRequestFields{
+				ClientName:                         "my-app",
+				ReasoningSummary:                   ReasoningSummaryNone,
+				ContextTier:                        ContextTierDefault,
+				ServiceTier:                        &ServiceTierOptions{Tier: rpc.ServiceTierDefault},
+				EnableConfigDiscovery:              Bool(false),
+				Memory:                             &MemoryConfiguration{Enabled: false, Mode: MemoryModeSystemPrompt},
+				Agent:                              "test-agent",
+				InstructionDirectories:             []string{`C:\resume-instructions`},
+				MCPOAuthTokenStorage:               "persistent",
+				RequestElicitation:                 Bool(true),
+				RequestExitPlanMode:                Bool(true),
+				RequestAutoModeSwitch:              Bool(true),
+				RequestMCPApps:                     Bool(true),
+				IsExperimentalMode:                 Bool(true),
+				EnableSessionTelemetry:             Bool(false),
+				EnableOnDemandInstructionDiscovery: Bool(true),
+				MaxImagesRetained:                  Int(4),
+			},
 		}, resumeSessionRequest{SessionID: "s1"}, map[string]any{
 			"clientName":                         "my-app",
 			"inference.reasoningSummary":         "none",
@@ -4543,10 +4547,12 @@ func TestCreateSessionRequest_TrustAndCustomAgentModelPolicy(t *testing.T) {
 			}
 			config := CreateSessionOptions{Filesystem: CreateSessionFilesystemOptions{TrustWorkingDirectory: scope}}
 			req := createSessionRequest{
-				TrustWorkingDirectory: string(config.Filesystem.TrustWorkingDirectory),
-				CustomAgents: []CustomAgentConfig{{
-					Name: "policy-agent", Prompt: "Use the authored model.", ModelPolicy: policy,
-				}},
+				sessionRequestFields: sessionRequestFields{
+					TrustWorkingDirectory: string(config.Filesystem.TrustWorkingDirectory),
+					CustomAgents: []CustomAgentConfig{{
+						Name: "policy-agent", Prompt: "Use the authored model.", ModelPolicy: policy,
+					}},
+				},
 			}
 			data, err := json.Marshal(req)
 			requireNoError(t, err)
@@ -4598,6 +4604,12 @@ func TestSessionRequests_PluginDirectoriesAndLargeOutput(t *testing.T) {
 	largeOutput := &LargeToolOutputConfig{Enabled: &enabled, MaxSizeBytes: &maxBytes, OutputDirectory: "/tmp/large-output"}
 	disabledMCPServers := []string{"local-files", "remote-github"}
 	emptyList := []string{}
+	populated := sessionRequestFields{
+		PluginDirectories:  pluginDirs,
+		DisabledMCPServers: &disabledMCPServers,
+		LargeOutput:        largeOutput,
+	}
+	cleared := sessionRequestFields{PluginDirectories: emptyList, DisabledMCPServers: &emptyList}
 	set := map[string]any{
 		"plugins.directories": []any{"/tmp/plugins/a", "/tmp/plugins/b"},
 		"mcp.disabledServers": []any{"local-files", "remote-github"},
@@ -4611,10 +4623,10 @@ func TestSessionRequests_PluginDirectoriesAndLargeOutput(t *testing.T) {
 		request any
 		want    map[string]any
 	}{
-		{"create set", createSessionRequest{PluginDirectories: pluginDirs, DisabledMCPServers: &disabledMCPServers, LargeOutput: largeOutput}, set},
-		{"resume set", resumeSessionRequest{SessionID: "s1", PluginDirectories: pluginDirs, DisabledMCPServers: &disabledMCPServers, LargeOutput: largeOutput}, set},
-		{"create empty", createSessionRequest{PluginDirectories: emptyList, DisabledMCPServers: &emptyList}, empty},
-		{"resume empty", resumeSessionRequest{SessionID: "s1", PluginDirectories: emptyList, DisabledMCPServers: &emptyList}, empty},
+		{"create set", createSessionRequest{sessionRequestFields: populated}, set},
+		{"resume set", resumeSessionRequest{SessionID: "s1", sessionRequestFields: populated}, set},
+		{"create empty", createSessionRequest{sessionRequestFields: cleared}, empty},
+		{"resume empty", resumeSessionRequest{SessionID: "s1", sessionRequestFields: cleared}, empty},
 		{"create nil", createSessionRequest{}, map[string]any{"plugins.directories": nil, "mcp.disabledServers": nil, "tools.largeOutput": nil}},
 		{"resume nil", resumeSessionRequest{SessionID: "s1"}, map[string]any{"plugins.directories": nil, "mcp.disabledServers": nil}},
 	} {
@@ -4732,9 +4744,10 @@ func TestSessionRequests_SandboxConfig(t *testing.T) {
 	for _, enabled := range []bool{true, false} {
 		sandboxConfig := &rpc.SandboxConfig{Enabled: enabled, AddCurrentWorkingDirectory: Bool(false), SandboxMCPServers: Bool(true)}
 		expected := map[string]any{"enabled": enabled, "addCurrentWorkingDirectory": false, "sandboxMcpServers": true}
+		fields := sessionRequestFields{SandboxConfig: sandboxConfig}
 		for name, request := range map[string]any{
-			"create": createSessionRequest{SandboxConfig: sandboxConfig},
-			"resume": resumeSessionRequest{SessionID: "s1", SandboxConfig: sandboxConfig},
+			"create": createSessionRequest{sessionRequestFields: fields},
+			"resume": resumeSessionRequest{SessionID: "s1", sessionRequestFields: fields},
 		} {
 			t.Run(fmt.Sprintf("%s enabled=%t", name, enabled), func(t *testing.T) {
 				if got := sessionWireGroup(wireObject(t, request), "permissions")["sandbox"]; !reflect.DeepEqual(got, expected) {
@@ -5548,12 +5561,13 @@ func TestSessionRequests_GitHubMCPToolConfig(t *testing.T) {
 		"enableInsidersMode":  true,
 		"disableFormDeferral": true,
 	}
+	fields := sessionRequestFields{GitHubMCPToolConfig: config}
 	for name, tt := range map[string]struct {
 		request any
 		want    any
 	}{
-		"create":           {createSessionRequest{GitHubMCPToolConfig: config}, expected},
-		"resume":           {resumeSessionRequest{SessionID: "s1", GitHubMCPToolConfig: config}, expected},
+		"create":           {createSessionRequest{sessionRequestFields: fields}, expected},
+		"resume":           {resumeSessionRequest{SessionID: "s1", sessionRequestFields: fields}, expected},
 		"unset is omitted": {createSessionRequest{}, nil},
 	} {
 		t.Run(name, func(t *testing.T) {

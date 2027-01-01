@@ -1,8 +1,7 @@
 use std::ffi::OsString;
-use std::net::TcpListener;
 
+use copilot_sdk::RuntimeConnection;
 use copilot_sdk::rpc::{AccountLoginRequest, AuthIdentity};
-use copilot_sdk::{RuntimeConnection, SpawnedTcpRuntimeOptions, TcpRuntimeOptions};
 
 use super::support::{default_event_timeout, with_dedicated_e2e_context_no_snapshot};
 
@@ -90,19 +89,11 @@ async fn subscription_after_start_receives_account_loaded_before_connect() {
         let token = "github_pat_rust_auth_changed_startup";
         let login = "rust-auth-changed-startup";
         ctx.set_copilot_user_by_token_with_login(token, login);
-        let port = free_tcp_port();
-        let server = copilot_sdk::Client::start(
-            ctx.client_options_with_transport(RuntimeConnection::SpawnedTcp(
-                SpawnedTcpRuntimeOptions {
-                    process: Default::default(),
-                    port,
-                    connection_token: Some(CONNECTION_TOKEN.to_owned()),
-                },
-            ))
-            .with_github(|group| group.with_token(token)),
-        )
-        .await
-        .expect("start TCP server client");
+        let (server, port) = ctx
+            .start_tcp_server_with_options(CONNECTION_TOKEN, |options| {
+                options.with_github(|group| group.with_token(token))
+            })
+            .await;
         let mut server_changes = server.subscribe_auth_changes();
         let loaded = tokio::time::timeout(default_event_timeout(), server_changes.recv())
             .await
@@ -112,15 +103,7 @@ async fn subscription_after_start_receives_account_loaded_before_connect() {
 
         // The runtime already holds the account, so it reports it during
         // the connect handshake, before `Client::start` returns.
-        let client = copilot_sdk::Client::start(ctx.client_options_with_transport(
-            RuntimeConnection::Tcp(TcpRuntimeOptions {
-                host: "127.0.0.1".to_owned(),
-                port,
-                connection_token: Some(CONNECTION_TOKEN.to_owned()),
-            }),
-        ))
-        .await
-        .expect("start external client");
+        let client = ctx.start_external_client(port, CONNECTION_TOKEN).await;
         let mut changes = client.subscribe_auth_changes();
 
         let startup = tokio::time::timeout(default_event_timeout(), changes.recv())
@@ -138,12 +121,4 @@ async fn subscription_after_start_receives_account_loaded_before_connect() {
 
 fn copilot_user_login(auth_info: &Option<AuthIdentity>) -> Option<&str> {
     auth_info.as_ref()?.copilot_user.as_ref()?.login.as_deref()
-}
-
-fn free_tcp_port() -> u16 {
-    TcpListener::bind(("127.0.0.1", 0))
-        .expect("bind free TCP port")
-        .local_addr()
-        .expect("local address")
-        .port()
 }

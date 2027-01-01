@@ -11,7 +11,7 @@ use copilot_sdk::{
 use serde_json::json;
 use tokio::sync::{Mutex, mpsc};
 
-use super::support::{assistant_message_content, recv_with_timeout};
+use super::support::{assistant_message_content, recv_with_timeout, send_for_assistant_message};
 
 #[cfg(feature = "derive")]
 #[tokio::test]
@@ -39,11 +39,11 @@ async fn string_schema_apply_patch_override_binds_patch_input() {
                 )
                 .await
                 .expect("create session");
-            let response = session
-                .send_and_wait("Use apply_patch to apply the supplied patch.")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let response = send_for_assistant_message(
+                &session,
+                "Use apply_patch to apply the supplied patch.",
+            )
+            .await;
 
             assert_eq!(
                 recv_with_timeout(&mut rx, "string-schema patch").await,
@@ -83,13 +83,11 @@ async fn low_level_tool_definition() {
             .await
             .expect("create session");
 
-        let answer = session
-            .send_and_wait(
-                "First, set the current phase to 'analyzing'. Then search for items with keyword 'copilot'. Report the phase and search results.",
-            )
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let answer = send_for_assistant_message(
+            &session,
+            "First, set the current phase to 'analyzing'. Then search for items with keyword 'copilot'. Report the phase and search results.",
+        )
+        .await;
         let content = assistant_message_content(&answer);
         assert!(!content.is_empty());
         assert!(content.to_lowercase().contains("analyzing"));
@@ -110,11 +108,11 @@ async fn handles_tool_calling_errors() {
             .await
             .expect("create session");
 
-        let answer = session
-            .send_and_wait("What is my location? If you can't find out, just say 'unknown'.")
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let answer = send_for_assistant_message(
+            &session,
+            "What is my location? If you can't find out, just say 'unknown'.",
+        )
+        .await;
         let content = assistant_message_content(&answer);
         assert!(!content.contains("Melbourne"));
         assert!(content.to_lowercase().contains("unknown"));
@@ -183,11 +181,9 @@ async fn overrides_built_in_tool_with_custom_tool() {
                 .await
                 .expect("create session");
 
-            let answer = session
-                .send_and_wait("Use grep to search for the word 'hello'")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer =
+                send_for_assistant_message(&session, "Use grep to search for the word 'hello'")
+                    .await;
             assert!(assistant_message_content(&answer).contains("CUSTOM_GREP_RESULT"));
 
             session.disconnect().await.expect("disconnect session");
@@ -212,11 +208,8 @@ async fn skippermission_sent_in_tool_definition() {
                 .await
                 .expect("create session");
 
-            let answer = session
-                .send_and_wait("Use safe_lookup to look up 'test123'")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer =
+                send_for_assistant_message(&session, "Use safe_lookup to look up 'test123'").await;
             assert!(assistant_message_content(&answer).contains("RESULT"));
             assert!(
                 tokio::time::timeout(
@@ -250,11 +243,11 @@ async fn invokes_custom_tool_with_permission_handler() {
                 .await
                 .expect("create session");
 
-            let answer = session
-                .send_and_wait("Use encrypt_string to encrypt this string: Hello")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer = send_for_assistant_message(
+                &session,
+                "Use encrypt_string to encrypt this string: Hello",
+            )
+            .await;
             assert!(assistant_message_content(&answer).contains("HELLO"));
             let request = recv_with_timeout(&mut permission_rx, "custom tool permission").await;
             assert!(request.extra.is_object() || request.kind.is_some());
@@ -315,11 +308,11 @@ async fn should_execute_multiple_custom_tools_in_parallel_single_turn() {
             .await
             .expect("create session");
 
-        let answer = session
-            .send_and_wait("Use lookup_city with 'Paris' and lookup_country with 'France' at the same time, then combine both results in your reply.")
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let answer = send_for_assistant_message(
+            &session,
+            "Use lookup_city with 'Paris' and lookup_country with 'France' at the same time, then combine both results in your reply.",
+        )
+        .await;
         assert_eq!(recv_with_timeout(&mut city_rx, "city tool").await, "Paris");
         assert_eq!(
             recv_with_timeout(&mut country_rx, "country tool").await,

@@ -33,13 +33,9 @@ func newHostAuthBoundary(t *testing.T) *hostAuthBoundary {
 	}
 	// Keep owned files in the checkout, including when the OS temp root is shared.
 	root, err := os.MkdirTemp(".", ".host-authentication-")
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	root, err = filepath.Abs(root)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	t.Cleanup(func() {
 		if err := os.RemoveAll(root); err != nil {
 			t.Error(err)
@@ -47,9 +43,7 @@ func newHostAuthBoundary(t *testing.T) *hostAuthBoundary {
 	})
 	boundary := &hostAuthBoundary{home: filepath.Join(root, "home"), work: filepath.Join(root, "work")}
 	for _, path := range []string{boundary.home, boundary.work} {
-		if err := os.Mkdir(path, 0700); err != nil {
-			t.Fatal(err)
-		}
+		requireNoError(t, os.Mkdir(path, 0700))
 	}
 	boundary.ahp = testharness.NewAhpTestClientWithDriver(t, testharness.RepoPath("test", "harness", "hostAuthenticationDriver.mjs"))
 	return boundary
@@ -82,9 +76,7 @@ func (b *hostAuthBoundary) client(t *testing.T) *copilot.Client {
 func (b *hostAuthBoundary) request(t *testing.T, command map[string]any) json.RawMessage {
 	t.Helper()
 	result, err := b.ahp.Request(t.Context(), command)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	return result
 }
 
@@ -195,9 +187,7 @@ func TestHostAuthenticationBYOKCreateAndColdResumeE2E(t *testing.T) {
 						return session, err
 					},
 				})
-				if err != nil {
-					t.Fatal(err)
-				}
+				requireNoError(t, err)
 				if mode == "none" {
 					b.reject(t, map[string]any{"op": "connect", "url": *host.URL, "token": "wrong-websocket-secret"})
 				}
@@ -215,9 +205,7 @@ func TestHostAuthenticationBYOKCreateAndColdResumeE2E(t *testing.T) {
 					var created struct {
 						URI string `json:"uri"`
 					}
-					if err := json.Unmarshal(b.request(t, map[string]any{"op": "create", "workDir": b.work}), &created); err != nil {
-						t.Fatal(err)
-					}
+					requireNoError(t, json.Unmarshal(b.request(t, map[string]any{"op": "create", "workDir": b.work}), &created))
 					uri = created.URI
 				}
 				var response struct {
@@ -229,18 +217,12 @@ func TestHostAuthenticationBYOKCreateAndColdResumeE2E(t *testing.T) {
 				if called.Load() != 1 {
 					t.Fatalf("factory calls = %d, want 1", called.Load())
 				}
-				if err := host.Dispose(t.Context()); err != nil {
-					t.Fatal(err)
-				}
+				requireNoError(t, host.Dispose(t.Context()))
 				b.request(t, map[string]any{"op": "close"})
 				if session := original.Load(); session != nil {
-					if err := session.Disconnect(); err != nil {
-						t.Fatal(err)
-					}
+					requireNoError(t, session.Disconnect())
 				}
-				if err := owner.Stop(); err != nil {
-					t.Fatal(err)
-				}
+				requireNoError(t, owner.Stop())
 			}
 			mu.Lock()
 			defer mu.Unlock()
@@ -291,18 +273,14 @@ func TestHostAuthenticationRejectsInvalidCredentialsE2E(t *testing.T) {
 					return nil, errors.New("must not materialize rejected session")
 				},
 			})
-			if err != nil {
-				t.Fatal(err)
-			}
+			requireNoError(t, err)
 			b.request(t, map[string]any{"op": "connect", "url": *host.URL, "token": host.Token})
 			b.reject(t, map[string]any{"op": "authenticate", "token": "admission-only-key"})
 			b.reject(t, map[string]any{"op": "create", "workDir": b.work})
 			if factories.Load() != 0 {
 				t.Fatal("rejected credentials invoked factory")
 			}
-			if err := host.Dispose(t.Context()); err != nil {
-				t.Fatal(err)
-			}
+			requireNoError(t, host.Dispose(t.Context()))
 			b.request(t, map[string]any{"op": "close"})
 		})
 	}
@@ -326,9 +304,7 @@ func TestHostAuthenticationCancellationE2E(t *testing.T) {
 			return acceptedHostAuth(), nil
 		}),
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	b.request(t, map[string]any{"op": "connect", "url": *host.URL, "token": host.Token})
 	done := make(chan error, 1)
 	go func() {
@@ -336,9 +312,7 @@ func TestHostAuthenticationCancellationE2E(t *testing.T) {
 		done <- err
 	}()
 	validation := <-entered
-	if err := host.Dispose(t.Context()); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, host.Dispose(t.Context()))
 	<-validation.Done()
 	if err := <-done; err == nil {
 		t.Fatal("cancelled authentication accepted")
@@ -376,9 +350,7 @@ func TestHostAuthenticationExpiryAndReauthenticationE2E(t *testing.T) {
 			return result, nil
 		}),
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	b.request(t, map[string]any{"op": "connect", "url": *host.URL, "token": host.Token})
 	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
 	defer cancel()
@@ -387,9 +359,7 @@ func TestHostAuthenticationExpiryAndReauthenticationE2E(t *testing.T) {
 		issued.Store(nil)
 		before := validations.Load()
 		attempts++
-		if err := ctx.Err(); err != nil {
-			t.Fatal(err)
-		}
+		requireNoError(t, ctx.Err())
 		_, err := b.ahp.Request(ctx, map[string]any{"op": "authenticate", "token": "short-lived"})
 		if err != nil && ctx.Err() != nil {
 			t.Fatalf("authentication failed after the original owner ended: %v (context: %v)", err, ctx.Err())
@@ -425,8 +395,6 @@ func TestHostAuthenticationExpiryAndReauthenticationE2E(t *testing.T) {
 	if validations.Load() != attempts+1 {
 		t.Fatalf("validator calls = %d, want %d", validations.Load(), attempts+1)
 	}
-	if err := host.Dispose(t.Context()); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, host.Dispose(t.Context()))
 	b.request(t, map[string]any{"op": "close"})
 }

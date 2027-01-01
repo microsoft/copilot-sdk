@@ -213,6 +213,24 @@ function writeRequest(id, method, params) {
 """
 
 
+def _wire_capture_client(ctx: E2ETestContext, case: str) -> tuple[CopilotClient, str]:
+    cli_path = os.path.join(ctx.work_dir, f"fake-cli-{case}-{os.getpid()}.js")
+    capture_path = os.path.join(ctx.work_dir, f"fake-cli-{case}-capture-{os.getpid()}.json")
+    with open(cli_path, "w") as f:
+        f.write(FAKE_STDIO_CLI_SCRIPT)
+
+    client = CopilotClient(
+        mode="coding-agent",
+        **_make_options(
+            ctx,
+            cli_path=cli_path,
+            cli_args=["--capture-file", capture_path],
+            github={"use_logged_in_user": False},
+        ),
+    )
+    return client, capture_path
+
+
 def _assert_arg_value(args: list[str], name: str, expected_value: str) -> None:
     assert name in args, f"Expected argument '{name}' was not present. Args: {args}"
     index = args.index(name)
@@ -337,20 +355,17 @@ class TestClientOptions:
             finally:
                 await session.disconnect()
 
-            resumed = await client.resume_session(
+            async with await client.resume_session(
                 session_id,
                 permissions={"on_request": PermissionHandler.approve_all},
                 agents={"local_discovery_only": False},
-            )
-            try:
+            ):
                 with open(capture_path) as f:
                     capture = json.load(f)
                 resume_request = next(
                     r for r in capture["requests"] if r["method"] == "session.resume"
                 )
                 assert resume_request["params"]["agents"]["localDiscoveryOnly"] is False
-            finally:
-                await resumed.disconnect()
         finally:
             try:
                 await client.stop()
@@ -444,12 +459,11 @@ class TestClientOptions:
             session_id = session.session_id
             await session.disconnect()
 
-            resumed = await client.resume_session(
+            async with await client.resume_session(
                 session_id,
                 tools={"available_tools": ["builtin:ask_user"]},
                 permissions={"on_request": PermissionHandler.approve_all},
-            )
-            try:
+            ):
                 with open(capture_path) as f:
                     capture = json.load(f)
                 assert capture["env"]["COPILOT_RUNTIME_PROCESS_FILE_LOGGING"] == "0"
@@ -461,8 +475,6 @@ class TestClientOptions:
                 )
                 assert create_request["params"]["agents"]["localDiscoveryOnly"] is True
                 assert resume_request["params"]["agents"]["localDiscoveryOnly"] is True
-            finally:
-                await resumed.disconnect()
         finally:
             try:
                 await client.stop()
@@ -472,26 +484,11 @@ class TestClientOptions:
     async def test_should_forward_advanced_session_options_in_create_wire_request(
         self, ctx: E2ETestContext
     ):
-        cli_path = os.path.join(ctx.work_dir, f"fake-cli-advanced-create-{os.getpid()}.js")
-        capture_path = os.path.join(
-            ctx.work_dir, f"fake-cli-advanced-create-capture-{os.getpid()}.json"
-        )
         output_directory = os.path.join(ctx.work_dir, "large-output-create")
-        with open(cli_path, "w") as f:
-            f.write(FAKE_STDIO_CLI_SCRIPT)
-
-        client = CopilotClient(
-            mode="coding-agent",
-            **_make_options(
-                ctx,
-                cli_path=cli_path,
-                cli_args=["--capture-file", capture_path],
-                github={"use_logged_in_user": False},
-            ),
-        )
+        client, capture_path = _wire_capture_client(ctx, "advanced-create")
         try:
             await client.start()
-            session = await client.create_session(
+            async with await client.create_session(
                 name="python named at create",
                 client_name="advanced-create-client",
                 model="claude-sonnet-5",
@@ -592,8 +589,7 @@ class TestClientOptions:
                 },
                 permissions={"on_request": PermissionHandler.approve_all},
                 mcp={"oauth_token_storage": "persistent", "enable_apps": True},
-            )
-            try:
+            ):
                 params = _get_captured_request(capture_path, "session.create")
                 assert params["name"] == "python named at create"
                 assert params["clientName"] == "advanced-create-client"
@@ -630,33 +626,16 @@ class TestClientOptions:
                 assert params["inference"]["providers"][0]["wireApi"] == "responses"
                 assert params["inference"]["models"][0]["id"] == "create-model"
                 assert params["inference"]["models"][0]["maxContextWindowTokens"] == 12_000
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
     async def test_should_forward_singular_provider_options_in_create_wire_request(
         self, ctx: E2ETestContext
     ):
-        cli_path = os.path.join(ctx.work_dir, f"fake-cli-provider-create-{os.getpid()}.js")
-        capture_path = os.path.join(
-            ctx.work_dir, f"fake-cli-provider-create-capture-{os.getpid()}.json"
-        )
-        with open(cli_path, "w") as f:
-            f.write(FAKE_STDIO_CLI_SCRIPT)
-
-        client = CopilotClient(
-            mode="coding-agent",
-            **_make_options(
-                ctx,
-                cli_path=cli_path,
-                cli_args=["--capture-file", capture_path],
-                github={"use_logged_in_user": False},
-            ),
-        )
+        client, capture_path = _wire_capture_client(ctx, "provider-create")
         try:
             await client.start()
-            session = await client.create_session(
+            async with await client.create_session(
                 model="claude-sonnet-5",
                 inference={
                     **byok_inference(
@@ -679,8 +658,7 @@ class TestClientOptions:
                 },
                 github={"capi": {"enabled": False}},
                 permissions={"on_request": PermissionHandler.approve_all},
-            )
-            try:
+            ):
                 provider = _get_captured_request(capture_path, "session.create")["inference"][
                     "providers"
                 ][0]
@@ -699,34 +677,17 @@ class TestClientOptions:
                 assert model["wireModel"] == "azure-deployment"
                 assert model["maxPromptTokens"] == 8192
                 assert model["maxOutputTokens"] == 1024
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()
 
     async def test_should_forward_advanced_session_options_in_resume_wire_request(
         self, ctx: E2ETestContext
     ):
-        cli_path = os.path.join(ctx.work_dir, f"fake-cli-advanced-resume-{os.getpid()}.js")
-        capture_path = os.path.join(
-            ctx.work_dir, f"fake-cli-advanced-resume-capture-{os.getpid()}.json"
-        )
         output_directory = os.path.join(ctx.work_dir, "large-output-resume")
-        with open(cli_path, "w") as f:
-            f.write(FAKE_STDIO_CLI_SCRIPT)
-
-        client = CopilotClient(
-            mode="coding-agent",
-            **_make_options(
-                ctx,
-                cli_path=cli_path,
-                cli_args=["--capture-file", capture_path],
-                github={"use_logged_in_user": False},
-            ),
-        )
+        client, capture_path = _wire_capture_client(ctx, "advanced-resume")
         try:
             await client.start()
-            session = await client.resume_session(
+            async with await client.resume_session(
                 "advanced-resume-session",
                 client_name="advanced-resume-client",
                 model="claude-haiku-4.5",
@@ -763,8 +724,7 @@ class TestClientOptions:
                 extensions={"require_repository_trust": True},
                 permissions={"on_request": PermissionHandler.approve_all},
                 mcp={"oauth_token_storage": "persistent"},
-            )
-            try:
+            ):
                 params = _get_captured_request(capture_path, "session.resume")
                 assert params["sessionId"] == "advanced-resume-session"
                 assert params["clientName"] == "advanced-resume-client"
@@ -792,7 +752,5 @@ class TestClientOptions:
                 assert open_canvas["status"] == "ready"
                 assert open_canvas["title"] == "Resume Canvas"
                 assert open_canvas["url"] == "https://example.com/resume-canvas"
-            finally:
-                await session.disconnect()
         finally:
             await client.stop()

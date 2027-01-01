@@ -14,7 +14,7 @@ use copilot_sdk::{
 };
 use tokio::sync::Notify;
 
-use super::support::{assistant_message_content, collect_until_idle};
+use super::support::{assistant_message_content, collect_until_idle, send_for_assistant_message};
 
 static E2E: super::support::SharedE2eGroup =
     super::support::SharedE2eGroup::standard("skill_provider", 5);
@@ -46,13 +46,11 @@ async fn should_load_provider_skill_lazily_through_skill_tool() {
         assert_eq!(listed.path.as_deref().unwrap_or_default(), "");
         assert_eq!(provider.reads(), Vec::<String>::new());
 
-        let message = session
-            .send_and_wait(
-                "Use the skill tool to load the provider-lookup skill, then reply with its verification word.",
-            )
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let message = send_for_assistant_message(
+            &session,
+            "Use the skill tool to load the provider-lookup skill, then reply with its verification word.",
+        )
+        .await;
 
         assert_eq!(provider.reads(), vec!["provider-lookup"]);
         // Validate the final assistant response arrived (guards against truncated captures)
@@ -95,13 +93,11 @@ async fn should_load_provider_and_file_based_skills_together() {
         assert!(file_skill.path.as_deref().is_some_and(|path| !path.is_empty()));
         assert_eq!(provider_skill.source, SkillSource::Sdk);
 
-        let message = session
-            .send_and_wait(
-                "Use the skill tool to load the file-notes skill and the provider-audit skill, then reply with both verification words.",
-            )
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let message = send_for_assistant_message(
+            &session,
+            "Use the skill tool to load the file-notes skill and the provider-audit skill, then reply with both verification words.",
+        )
+        .await;
 
         assert_eq!(provider.reads(), vec!["provider-audit"]);
         // Validate the final assistant response arrived (guards against truncated captures)
@@ -178,13 +174,11 @@ async fn should_rebind_skill_provider_on_resume() {
             "replacement provider skill missing from the catalog"
         );
 
-        let message = session
-            .send_and_wait(
-                "Use the skill tool to load the rebind-check skill, then reply with its verification word.",
-            )
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let message = send_for_assistant_message(
+            &session,
+            "Use the skill tool to load the rebind-check skill, then reply with its verification word.",
+        )
+        .await;
 
         assert_eq!(replacement.reads(), vec!["rebind-check"]);
         assert_eq!(original.calls().len(), original_calls_before_resume);
@@ -215,13 +209,11 @@ async fn should_report_provider_read_failure_without_leaking_details() {
             .expect("create session");
         let events = session.subscribe();
 
-        let message = session
-            .send_and_wait(
-                "Use the skill tool to load the broken-lookup skill. If loading fails, reply with exactly LOAD_FAILED.",
-            )
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let message = send_for_assistant_message(
+            &session,
+            "Use the skill tool to load the broken-lookup skill. If loading fails, reply with exactly LOAD_FAILED.",
+        )
+        .await;
         let observed = collect_until_idle(events).await;
 
         assert!(provider.reads().contains(&"broken-lookup".to_string()));
@@ -252,13 +244,11 @@ async fn should_report_missing_provider_skill_as_not_found() {
             .expect("create session");
         let events = session.subscribe();
 
-        let message = session
-            .send_and_wait(
-                "Use the skill tool to load the vanished-lookup skill. If loading fails, reply with exactly LOAD_FAILED.",
-            )
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let message = send_for_assistant_message(
+            &session,
+            "Use the skill tool to load the vanished-lookup skill. If loading fails, reply with exactly LOAD_FAILED.",
+        )
+        .await;
         let observed = collect_until_idle(events).await;
 
         assert!(provider.reads().contains(&"vanished-lookup".to_string()));

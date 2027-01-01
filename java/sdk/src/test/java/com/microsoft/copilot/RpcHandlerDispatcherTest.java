@@ -8,18 +8,12 @@ import static com.microsoft.copilot.ExpectedExceptionLogs.assertThrows;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.InputStream;
-import java.lang.reflect.Field;
-import java.net.InetAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -28,11 +22,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,7 +32,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.microsoft.copilot.rpc.BearerTokenProvider;
 import com.microsoft.copilot.rpc.ExitPlanModeRequest;
@@ -71,84 +62,17 @@ import com.microsoft.copilot.rpc.GitHubTokenProviderResult;
  */
 @AllowCopilotExperimental
 @CaptureExpectedExceptions
-class RpcHandlerDispatcherTest {
+class RpcHandlerDispatcherTest extends RpcHandlerFixture {
 
-    private static final ObjectMapper MAPPER = JsonRpcClient.getObjectMapper();
-    private static final int SOCKET_TIMEOUT_MS = 5000;
     private static final String PERSON_ANSWERED_JSON = "{\"source\":\"human_response\","
             + "\"responseCapability\":\"interactive\",\"surface\":\"sdk\",\"outcome\":\"prompted_user\"}";
 
-    private Socket clientSideSocket;
-    private Socket serverSideSocket;
-    private JsonRpcClient rpc;
-    private Map<String, CopilotSession> sessions;
     private CopyOnWriteArrayList<SessionLifecycleEvent> lifecycleEvents;
-    private RpcHandlerDispatcher dispatcher;
-    private InputStream responseStream;
-    private Map<String, BiConsumer<String, JsonNode>> handlers;
-    private GitHubTokenProviderRegistry gitHubTokenProviders;
 
     @BeforeEach
     void setup() throws Exception {
-        // Create a socket pair for the JsonRpcClient
-        var loopback = InetAddress.getLoopbackAddress();
-        try (ServerSocket ss = new ServerSocket(0, 1, loopback)) {
-            clientSideSocket = new Socket(loopback, ss.getLocalPort());
-            serverSideSocket = ss.accept();
-        }
-        serverSideSocket.setSoTimeout(SOCKET_TIMEOUT_MS);
-
-        rpc = JsonRpcClient.fromSocket(clientSideSocket);
-        responseStream = serverSideSocket.getInputStream();
-
-        sessions = new ConcurrentHashMap<>();
         lifecycleEvents = new CopyOnWriteArrayList<>();
-        gitHubTokenProviders = new GitHubTokenProviderRegistry();
-        dispatcher = new RpcHandlerDispatcher(sessions, lifecycleEvents::add, null, gitHubTokenProviders,
-                sessions.values());
-        dispatcher.registerHandlers(rpc);
-
-        // Extract the registered handlers via reflection so we can invoke them directly
-        Field f = JsonRpcClient.class.getDeclaredField("notificationHandlers");
-        f.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        Map<String, BiConsumer<String, JsonNode>> h = (Map<String, BiConsumer<String, JsonNode>>) f.get(rpc);
-        handlers = h;
-    }
-
-    @AfterEach
-    void teardown() throws Exception {
-        if (rpc != null) {
-            rpc.close();
-        }
-        if (serverSideSocket != null) {
-            serverSideSocket.close();
-        }
-        if (clientSideSocket != null) {
-            clientSideSocket.close();
-        }
-    }
-
-    /** Invoke a registered RPC handler directly. */
-    private void invokeHandler(String method, String requestId, JsonNode params) {
-        handlers.get(method).accept(requestId, params);
-    }
-
-    /** Read a single JSON-RPC response message from the server-side socket. */
-    private JsonNode readResponse() throws Exception {
-        StringBuilder header = new StringBuilder();
-        while (!header.toString().endsWith("\r\n\r\n")) {
-            int b = responseStream.read();
-            if (b == -1) {
-                throw new java.io.IOException("Unexpected end of stream");
-            }
-            header.append((char) b);
-        }
-        String headerStr = header.toString().trim();
-        int idx = headerStr.indexOf(':');
-        int contentLength = Integer.parseInt(headerStr.substring(idx + 1).trim());
-        byte[] body = responseStream.readNBytes(contentLength);
-        return MAPPER.readTree(body);
+        registerDispatcher(lifecycleEvents::add);
     }
 
     /**

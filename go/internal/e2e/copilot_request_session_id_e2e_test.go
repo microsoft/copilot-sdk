@@ -108,23 +108,17 @@ func TestCopilotRequestSessionID(t *testing.T) {
 	client := newCopilotRequestClient(ctx, handler)
 	t.Cleanup(func() { client.ForceStop() })
 
-	if err := client.Start(t.Context()); err != nil {
-		t.Fatalf("Failed to start client: %v", err)
-	}
+	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
 	var capiSessionID string
 
 	t.Run("threads session id into a CAPI session", func(t *testing.T) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
-		if err != nil {
-			t.Fatalf("Failed to create session: %v", err)
-		}
+		requireNoError(t, err, "Failed to create session")
 		capiSessionID = session.SessionID
 
 		result, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "Say OK."})
-		if err != nil {
-			t.Fatalf("send_and_wait failed: %v", err)
-		}
+		requireNoError(t, err, "send_and_wait failed")
 		_ = session.Disconnect()
 
 		inference := transport.inferenceRecords()
@@ -155,15 +149,11 @@ func TestCopilotRequestSessionID(t *testing.T) {
 			WireModel: "claude-sonnet-5",
 		}, copilot.SessionInferenceOptions{}),
 		})
-		if err != nil {
-			t.Fatalf("Failed to create BYOK session: %v", err)
-		}
+		requireNoError(t, err, "Failed to create BYOK session")
 		byokSessionID := session.SessionID
 
 		result, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "Say OK."})
-		if err != nil {
-			t.Fatalf("send_and_wait failed: %v", err)
-		}
+		requireNoError(t, err, "send_and_wait failed")
 		_ = session.Disconnect()
 
 		inference := transport.inferenceRecords()
@@ -207,13 +197,9 @@ func TestCopilotRequestTraceContext(t *testing.T) {
 	t.Cleanup(func() { client.ForceStop() })
 
 	session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
-	if err != nil {
-		t.Fatalf("Failed to create session: %v", err)
-	}
+	requireNoError(t, err, "Failed to create session")
 	result, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "Say OK."})
-	if err != nil {
-		t.Fatalf("send_and_wait failed: %v", err)
-	}
+	requireNoError(t, err, "send_and_wait failed")
 	_ = session.Disconnect()
 	if !strings.Contains(assistantText(result), "OK from the synthetic") {
 		t.Fatalf("Expected synthetic content in assistant reply, got %q", assistantText(result))
@@ -224,9 +210,7 @@ func TestCopilotRequestTraceContext(t *testing.T) {
 		t.Logf("Stop returned: %v", err)
 	}
 	entries, err := readTelemetryEntries(t, telemetryPath)
-	if err != nil {
-		t.Fatalf("readTelemetryEntries failed: %v", err)
-	}
+	requireNoError(t, err, "readTelemetryEntries failed")
 	var spans []map[string]any
 	for _, e := range entries {
 		if telemetryType(e) == "span" {

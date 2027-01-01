@@ -4,7 +4,7 @@ use std::sync::Arc;
 use copilot_sdk::ResumeSessionOptions;
 use copilot_sdk::handler::ApproveAllHandler;
 
-use super::support::{assert_uuid_like, assistant_message_content};
+use super::support::{assert_uuid_like, assistant_message_content, send_for_assistant_message};
 
 const SKILL_MARKER: &str = "PINEAPPLE_COCONUT_42";
 
@@ -23,11 +23,9 @@ async fn should_load_and_apply_skill_from_skilldirectories() {
                 .expect("create session");
             assert_uuid_like(session.id());
 
-            let answer = session
-                .send_and_wait("Say hello briefly using the test skill.")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer =
+                send_for_assistant_message(&session, "Say hello briefly using the test skill.")
+                    .await;
             assert!(assistant_message_content(&answer).contains(SKILL_MARKER));
 
             session.disconnect().await.expect("disconnect session");

@@ -38,6 +38,22 @@ func testDeadlineContext(t *testing.T) context.Context {
 	return ctx
 }
 
+func requireTurnSuccess(t *testing.T, session *copilot.Session, prompt, failure string) {
+	t.Helper()
+	_, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: prompt})
+	requireNoError(t, err, failure)
+}
+
+func requireSingleExchange(t *testing.T, ctx *testharness.TestContext) testharness.ParsedHttpExchange {
+	t.Helper()
+	exchanges, err := ctx.GetExchanges()
+	requireNoError(t, err, "GetExchanges failed")
+	if len(exchanges) != 1 {
+		t.Fatalf("Expected exactly 1 exchange, got %d", len(exchanges))
+	}
+	return exchanges[0]
+}
+
 func sendForFinalAssistantMessage(t *testing.T, session *copilot.Session, prompt string) *copilot.SessionEvent {
 	t.Helper()
 	finalMessage := testharness.SubscribeToFinalAssistantMessage(session)

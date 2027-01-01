@@ -39,6 +39,17 @@ SDK and CLI versions if your code depends on it.
     };
 }
 
+// Client and session options may contain credentials or callbacks. Keep all fields out of Debug.
+macro_rules! opaque_debug {
+    ($name:ident) => {
+        impl std::fmt::Debug for $name {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.debug_struct(stringify!($name)).finish_non_exhaustive()
+            }
+        }
+    };
+}
+
 #[cfg(feature = "in-process")]
 #[doc(hidden)]
 pub use ffi::{InProcessPermissionUpdate, InProcessSessionHost};

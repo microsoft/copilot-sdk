@@ -15,7 +15,7 @@ use copilot_sdk::types::SystemMessageConfig;
 use copilot_sdk::{BUILTIN_TOOLS_ISOLATED, ClientMode, CreateSessionOptions, ToolSet};
 use serde_json::Value;
 
-use super::support::assistant_message_content;
+use super::support::{assistant_message_content, send_for_assistant_message};
 
 static E2E: super::support::SharedE2eGroup =
     super::support::SharedE2eGroup::new("mode_empty", empty_shared_client_options, 4);
@@ -230,11 +230,7 @@ async fn empty_mode_strips_environment_context_from_the_system_message_by_defaul
             .await
             .expect("create session");
 
-        let event = session
-            .send_and_wait("Name an element.")
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let event = send_for_assistant_message(&session, "Name an element.").await;
         let content = assistant_message_content(&event);
         assert!(content.contains("ARGON"), "expected ARGON in reply, got {content:?}");
 

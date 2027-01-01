@@ -45,14 +45,11 @@ class TestClientApi:
     async def test_should_report_error_when_setting_foreground_session_in_headless_mode(
         self, ctx: E2ETestContext
     ):
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             permissions={"on_request": PermissionHandler.approve_all}
-        )
-        try:
+        ) as session:
             with pytest.raises(Exception) as exc_info:
                 await ctx.client.set_foreground_session_id(session.session_id)
             err = str(exc_info.value).lower()
             assert "tui" in err or "server" in err
             assert await ctx.client.get_foreground_session_id() is None
-        finally:
-            await session.disconnect()

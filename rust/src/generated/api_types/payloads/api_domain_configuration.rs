@@ -13,42 +13,6 @@ use crate::types::{RequestId, SessionEvent, SessionId};
 use serde::{Deserialize, Serialize};
 
 experimental_wire! { wire_struct;
-    /// Runtime-owned extension discovery and launch controls for a local host.
-    pub(crate) struct ConfigureSessionExtensionsParams {
-        /// In-process ExtensionController delegate (CLI-only optimization). Marked internal: this field is excluded from the public SDK surface. The post-SDK extension surface exposes list/enable/disable/reload via dedicated RPCs served by the runtime.
-        #[doc(hidden)]
-        "controller" if is_none => pub(crate) controller: Option<serde_json::Value>,
-        /// Whether the model receives extension management tools.
-        "exposeManagementTools" if is_none => pub expose_management_tools: Option<bool>,
-        /// Discovery sources allowed by the host's trust decision.
-        "includeSources" if is_none => pub include_sources: Option<Vec<String>>,
-        /// Whether discovered extension processes may run.
-        "launchProcesses" if is_none => pub launch_processes: Option<bool>,
-        /// Whether extension management operations are enabled.
-        "managementToolsEnabled" if is_none => pub management_tools_enabled: Option<bool>,
-        /// Keep compatible extension processes instead of restarting them.
-        "retainProcessesIfUnchanged" if is_none => pub retain_processes_if_unchanged: Option<bool>,
-        /// Session to attach the extension controller delegate to.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// The declared shape of one feature flag, independent of any caller population.
-    pub(crate) struct FeatureFlagMetadata {
-        /// The population the flag is declared for before any environment or user-settings override is applied.
-        #[doc(hidden)]
-        "availability" => pub(crate) availability: FeatureFlagAvailability,
-        /// Whether the flag participates in the CAPI sanity suite.
-        "capiSanity" => pub capi_sanity: bool,
-        /// Text shown to a user choosing whether to turn the flag on in experimental mode. Absent when the flag is not user-facing.
-        "experimentalDescription" if is_none => pub experimental_description: Option<String>,
-        /// The online-experiment (ExP) flag this maps to, when the flag is assigned by an experiment rather than declared statically.
-        "expFlag" if is_none => pub exp_flag: Option<String>,
-        /// Environment variable that overrides this flag's experiment assignment locally in the experiment service, not in `featureFlags.resolve`. Present exactly when `expFlag` is, and derived from it, so a caller reads a local override without reproducing the naming rule.
-        "expFlagEnvVar" if is_none => pub exp_flag_env_var: Option<String>,
-        /// The flag's name, matching the key it is listed under.
-        "name" => pub name: String,
-    }
-
     /// Evaluation inputs for the bound session's feature service, not authentication claims.
     pub struct FeatureFlagServiceConfigureParams {
         /// Explicit assignment replacement or clear; omission retains current assignments.
@@ -109,64 +73,6 @@ experimental_wire! { wire_struct;
         "secondaryAssignmentContext" if is_none => pub secondary_assignment_context: Option<String>,
     }
 
-    /// Caller population and overrides for static feature-flag resolution, independent of experiment assignments and active runtime state.
-    pub(crate) struct FeatureFlagsResolveRequest {
-        /// Resolve against this already-computed flag set rather than each flag's declared availability. Keyed by flag name.
-        "baseFlags" if is_none => pub base_flags: Option<HashMap<String, bool>>,
-        /// User settings to apply, including `enabledFeatureFlags`, legacy `feature_flags.enabled`, and supported convenience settings.
-        "config" if is_none => pub config: Option<serde_json::Value>,
-        /// Environment for direct feature-flag overrides and `COPILOT_CLI_ENABLED_FEATURE_FLAGS`. Does not apply `COPILOT_EXP_*` experiment assignments. Defaults to this runtime process's own environment.
-        "environment" if is_none => pub environment: Option<HashMap<String, String>>,
-        /// Flags forced to a value after every other layer, keyed by flag name.
-        "flagOverrides" if is_none => pub flag_overrides: Option<HashMap<String, bool>>,
-        /// Whether the caller is in an experimental population.
-        "isExperimental" => pub is_experimental: bool,
-        /// Whether the caller is GitHub or Microsoft staff.
-        "isStaff" => pub is_staff: bool,
-        /// GitHub-staff membership. Omit when it was never recorded: a legacy staff account then counts as both staff populations and keeps every staff feature.
-        "isStaffGithub" if is_none => pub is_staff_github: Option<bool>,
-        /// Microsoft-staff membership. Omitted the same way as `isStaffGitHub`.
-        "isStaffMicrosoft" if is_none => pub is_staff_microsoft: Option<bool>,
-        /// Whether the caller belongs to the team population used by feature availability.
-        "isTeam" => pub is_team: bool,
-        /// Resolve repository team membership in the runtime instead of accepting a host classification.
-        "workingDirectory" if is_none => pub working_directory: Option<String>,
-    }
-
-    /// Caller population and startup inputs to resolve named online-experiment gates for. Carries no account: the runtime resolves the assignment for the authentication it already holds.
-    pub(crate) struct FeatureFlagsResolveStartupGatesRequest {
-        /// User settings document whose `featureFlags` block is layered on top of the resolved set.
-        "config" if is_none => pub config: Option<serde_json::Value>,
-        /// Environment to read flag overrides from. Defaults to this runtime process's own environment.
-        "environment" if is_none => pub environment: Option<HashMap<String, String>>,
-        /// Explicit experiment overrides applied after cached assignments.
-        "expFlagOverrides" if is_none => pub exp_flag_overrides: Option<serde_json::Value>,
-        /// When this installation first launched, in milliseconds since the Unix epoch. Experiments that segment on installation age read it. Omit when the first launch was never recorded.
-        "firstLaunchAtMillis" if is_none => pub first_launch_at_millis: Option<f64>,
-        /// Explicit static overrides applied after environment and configuration.
-        "flagOverrides" if is_none => pub flag_overrides: Option<HashMap<String, bool>>,
-        /// The feature flags to resolve. A name this runtime does not declare is reported as an error rather than as a disabled flag.
-        "flags" => pub flags: Vec<String>,
-        /// Include isTeamRepository beside the requested gates. One launch can then share its fresh audience with static resolution. An empty flags list reads no authentication or experiment assignments.
-        "includeTeamMembership" if is_none => pub include_team_membership: Option<bool>,
-        /// Whether the caller is in an experimental population.
-        "isExperimental" => pub is_experimental: bool,
-        /// Whether the caller is GitHub or Microsoft staff.
-        "isStaff" => pub is_staff: bool,
-        /// GitHub-staff membership. Omit when it was never recorded: a legacy staff account then counts as both staff populations and keeps every staff feature.
-        "isStaffGithub" if is_none => pub is_staff_github: Option<bool>,
-        /// Microsoft-staff membership. Omitted the same way as `isStaffGitHub`.
-        "isStaffMicrosoft" if is_none => pub is_staff_microsoft: Option<bool>,
-        /// Whether the caller belongs to a team plan.
-        "isTeam" => pub is_team: bool,
-        /// Whether the runtime may refresh the cached assignment over the network without an active session. The refresh never blocks this call: the answer comes from the cache either way, so a refresh only affects a later launch.
-        "refreshWithoutSession" => pub refresh_without_session: bool,
-        /// Whether streamer mode is on, which withholds the populations an experiment would otherwise segment on.
-        "streamerMode" => pub streamer_mode: bool,
-        /// Repository directory whose team membership the runtime resolves.
-        "workingDirectory" if is_none => pub working_directory: Option<String>,
-    }
-
     /// Organization support information for end users.
     pub struct ManagedCommunicationSupport {
         /// Absolute http or https URL of an organization-maintained help page, for example one that names who administers Copilot. Clients may link to it wherever they would otherwise tell users to contact their administrator. Open it only in an external browser.
@@ -209,20 +115,6 @@ experimental_wire! { wire_struct;
         "requested" if is_none => pub requested: Option<String>,
         /// Channel that supplied this scalar value, matching a `layers[].source`: `device`, `server`, or `policyHelper`. These scalar defaults select one winning channel, not a mixed source. Treat unknown values as additional channels; more may be added.
         "source" => pub source: String,
-    }
-
-    /// A user settings document and the effective managed policy whose controlled entries should be stamped onto it.
-    pub(crate) struct ManagedSettingsApplyControlsParams {
-        /// The effective managed policy, as composed by `managedSettings.resolveEffectiveValue`. Omit it on an unmanaged host: the settings then come back unchanged.
-        "managed" if is_none => pub managed: Option<serde_json::Value>,
-        /// The user settings document to stamp. Entries the managed layer does not name are returned exactly as supplied.
-        "settings" => pub settings: serde_json::Value,
-    }
-
-    /// The user settings with the managed layer's controlled entries stamped on.
-    pub(crate) struct ManagedSettingsApplyControlsResult {
-        /// The resulting settings document.
-        "settingsJson" => pub settings_json: serde_json::Value,
     }
 
     /// One candidate channel; absent settings represents a channel that delivered no document.
@@ -307,248 +199,11 @@ experimental_wire! { wire_struct;
         "values" if is_none => pub values: Option<ManagedSettingsValues>,
     }
 
-    /// One diagnostic emitted while ingesting managed settings. Returned rather than logged by the runtime so the host decides where ingestion diagnostics go, which matters because an ingestion runs before a session exists to carry a log sink.
-    pub(crate) struct ManagedSettingsLogMessage {
-        /// Severity of this diagnostic.
-        #[doc(hidden)]
-        "level" => pub(crate) level: ManagedSettingsLogLevel,
-        /// Human-readable diagnostic text.
-        "message" => pub message: String,
-    }
-
-    /// The managed policy layers an ingestion resolved, together with the per-layer outcome flags a host needs to decide how much to trust the result. The flags are reported rather than folded into the settings because a host must be able to distinguish an unmanaged device from a managed device whose policy could not be confirmed, and apply its fail-closed gates in the second case.
-    pub(crate) struct ManagedSettingsIngestResult {
-        /// The device layer could not be read, so it is unconfirmed rather than known-absent.
-        "deviceLoadFailed" => pub device_load_failed: bool,
-        /// The device layer discovered from the machine, when one exists.
-        "deviceResponse" if is_none => pub device_response: Option<serde_json::Value>,
-        /// The sandbox floor contributed by the device layer.
-        "deviceSandboxFloor" if is_none => pub device_sandbox_floor: Option<serde_json::Value>,
-        /// Whether the device layer's sandbox intent could not be determined, so a consumer must not read its absence as permission to run unsandboxed.
-        "deviceSandboxUndetermined" => pub device_sandbox_undetermined: bool,
-        /// A device-managed policy is known to exist.
-        "deviceSourceFound" => pub device_source_found: bool,
-        /// Diagnostics emitted while resolving the layers, in the order they occurred.
-        #[doc(hidden)]
-        "logMessages" => pub(crate) log_messages: Vec<ManagedSettingsLogMessage>,
-        /// The effective managed permissions layer, when the resolved policy carries one.
-        "permissions" if is_none => pub permissions: Option<serde_json::Value>,
-        /// Which channel registered the policy helper that produced the helper layer.
-        #[doc(hidden)]
-        "policyHelperAuthority" if is_none => pub(crate) policy_helper_authority: Option<ManagedSettingsPolicyHelperAuthority>,
-        /// A policy helper is configured for this host.
-        "policyHelperConfigured" => pub policy_helper_configured: bool,
-        /// User-facing warnings the policy helper reported with a successful result in this ingestion. Omitted when it reported none.
-        "policyHelperDiagnostics" if is_none => pub policy_helper_diagnostics: Option<Vec<PolicyHelperDiagnostic>>,
-        /// The policy helper's failure must be treated as fail-closed rather than ignored.
-        "policyHelperFailClosed" => pub policy_helper_fail_closed: bool,
-        /// Structured latest Policy Helper failure for this ingestion, when one occurred.
-        "policyHelperFailure" if is_none => pub policy_helper_failure: Option<PolicyHelperFailure>,
-        /// The policy helper was configured but could not be run or its output could not be read.
-        "policyHelperLoadFailed" => pub policy_helper_load_failed: bool,
-        /// The layer produced by the platform policy helper, when one ran.
-        "policyHelperResponse" if is_none => pub policy_helper_response: Option<serde_json::Value>,
-        /// A live fetch failed but a recent cached entry was served in its place, so `serverFetchFailed` stays false. Lets a consumer distinguish a clean fetch from a cache-backed fallback.
-        "serverCacheFallback" => pub server_cache_fallback: bool,
-        /// Minimum client version requested by a successful response. Advisory only; the delivered policy remains active.
-        "serverClientUpdateRequested" if is_none => pub server_client_update_requested: Option<String>,
-        /// The server refused to deliver a policy because this client is too old to enforce it, carrying the user-facing sentence describing the refusal. No retry will help; the remedy is a client update. Gates that exist only because of managed policy should deny on this rather than falling back to their unmanaged default.
-        "serverClientUpdateRequired" if is_none => pub server_client_update_required: Option<String>,
-        /// The error that made the server fetch fail, when one did.
-        "serverFetchError" if is_none => pub server_fetch_error: Option<String>,
-        /// The server fetch failed and no cached entry stood in for it, so the server layer is unconfirmed and fail-closed gates apply.
-        "serverFetchFailed" => pub server_fetch_failed: bool,
-        /// The server fetch failed while a policy demanded a fresh confirmation, which is the strict posture an enterprise opted into rather than an ordinary transient failure.
-        "serverForcedRefreshFailure" => pub server_forced_refresh_failure: bool,
-        /// The synthesized fail-closed permissions layer applied in place of a policy a refused client may not enforce.
-        "serverPermissionsFloor" if is_none => pub server_permissions_floor: Option<serde_json::Value>,
-        /// How the server layer was resolved.
-        #[doc(hidden)]
-        "serverResolution" => pub(crate) server_resolution: ManagedSettingsServerPolicyResolution,
-        /// The account's server-delivered policy, when one was resolved.
-        "serverResponse" if is_none => pub server_response: Option<serde_json::Value>,
-        /// The server fetch failed in a way a later retry could succeed at, as opposed to a refusal that no retry will change.
-        "serverRetryableFailure" => pub server_retryable_failure: bool,
-        /// The sandbox object from a cached server policy that a forced refresh declined to serve in full. Folded back into the effective sandbox layer so an outage during a forced refresh still synthesizes the fail-closed sandbox floor from the administrator's known intent.
-        "serverSandboxFloor" if is_none => pub server_sandbox_floor: Option<serde_json::Value>,
-        /// Whether `serverSandboxFloor` came from in-memory forced-refresh evidence whose `enabled: true` remains advisory on hosts without sandbox support unless another layer sets `failIfUnavailable: true`.
-        "serverSandboxFloorAdvisory" if is_none => pub server_sandbox_floor_advisory: Option<bool>,
-        /// A server-managed policy is known to exist even though `serverResponse` is intentionally unset. Consumers should OR this with the presence of `serverResponse` when deciding whether the device is managed, so a fresh start during an outage still applies the fail-closed gates instead of treating the device as unmanaged.
-        "serverSourceFound" => pub server_source_found: bool,
-        /// No usable token was available, so no server fetch was attempted.
-        "serverTokenUnavailable" => pub server_token_unavailable: bool,
-        /// The effective managed settings composed from every resolved layer. Omitted when no layer set anything, so an unmanaged host locks nothing.
-        "settings" if is_none => pub settings: Option<serde_json::Value>,
-    }
-
-    /// The resolved host policy and the separate outcome of retaining it. A read-only host may display the ingestion after a retention failure; mutation hosts must stop.
-    pub(crate) struct ManagedSettingsIngestAndRetainResult {
-        /// The complete policy ingestion, available even when retention failed.
-        #[doc(hidden)]
-        "ingestion" => pub(crate) ingestion: ManagedSettingsIngestResult,
-        /// Why the runtime could not retain the policy. Omitted after successful retention. A host must not perform mutations when this field is present.
-        "retentionError" if is_none => pub retention_error: Option<String>,
-    }
-
-    /// Inputs describing the host and account an ingestion should resolve managed policy for.
-    pub(crate) struct ManagedSettingsIngestParams {
-        /// The authenticated identity to resolve policy for. Omitted before sign-in, in which case no server layer is fetched.
-        "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
-        /// The environment variable selected by the host for explicit-token authentication. Its value comes from this request's environment; session credentials keep their owner.
-        "authTokenEnvVar" if is_none => pub auth_token_env_var: Option<String>,
-        /// Whether to ignore a cached server policy when reading, forcing the resolution to come from a live fetch.
-        "bypassCacheRead" if is_none => pub bypass_cache_read: Option<bool>,
-        /// Name of the embedding client, reported to the managed-settings service as `client_id` so it can refuse to deliver a policy this client is too old to enforce. Omit it and the runtime reports a generic identity; the runtime version sent alongside is the gate that actually matters.
-        "clientName" if is_none => pub client_name: Option<String>,
-        /// A device layer supplied by the host instead of discovered from the machine. Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.
-        "deviceResponse" if is_none => pub device_response: Option<serde_json::Value>,
-        /// The host's environment variables, read for cache location and policy overrides. Supplied by the host rather than read from the runtime process so a command that selected its own configuration home is honored.
-        "environment" => pub environment: serde_json::Value,
-        /// Whether `deviceResponse` is an override at all. True with a null `deviceResponse` asserts the device layer is empty; false discovers it from the machine.
-        "hasDeviceResponse" if is_none => pub has_device_response: Option<bool>,
-        /// The host's home directory, used to resolve cache and managed-file locations.
-        "homeDirectory" => pub home_directory: String,
-        /// The host's platform, in Node's `process.platform` spelling, used to locate platform-specific cache and policy paths.
-        "platform" => pub platform: String,
-        /// Caller identity for a policy helper before session registration. Omit to keep the runtime default. This does not change clientName on managed-service requests.
-        "policyHelperClientName" if is_none => pub policy_helper_client_name: Option<String>,
-        /// Whether a configured platform policy helper may be run to produce an enforced helper layer.
-        "policyHelperEnabled" if is_none => pub policy_helper_enabled: Option<bool>,
-        /// The policy-helper invocation reason. Defaults to sessionStart.
-        #[doc(hidden)]
-        "policyHelperReason" if is_none => pub(crate) policy_helper_reason: Option<ManagedSettingsPolicyHelperReason>,
-        /// Directory the policy helper runs in when this ingestion is not owned by a registered session. A host resolving policy before its session exists must pass this, or a directory-sensitive helper judges the wrong repository.
-        "policyHelperWorkingDirectory" if is_none => pub policy_helper_working_directory: Option<String>,
-        /// Whether to run ingestion. Omit or set false to return an empty result without discovering or fetching policy.
-        "selfFetch" if is_none => pub self_fetch: Option<bool>,
-        /// How this ingestion may use the on-disk server-policy cache. Defaults to the runtime's own policy when omitted.
-        #[doc(hidden)]
-        "serverPolicyCacheMode" if is_none => pub(crate) server_policy_cache_mode: Option<ManagedSettingsServerPolicyCacheMode>,
-        /// The session whose credential store and working directory the policy helper should use. Omit it when no session exists yet and the process-wide store applies.
-        "sessionId" if is_none => pub session_id: Option<SessionId>,
-        /// User agent to send with the policy fetch.
-        "userAgent" => pub user_agent: String,
-    }
-
-    /// Inputs describing the host and account whose managed remote-control policy should be resolved. Mirrors `managedSettings.ingest`, and deliberately carries no retention decision: reading this gate never becomes this runtime process's startup policy.
-    pub(crate) struct ManagedSettingsLoadRemoteControlParams {
-        /// The authenticated identity to resolve policy for. Omitted before sign-in, in which case no server layer is fetched.
-        "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
-        /// The environment variable selected by the host for explicit-token authentication. Its value comes from this request's environment; session credentials keep their owner.
-        "authTokenEnvVar" if is_none => pub auth_token_env_var: Option<String>,
-        /// Name of the embedding client, reported to the managed-settings service as `client_id` so it can refuse to deliver a policy this client is too old to enforce. That refusal is exactly what turns into an explicit `disabled` below, so a host that omits this field forfeits the protection.
-        "clientName" if is_none => pub client_name: Option<String>,
-        /// A device layer supplied by the host instead of discovered from the machine. Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.
-        "deviceResponse" if is_none => pub device_response: Option<serde_json::Value>,
-        /// The host's environment variables, read for cache location and policy overrides.
-        "environment" => pub environment: serde_json::Value,
-        /// Whether `deviceResponse` is an override at all. True with a null `deviceResponse` asserts the device layer is empty; false discovers it from the machine.
-        "hasDeviceResponse" if is_none => pub has_device_response: Option<bool>,
-        /// The host's home directory, used to resolve cache and managed-file locations.
-        "homeDirectory" => pub home_directory: String,
-        /// The host's platform, in Node's `process.platform` spelling, used to locate platform-specific cache and policy paths.
-        "platform" => pub platform: String,
-        /// Optional policy-helper caller identity. Does not change the managed-service clientName.
-        "policyHelperClientName" if is_none => pub policy_helper_client_name: Option<String>,
-        /// Whether a configured platform policy helper may be run to produce an enforced helper layer.
-        "policyHelperEnabled" if is_none => pub policy_helper_enabled: Option<bool>,
-        /// The policy-helper invocation reason. Defaults to sessionStart.
-        #[doc(hidden)]
-        "policyHelperReason" if is_none => pub(crate) policy_helper_reason: Option<ManagedSettingsPolicyHelperReason>,
-        /// Whether to run ingestion. Omit or set false to return an empty result without discovering or fetching policy.
-        "selfFetch" if is_none => pub self_fetch: Option<bool>,
-        /// User agent to send with the policy fetch.
-        "userAgent" => pub user_agent: String,
-    }
-
-    /// The managed remote-control policy in force for an account, if any. An absent policy means the account is unmanaged for this capability, which a host reads as allowed — so absence here is a positive statement that no policy applies, never a stand-in for a resolution that failed. A resolution that cannot be completed is rejected instead.
-    pub(crate) struct ManagedSettingsLoadRemoteControlResult {
-        /// The account's `remoteControl` policy document. Absent when no managed policy governs remote control for this account. Reported as an explicit disabled policy, rather than as absence, when the service refused to deliver a policy this client is too old to enforce.
-        "remoteControl" if is_none => pub remote_control: Option<serde_json::Value>,
-    }
-
-    /// The client-supplied managed settings to validate and normalize. Omitting them is valid and yields no policy.
-    pub(crate) struct ManagedSettingsParseClientValueParams {
-        /// The managed settings a client is supplying for a session it is about to open. Omit them when the client is imposing no policy of its own.
-        "settings" if is_none => pub settings: Option<serde_json::Value>,
-    }
-
-    /// The accepted managed settings, reduced to the keys a client is allowed to set.
-    pub(crate) struct ManagedSettingsParseClientValueResult {
-        /// The normalized settings. Omitted when the client supplied none. An accepted document that sets nothing comes back as an empty object, which is distinct from omission.
-        "settingsJson" if is_none => pub settings_json: Option<serde_json::Value>,
-    }
-
-    /// The device-managed settings layer, with the sandbox floor and the load outcome a host needs to compose it into an effective policy.
-    pub(crate) struct ManagedSettingsReadDeviceResult {
-        /// Whether discovery or validation failed. A host must treat this as "policy unknown" rather than "no policy": absent settings with this set false mean the device genuinely has none.
-        "loadFailed" => pub load_failed: bool,
-        /// Sandbox floor read from the discovered document before validation, so a document that is otherwise rejected can still raise the floor it declared.
-        "sandboxFloor" if is_none => pub sandbox_floor: Option<serde_json::Value>,
-        /// Validated, canonical device-managed settings. Omitted when no device policy was discovered, when the discovered document failed validation, or when it validated to an empty object — an empty document carries no policy, and reporting it as present would outrank layers that do.
-        "settings" if is_none => pub settings: Option<serde_json::Value>,
-    }
-
     /// Validated device-managed settings discovered before a session exists.
     pub struct ManagedSettingsReadResult {
         /// Discovery or validation error text when managed settings could not be read safely.
         "errorMessage" if is_none => pub error_message: Option<String>,
         /// Validated, canonical managed-settings JSON. Omitted when no managed settings were discovered or when discovered settings failed validation.
-        "settingsJson" if is_none => pub settings_json: Option<serde_json::Value>,
-    }
-
-    /// The bypass-permissions state a host holds today, the account now signed in, and what the managed-policy resolution said.
-    pub(crate) struct ManagedSettingsResolveBypassDisableTransitionParams {
-        /// The account signed in now. A `managed` disable pinned to a different account is lifted.
-        "activeIdentity" => pub active_identity: String,
-        /// The account a `managed` disable is pinned to. Omit it when the current source is not `managed`; it is ignored for the other sources.
-        "currentManagedIdentity" if is_none => pub current_managed_identity: Option<String>,
-        /// Which layer currently disables bypass mode. Omit it when nothing does.
-        #[doc(hidden)]
-        "currentSource" if is_none => pub(crate) current_source: Option<ManagedSettingsBypassDisableSource>,
-        /// What the resolution said about bypass mode. Send `unknown` rather than omitting the field when there is no verdict.
-        #[doc(hidden)]
-        "policy" => pub(crate) policy: ManagedSettingsBypassPolicyResolution,
-    }
-
-    /// The bypass-permissions state a host should hold after the resolution, and what it must do to get there.
-    pub(crate) struct ManagedSettingsResolveBypassDisableTransitionResult {
-        /// The account the returned `managed` source is pinned to. Store it alongside `source`; the next call needs it to decide whether an account switch lifts the disable.
-        "managedIdentity" if is_none => pub managed_identity: Option<String>,
-        /// The value to store in the host's own bypass-disabled flag. Omitted means leave it exactly as it is, which is not the same as being told to store `false`.
-        "setDisabledState" if is_none => pub set_disabled_state: Option<bool>,
-        /// Which layer disables bypass mode after this resolution. Omitted when none does, which is what a lifted disable looks like.
-        #[doc(hidden)]
-        "source" if is_none => pub(crate) source: Option<ManagedSettingsBypassDisableSource>,
-        /// Whether a bypass-permissions session already running must be turned off. True only when this resolution newly disables bypass mode, so a host that is already compliant is not interrupted.
-        "suppressRuntimeAllowAll" => pub suppress_runtime_allow_all: bool,
-    }
-
-    /// The credential and environment to evaluate the device-channel sign-in pin against.
-    pub(crate) struct ManagedSettingsResolveDeviceForceLoginOrgsGateParams {
-        /// The authenticated identity to judge. Omitted when signed out, which is the case the device channel exists to serve: it can refuse a first sign-in before any credential exists.
-        "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
-        /// The host's environment variables. Read for the variables that would make an identity's membership snapshot forgeable, so a credential whose provenance cannot be trusted is refused rather than accepted.
-        "environment" => pub environment: serde_json::Value,
-        /// Resolve the current credential from this connection's original auth owner only when device policy enforces a pin. Refreshes membership and preserves credential-resolution diagnostics. Defaults to false, which evaluates authInfo as supplied. Cannot be combined with authInfo; requires an original auth-owner binding.
-        "resolveCurrentAuth" if is_none => pub resolve_current_auth: Option<bool>,
-    }
-
-    /// The managed-settings layers to compose into an effective policy. Every layer is optional; omitting all of them yields no effective policy.
-    pub(crate) struct ManagedSettingsResolveEffectiveValueParams {
-        /// The device sandbox floor, folded into the device layer under `sandbox` before composition.
-        "deviceSandboxFloor" if is_none => pub device_sandbox_floor: Option<serde_json::Value>,
-        /// The device layer: native MDM and managed-file settings describing the machine rather than the account.
-        "mdm" if is_none => pub mdm: Option<serde_json::Value>,
-        /// The policy-helper layer, an enforced channel sourced from a platform policy helper process.
-        "policyHelper" if is_none => pub policy_helper: Option<serde_json::Value>,
-        /// The account's server-delivered org policy, as returned by a managed-settings fetch. Omitted before sign-in or when the fetch has not landed.
-        "server" if is_none => pub server: Option<serde_json::Value>,
-    }
-
-    /// The effective managed policy composed from the supplied layers.
-    pub(crate) struct ManagedSettingsResolveEffectiveValueResult {
-        /// The composed effective managed settings. Omitted when no layer sets anything, so an unmanaged host locks nothing. Carries `sandboxAdvisoryFloorDeclined: true` when an advisory server force-on was dropped because this host cannot run the sandbox.
         "settingsJson" if is_none => pub settings_json: Option<serde_json::Value>,
     }
 
@@ -580,134 +235,6 @@ experimental_wire! { wire_struct;
         "resolved" => pub resolved: ManagedSettingsResolvedData,
         /// Typed effective values of managed settings, keyed like the managed-settings schema and already resolved across channels, with the `{ "overridable": ... }` wrapper removed. Present when policy sets at least one typed key. Keys not typed here are available in `resolved.settings`.
         "values" if is_none => pub values: Option<ManagedSettingsValues>,
-    }
-
-    /// Inputs describing the host and account a startup policy resolution should run for. Mirrors `managedSettings.ingest`, and adds the decision of whether the resolved policy is retained for this runtime process.
-    pub(crate) struct ManagedSettingsResolveStartupPolicyParams {
-        /// The authenticated identity to resolve policy for. Omitted before sign-in, in which case no server layer is fetched and the sign-in pin is evaluated against no credential.
-        "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
-        /// The environment variable selected by the host for explicit-token authentication. Its value comes from this request's environment; session credentials keep their owner.
-        "authTokenEnvVar" if is_none => pub auth_token_env_var: Option<String>,
-        /// Whether to ignore a cached server policy when reading, forcing the resolution to come from a live fetch.
-        "bypassCacheRead" if is_none => pub bypass_cache_read: Option<bool>,
-        /// Name of the embedding client, reported to the managed-settings service as `client_id` so it can refuse to deliver a policy this client is too old to enforce.
-        "clientName" if is_none => pub client_name: Option<String>,
-        /// A device layer supplied by the host instead of discovered from the machine. Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.
-        "deviceResponse" if is_none => pub device_response: Option<serde_json::Value>,
-        /// The host's environment variables, read for cache location, policy overrides, and the variables that would make a membership snapshot forgeable.
-        "environment" => pub environment: serde_json::Value,
-        /// Whether `deviceResponse` is an override at all. True with a null `deviceResponse` asserts the device layer is empty; false discovers it from the machine.
-        "hasDeviceResponse" if is_none => pub has_device_response: Option<bool>,
-        /// The host's home directory, used to resolve cache and managed-file locations.
-        "homeDirectory" => pub home_directory: String,
-        /// The host's platform, in Node's `process.platform` spelling, used to locate platform-specific cache and policy paths.
-        "platform" => pub platform: String,
-        /// Caller identity for a policy helper before session registration. Omit to keep the runtime default. This does not change clientName on managed-service requests.
-        "policyHelperClientName" if is_none => pub policy_helper_client_name: Option<String>,
-        /// Whether a configured platform policy helper may be run to produce an enforced helper layer.
-        "policyHelperEnabled" if is_none => pub policy_helper_enabled: Option<bool>,
-        /// The policy-helper invocation reason. Defaults to sessionStart.
-        #[doc(hidden)]
-        "policyHelperReason" if is_none => pub(crate) policy_helper_reason: Option<ManagedSettingsPolicyHelperReason>,
-        /// Directory the policy helper runs in when this resolution is not owned by a registered session. A host resolving policy before its session exists must pass this, or a directory-sensitive helper judges the wrong repository.
-        "policyHelperWorkingDirectory" if is_none => pub policy_helper_working_directory: Option<String>,
-        /// Whether to retain the resolved policy as this runtime process's startup policy, so later work in the process enforces it. Set false to resolve without side effects, which is what a protocol host wants before session creation: its sessions apply the complete policy through the normal lifecycle, and retaining here would let a readiness credential affect unrelated sessions. The returned verdict is identical either way — this decides only whether the process keeps it.
-        "retainAndApply" => pub retain_and_apply: bool,
-        /// Whether to run ingestion. Omit or set false to return an empty result without discovering or fetching policy.
-        "selfFetch" if is_none => pub self_fetch: Option<bool>,
-        /// How this resolution may use the on-disk server-policy cache. Defaults to the runtime's own policy when omitted. Rejected when combined with `bypassCacheRead`, because the two express the same decision and accepting both would leave the caller unsure which one the runtime honored.
-        #[doc(hidden)]
-        "serverPolicyCacheMode" if is_none => pub(crate) server_policy_cache_mode: Option<ManagedSettingsServerPolicyCacheMode>,
-        /// The session whose credential store, working directory and client kind the resolution should use. Omit it when no session exists yet and the process-wide store applies. A resolution whose session names a credential other than `authInfo` is returned but not retained, so a stale sign-in cannot apply policy for an account that has already been switched away from.
-        "sessionId" if is_none => pub session_id: Option<SessionId>,
-        /// User agent to send with the policy fetch.
-        "userAgent" => pub user_agent: String,
-    }
-
-    /// The startup policy a resolution composed, the per-layer outcome flags a host needs to decide how much to trust it, and the enterprise sign-in verdict for the credential it ran against. The flags are reported rather than folded into the settings because a host must distinguish an unmanaged device from a managed device whose policy could not be confirmed, and apply its fail-closed gates in the second case.
-    pub(crate) struct ManagedSettingsResolveStartupPolicyResult {
-        /// Advisory minimum client version from a successful server response.
-        "clientUpdateRequested" if is_none => pub client_update_requested: Option<String>,
-        /// The server refused to deliver a policy because this client is too old to enforce it, carrying the user-facing sentence describing the refusal. No retry will help; the remedy is a client update.
-        "clientUpdateRequired" if is_none => pub client_update_required: Option<String>,
-        /// The resolved device-only sandbox floor, including any fail-closed floor synthesized when a device policy source was observed but could not be read or had a malformed sandbox key.
-        "deviceEffectiveSandboxFloor" if is_none => pub device_effective_sandbox_floor: Option<serde_json::Value>,
-        /// The device layer could not be read, so it is unconfirmed rather than known-absent.
-        "deviceLoadFailed" => pub device_load_failed: bool,
-        /// The device layer discovered from the machine, when one exists.
-        "deviceResponse" if is_none => pub device_response: Option<serde_json::Value>,
-        /// True when deviceEffectiveSandboxFloor forces the sandbox on only because device policy could not be confirmed.
-        "deviceSandboxEnabledByUndeterminedPolicy" if is_none => pub device_sandbox_enabled_by_undetermined_policy: Option<bool>,
-        /// The sandbox floor contributed by the device layer.
-        "deviceSandboxFloor" if is_none => pub device_sandbox_floor: Option<serde_json::Value>,
-        /// The enterprise sign-in verdict for the credential this resolution ran against, evaluated over the effective policy so a server-delivered pin is honored alongside a device one. Computed on every resolution, including one that was not retained, so a host that declines to apply policy still cannot proceed past a pin.
-        #[doc(hidden)]
-        "forceLoginOrgs" => pub(crate) force_login_orgs: ForceLoginOrgsDecision,
-        /// A managed policy is known to apply to this host, from a discovered source or a resolved document.
-        "managedPolicyPresent" => pub managed_policy_present: bool,
-        /// The permissions layer specifically could not be confirmed, so permission gates apply their fail-closed posture.
-        "permissionPolicyUndetermined" => pub permission_policy_undetermined: bool,
-        /// Warnings the Policy Helper reported with a successful result in this startup resolution. Omitted when it reported none.
-        "policyHelperDiagnostics" if is_none => pub policy_helper_diagnostics: Option<Vec<PolicyHelperDiagnostic>>,
-        /// Structured latest Policy Helper failure for this startup resolution, when one occurred.
-        "policyHelperFailure" if is_none => pub policy_helper_failure: Option<PolicyHelperFailure>,
-        /// The policy helper was configured but could not be run, or its output could not be read.
-        "policyHelperLoadFailed" => pub policy_helper_load_failed: bool,
-        /// The layer produced by the platform policy helper, when one ran.
-        "policyHelperResponse" if is_none => pub policy_helper_response: Option<serde_json::Value>,
-        /// Some layer of the policy could not be confirmed, so its absence must not be read as permission. Folds in a failed server fetch as well as an unreadable device layer.
-        "policyUndetermined" => pub policy_undetermined: bool,
-        /// The sandbox was enabled because policy could not be confirmed rather than because an administrator asked for it. Lets a host explain a sandbox the user did not configure.
-        "sandboxEnabledByUndeterminedPolicy" => pub sandbox_enabled_by_undetermined_policy: bool,
-        /// The effective sandbox floor composed across every layer, which a host must apply rather than its own default.
-        "sandboxFloor" if is_none => pub sandbox_floor: Option<serde_json::Value>,
-        /// The server fetch failed and no cached entry stood in for it, so the server layer is unconfirmed and fail-closed gates apply.
-        "serverFetchFailed" => pub server_fetch_failed: bool,
-        /// How the current runtime resolved the server layer.
-        #[doc(hidden)]
-        "serverResolution" => pub(crate) server_resolution: ManagedSettingsServerPolicyResolution,
-        /// The account's server-delivered policy, when one was resolved.
-        "serverResponse" if is_none => pub server_response: Option<serde_json::Value>,
-        /// Telemetry describing which layers answered and how, for the host to report alongside its own startup events.
-        "telemetry" => pub telemetry: serde_json::Value,
-        /// Warnings raised while resolving, in the order they occurred.
-        "warnings" => pub warnings: Vec<String>,
-    }
-
-    /// The managed layers to retain as this process's startup policy, with the outcome of fetching each one.
-    pub(crate) struct ManagedSettingsRetainPolicyParams {
-        /// Whether the device load failed. Report it honestly, for the same reason as `serverFetchFailed`.
-        "deviceLoadFailed" => pub device_load_failed: bool,
-        /// The device/MDM policy layer.
-        "deviceResponse" if is_none => pub device_response: Option<serde_json::Value>,
-        /// Sandbox floor declared by the device layer, carried separately so a document that failed validation can still raise the floor.
-        "deviceSandboxFloor" if is_none => pub device_sandbox_floor: Option<serde_json::Value>,
-        /// Whether the device sandbox intent is unreadable independently of its other settings.
-        "deviceSandboxUndetermined" => pub device_sandbox_undetermined: bool,
-        /// Whether a device policy source demonstrably exists. This, not a read error, is the evidence a device is managed, so a fail-closed policy gates on it.
-        "deviceSourceFound" => pub device_source_found: bool,
-        /// Whether any managed policy source exists, independently of fetch failures.
-        "managedPolicyPresent" => pub managed_policy_present: bool,
-        /// Whether permission policy is undetermined. Sandbox-only uncertainty does not imply this flag.
-        "permissionPolicyUndetermined" => pub permission_policy_undetermined: bool,
-        /// The policy helper's response: the third managed layer that a process owning its startup policy resolves. It is retained with the other two so that every ambient read in this process, including the mutation guards and the governed marketplace allowlist that the `plugins.*` handlers derive, sees the whole policy the process fetched. A session-owning process omits it, because it resolves a helper per session against that session's working directory.
-        "policyHelperResponse" if is_none => pub policy_helper_response: Option<serde_json::Value>,
-        /// Preserve the retained server layer during a device-only resolution.
-        "preserveServerState" => pub preserve_server_state: bool,
-        /// Whether uncertainty alone enabled the shared sandbox floor.
-        "sandboxEnabledByUndeterminedPolicy" => pub sandbox_enabled_by_undetermined_policy: bool,
-        /// Whether the shared sandbox policy is undetermined. Diagnostic errors alone do not imply this flag.
-        "sandboxFloorUndetermined" => pub sandbox_floor_undetermined: bool,
-        /// Whether the server fetch failed. Report it honestly: true keeps the already-retained server layer rather than replacing it with an absent one.
-        "serverFetchFailed" => pub server_fetch_failed: bool,
-        /// Whether a required fresh server-policy confirmation failed.
-        "serverForcedRefreshFailure" => pub server_forced_refresh_failure: bool,
-        /// The resolved server policy. A known source can lack a response after a forced-refresh failure.
-        "serverResponse" if is_none => pub server_response: Option<serde_json::Value>,
-        /// Whether the server policy source exists, even when its response is unavailable.
-        "serverSourceFound" => pub server_source_found: bool,
-        /// Shared server/device sandbox floor, excluding session-local helper policy.
-        "sharedSandboxFloor" if is_none => pub shared_sandbox_floor: Option<serde_json::Value>,
     }
 
     /// The authoring JSON schema for managed settings recognized by this runtime.
@@ -778,49 +305,10 @@ experimental_wire! { wire_struct;
         "status" => pub status: String,
     }
 
-    /// The overrides and host context to resolve effective runtime settings from.
-    pub(crate) struct UserSettingsBuildRuntimeRequest {
-        /// The environment to read settings-bearing variables from. Passed explicitly rather than read from the server process so a host can resolve settings for an environment it is about to create rather than the one it runs in.
-        "environment" => pub environment: HashMap<String, String>,
-        /// Settings that take precedence over every document and environment layer, such as the values a host derived from its own command line. Keyed by setting name, with each value carried verbatim, so a host may pass keys this runtime does not recognize. Absent when the host contributes no overrides of its own.
-        "overrides" if is_none => pub overrides: Option<HashMap<String, serde_json::Value>>,
-        /// The platform to apply platform-specific defaults for, in the same spelling the host's own runtime reports.
-        "platform" => pub platform: String,
-        /// The directory the settings are being resolved for. This selects the repository-scoped document, so a host resolving settings for a directory other than its own process working directory must pass that directory here.
-        "workingDirectory" => pub working_directory: String,
-    }
-
     /// Select the canonical settings document without normalizing its contents.
     pub struct UserSettingsDocumentRequest {
         /// Explicit Copilot configuration directory; omission uses the SDK server's configured home.
         "configDir" if is_none => pub config_dir: Option<String>,
-    }
-
-    /// One atomic edit of a canonical setting in settings.json.
-    pub(crate) struct UserSettingsEditRequest {
-        /// Nonempty canonical path segments of the setting to edit, starting with its top-level key.
-        "canonicalPath" => pub canonical_path: Vec<String>,
-        /// Configuration directory to edit. Omitted or empty resolves the server's own home, as in `user.settings.loadForConfigDir`.
-        "configDir" if is_none => pub config_dir: Option<String>,
-        /// Set a scalar, add or remove a string list item, or remove the setting. The handler rejects a missing or incompatible value.
-        #[doc(hidden)]
-        "operation" => pub(crate) operation: SettingsEditOperation,
-        /// Required boolean, string or number for set, required string for add-item and remove-item, and forbidden for remove. The runtime rejects all other JSON values.
-        "value" if is_none => pub value: Option<serde_json::Value>,
-    }
-
-    /// Selects the settings document and hook environment for an explicit host.
-    pub(crate) struct UserSettingsForContextRequest {
-        /// Host paths and environment used instead of the server process defaults.
-        "context" => pub context: UserSettingsHostContext,
-    }
-
-    /// Reads a contextual user document with trusted repository settings for one working directory.
-    pub(crate) struct UserSettingsForWorkingDirectoryRequest {
-        /// Host paths and environment that select the user document.
-        "context" => pub context: UserSettingsHostContext,
-        /// Directory whose repository and persisted trust determine the overlay.
-        "workingDirectory" => pub working_directory: String,
     }
 
     /// Selects which settings file paths to resolve.
@@ -843,28 +331,6 @@ experimental_wire! { wire_struct;
     pub struct UserSettingsGetResult {
         /// Every known user setting keyed by setting name, each with its effective value, default, and whether it is at the default.
         "settings" => pub settings: HashMap<String, UserSettingMetadata>,
-    }
-
-    /// A repository to read settings from, and the user layer they are merged over.
-    pub(crate) struct UserSettingsLoadAndMergeRepoRequest {
-        /// Absolute path of the repository root whose settings to read. When this is the user's home directory, the Claude-compatible configuration is skipped, so a home-directory session does not inherit a personal config as if it were repository policy.
-        "repoRoot" => pub repo_root: String,
-        /// The user's own settings, keyed by setting name. The repository layer is merged over this; a repository may only add to the collection settings it is allowed to influence, so a user setting it does not name survives unchanged.
-        "userSettings" => pub user_settings: HashMap<String, serde_json::Value>,
-    }
-
-    /// The settings a consumer should act on inside a repository, together with any diagnostic raised while reading the repository layer.
-    pub(crate) struct UserSettingsLoadAndMergeRepoResult {
-        /// The merged settings document, keyed by setting name. Equals the supplied user layer when the repository declares no settings.
-        "settings" => pub settings: HashMap<String, serde_json::Value>,
-        /// Why part of the repository document was ignored, as a single human-readable string joining every diagnostic with `; `. Null when it loaded cleanly. The settings that did load are still merged, so a consumer should surface this and continue rather than treat it as a failure.
-        "warning" if is_none => pub warning: Option<String>,
-    }
-
-    /// Selects the configuration directory whose user settings to read.
-    pub(crate) struct UserSettingsLoadForConfigDirRequest {
-        /// Copilot configuration directory to read the settings document from, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read the directory the server resolved for itself.
-        "configDir" if is_none => pub config_dir: Option<String>,
     }
 
     /// Contents of settings.json as stored, for a caller about to rewrite it.
@@ -899,12 +365,6 @@ experimental_wire! { wire_struct;
         "hasInlineHooks" => pub has_inline_hooks: bool,
     }
 
-    /// Selects an optional trusted-host context for settings and parser diagnostics.
-    pub(crate) struct UserSettingsLoadWithWarningRequest {
-        /// Optional host paths and hook environment. Omit to keep the server defaults.
-        "context" if is_none => pub context: Option<UserSettingsHostContext>,
-    }
-
     /// The user's stored settings, together with any diagnostic raised while reading them.
     pub struct UserSettingsLoadWithWarningResult {
         /// The stored user settings document, keyed by setting name, with each value carried verbatim. Empty when the file could not be read at all.
@@ -913,73 +373,16 @@ experimental_wire! { wire_struct;
         "warning" if is_none => pub warning: Option<String>,
     }
 
-    /// The managed (enterprise policy) layer and the user layer to fold together. The field names carry the layer identity: nothing about a settings object identifies which layer produced it, so a generic base/override pair would let a caller transpose them and silently resolve the governance keys in the user's favour.
-    pub(crate) struct UserSettingsMergeManagedAndUserParams {
-        /// The managed layer. Its governance keys win, and the per-entry `enabledPlugins` and `extraKnownMarketplaces` control maps are stamped back from it after the union. Omitted when the host is unmanaged.
-        "managed" if is_none => pub managed: Option<serde_json::Value>,
-        /// The user's own settings layer. Wins on every key the managed layer does not govern. Omitted when the user has no settings yet.
-        "user" if is_none => pub user: Option<serde_json::Value>,
-    }
-
     /// The user layer folded over the managed layer.
     pub struct UserSettingsMergeManagedAndUserResult {
         /// The merged settings. An empty object when neither layer was supplied, so an unmanaged host with no user settings governs nothing.
         "settingsJson" => pub settings_json: serde_json::Value,
     }
 
-    /// The user layer and the repository layer to fold together.
-    pub(crate) struct UserSettingsMergeRepoValueParams {
-        /// Root of the repository the layer was read from. When present, the repository's relative `directory` marketplaces are resolved against it before the merge.
-        "repoRoot" if is_none => pub repo_root: Option<String>,
-        /// The repository's checked-in settings layer.
-        "repoSettings" => pub repo_settings: serde_json::Value,
-        /// The user's settings, already resolved against any managed layer.
-        "userSettings" => pub user_settings: serde_json::Value,
-    }
-
     /// The repository layer folded into the user layer.
     pub struct UserSettingsMergeRepoValueResult {
         /// The merged settings, with the per-entry managed control maps re-stamped from the runtime's ambient managed policy.
         "settingsJson" => pub settings_json: serde_json::Value,
-    }
-
-    /// Selects the configuration directory whose settings document to clean.
-    pub(crate) struct UserSettingsMigrateObsoleteOnDiskRequest {
-        /// The configuration directory holding the settings document to clean. A host that scopes a session to its own Copilot home passes that directory here; omit it to clean the document under the home the server resolved for itself. The home directory and environment are deliberately not caller-supplied: they decide only the settings path root and the two hook-parsing flags, and those describe the process doing the reading rather than the caller.
-        "configDir" if is_none => pub config_dir: Option<String>,
-    }
-
-    /// The outcome of the one-time obsolete-settings cleanup.
-    pub(crate) struct UserSettingsMigrateObsoleteOnDiskResult {
-        /// What the cleanup did. Only `changed` rewrote the document. The cleaned settings are not returned here: the document is written before this replies, so `user.settings.loadWithWarning` reads it authoritatively.
-        #[doc(hidden)]
-        "status" => pub(crate) status: UserSettingsMigrateObsoleteOnDiskStatus,
-    }
-
-    /// Selects the configuration directory to run the one-time staff log-level migration against, and supplies the caller's record of whether it has already run.
-    pub(crate) struct UserSettingsMigrateStaffLogLevelOnceRequest {
-        /// When the caller last recorded this migration, as an ISO-8601 timestamp. Supplying it lets the runtime answer `current` without re-running the evaluation.
-        "cachedCompletedAt" if is_none => pub cached_completed_at: Option<String>,
-        /// The configuration directory, home directory and environment to resolve the settings and global-state documents from. A host that scopes a session to its own Copilot home must pass that directory here, or the migration is evaluated against the server's own home instead.
-        "context" => pub context: UserSettingsHostContext,
-    }
-
-    /// The outcome of the one-time staff log-level migration.
-    pub(crate) struct UserSettingsMigrateStaffLogLevelOnceResult {
-        /// When the migration was recorded as done, as an ISO-8601 timestamp. Absent only for `ineligible`, which records nothing.
-        "completedAt" if is_none => pub completed_at: Option<String>,
-        /// The settings document as it stands after the migration, keyed by setting name. Present only for `refreshed`, and only when the document could be re-read cleanly.
-        "settings" if is_none => pub settings: Option<serde_json::Value>,
-        /// What the migration did. Only `refreshed` can have changed the persisted settings.
-        "status" => pub status: StaffLogLevelMigrationStatus,
-    }
-
-    /// The outcome of the one-time staff update-channel migration.
-    pub(crate) struct UserSettingsMigrateStaffUpdateChannelOnceResult {
-        /// When the migration was recorded as done, as an ISO-8601 timestamp. Absent only for `ineligible`, which records nothing.
-        "completedAt" if is_none => pub completed_at: Option<String>,
-        /// What the migration did. Only `migrated` means the persisted settings changed.
-        "status" => pub status: StaffUpdateChannelMigrationStatus,
     }
 
     /// Settings object whose key names should be canonicalized.
@@ -1040,78 +443,10 @@ experimental_wire! { wire_struct;
         "sources" if is_none => pub sources: Option<Vec<UserSettingsProblemSource>>,
     }
 
-    /// Selects the configuration directory to run the one-time staff model-selection reset against, and supplies the caller's record of whether it has already run.
-    pub(crate) struct UserSettingsResetStaffModelSelectionOnceRequest {
-        /// The configuration directory, home directory and environment to resolve the settings and global-state documents from. A host that scopes a session to its own Copilot home must pass that directory here, or the reset is evaluated against the server's own home instead.
-        "context" => pub context: UserSettingsHostContext,
-        /// Whether the signed-in account is a staff account. The reset applies only to staff, so anything other than `true` returns `didReset: false` without touching the settings document.
-        "staff" if is_none => pub staff: Option<bool>,
-        /// When the caller last recorded this reset, as an ISO-8601 timestamp. A timestamp at or after the cutoff means the reset already ran and is returned unchanged.
-        "staffModelResetAt" if is_none => pub staff_model_reset_at: Option<String>,
-    }
-
-    /// The outcome of the one-time staff model-selection reset.
-    pub(crate) struct UserSettingsResetStaffModelSelectionOnceResult {
-        /// The cutoff this reset is gated on, as an ISO-8601 timestamp. A recorded timestamp at or after it means the reset is already done.
-        "cutoff" => pub cutoff: String,
-        /// Whether the persisted model selection was cleared. Only `true` means the settings document changed and the host should adopt the returned settings.
-        "didReset" => pub did_reset: bool,
-        /// The timestamp the host should now record, as an ISO-8601 timestamp. Carries the caller's own value back unchanged when nothing was reset.
-        "resetAt" if is_none => pub reset_at: Option<String>,
-        /// The settings document as it stands after the reset, keyed by setting name. Present only when `didReset` is true.
-        "settings" if is_none => pub settings: Option<serde_json::Value>,
-    }
-
-    /// One hook to disable or re-enable.
-    pub(crate) struct UserSettingsSetHookDisabledRequest {
-        /// True adds the key to `disabledHooks`, false removes it.
-        "disabled" => pub disabled: bool,
-        /// Durable content-hash key of the hook, as `hooks.discover` reports it in `disableKey`.
-        "disableKey" => pub disable_key: String,
-        /// Path of the settings.json to rewrite.
-        "settingsPath" => pub settings_path: String,
-    }
-
-    /// Outcome of rewriting the `disabledHooks` setting.
-    pub(crate) struct UserSettingsSetHookDisabledResult {
-        /// Why the write failed. Absent when the status is `ok`.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// `ok` when the setting was written, `invalid` when settings.json could not be parsed and was left alone, `error` when the write itself failed.
-        "status" => pub status: String,
-    }
-
     /// Partial user settings to write to settings.json. Each top-level key is written individually, replacing the existing value; a key whose value is null is removed.
     pub struct UserSettingsSetRequest {
         /// Partial user settings to write, as a free-form object keyed by setting name
         "settings" => pub settings: serde_json::Value,
-    }
-
-    /// Selects the configuration directory whose user settings document should be inspected for unrecognized top-level keys.
-    pub(crate) struct UserSettingsUnknownKeysWarningRequest {
-        /// The configuration directory, home directory and environment to resolve the settings document from. A host that scopes a session to its own Copilot home must pass that directory here, or the server's own home is inspected instead.
-        "context" => pub context: UserSettingsHostContext,
-    }
-
-    /// Names the user setting to merge into, and the partial object to merge.
-    pub(crate) struct UserSettingsUpdateRequest {
-        /// Copilot configuration directory to write the settings document in, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to use the directory the server resolved for itself.
-        "configDir" if is_none => pub config_dir: Option<String>,
-        /// Optional shallow field precondition checked against the stored object under the same cross-process transaction as the update. Missing fields compare as JSON null. Field values compare recursively; integer and floating-point representations of the same number compare equally without rounding integers to floating point. A mismatch leaves the file unchanged. Omit this object for an unconditional update.
-        "ifFieldsMatch" if is_none => pub if_fields_match: Option<HashMap<String, serde_json::Value>>,
-        /// Top-level user-setting key to merge into, such as `extensions`.
-        "key" => pub key: String,
-        /// Single-component name for the settings document at `<configDir>/settings/<subDir>.json`; path separators, `.` and `..` are rejected. Omit it, or pass an empty string, to use the main settings document.
-        "subDir" if is_none => pub sub_dir: Option<String>,
-        /// Value to store for `key`. When both the stored value and this value are objects, their fields are shallow-merged and fields this object does not name are preserved. Otherwise this value replaces the stored value.
-        "value" => pub value: serde_json::Value,
-    }
-
-    /// The stored value of the user setting after the merge.
-    pub(crate) struct UserSettingsUpdateResult {
-        /// Whether a conditional update was applied. False means its precondition did not match and value contains the unchanged stored value. Omitted for an unconditional update.
-        "applied" if is_none => pub applied: Option<bool>,
-        /// The key's stored value after the write: the merged object when both the stored value and the supplied value are objects, otherwise the supplied value.
-        "value" => pub value: serde_json::Value,
     }
 
     /// A single top-level setting subtree to validate.
@@ -1164,40 +499,6 @@ experimental_wire! { wire_struct;
         /// The value to store. Explicit null is retained. Pass null when deleting.
         "value" => pub value: Option<serde_json::Value>,
     }
-
-    /// An atomic set of top-level settings updates that preserves unrelated stored values.
-    pub(crate) struct UserSettingsWriteKeysRequest {
-        /// Host paths and environment that select the target document.
-        "context" => pub context: UserSettingsHostContext,
-        /// Top-level keys to remove in the same transaction.
-        "deleteKeys" => pub delete_keys: Vec<String>,
-        /// Top-level values to write. Stored null remains a value, not deletion.
-        "settings" => pub settings: HashMap<String, serde_json::Value>,
-    }
-
-    /// Reports whether the atomic update succeeded or the existing document was invalid.
-    pub(crate) struct UserSettingsWriteKeysResult {
-        /// Either ok, or invalid when no safe document could be read and nothing changed.
-        "status" => pub status: String,
-    }
-}
-
-request_options! {
-    #[doc = experimental_type_docs!()]
-    pub(crate) struct UserSettingsEditOptions {
-        legacy: UserSettingsEditRequest,
-        new(canonical_path: Vec<String>, operation: SettingsEditOperation);
-        optional {
-            /// Configuration directory to edit. Omitted or empty resolves the server's own home, as in `user.settings.loadForConfigDir`.
-            config_dir => pub(crate) fn(impl Into<String> => into),
-            /// Required boolean, string or number for set, required string for add-item and remove-item, and forbidden for remove. The runtime rejects all other JSON values.
-            value => pub(crate) fn(serde_json::Value),
-        }
-        added {
-            /// Optional trusted-host paths and hook environment. Cannot be combined with configDir.
-            context: Option<UserSettingsHostContext> => pub(crate) fn(UserSettingsHostContext),
-        }
-    }
 }
 
 request_options! {
@@ -1229,14 +530,6 @@ wire_struct! {
         "settings" if is_none => pub settings: Option<HashMap<String, serde_json::Value>>,
         /// Why part of the document was ignored, as a single human-readable string joining every diagnostic with `; `. Null when the document loaded cleanly. The settings that did load are still reported, so a consumer should surface this and continue rather than treat it as a failure.
         "warning" if is_none => pub warning: Option<String>,
-    }
-
-    /// Legacy durable extension approval.
-    pub(crate) struct UserToolSessionApprovalExtensionPermissionAccess {
-        /// Extension name
-        "extensionName" => pub extension_name: String,
-        /// Extension permission access approval kind
-        "kind" => pub kind: UserToolSessionApprovalExtensionPermissionAccessKind,
     }
 }
 
@@ -1313,28 +606,6 @@ pub type FeatureFlagsResolveStartupGatesResult = HashMap<String, bool>;
 pub type FeatureFlagsResolveResult = HashMap<String, bool>;
 
 experimental_wire! { closed_enum;
-    /// The population a feature flag is declared for, before overrides.
-    pub(crate) enum FeatureFlagAvailability {
-        /// Enabled for everyone, before any override.
-        On => "on",
-        /// Enabled only for accounts on the owning team.
-        Team => "team",
-        /// Enabled only for staff accounts that have also opted into experimental features.
-        StaffAndExperimental => "staff-and-experimental",
-        /// Enabled for staff accounts and for accounts that opted into experimental features.
-        StaffOrExperimental => "staff-or-experimental",
-        /// Enabled for any staff account, GitHub or Microsoft.
-        Staff => "staff",
-        /// Enabled for GitHub staff accounts only.
-        StaffGitHub => "staff-github",
-        /// Enabled for Microsoft staff accounts only.
-        StaffMicrosoft => "staff-microsoft",
-        /// Enabled only for accounts that opted into experimental features.
-        Experimental => "experimental",
-        /// Disabled for everyone, before any override.
-        Off => "off",
-    }
-
     /// Administrator-configured Fusion preference, independent of execution support.
     pub enum ManagedFusionTier {
         /// Use Auto Balance to balance capability, speed, and cost.
@@ -1369,26 +640,6 @@ experimental_wire! { closed_enum;
         Unmanaged => "unmanaged",
     }
 
-    /// Which layer disabled bypass-permissions mode. The layer matters because only a server-delivered disable is pinned to an account and can later be lifted by signing in elsewhere.
-    pub(crate) enum ManagedSettingsBypassDisableSource {
-        /// The user turned bypass mode off themselves.
-        User => "user",
-        /// The account's server-delivered org policy disabled it. Pinned to the account named by `currentManagedIdentity`.
-        Managed => "managed",
-        /// The device/MDM layer disabled it. Outranks the account, so no server answer lifts it.
-        Mdm => "mdm",
-    }
-
-    /// What the managed-policy resolution said about bypass-permissions mode. `unknown` is a third answer rather than a missing one, and the caller must send it explicitly when it has no verdict.
-    pub(crate) enum ManagedSettingsBypassPolicyResolution {
-        /// The policy resolved and does not disable bypass mode.
-        Allowed => "allowed",
-        /// The policy resolved and disables bypass mode.
-        Disabled => "disabled",
-        /// No verdict: the fetch failed, or the service declared a policy this build may not enforce. Whatever is in force is preserved, because reverting to permissive on an unreadable policy would widen access.
-        UnknownValue => "unknown",
-    }
-
     /// A channel accepted by managedSettings.compose.
     pub enum ManagedSettingsChannel {
         /// Device policy, the strongest channel.
@@ -1405,66 +656,6 @@ experimental_wire! { closed_enum;
         Error => "error",
         /// The runtime accepts the document but ignores the flagged content.
         Warning => "warning",
-    }
-
-    /// Severity of a diagnostic emitted while ingesting managed settings.
-    pub(crate) enum ManagedSettingsLogLevel {
-        /// Detail useful only when diagnosing an ingestion.
-        Debug => "debug",
-        /// Ordinary progress worth surfacing under a verbose flag.
-        Info => "info",
-        /// A condition the operator should see but which did not stop the ingestion.
-        Warning => "warning",
-        /// A failure that changed the outcome of the ingestion.
-        Error => "error",
-    }
-
-    /// Which channel registered the policy helper that produced a helper layer.
-    pub(crate) enum ManagedSettingsPolicyHelperAuthority {
-        /// The helper was registered by the device (MDM or managed file) layer.
-        Device => "device",
-        /// The helper was registered by the account's server-delivered policy.
-        Server => "server",
-        /// The helper was registered by the process-local environment fallback.
-        Environment => "environment",
-    }
-
-    /// How the server layer of an ingestion was resolved.
-    pub(crate) enum ManagedSettingsServerPolicyResolution {
-        /// A live fetch succeeded.
-        Live => "live",
-        /// A recent cached entry was served without a live fetch.
-        FreshCache => "freshCache",
-        /// No cached policy or confirmed no-policy result exists.
-        CacheMiss => "cacheMiss",
-        /// A live fetch failed and a cached entry was served in its place.
-        FallbackCache => "fallbackCache",
-        /// No policy could be resolved and the host proceeds unmanaged.
-        FailOpen => "failOpen",
-        /// No policy could be resolved and the host applies the fail-closed gates.
-        FailClosed => "failClosed",
-        /// No fetch was attempted because no usable token was available.
-        SkippedNoToken => "skippedNoToken",
-    }
-
-    /// The operation that requires a policy-helper response.
-    pub(crate) enum ManagedSettingsPolicyHelperReason {
-        /// Resolve policy for session startup.
-        SessionStart => "sessionStart",
-        /// Resolve policy before plugin activation.
-        PluginActivation => "pluginActivation",
-    }
-
-    /// How an ingestion may use the on-disk server-policy cache.
-    pub(crate) enum ManagedSettingsServerPolicyCacheMode {
-        /// Serve a recent cache entry before a live fetch.
-        PreferFresh => "preferFresh",
-        /// Read cached policy without a network request.
-        CacheOnly => "cacheOnly",
-        /// Serve a cached entry only as a fallback after a failed live fetch.
-        FallbackOnly => "fallbackOnly",
-        /// Ignore the cache entirely and rely on the live fetch alone.
-        Disabled => "disabled",
     }
 
     /// What the one-time staff log-level migration did.
@@ -1490,37 +681,14 @@ experimental_wire! { closed_enum;
         /// The account is on the experimental channel, which the migration deliberately leaves alone, and the migration is recorded as done.
         ExcludedExperimental => "excluded-experimental",
     }
-
-    /// What the one-time obsolete-settings cleanup did to the document.
-    pub(crate) enum UserSettingsMigrateObsoleteOnDiskStatus {
-        /// No settings document exists, so there was nothing to clean.
-        Missing => "missing",
-        /// The document could not be parsed, so it was left untouched rather than rewritten from a partial read.
-        Invalid => "invalid",
-        /// The document parsed and held nothing obsolete, so nothing was written.
-        Unchanged => "unchanged",
-        /// Obsolete keys were removed and the document was rewritten.
-        Changed => "changed",
-    }
 }
 
 constant_enum! {
     /// Operation to evaluate. Currently only url is supported.
     pub enum ManagedPermissionOperationKind { Url => "url" }
-
-    /// Extension permission access approval kind
-    pub(crate) enum UserToolSessionApprovalExtensionPermissionAccessKind { ExtensionPermissionAccess => "extension-permission-access" }
 }
 
 experimental_wire! { shared_wire_struct;
-    /// Every feature flag this runtime declares, with the shape each one was declared with.
-    pub(crate) struct FeatureFlagsMetadataResult,
-    pub(crate) struct FeatureFlagsListMetadataResult {
-        /// Declared feature flags keyed by flag name.
-        #[doc(hidden)]
-        "flags" => pub(crate) flags: HashMap<String, FeatureFlagMetadata>,
-    }
-
     /// Ordered managed permission verdicts and the supplied policy's fail-closed posture.
     pub struct ManagedPermissionsEvaluateResult,
     pub struct ManagedSettingsPermissionsEvaluateResult {
@@ -1553,12 +721,5 @@ experimental_wire! { shared_wire_struct;
     pub struct UserSettingsDiagnoseProblemsResult {
         /// Each setting that will not take effect, and why. Empty when every layer is healthy.
         "problems" if is_none => pub problems: Option<Vec<UserSettingsProblem>>,
-    }
-
-    /// The unrecognized top-level keys found in the user settings document, already phrased for display.
-    pub(crate) struct UserSettingsUnknownKeysWarningResult,
-    pub(crate) struct UserSettingsGetUnknownKeysWarningResult {
-        /// The warning to show the user, naming the unrecognized keys and the file they were found in. Absent when every top-level key is recognized, and also when the document is missing or could not be read, because an unknown-key list taken from a document the runtime could not load would name keys that may not be there.
-        "warning" if is_none => pub warning: Option<String>,
     }
 }

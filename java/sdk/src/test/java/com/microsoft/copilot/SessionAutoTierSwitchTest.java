@@ -20,12 +20,7 @@ import com.microsoft.copilot.rpc.ElicitationSchema;
 import com.microsoft.copilot.rpc.SessionCapabilities;
 import com.microsoft.copilot.rpc.SessionUiCapabilities;
 import com.microsoft.copilot.rpc.SetModelOptions;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.InetAddress;
-import java.net.ServerSocket;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -498,56 +493,23 @@ class SessionAutoTierSwitchTest {
         }
     }
 
-    /**
-     * Loopback socket pair; the client side backs a real {@link JsonRpcClient} and
-     * the server side exposes the raw outbound messages.
-     */
-    private static final class SocketPair implements AutoCloseable {
-
-        private final Socket clientSocket;
-        private final Socket serverSocket;
-        private final JsonRpcClient rpcClient;
+    private static final class SocketPair extends RpcSocketPair {
 
         SocketPair() throws Exception {
-            var loopback = InetAddress.getLoopbackAddress();
-            try (var ss = new ServerSocket(0, 1, loopback)) {
-                clientSocket = new Socket(loopback, ss.getLocalPort());
-                serverSocket = ss.accept();
-            }
-            rpcClient = JsonRpcClient.fromSocket(clientSocket);
-        }
-
-        JsonRpcClient client() {
-            return rpcClient;
+            super();
         }
 
         StubServer stubServer() {
             return new StubServer(serverSocket);
         }
-
-        @Override
-        public void close() throws Exception {
-            rpcClient.close();
-            clientSocket.close();
-            serverSocket.close();
-        }
     }
 
-    /** Reads Content-Length framed JSON-RPC messages from the server socket. */
-    private static final class StubServer {
+    private static final class StubServer extends RpcSocketPair.Peer {
 
         private static final ObjectMapper MAPPER = JsonRpcClient.getObjectMapper();
 
-        private final InputStream in;
-        private final OutputStream out;
-
         StubServer(Socket socket) {
-            try {
-                this.in = socket.getInputStream();
-                this.out = socket.getOutputStream();
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+            super(socket);
         }
 
         JsonNode acknowledge(CompletableFuture<?> future) throws Exception {
@@ -575,29 +537,7 @@ class SessionAutoTierSwitchTest {
             response.put("jsonrpc", "2.0");
             response.put("id", request.get("id"));
             response.put("result", result);
-            byte[] body = MAPPER.writeValueAsBytes(response);
-            out.write(("Content-Length: " + body.length + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
-            out.write(body);
-            out.flush();
-        }
-
-        JsonNode readOneMessage() throws Exception {
-            var header = new StringBuilder();
-            int b;
-            while ((b = in.read()) != -1) {
-                if (b == '\n' && header.toString().endsWith("\r")) {
-                    break;
-                }
-                header.append((char) b);
-            }
-            in.read();
-            in.read();
-
-            String hdr = header.toString().trim();
-            int colon = hdr.indexOf(':');
-            int len = Integer.parseInt(hdr.substring(colon + 1).trim());
-            byte[] body = in.readNBytes(len);
-            return MAPPER.readTree(body);
+            RpcSocketPair.writeMessage(out, response);
         }
     }
 }

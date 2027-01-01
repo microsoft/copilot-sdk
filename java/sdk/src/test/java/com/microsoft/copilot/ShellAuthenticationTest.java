@@ -8,22 +8,14 @@ import com.microsoft.copilot.rpc.SessionInteractionOptions;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.InputStream;
-import java.lang.reflect.Field;
-import java.net.InetAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import java.util.logging.Handler;
 import java.util.logging.Level;
@@ -35,7 +27,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.microsoft.copilot.rpc.CreateSessionRequest;
 import com.microsoft.copilot.rpc.ResumeSessionOptions;
@@ -51,19 +42,10 @@ import com.microsoft.copilot.rpc.CreateSessionOptions;
  * authentication tests.
  */
 @AllowCopilotExperimental
-class ShellAuthenticationTest {
+class ShellAuthenticationTest extends RpcHandlerFixture {
 
-    private static final ObjectMapper MAPPER = JsonRpcClient.getObjectMapper();
-    private static final int SOCKET_TIMEOUT_MS = 5000;
     private static final Logger SESSION_LOG = Logger.getLogger(CopilotSession.class.getName());
 
-    private Socket clientSideSocket;
-    private Socket serverSideSocket;
-    private JsonRpcClient rpc;
-    private Map<String, CopilotSession> sessions;
-    private RpcHandlerDispatcher dispatcher;
-    private InputStream responseStream;
-    private Map<String, BiConsumer<String, JsonNode>> handlers;
     private final List<LogRecord> loggedFailures = new CopyOnWriteArrayList<>();
     private final Handler failureLog = new Handler() {
         @Override
@@ -86,57 +68,13 @@ class ShellAuthenticationTest {
     @BeforeEach
     void setup() throws Exception {
         SESSION_LOG.addHandler(failureLog);
-        var loopback = InetAddress.getLoopbackAddress();
-        try (ServerSocket ss = new ServerSocket(0, 1, loopback)) {
-            clientSideSocket = new Socket(loopback, ss.getLocalPort());
-            serverSideSocket = ss.accept();
-        }
-        serverSideSocket.setSoTimeout(SOCKET_TIMEOUT_MS);
-        rpc = JsonRpcClient.fromSocket(clientSideSocket);
-        responseStream = serverSideSocket.getInputStream();
-        sessions = new ConcurrentHashMap<>();
-        dispatcher = new RpcHandlerDispatcher(sessions, event -> {
-        }, null, new GitHubTokenProviderRegistry(), sessions.values());
-        dispatcher.registerHandlers(rpc);
-
-        Field f = JsonRpcClient.class.getDeclaredField("notificationHandlers");
-        f.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        Map<String, BiConsumer<String, JsonNode>> h = (Map<String, BiConsumer<String, JsonNode>>) f.get(rpc);
-        handlers = h;
+        registerDispatcher(event -> {
+        });
     }
 
     @AfterEach
-    void teardown() throws Exception {
+    void teardown() {
         SESSION_LOG.removeHandler(failureLog);
-        if (rpc != null) {
-            rpc.close();
-        }
-        if (serverSideSocket != null) {
-            serverSideSocket.close();
-        }
-        if (clientSideSocket != null) {
-            clientSideSocket.close();
-        }
-    }
-
-    private void invokeHandler(String method, String requestId, JsonNode params) {
-        handlers.get(method).accept(requestId, params);
-    }
-
-    private JsonNode readResponse() throws Exception {
-        StringBuilder header = new StringBuilder();
-        while (!header.toString().endsWith("\r\n\r\n")) {
-            int b = responseStream.read();
-            if (b == -1) {
-                throw new java.io.IOException("Unexpected end of stream");
-            }
-            header.append((char) b);
-        }
-        String headerStr = header.toString().trim();
-        int idx = headerStr.indexOf(':');
-        int contentLength = Integer.parseInt(headerStr.substring(idx + 1).trim());
-        return MAPPER.readTree(responseStream.readNBytes(contentLength));
     }
 
     private CopilotSession createSession(String sessionId, ShellAuthenticationHandler handler) {

@@ -15,9 +15,10 @@ func TestImageGenerationSerialization(t *testing.T) {
 			config = &ImageGenerationConfig{Enabled: enabled}
 		}
 
+		fields := sessionRequestFields{ImageGeneration: config}
 		for _, request := range []any{
-			createSessionRequest{ImageGeneration: config},
-			resumeSessionRequest{SessionID: "image-test", ImageGeneration: config},
+			createSessionRequest{sessionRequestFields: fields},
+			resumeSessionRequest{SessionID: "image-test", sessionRequestFields: fields},
 		} {
 			data, err := json.Marshal(request)
 			requireNoError(t, err)
@@ -47,9 +48,10 @@ func TestImageOptionsSerializeWithoutEnablingImages(t *testing.T) {
 	for _, watermark := range []bool{true, false} {
 		saveToDisk := !watermark
 		config := &ImageGenerationConfig{Watermark: Bool(watermark), SaveToDisk: Bool(saveToDisk)}
+		fields := sessionRequestFields{ImageGeneration: config}
 		for _, request := range []any{
-			createSessionRequest{ImageGeneration: config},
-			resumeSessionRequest{SessionID: "image-test", ImageGeneration: config},
+			createSessionRequest{sessionRequestFields: fields},
+			resumeSessionRequest{SessionID: "image-test", sessionRequestFields: fields},
 		} {
 			data, err := json.Marshal(request)
 			requireNoError(t, err)

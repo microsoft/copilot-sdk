@@ -6,7 +6,7 @@ use copilot_sdk::{IndexMap, McpServerConfig, McpStdioServerConfig};
 use serde_json::json;
 use tokio::sync::mpsc;
 
-use super::support::{assistant_message_content, recv_with_timeout};
+use super::support::{assistant_message_content, recv_with_timeout, send_for_assistant_message};
 
 fn meta_echo_mcp_servers(repo_root: &std::path::Path) -> IndexMap<String, McpServerConfig> {
     let harness_dir = repo_root.join("test").join("harness");
@@ -61,13 +61,11 @@ async fn should_set_meta_via_premcptoolcall_hook() {
             .await
             .expect("create session");
 
-        let answer = session
-            .send_and_wait(
-                "Use the meta-echo/echo_meta tool with value 'test-set'. Reply with just the raw tool result.",
-            )
-            .await
-            .expect("send")
-            .expect("assistant message");
+        let answer = send_for_assistant_message(
+            &session,
+            "Use the meta-echo/echo_meta tool with value 'test-set'. Reply with just the raw tool result.",
+        )
+        .await;
         let content = assistant_message_content(&answer);
         assert!(
             content.contains("injected"),

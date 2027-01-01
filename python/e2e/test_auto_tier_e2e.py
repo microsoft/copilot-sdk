@@ -14,6 +14,7 @@ import asyncio
 
 import pytest
 
+from _session_test_helpers import resume_approve_all_session
 from copilot import CopilotClient, RuntimeConnection
 from copilot.rpc import EventLogReadRequest, ModelSwitchAutoTierStatus
 from copilot.session import PermissionHandler
@@ -126,12 +127,8 @@ class TestAutoTier:
         await client.stop()
 
         restored_client = create_auto_client(ctx)
-        restored_fast = await restored_client.resume_session(
-            fast_session_id, permissions={"on_request": PermissionHandler.approve_all}
-        )
-        restored_tierless = await restored_client.resume_session(
-            tierless_session_id, permissions={"on_request": PermissionHandler.approve_all}
-        )
+        restored_fast = await resume_approve_all_session(restored_client, fast_session_id)
+        restored_tierless = await resume_approve_all_session(restored_client, tierless_session_id)
         assert (await restored_fast.rpc.model.get_current()).auto_tier == AutoTier.FAST
         assert (await restored_tierless.rpc.model.get_current()).auto_tier is None
         await restored_fast.disconnect()
@@ -244,9 +241,7 @@ class TestAutoTier:
 
         resumed_client = create_auto_client(ctx)
         try:
-            resumed = await resumed_client.resume_session(
-                session_id, permissions={"on_request": PermissionHandler.approve_all}
-            )
+            resumed = await resume_approve_all_session(resumed_client, session_id)
             resumed_current = await resumed.rpc.model.get_current()
             assert resumed_current.auto_tier == AutoTier.EFFICIENCY
             assert resumed_current.pending_auto_tier is None

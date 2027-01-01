@@ -137,13 +137,11 @@ class TestMultiProviderRegistry:
             {"id": "turbo", "provider": "delta", "wire_model": "byok-gpt-4-turbo"},
         ]
 
-        session = await ctx.client.create_session(
+        async with await ctx.client.create_session(
             model=selection_id,
             permissions={"on_request": PermissionHandler.approve_all},
             inference={"providers": providers, "models": models},
-        )
-
-        try:
+        ) as session:
             await session.send_and_wait("What is 5+5?", timeout=float("inf"))
 
             exchanges = await ctx.get_exchanges()
@@ -161,8 +159,6 @@ class TestMultiProviderRegistry:
 
             # The provider's API key was applied as an Authorization header.
             assert headers.get("authorization")
-        finally:
-            await session.disconnect()
 
     async def test_should_route_delta_turbo_turn_to_its_provider_and_wire_model(
         self, ctx: E2ETestContext

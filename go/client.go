@@ -1400,34 +1400,234 @@ func (c *Client) CreateSessionWithLifecycleMode(ctx context.Context, input *Crea
 	return c.createSession(ctx, config)
 }
 
+func (config *sessionSetup) registerHandlers(
+	session *Session,
+	transformCallbacks map[string]SectionTransformFn,
+	storeMemory func(context.Context, StoredMemory) error,
+) {
+	session.registerTools(config.Tools.Definitions)
+	session.registerPermissionHandler(config.Permissions.OnRequest)
+	session.registerPermissionHandlerWithPrompt(config.Permissions.OnRequestWithPrompt)
+	session.registerPermissionHandlerWithEnvelope(config.Permissions.OnRequestWithEnvelope)
+	session.registerMCPAuthHandlers(config.MCP.OnAuthRequest, config.MCP.OnAuthRuntimeRefresh)
+	session.registerMCPAuthConfiguredScopeHandler(config.MCP.OnAuthWithConfiguredScope)
+	if handler := userInputHandlerFor(config.Interaction.OnUserInputRequest, config.Interaction.OnAttributedUserInputRequest); handler != nil {
+		session.registerAttributedUserInputHandler(handler)
+	}
+	if config.Interaction.OnShellAuthenticationRequest != nil {
+		session.registerShellAuthenticationHandler(config.Interaction.OnShellAuthenticationRequest)
+	}
+	if config.Hooks.Handlers != nil {
+		session.registerHooks(config.Hooks.Handlers)
+	}
+	if transformCallbacks != nil {
+		session.registerTransformCallbacks(transformCallbacks)
+	}
+	if config.Events.OnEvent != nil {
+		session.On(config.Events.OnEvent)
+	}
+	if config.Events.OnEventWithPermissionEnvelope != nil {
+		session.OnWithPermissionEnvelope(config.Events.OnEventWithPermissionEnvelope)
+	}
+	if len(config.Interaction.Commands) > 0 {
+		session.registerCommands(config.Interaction.Commands)
+	}
+	if handler := elicitationHandlerFor(config.Interaction.OnElicitationRequest, config.Interaction.OnAttributedElicitationRequest); handler != nil {
+		session.registerAttributedElicitationHandler(handler)
+	}
+	if handler := exitPlanModeHandlerFor(config.Interaction.OnExitPlanModeRequest, config.Interaction.OnAttributedExitPlanModeRequest); handler != nil {
+		session.registerAttributedExitPlanModeHandler(handler)
+	}
+	if config.Interaction.OnAutoModeSwitchRequest != nil {
+		session.registerAutoModeSwitchHandler(config.Interaction.OnAutoModeSwitchRequest, config.Interaction.AutoModeRecovery)
+	}
+	if config.Canvases.Handler != nil {
+		session.registerCanvasHandler(config.Canvases.Handler)
+	}
+	if config.Skills.Provider != nil {
+		session.registerSkillProvider(config.Skills.Provider)
+	}
+	if storeMemory != nil {
+		session.registerMemoryStore(storeMemory)
+	}
+	if bearerTokenProviders := collectBearerTokenProviders(config.Inference.Providers); bearerTokenProviders != nil {
+		session.registerBearerTokenProviders(bearerTokenProviders)
+	}
+}
+
+func (config *sessionSetup) hasHookHandlers() bool {
+	hooks := config.Hooks.Handlers
+	return hooks != nil && (hooks.OnPreToolUse != nil ||
+		hooks.OnPreMCPToolCall != nil ||
+		hooks.OnPostToolUse != nil ||
+		hooks.OnPostToolUseFailure != nil ||
+		hooks.OnUserPromptSubmitted != nil ||
+		hooks.OnUserPromptTransformed != nil ||
+		hooks.OnSessionStart != nil ||
+		hooks.OnSessionEnd != nil ||
+		hooks.OnErrorOccurred != nil ||
+		hooks.OnAgentStop != nil ||
+		hooks.OnSubagentStart != nil ||
+		hooks.OnSubagentStop != nil)
+}
+
+func (config *sessionSetup) wireCommands() []wireCommand {
+	if config.Interaction.Commands == nil {
+		return nil
+	}
+	commands := make([]wireCommand, 0, len(config.Interaction.Commands))
+	for _, cmd := range config.Interaction.Commands {
+		commands = append(commands, wireCommand{Name: cmd.Name, Description: cmd.Description})
+	}
+	return commands
+}
+
+func (c *Client) fillSessionRequest(req *sessionRequestFields, config *sessionSetup, registrationID string, hasMemoryStore bool) {
+	req.Model = config.Model
+	req.ClientName = config.ClientName
+	req.ReasoningEffort = config.Inference.ReasoningEffort
+	req.AllowMultipleToolCalls = config.Inference.AllowMultipleToolCalls
+	req.ReasoningSummary = config.Inference.ReasoningSummary
+	req.ContextTier = config.Inference.ContextTier
+	req.ServiceTier = config.Inference.ServiceTier
+	req.ConfigDir = config.ConfigDirectory
+	req.EnableConfigDiscovery = config.EnableConfigDiscovery
+	req.ExtensionSources = config.ExtensionSources
+	req.ExtensionPaths = config.ExtensionPaths
+	req.SkipEmbeddingRetrieval = config.State.SkipEmbeddingRetrieval
+	req.EmbeddingCacheStorage = config.State.EmbeddingCacheStorage
+	req.OrganizationCustomInstructions = config.Instructions.OrganizationText
+	req.EnableOnDemandInstructionDiscovery = config.Instructions.OnDemandDiscovery
+	req.EnableFileHooks = config.Hooks.EnableRepositoryHooks
+	req.EnableHostHooks = config.Hooks.EnableHostHooks
+	req.SessionLifecycleMode = config.SessionLifecycleMode
+	req.EnableHostGitOperations = config.Git.EnableHostGitOperations
+	req.EnableSessionStore = config.State.EnableCrossSessionStore
+	req.MaxImagesRetained = config.State.MaxImagesRetained
+	req.EnableSkills = config.Skills.Enabled
+	if config.Skills.Provider != nil {
+		req.HasSkillProvider = Bool(true)
+	}
+	if hasMemoryStore {
+		req.HasMemoryStore = Bool(true)
+	}
+	req.IncludedBuiltInAgents = config.Agents.IncludedBuiltinAgents
+	req.DefaultProvider = config.Inference.DefaultProvider
+	req.Capi = config.GitHub.Capi
+	req.Providers = config.Inference.Providers
+	req.Models = config.Inference.Models
+	req.AskUserVariant = config.Interaction.AskUserVariant
+	req.EnableSessionTelemetry = config.GitHub.TelemetryEnabled
+	req.EnableCitations = config.Inference.EnableCitations
+	req.SessionLimits = config.Execution.Limits
+	req.MaxToolTurns = config.Execution.MaxToolTurns
+	req.Autopilot = config.Execution.Autopilot
+	req.IsExperimentalMode = config.Experiments.EnableExperimentalMode
+	req.SkipCustomInstructions = config.Instructions.SkipCustomInstructions
+	req.CustomAgentsLocalOnly = config.Agents.LocalDiscoveryOnly
+	req.CoauthorEnabled = config.Git.CoauthorEnabled
+	req.ManageScheduleEnabled = config.Tools.ManageScheduleEnabled
+	req.ModelCapabilities = config.Inference.Capabilities
+	req.WorkingDirectory = config.WorkingDirectory
+	if config.MCP.Servers != nil {
+		req.MCPServers = &config.MCP.Servers
+	}
+	req.Diagnostics = config.Diagnostics
+	req.MCPOAuthTokenStorage = config.MCP.OAuthTokenStorage
+	req.AuthClientIDMetadataURL = config.MCP.AuthClientIDMetadataURL
+	req.EnvValueMode = "direct"
+	req.CustomAgents = config.Agents.Definitions
+	req.DefaultAgent = config.Agents.Default
+	req.Agent = config.Agents.Selected
+	req.SkillDirectories = config.Skills.Directories
+	req.AgentDirectories = config.Agents.Directories
+	req.HookDirectories = config.Hooks.Directories
+	req.PluginDirectories = config.Plugins.Directories
+	req.InstructionDirectories = config.Instructions.Directories
+	if config.MCP.DisabledServers != nil {
+		req.DisabledMCPServers = &config.MCP.DisabledServers
+	}
+	req.SandboxConfig = config.Permissions.Sandbox
+	req.InfiniteSessions = config.State.InfiniteSessions
+	req.LargeOutput = config.Tools.LargeOutput
+	req.ToolSearch = config.Tools.Search
+	req.ImageGeneration = config.Tools.ImageGeneration
+	req.ProgrammaticToolCalling = config.Tools.ProgrammaticToolCalling
+	req.Memory = config.State.Memory
+	req.GitHubToken = config.GitHub.Token
+	req.GitHubTokenProviderRegistrationID = registrationID
+	req.Commands = config.wireCommands()
+	if config.Interaction.OnElicitationRequest != nil || config.Interaction.OnAttributedElicitationRequest != nil {
+		req.RequestElicitation = Bool(true)
+	}
+	if config.Interaction.OnExitPlanModeRequest != nil || config.Interaction.OnAttributedExitPlanModeRequest != nil {
+		req.RequestExitPlanMode = Bool(true)
+	}
+	if config.Interaction.OnAutoModeSwitchRequest != nil || config.Interaction.AutoModeRecovery {
+		req.RequestAutoModeSwitch = Bool(true)
+	}
+	if config.Interaction.AutoModeRecovery {
+		req.RequestAutoModeRecovery = Bool(true)
+	}
+	if config.Interaction.FusionFeedback {
+		req.RequestFusionFeedback = Bool(true)
+	}
+	if config.MCP.EnableApps {
+		req.RequestMCPApps = Bool(true)
+	}
+	req.GitHubMCPToolConfig = config.GitHub.MCP
+	if config.Events.Streaming != nil {
+		req.Streaming = config.Events.Streaming
+	}
+	if config.Events.IncludeSubAgentStreamingEvents != nil {
+		req.IncludeSubAgentStreamingEvents = config.Events.IncludeSubAgentStreamingEvents
+	} else {
+		req.IncludeSubAgentStreamingEvents = Bool(true)
+	}
+	if c.options.OnGitHubTelemetry != nil {
+		req.EnableGitHubTelemetryForwarding = Bool(true)
+	}
+	if config.Interaction.OnUserInputRequest != nil || config.Interaction.OnAttributedUserInputRequest != nil {
+		req.RequestUserInput = Bool(true)
+	}
+	if config.Interaction.OnShellAuthenticationRequest != nil {
+		req.RequestShellAuthentication = Bool(true)
+	}
+	if config.hasHookHandlers() {
+		req.Hooks = Bool(true)
+	}
+	if config.Permissions.OnRequest != nil || config.Permissions.OnRequestWithPrompt != nil || config.Permissions.OnRequestWithEnvelope != nil {
+		req.RequestPermission = Bool(true)
+	}
+}
+
 func (c *Client) createSession(ctx context.Context, config *sessionOptions) (*Session, error) {
 	if config == nil {
 		config = &sessionOptions{}
 	}
-	runtimeRefreshHandler := config.OnMCPAuthRuntimeRefresh
-	configuredScopeHandler := config.OnMCPAuthWithConfiguredScope
-	permissionEnvelopeHandler := config.OnPermissionRequestWithEnvelope
-	recovery := config.AutoModeRecovery
-	if recovery && config.OnAutoModeSwitchRequest == nil {
+	runtimeRefreshHandler := config.MCP.OnAuthRuntimeRefresh
+	configuredScopeHandler := config.MCP.OnAuthWithConfiguredScope
+	recovery := config.Interaction.AutoModeRecovery
+	if recovery && config.Interaction.OnAutoModeSwitchRequest == nil {
 		return nil, fmt.Errorf("AutoModeRecovery requires OnAutoModeSwitchRequest")
 	}
-	if config.Cloud != nil && config.SkillProvider != nil {
+	if config.Cloud != nil && config.Skills.Provider != nil {
 		return nil, cloudSkillProviderError{}
 	}
-	storeMemory, err := requestedMemoryStore(config.Memory, config.StoreMemory)
+	storeMemory, err := requestedMemoryStore(config.State.Memory, config.State.StoreMemory)
 	if err != nil {
 		return nil, err
 	}
 	if config.Cloud != nil && storeMemory != nil {
 		return nil, cloudMemoryStoreError{}
 	}
-	if config.GitHubToken != "" && config.GitHubTokenProvider != nil {
+	if config.GitHub.Token != "" && config.GitHub.TokenProvider != nil {
 		return nil, fmt.Errorf("GitHubToken and GitHubTokenProvider cannot be used together")
 	}
-	if err := validateAskUserVariant(config.AskUserVariant); err != nil {
+	if err := validateAskUserVariant(config.Interaction.AskUserVariant); err != nil {
 		return nil, err
 	}
-	if trust := config.TrustWorkingDirectory; trust != "" && trust != WorkingDirectoryTrustSession && trust != WorkingDirectoryTrustUser {
+	if trust := config.Filesystem.TrustWorkingDirectory; trust != "" && trust != WorkingDirectoryTrustSession && trust != WorkingDirectoryTrustUser {
 		return nil, fmt.Errorf("invalid TrustWorkingDirectory %q: expected %q, %q, or unset", trust, WorkingDirectoryTrustSession, WorkingDirectoryTrustUser)
 	}
 
@@ -1436,9 +1636,9 @@ func (c *Client) createSession(ctx context.Context, config *sessionOptions) (*Se
 		return nil, err
 	}
 
-	c.applyConfigDefaultsForMode(config)
+	c.applyConfigDefaultsForMode(&config.sessionSetup)
 
-	registrationID := c.registerGitHubTokenProvider(config.GitHubTokenProvider)
+	registrationID := c.registerGitHubTokenProvider(config.GitHub.TokenProvider)
 	registrationTransferred := false
 	defer func() {
 		if !registrationTransferred {
@@ -1447,184 +1647,47 @@ func (c *Client) createSession(ctx context.Context, config *sessionOptions) (*Se
 	}()
 
 	req := createSessionRequest{}
-	req.Model = config.Model
-	req.ClientName = config.ClientName
-	req.ReasoningEffort = config.ReasoningEffort
-	req.AllowMultipleToolCalls = config.AllowMultipleToolCalls
-	req.ReasoningSummary = config.ReasoningSummary
-	req.ContextTier = config.ContextTier
-	req.ServiceTier = config.ServiceTier
-	req.ConfigDir = config.ConfigDirectory
-	req.EnableConfigDiscovery = config.EnableConfigDiscovery
-	req.ExtensionSources = config.ExtensionSources
-	req.ExtensionPaths = config.ExtensionPaths
-	req.TrustWorkingDirectory = string(config.TrustWorkingDirectory)
-	req.TrustedRoots = config.TrustedRoots
-	req.SkipEmbeddingRetrieval = config.SkipEmbeddingRetrieval
-	req.EmbeddingCacheStorage = config.EmbeddingCacheStorage
-	req.OrganizationCustomInstructions = config.OrganizationCustomInstructions
-	req.EnableOnDemandInstructionDiscovery = config.EnableOnDemandInstructionDiscovery
-	req.IncludeAdditionalDirectoryInstructions = config.IncludeAdditionalDirectoryInstructions
-	req.EnableFileHooks = config.EnableFileHooks
-	req.EnableHostHooks = config.EnableHostHooks
-	req.SessionLifecycleMode = config.SessionLifecycleMode
-	req.EnableHostGitOperations = config.EnableHostGitOperations
-	req.EnableSessionStore = config.EnableSessionStore
-	req.MaxImagesRetained = config.MaxImagesRetained
-	req.EnableSkills = config.EnableSkills
-	if config.SkillProvider != nil {
-		req.HasSkillProvider = Bool(true)
-	}
-	if storeMemory != nil {
-		req.HasMemoryStore = Bool(true)
-	}
-	if config.Tools != nil {
-		req.Tools = toolDefinitionsForWire(config.Tools)
+	req.TrustWorkingDirectory = string(config.Filesystem.TrustWorkingDirectory)
+	req.TrustedRoots = config.Filesystem.TrustedRoots
+	req.IncludeAdditionalDirectoryInstructions = config.Instructions.IncludeAdditionalDirectories
+	if config.Tools.Definitions != nil {
+		req.Tools = toolDefinitionsForWire(config.Tools.Definitions)
 	}
 	systemMessage := c.systemMessageForMode(config.SystemMessage)
 	wireSystemMessage, transformCallbacks := extractTransformCallbacks(systemMessage)
 	req.SystemMessage = wireSystemMessage
-	availableTools, excludedTools, ferr := c.resolveToolFilterOptions(config.AvailableTools, config.ExcludedTools)
+	availableTools, excludedTools, ferr := c.resolveToolFilterOptions(config.Tools.AvailableTools, config.Tools.ExcludedTools)
 	if ferr != nil {
 		return nil, ferr
 	}
+	c.fillSessionRequest(&req.sessionRequestFields, &config.sessionSetup, registrationID, storeMemory != nil)
 	req.AvailableTools = availableTools
 	req.ExcludedTools = excludedTools
-	req.ExcludedBuiltInAgents = config.ExcludedBuiltInAgents
-	req.IncludedBuiltInAgents = config.IncludedBuiltInAgents
-	req.DefaultProvider = config.DefaultProvider
-	req.Capi = config.Capi
-	req.Providers = config.Providers
-	req.Models = config.Models
-	req.AskUserVariant = config.AskUserVariant
-	req.EnableSessionTelemetry = config.EnableSessionTelemetry
-	req.EnableCitations = config.EnableCitations
-	req.EnableFileChangeTracking = config.EnableFileChangeTracking
-	req.SessionLimits = config.SessionLimits
-	req.MaxToolTurns = config.maxToolTurns
-	req.Autopilot = config.Autopilot
-	req.IsExperimentalMode = config.EnableExperimentalMode
-	req.SkipCustomInstructions = config.SkipCustomInstructions
+	req.ExcludedBuiltInAgents = config.Agents.ExcludedBuiltinAgents
+	req.EnableFileChangeTracking = config.Filesystem.TrackFileChanges
 	req.RefreshCustomInstructions = config.RefreshCustomInstructions
-	req.CustomAgentsLocalOnly = config.CustomAgentsLocalOnly
-	req.CoauthorEnabled = config.CoauthorEnabled
-	req.ManageScheduleEnabled = config.ManageScheduleEnabled
-	req.ModelCapabilities = config.ModelCapabilities
-	req.WorkingDirectory = config.WorkingDirectory
-	req.AdditionalDirectories = config.AdditionalDirectories
-	if config.MCPServers != nil {
-		req.MCPServers = &config.MCPServers
-	}
-	req.Diagnostics = config.Diagnostics
-	req.MCPOAuthTokenStorage = config.MCPOAuthTokenStorage
-	req.AuthClientIDMetadataURL = config.AuthClientIDMetadataURL
-	req.EnvValueMode = "direct"
-	req.CustomAgents = config.CustomAgents
-	req.DefaultAgent = config.DefaultAgent
-	req.Agent = config.Agent
-	req.SkillDirectories = config.SkillDirectories
-	req.AgentDirectories = config.AgentDirectories
-	req.HookDirectories = config.HookDirectories
-	req.PluginDirectories = config.PluginDirectories
-	req.InstructionDirectories = config.InstructionDirectories
-	req.DisabledSkills = config.DisabledSkills
-	if config.DisabledMCPServers != nil {
-		req.DisabledMCPServers = &config.DisabledMCPServers
-	}
-	req.SandboxConfig = config.SandboxConfig
-	req.InfiniteSessions = config.InfiniteSessions
-	req.LargeOutput = config.LargeOutput
-	req.ToolSearch = config.ToolSearch
-	req.ImageGeneration = config.ImageGeneration
-	req.ProgrammaticToolCalling = config.ProgrammaticToolCalling
-	req.Memory = config.Memory
-	req.GitHubToken = config.GitHubToken
-	req.GitHubTokenProviderRegistrationID = registrationID
+	req.AdditionalDirectories = config.Filesystem.AdditionalDirectories
+	req.DisabledSkills = config.Skills.DisabledSkills
 	req.Cloud = config.Cloud
-	req.Canvases = config.Canvases
-	req.ExtensionInfo = config.ExtensionInfo
-	req.CanvasProvider = config.CanvasProvider
-	req.RequestCanvasRenderer = config.RequestCanvasRenderer
-	req.RequestExtensions = config.RequestExtensions
-	req.ExtensionSDKPath = config.ExtensionSDKPath
-	req.RequireRepositoryTrust = config.RequireRepositoryTrust
-	if config.DisabledExtensions != nil {
-		req.DisabledExtensions = &config.DisabledExtensions
+	req.Canvases = config.Canvases.Definitions
+	req.ExtensionInfo = config.Extensions.Identity
+	req.CanvasProvider = config.Canvases.Provider
+	req.RequestCanvasRenderer = config.Canvases.RequestRenderer
+	req.RequestExtensions = config.Extensions.Enabled
+	req.ExtensionSDKPath = config.Extensions.SDKPath
+	req.RequireRepositoryTrust = config.Extensions.RequireRepositoryTrust
+	req.DisabledExtensions = config.Extensions.DisabledExtensions
+	req.ExpAssignments = config.Experiments.Assignments
+	if config.Experiments.Flags != nil {
+		req.FeatureFlags = &config.Experiments.Flags
 	}
-	req.ExtensionInfo = config.ExtensionInfo
-	req.ExpAssignments = config.ExpAssignments
-	if config.FeatureFlags != nil {
-		req.FeatureFlags = &config.FeatureFlags
-	}
-	req.EnableManagedSettings = config.EnableManagedSettings
-	req.ExcludedManagedSettings = config.ExcludedManagedSettings
-	req.EnforceManagedModelDefaults = config.EnforceManagedModelDefaults
-	req.InteractiveUser = config.InteractiveUser
-	req.PermissionMode = config.PermissionMode
-	req.ParkOnAutopilotBlock = config.ParkOnAutopilotBlock
-	req.ManagedSettings = config.ManagedSettings
-
-	if config.Commands != nil {
-		cmds := make([]wireCommand, 0, len(config.Commands))
-		for _, cmd := range config.Commands {
-			cmds = append(cmds, wireCommand{Name: cmd.Name, Description: cmd.Description})
-		}
-		req.Commands = cmds
-	}
-	if config.OnElicitationRequest != nil || config.OnAttributedElicitationRequest != nil {
-		req.RequestElicitation = Bool(true)
-	}
-	if config.OnExitPlanModeRequest != nil || config.OnAttributedExitPlanModeRequest != nil {
-		req.RequestExitPlanMode = Bool(true)
-	}
-	if config.OnAutoModeSwitchRequest != nil || recovery {
-		req.RequestAutoModeSwitch = Bool(true)
-	}
-	if recovery {
-		req.RequestAutoModeRecovery = Bool(true)
-	}
-	if config.FusionFeedback {
-		req.RequestFusionFeedback = Bool(true)
-	}
-	if config.EnableMCPApps {
-		req.RequestMCPApps = Bool(true)
-	}
-	req.GitHubMCPToolConfig = config.GitHubMCPToolConfig
-
-	if config.Streaming != nil {
-		req.Streaming = config.Streaming
-	}
-	if config.IncludeSubAgentStreamingEvents != nil {
-		req.IncludeSubAgentStreamingEvents = config.IncludeSubAgentStreamingEvents
-	} else {
-		req.IncludeSubAgentStreamingEvents = Bool(true)
-	}
-	if c.options.OnGitHubTelemetry != nil {
-		req.EnableGitHubTelemetryForwarding = Bool(true)
-	}
-	if config.OnUserInputRequest != nil || config.OnAttributedUserInputRequest != nil {
-		req.RequestUserInput = Bool(true)
-	}
-	if config.OnShellAuthenticationRequest != nil {
-		req.RequestShellAuthentication = Bool(true)
-	}
-	if config.Hooks != nil && (config.Hooks.OnPreToolUse != nil ||
-		config.Hooks.OnPreMCPToolCall != nil ||
-		config.Hooks.OnPostToolUse != nil ||
-		config.Hooks.OnPostToolUseFailure != nil ||
-		config.Hooks.OnUserPromptSubmitted != nil ||
-		config.Hooks.OnUserPromptTransformed != nil ||
-		config.Hooks.OnSessionStart != nil ||
-		config.Hooks.OnSessionEnd != nil ||
-		config.Hooks.OnErrorOccurred != nil ||
-		config.Hooks.OnAgentStop != nil ||
-		config.Hooks.OnSubagentStart != nil ||
-		config.Hooks.OnSubagentStop != nil) {
-		req.Hooks = Bool(true)
-	}
-	if config.OnPermissionRequest != nil || config.OnPermissionRequestWithPrompt != nil || permissionEnvelopeHandler != nil {
-		req.RequestPermission = Bool(true)
-	}
+	req.EnableManagedSettings = config.GitHub.FetchManagedSettings
+	req.ExcludedManagedSettings = config.Policy.ExcludedManagedSettings
+	req.EnforceManagedModelDefaults = config.Policy.EnforceManagedModelDefaults
+	req.InteractiveUser = config.GitHub.InteractiveUser
+	req.PermissionMode = config.Permissions.Mode
+	req.ParkOnAutopilotBlock = config.Permissions.ParkOnAutopilotBlock
+	req.ManagedSettings = config.Policy.ManagedSettings
 
 	traceparent, tracestate := getTraceContext(ctx)
 	req.Traceparent = traceparent
@@ -1684,64 +1747,17 @@ func (c *Client) createSession(ctx context.Context, config *sessionOptions) (*Se
 			sessionID,
 			transport,
 			"",
-			hasManagedSettings(config.EnableManagedSettings, config.ManagedSettings),
+			hasManagedSettings(config.GitHub.FetchManagedSettings, config.Policy.ManagedSettings),
 		)
 
-		s.registerTools(config.Tools)
-		s.registerPermissionHandler(config.OnPermissionRequest)
-		s.registerPermissionHandlerWithPrompt(config.OnPermissionRequestWithPrompt)
-		s.registerPermissionHandlerWithEnvelope(permissionEnvelopeHandler)
-		s.registerMCPAuthHandlers(config.OnMCPAuthRequest, runtimeRefreshHandler)
-		s.registerMCPAuthConfiguredScopeHandler(configuredScopeHandler)
-		if handler := userInputHandlerFor(config.OnUserInputRequest, config.OnAttributedUserInputRequest); handler != nil {
-			s.registerAttributedUserInputHandler(handler)
-		}
-		if config.OnShellAuthenticationRequest != nil {
-			s.registerShellAuthenticationHandler(config.OnShellAuthenticationRequest)
-		}
-		if config.Hooks != nil {
-			s.registerHooks(config.Hooks)
-		}
-		if transformCallbacks != nil {
-			s.registerTransformCallbacks(transformCallbacks)
-		}
-		if config.OnEvent != nil {
-			s.On(config.OnEvent)
-		}
-		if config.OnEventWithPermissionEnvelope != nil {
-			s.OnWithPermissionEnvelope(config.OnEventWithPermissionEnvelope)
-		}
-		if len(config.Commands) > 0 {
-			s.registerCommands(config.Commands)
-		}
-		if handler := elicitationHandlerFor(config.OnElicitationRequest, config.OnAttributedElicitationRequest); handler != nil {
-			s.registerAttributedElicitationHandler(handler)
-		}
-		if handler := exitPlanModeHandlerFor(config.OnExitPlanModeRequest, config.OnAttributedExitPlanModeRequest); handler != nil {
-			s.registerAttributedExitPlanModeHandler(handler)
-		}
-		if config.OnAutoModeSwitchRequest != nil {
-			s.registerAutoModeSwitchHandler(config.OnAutoModeSwitchRequest, recovery)
-		}
-		if config.CanvasHandler != nil {
-			s.registerCanvasHandler(config.CanvasHandler)
-		}
-		if config.SkillProvider != nil {
-			s.registerSkillProvider(config.SkillProvider)
-		}
-		if storeMemory != nil {
-			s.registerMemoryStore(storeMemory)
-		}
-		if bearerTokenProviders := collectBearerTokenProviders(config.Providers); bearerTokenProviders != nil {
-			s.registerBearerTokenProviders(bearerTokenProviders)
-		}
+		config.registerHandlers(s, transformCallbacks, storeMemory)
 
 		if c.options.SessionFS != nil {
-			if config.CreateSessionFSProvider == nil {
+			if config.State.CreateSessionFSProvider == nil {
 				unregisterSession(sessionID, s)
 				return nil, fmt.Errorf("CreateSessionFSProvider is required in session config when SessionFS is enabled in client options")
 			}
-			provider := c.createSessionFSProvider(s, config.CreateSessionFSProvider)
+			provider := c.createSessionFSProvider(s, config.State.CreateSessionFSProvider)
 			if err := c.validateSessionFSProvider(provider); err != nil {
 				unregisterSession(sessionID, s)
 				return nil, err
@@ -1904,7 +1920,7 @@ func (c *Client) createSession(ctx context.Context, config *sessionOptions) (*Se
 			return nil, err
 		}
 	}
-	if config.OnMCPAuthRequest != nil || runtimeRefreshHandler != nil || configuredScopeHandler != nil {
+	if config.MCP.OnAuthRequest != nil || runtimeRefreshHandler != nil || configuredScopeHandler != nil {
 		if _, err := transport.Request(ctx, "session.eventLog.registerInterest", map[string]any{
 			"sessionId": session.SessionID,
 			"eventType": "mcp.oauth_required",
@@ -1916,13 +1932,7 @@ func (c *Client) createSession(ctx context.Context, config *sessionOptions) (*Se
 	session.setWorkspacePath(response.WorkspacePath)
 	session.setPermissionModeResult(response.PermissionModeResult)
 
-	appliedOptions, err := c.updateSessionOptionsForMode(ctx, session, optBackInFields{
-		SkipCustomInstructions: config.SkipCustomInstructions,
-		CustomAgentsLocalOnly:  config.CustomAgentsLocalOnly,
-		CoauthorEnabled:        config.CoauthorEnabled,
-		ManageScheduleEnabled:  config.ManageScheduleEnabled,
-		IncludedBuiltinSkills:  config.IncludedBuiltinSkills,
-	}, useServerGeneratedID && recovery)
+	appliedOptions, err := c.updateSessionOptionsForMode(ctx, session, &config.sessionSetup, useServerGeneratedID && recovery)
 	if err != nil {
 		return failSetup(err)
 	}
@@ -1953,11 +1963,10 @@ func (c *Client) ResumeSessionWithLifecycleMode(ctx context.Context, sessionID s
 }
 
 func (c *Client) resumeSession(ctx context.Context, sessionID string, config *resumeOptions) (*Session, error) {
-	runtimeRefreshHandler := config.OnMCPAuthRuntimeRefresh
-	configuredScopeHandler := config.OnMCPAuthWithConfiguredScope
-	permissionEnvelopeHandler := config.OnPermissionRequestWithEnvelope
-	recovery := config.AutoModeRecovery
-	if recovery && config.OnAutoModeSwitchRequest == nil {
+	runtimeRefreshHandler := config.MCP.OnAuthRuntimeRefresh
+	configuredScopeHandler := config.MCP.OnAuthWithConfiguredScope
+	recovery := config.Interaction.AutoModeRecovery
+	if recovery && config.Interaction.OnAutoModeSwitchRequest == nil {
 		return nil, fmt.Errorf("AutoModeRecovery requires OnAutoModeSwitchRequest")
 	}
 	requestedSessionID := sessionID
@@ -1975,13 +1984,13 @@ func (c *Client) resumeSession(ctx context.Context, sessionID string, config *re
 	if err := c.waitForAutoModeRecoveryCleanup(ctx, operationSessionID); err != nil {
 		return nil, err
 	}
-	if config.GitHubToken != "" && config.GitHubTokenProvider != nil {
+	if config.GitHub.Token != "" && config.GitHub.TokenProvider != nil {
 		return nil, fmt.Errorf("GitHubToken and GitHubTokenProvider cannot be used together")
 	}
-	if err := validateAskUserVariant(config.AskUserVariant); err != nil {
+	if err := validateAskUserVariant(config.Interaction.AskUserVariant); err != nil {
 		return nil, err
 	}
-	storeMemory, err := requestedMemoryStore(config.Memory, config.StoreMemory)
+	storeMemory, err := requestedMemoryStore(config.State.Memory, config.State.StoreMemory)
 	if err != nil {
 		return nil, err
 	}
@@ -2011,9 +2020,9 @@ func (c *Client) resumeSession(ctx context.Context, sessionID string, config *re
 		sessionID = c.residentSessionID(sessionID)
 	}
 
-	c.applyResumeDefaultsForMode(config)
+	c.applyConfigDefaultsForMode(&config.sessionSetup)
 
-	registrationID := c.registerGitHubTokenProvider(config.GitHubTokenProvider)
+	registrationID := c.registerGitHubTokenProvider(config.GitHub.TokenProvider)
 	registrationTransferred := false
 	defer func() {
 		if !registrationTransferred {
@@ -2026,187 +2035,51 @@ func (c *Client) resumeSession(ctx context.Context, sessionID string, config *re
 	if resolveAliases && isAbbreviatedUUIDPrefix(requestedSessionID) {
 		req.SessionID = sessionID
 	}
-	req.ClientName = config.ClientName
-	req.Model = config.Model
-	req.ReasoningEffort = config.ReasoningEffort
-	req.AllowMultipleToolCalls = config.AllowMultipleToolCalls
-	req.ReasoningSummary = config.ReasoningSummary
-	req.ContextTier = config.ContextTier
-	req.ServiceTier = config.ServiceTier
 	systemMessage := c.systemMessageForMode(config.SystemMessage)
 	wireSystemMessage, transformCallbacks := extractTransformCallbacks(systemMessage)
 	req.SystemMessage = wireSystemMessage
-	if config.Tools != nil {
-		req.Tools = toolDefinitionsForWire(config.Tools)
+	if config.Tools.Definitions != nil {
+		req.Tools = toolDefinitionsForWire(config.Tools.Definitions)
 	}
-	req.DefaultProvider = config.DefaultProvider
-	req.Capi = config.Capi
-	req.Providers = config.Providers
-	req.Models = config.Models
-	req.AskUserVariant = config.AskUserVariant
-	req.EnableSessionTelemetry = config.EnableSessionTelemetry
-	req.IsExperimentalMode = config.EnableExperimentalMode
-	req.SkipCustomInstructions = config.SkipCustomInstructions
-	req.CustomAgentsLocalOnly = config.CustomAgentsLocalOnly
-	req.CoauthorEnabled = config.CoauthorEnabled
-	req.ManageScheduleEnabled = config.ManageScheduleEnabled
-	req.ModelCapabilities = config.ModelCapabilities
-	availableTools, excludedTools, ferr := c.resolveToolFilterOptions(config.AvailableTools, config.ExcludedTools)
+	availableTools, excludedTools, ferr := c.resolveToolFilterOptions(config.Tools.AvailableTools, config.Tools.ExcludedTools)
 	if ferr != nil {
 		return nil, ferr
 	}
+	c.fillSessionRequest(&req.sessionRequestFields, &config.sessionSetup, registrationID, storeMemory != nil)
 	req.AvailableTools = availableTools
 	req.ExcludedTools = excludedTools
-	req.ExcludedBuiltInAgents = config.ExcludedBuiltInAgents
-	req.IncludedBuiltInAgents = config.IncludedBuiltInAgents
-	req.EnableCitations = config.EnableCitations
-	req.EnableFileChangeTracking = config.EnableFileChangeTracking
-	req.TrustWorkingDirectory = string(config.TrustWorkingDirectory)
-	req.TrustedRoots = config.TrustedRoots
-	req.SessionLimits = config.SessionLimits
-	req.MaxToolTurns = config.maxToolTurns
-	req.Autopilot = config.Autopilot
-	if config.Streaming != nil {
-		req.Streaming = config.Streaming
-	}
-	if config.IncludeSubAgentStreamingEvents != nil {
-		req.IncludeSubAgentStreamingEvents = config.IncludeSubAgentStreamingEvents
-	} else {
-		req.IncludeSubAgentStreamingEvents = Bool(true)
-	}
-	if c.options.OnGitHubTelemetry != nil {
-		req.EnableGitHubTelemetryForwarding = Bool(true)
-	}
-	if config.OnUserInputRequest != nil || config.OnAttributedUserInputRequest != nil {
-		req.RequestUserInput = Bool(true)
-	}
-	if config.OnShellAuthenticationRequest != nil {
-		req.RequestShellAuthentication = Bool(true)
-	}
-	if config.Hooks != nil && (config.Hooks.OnPreToolUse != nil ||
-		config.Hooks.OnPreMCPToolCall != nil ||
-		config.Hooks.OnPostToolUse != nil ||
-		config.Hooks.OnPostToolUseFailure != nil ||
-		config.Hooks.OnUserPromptSubmitted != nil ||
-		config.Hooks.OnUserPromptTransformed != nil ||
-		config.Hooks.OnSessionStart != nil ||
-		config.Hooks.OnSessionEnd != nil ||
-		config.Hooks.OnErrorOccurred != nil ||
-		config.Hooks.OnAgentStop != nil ||
-		config.Hooks.OnSubagentStart != nil ||
-		config.Hooks.OnSubagentStop != nil) {
-		req.Hooks = Bool(true)
-	}
-	req.WorkingDirectory = config.WorkingDirectory
-	req.AdditionalDirectories = config.AdditionalDirectories
-	req.ConfigDir = config.ConfigDirectory
-	req.EnableConfigDiscovery = config.EnableConfigDiscovery
-	req.ExtensionSources = config.ExtensionSources
-	req.ExtensionPaths = config.ExtensionPaths
-	req.SkipEmbeddingRetrieval = config.SkipEmbeddingRetrieval
-	req.EmbeddingCacheStorage = config.EmbeddingCacheStorage
-	req.OrganizationCustomInstructions = config.OrganizationCustomInstructions
-	req.EnableOnDemandInstructionDiscovery = config.EnableOnDemandInstructionDiscovery
-	req.IncludeAdditionalDirectoryInstructions = config.IncludeAdditionalDirectoryInstructions
-	req.EnableFileHooks = config.EnableFileHooks
-	req.EnableHostHooks = config.EnableHostHooks
-	req.SessionLifecycleMode = config.SessionLifecycleMode
-	req.EnableHostGitOperations = config.EnableHostGitOperations
-	req.EnableSessionStore = config.EnableSessionStore
-	req.MaxImagesRetained = config.MaxImagesRetained
-	req.EnableSkills = config.EnableSkills
-	if config.SkillProvider != nil {
-		req.HasSkillProvider = Bool(true)
-	}
-	if storeMemory != nil {
-		req.HasMemoryStore = Bool(true)
-	}
+	req.ExcludedBuiltInAgents = config.Agents.ExcludedBuiltinAgents
+	req.EnableFileChangeTracking = config.Filesystem.TrackFileChanges
+	req.TrustWorkingDirectory = string(config.Filesystem.TrustWorkingDirectory)
+	req.TrustedRoots = config.Filesystem.TrustedRoots
+	req.AdditionalDirectories = config.Filesystem.AdditionalDirectories
+	req.IncludeAdditionalDirectoryInstructions = config.Instructions.IncludeAdditionalDirectories
 	if config.SuppressResumeEvent {
 		req.DisableResume = Bool(true)
 	}
 	req.ContinuePendingWork = config.ContinuePendingWork
 	req.AllowTranscriptRecovery = config.AllowTranscriptRecovery
-	if config.MCPServers != nil {
-		req.MCPServers = &config.MCPServers
-	}
-	req.Diagnostics = config.Diagnostics
-	req.MCPOAuthTokenStorage = config.MCPOAuthTokenStorage
-	req.AuthClientIDMetadataURL = config.AuthClientIDMetadataURL
-	req.EnvValueMode = "direct"
-	req.CustomAgents = config.CustomAgents
-	req.DefaultAgent = config.DefaultAgent
-	req.Agent = config.Agent
-	req.SkillDirectories = config.SkillDirectories
-	req.AgentDirectories = config.AgentDirectories
-	req.HookDirectories = config.HookDirectories
-	req.PluginDirectories = config.PluginDirectories
-	req.InstructionDirectories = config.InstructionDirectories
-	req.DisabledSkills = config.DisabledSkills
-	if config.DisabledMCPServers != nil {
-		req.DisabledMCPServers = &config.DisabledMCPServers
-	}
-	req.SandboxConfig = config.SandboxConfig
-	req.InfiniteSessions = config.InfiniteSessions
-	req.LargeOutput = config.LargeOutput
-	req.ToolSearch = config.ToolSearch
-	req.ImageGeneration = config.ImageGeneration
-	req.ProgrammaticToolCalling = config.ProgrammaticToolCalling
-	req.Memory = config.Memory
-	req.GitHubToken = config.GitHubToken
-	req.GitHubTokenProviderRegistrationID = registrationID
-	req.Canvases = config.Canvases
+	req.DisabledSkills = config.Skills.DisabledSkills
+	req.Canvases = config.Canvases.Definitions
 	req.OpenCanvases = config.OpenCanvases
-	req.ExtensionInfo = config.ExtensionInfo
-	req.CanvasProvider = config.CanvasProvider
-	req.RequestCanvasRenderer = config.RequestCanvasRenderer
-	req.RequestExtensions = config.RequestExtensions
-	req.ExtensionSDKPath = config.ExtensionSDKPath
-	req.RequireRepositoryTrust = config.RequireRepositoryTrust
-	if config.DisabledExtensions != nil {
-		req.DisabledExtensions = &config.DisabledExtensions
+	req.ExtensionInfo = config.Extensions.Identity
+	req.CanvasProvider = config.Canvases.Provider
+	req.RequestCanvasRenderer = config.Canvases.RequestRenderer
+	req.RequestExtensions = config.Extensions.Enabled
+	req.ExtensionSDKPath = config.Extensions.SDKPath
+	req.RequireRepositoryTrust = config.Extensions.RequireRepositoryTrust
+	req.DisabledExtensions = config.Extensions.DisabledExtensions
+	req.ExpAssignments = config.Experiments.Assignments
+	if config.Experiments.Flags != nil {
+		req.FeatureFlags = &config.Experiments.Flags
 	}
-	req.ExtensionInfo = config.ExtensionInfo
-	req.ExpAssignments = config.ExpAssignments
-	if config.FeatureFlags != nil {
-		req.FeatureFlags = &config.FeatureFlags
-	}
-	req.EnableManagedSettings = config.EnableManagedSettings
-	req.ExcludedManagedSettings = config.ExcludedManagedSettings
-	req.EnforceManagedModelDefaults = config.EnforceManagedModelDefaults
-	req.InteractiveUser = config.InteractiveUser
-	req.PermissionMode = config.PermissionMode
-	req.ParkOnAutopilotBlock = config.ParkOnAutopilotBlock
-	req.ManagedSettings = config.ManagedSettings
-	if config.OnPermissionRequest != nil || config.OnPermissionRequestWithPrompt != nil || permissionEnvelopeHandler != nil {
-		req.RequestPermission = Bool(true)
-	}
-
-	if config.Commands != nil {
-		cmds := make([]wireCommand, 0, len(config.Commands))
-		for _, cmd := range config.Commands {
-			cmds = append(cmds, wireCommand{Name: cmd.Name, Description: cmd.Description})
-		}
-		req.Commands = cmds
-	}
-	if config.OnElicitationRequest != nil || config.OnAttributedElicitationRequest != nil {
-		req.RequestElicitation = Bool(true)
-	}
-	if config.OnExitPlanModeRequest != nil || config.OnAttributedExitPlanModeRequest != nil {
-		req.RequestExitPlanMode = Bool(true)
-	}
-	if config.OnAutoModeSwitchRequest != nil || recovery {
-		req.RequestAutoModeSwitch = Bool(true)
-	}
-	if recovery {
-		req.RequestAutoModeRecovery = Bool(true)
-	}
-	if config.FusionFeedback {
-		req.RequestFusionFeedback = Bool(true)
-	}
-	if config.EnableMCPApps {
-		req.RequestMCPApps = Bool(true)
-	}
-	req.GitHubMCPToolConfig = config.GitHubMCPToolConfig
+	req.EnableManagedSettings = config.GitHub.FetchManagedSettings
+	req.ExcludedManagedSettings = config.Policy.ExcludedManagedSettings
+	req.EnforceManagedModelDefaults = config.Policy.EnforceManagedModelDefaults
+	req.InteractiveUser = config.GitHub.InteractiveUser
+	req.PermissionMode = config.Permissions.Mode
+	req.ParkOnAutopilotBlock = config.Permissions.ParkOnAutopilotBlock
+	req.ManagedSettings = config.Policy.ManagedSettings
 
 	traceparent, tracestate := getTraceContext(ctx)
 	req.Traceparent = traceparent
@@ -2218,64 +2091,17 @@ func (c *Client) resumeSession(ctx context.Context, sessionID string, config *re
 		sessionID,
 		transport,
 		"",
-		hasManagedSettings(config.EnableManagedSettings, config.ManagedSettings),
+		hasManagedSettings(config.GitHub.FetchManagedSettings, config.Policy.ManagedSettings),
 	)
 
-	session.registerTools(config.Tools)
-	session.registerPermissionHandler(config.OnPermissionRequest)
-	session.registerPermissionHandlerWithPrompt(config.OnPermissionRequestWithPrompt)
-	session.registerPermissionHandlerWithEnvelope(permissionEnvelopeHandler)
-	session.registerMCPAuthHandlers(config.OnMCPAuthRequest, runtimeRefreshHandler)
-	session.registerMCPAuthConfiguredScopeHandler(configuredScopeHandler)
-	if handler := userInputHandlerFor(config.OnUserInputRequest, config.OnAttributedUserInputRequest); handler != nil {
-		session.registerAttributedUserInputHandler(handler)
-	}
-	if config.OnShellAuthenticationRequest != nil {
-		session.registerShellAuthenticationHandler(config.OnShellAuthenticationRequest)
-	}
-	if config.Hooks != nil {
-		session.registerHooks(config.Hooks)
-	}
-	if transformCallbacks != nil {
-		session.registerTransformCallbacks(transformCallbacks)
-	}
-	if config.OnEvent != nil {
-		session.On(config.OnEvent)
-	}
-	if config.OnEventWithPermissionEnvelope != nil {
-		session.OnWithPermissionEnvelope(config.OnEventWithPermissionEnvelope)
-	}
-	if len(config.Commands) > 0 {
-		session.registerCommands(config.Commands)
-	}
-	if handler := elicitationHandlerFor(config.OnElicitationRequest, config.OnAttributedElicitationRequest); handler != nil {
-		session.registerAttributedElicitationHandler(handler)
-	}
-	if handler := exitPlanModeHandlerFor(config.OnExitPlanModeRequest, config.OnAttributedExitPlanModeRequest); handler != nil {
-		session.registerAttributedExitPlanModeHandler(handler)
-	}
-	if config.OnAutoModeSwitchRequest != nil {
-		session.registerAutoModeSwitchHandler(config.OnAutoModeSwitchRequest, recovery)
-	}
-	if config.CanvasHandler != nil {
-		session.registerCanvasHandler(config.CanvasHandler)
-	}
-	if config.SkillProvider != nil {
-		session.registerSkillProvider(config.SkillProvider)
-	}
-	if storeMemory != nil {
-		session.registerMemoryStore(storeMemory)
-	}
-	if bearerTokenProviders := collectBearerTokenProviders(config.Providers); bearerTokenProviders != nil {
-		session.registerBearerTokenProviders(bearerTokenProviders)
-	}
+	config.registerHandlers(session, transformCallbacks, storeMemory)
 
 	if c.options.SessionFS != nil {
-		if config.CreateSessionFSProvider == nil {
+		if config.State.CreateSessionFSProvider == nil {
 			session.stopEventProcessing()
 			return nil, fmt.Errorf("CreateSessionFSProvider is required in session config when SessionFS is enabled in client options")
 		}
-		provider := c.createSessionFSProvider(session, config.CreateSessionFSProvider)
+		provider := c.createSessionFSProvider(session, config.State.CreateSessionFSProvider)
 		if err := c.validateSessionFSProvider(provider); err != nil {
 			session.stopEventProcessing()
 			return nil, err
@@ -2406,7 +2232,7 @@ func (c *Client) resumeSession(ctx context.Context, sessionID string, config *re
 			return nil, err
 		}
 	}
-	if config.OnMCPAuthRequest != nil || runtimeRefreshHandler != nil || configuredScopeHandler != nil {
+	if config.MCP.OnAuthRequest != nil || runtimeRefreshHandler != nil || configuredScopeHandler != nil {
 		if _, err := transport.Request(ctx, "session.eventLog.registerInterest", map[string]any{
 			"sessionId": sessionID,
 			"eventType": "mcp.oauth_required",
@@ -2416,13 +2242,7 @@ func (c *Client) resumeSession(ctx context.Context, sessionID string, config *re
 		}
 	}
 
-	appliedOptions, err := c.updateSessionOptionsForMode(ctx, session, optBackInFields{
-		SkipCustomInstructions: config.SkipCustomInstructions,
-		CustomAgentsLocalOnly:  config.CustomAgentsLocalOnly,
-		CoauthorEnabled:        config.CoauthorEnabled,
-		ManageScheduleEnabled:  config.ManageScheduleEnabled,
-		IncludedBuiltinSkills:  config.IncludedBuiltinSkills,
-	}, false)
+	appliedOptions, err := c.updateSessionOptionsForMode(ctx, session, &config.sessionSetup, false)
 	if err != nil {
 		restoreReplacedSession()
 		return nil, err

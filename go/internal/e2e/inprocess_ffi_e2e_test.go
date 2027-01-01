@@ -27,16 +27,12 @@ func TestInProcessFfiE2E(t *testing.T) {
 		})
 		t.Cleanup(func() { client.ForceStop() })
 
-		if err := client.Start(t.Context()); err != nil {
-			t.Fatalf("Failed to start client over in-process FFI: %v", err)
-		}
+		requireNoError(t, client.Start(t.Context()), "Failed to start client over in-process FFI")
 
 		listener, err := client.RPC.Host.Transports().Start(t.Context(), &rpc.HostTransportStartRequest{
 			Protocol: rpc.HostTransportProtocolJSONRPC, Transport: rpc.HostTransportKindTCP,
 		})
-		if err != nil {
-			t.Fatalf("Original in-process SDK connection cannot host a transport: %v", err)
-		}
+		requireNoError(t, err, "Original in-process SDK connection cannot host a transport")
 		if listener.TransportID == "" || listener.Address == nil || *listener.Address == "" {
 			t.Fatalf("Runtime returned an incomplete listener: %+v", listener)
 		}
@@ -67,9 +63,7 @@ func TestInProcessFfiE2E(t *testing.T) {
 			fixture := testharness.NewTestContext(t)
 			fixture.ConfigureSnapshot(t, "session/should_have_stateful_conversation")
 			token := fmt.Sprintf("ffi-host-%d-token", i)
-			if err := fixture.SetDefaultCopilotUserByToken(token); err != nil {
-				t.Fatal(err)
-			}
+			requireNoError(t, fixture.SetDefaultCopilotUserByToken(token))
 			client := fixture.NewClient(func(options *copilot.ClientOptions) {
 				options.GitHub.Token = token
 				connection := options.Runtime.(copilot.SpawnedStdioConnection)
@@ -138,9 +132,7 @@ func TestInProcessFfiE2E(t *testing.T) {
 		}
 		releases[0]()
 		awaitSession(0)
-		if err := clients[0].Stop(); err != nil {
-			t.Fatalf("Stop first host while second callback is pending: %v", err)
-		}
+		requireNoError(t, clients[0].Stop(), "Stop first host while second callback is pending")
 		releases[1]()
 		survivor := awaitSession(1)
 		if _, err := survivor.GetEvents(ctx); err != nil {
@@ -150,8 +142,6 @@ func TestInProcessFfiE2E(t *testing.T) {
 		if err != nil || pong.Message != "pong: survivor" {
 			t.Fatalf("Surviving host Ping = %v, %v", pong, err)
 		}
-		if err := clients[1].Stop(); err != nil {
-			t.Fatalf("Stop surviving host: %v", err)
-		}
+		requireNoError(t, clients[1].Stop(), "Stop surviving host")
 	})
 }

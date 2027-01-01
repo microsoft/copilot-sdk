@@ -104,18 +104,14 @@ func TestBYOKBearerTokenProvider(t *testing.T) {
 
 	client := newCopilotRequestClient(ctx, handler)
 	t.Cleanup(func() { client.ForceStop() })
-	if err := client.Start(t.Context()); err != nil {
-		t.Fatalf("Failed to start client: %v", err)
-	}
+	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
 	// runTurn drives one BYOK turn; the synthetic 404 errors the turn after the
 	// runtime has already sent the token-bearing request, which is all the test
 	// asserts on, so the resulting error is expected and swallowed.
 	runTurn := func(providers []copilot.NamedProviderConfig, models []copilot.ProviderModelConfig, selectionID, prompt string) {
 		session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, Model: selectionID, Inference: copilot.SessionInferenceOptions{Providers: providers, Models: models}})
-		if err != nil {
-			t.Fatalf("Failed to create session: %v", err)
-		}
+		requireNoError(t, err, "Failed to create session")
 		_, _ = session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: prompt})
 		_ = session.Disconnect()
 	}

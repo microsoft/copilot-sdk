@@ -17,10 +17,7 @@ async fn elicitation_throws_when_capability_is_missing() {
     E2E.run(
         "elicitation_throws_when_capability_is_missing",
         async |ctx, client| {
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
 
             assert_ne!(
                 session.capabilities().ui.and_then(|ui| ui.elicitation),

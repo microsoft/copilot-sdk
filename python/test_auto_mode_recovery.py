@@ -8,10 +8,10 @@ from uuid import uuid4
 
 import pytest
 
+from _session_test_helpers import resume_approve_all_session, sdk_cloud_session_options
 from copilot import CopilotClient, RuntimeConnection
 from copilot.client import (
     CloudSessionOptions,
-    CloudSessionRepository,
     _HookInvokeRequest,
     _HooksAdapter,
     _session_ids_overlap,
@@ -164,11 +164,7 @@ async def test_cancelled_cloud_setup_returns_before_owned_rollback(setup_method,
         with pytest.raises(asyncio.CancelledError):
             await asyncio.wait_for(asyncio.shield(created), 5)
         assert client._sessions["cancelled-cloud"] is owner
-        resumed = asyncio.create_task(
-            client.resume_session(
-                "cancelled-cloud", permissions={"on_request": PermissionHandler.approve_all}
-            )
-        )
+        resumed = asyncio.create_task(resume_approve_all_session(client, "cancelled-cloud"))
         async with asyncio.timeout(5):
             while True:
                 lock = client._session_initializations.get("cancelled-cloud")
@@ -294,13 +290,12 @@ async def test_prefix_lookup_uses_configured_storage(recovery):
 
     runtime = ScopedRuntime({"ui": {"autoModeRecovery": True}})
     client = client_for(runtime)
-    session = await client.resume_session(
+    async with await client.resume_session(
         "abcdef12",
         config_directory="configured-home",
         permissions={"on_request": PermissionHandler.approve_all},
         interaction=recovery_interaction(recovery),
-    )
-    try:
+    ) as session:
         assert session.session_id == (canonical if recovery else "abcdef12")
         resume = next(params for method, params in runtime.requests if method == "session.resume")
         assert resume["configDirectory"] == "configured-home"
@@ -308,8 +303,6 @@ async def test_prefix_lookup_uses_configured_storage(recovery):
         assert sum(method == "sessions.findByPrefix" for method, _ in runtime.requests) == int(
             recovery
         )
-    finally:
-        await session.disconnect()
 
 
 async def test_exact_hex_provider_resume_skips_host_lookup():
@@ -362,10 +355,9 @@ async def test_legacy_handler_does_not_enroll(resume):
         received.append(request)
         return "yes_always"
 
-    session = await open_session(
+    async with await open_session(
         client, resume, interaction={"on_auto_mode_switch_request": handler}
-    )
-    try:
+    ) as session:
         assert runtime.requests[0][1]["interaction"]["requestAutoModeSwitch"] is True
         assert "requestAutoModeRecovery" not in runtime.requests[0][1].get("interaction", {})
         result = await client._handle_auto_mode_switch_request(
@@ -373,8 +365,6 @@ async def test_legacy_handler_does_not_enroll(resume):
         )
         assert result == {"response": "yes_always"}
         assert received == [{"errorCode": "user_weekly_rate_limited"}]
-    finally:
-        await session.disconnect()
 
 
 @pytest.mark.parametrize("resume", [False, True])
@@ -415,9 +405,7 @@ async def test_rejected_cloud_enrollment_deletes_server_assigned_session(cleanup
     client = client_for(runtime)
     with pytest.raises(RuntimeError, match="does not support auto_mode_recovery"):
         await client.create_session(
-            cloud=CloudSessionOptions(
-                repository=CloudSessionRepository(owner="github", name="copilot-sdk", branch="main")
-            ),
+            cloud=sdk_cloud_session_options(),
             permissions={"on_request": PermissionHandler.approve_all},
             interaction=recovery_interaction(),
         )
@@ -458,9 +446,7 @@ async def test_cancelled_cloud_enrollment_keeps_reuse_behind_deletion():
     client = client_for(runtime)
     creation = asyncio.create_task(
         client.create_session(
-            cloud=CloudSessionOptions(
-                repository=CloudSessionRepository(owner="github", name="copilot-sdk", branch="main")
-            ),
+            cloud=sdk_cloud_session_options(),
             interaction=recovery_interaction(),
         )
     )
@@ -470,9 +456,7 @@ async def test_cancelled_cloud_enrollment_keeps_reuse_behind_deletion():
 
     async def reuse():
         retry_started.set()
-        return await client.resume_session(
-            "cloud-recovery-rejected", permissions={"on_request": PermissionHandler.approve_all}
-        )
+        return await resume_approve_all_session(client, "cloud-recovery-rejected")
 
     try:
         await asyncio.wait_for(delete_started.wait(), 5)
@@ -500,12 +484,11 @@ async def test_cancelled_cloud_enrollment_keeps_reuse_behind_deletion():
 async def test_rejected_resume_keeps_the_resumed_callback_owner():
     runtime = Runtime()
     client = client_for(runtime)
-    resident = await open_session(
+    async with await open_session(
         client,
         False,
         interaction={"on_auto_mode_switch_request": lambda _request, _invocation: "yes_always"},
-    )
-    try:
+    ) as resident:
         with pytest.raises(RuntimeError, match="does not support auto_mode_recovery"):
             await client.resume_session(
                 resident.session_id,
@@ -518,8 +501,6 @@ async def test_rejected_resume_keeps_the_resumed_callback_owner():
         assert await client._handle_auto_mode_switch_request(
             {"sessionId": resident.session_id, "errorCode": "user_weekly_rate_limited"}
         ) == {"response": "no"}
-    finally:
-        await resident.disconnect()
 
 
 @pytest.mark.parametrize("resume", [False, True])
@@ -926,9 +907,7 @@ async def test_failed_cleanup_blocks_same_id_reuse_until_connection_retires(shut
 
     async def reuse():
         retry_started.set()
-        return await client.resume_session(
-            "session-1", permissions={"on_request": PermissionHandler.approve_all}
-        )
+        return await resume_approve_all_session(client, "session-1")
 
     retry = None
     stopping = None
@@ -1083,12 +1062,11 @@ async def test_complete_context_round_trip(resume):
         received.append((request, invocation))
         return "yes"
 
-    session = await open_session(
+    async with await open_session(
         client,
         resume,
         interaction={"auto_mode_recovery": True, "on_auto_mode_switch_request": handler},
-    )
-    try:
+    ) as session:
         assert runtime.requests[0][1]["interaction"]["requestAutoModeRecovery"] is True
         assert runtime.requests[0][1]["interaction"]["requestAutoModeSwitch"] is True
         assert session.capabilities["ui"]["autoModeRecovery"] is True
@@ -1102,8 +1080,6 @@ async def test_complete_context_round_trip(resume):
         )
         assert result == {"response": "yes"}
         assert received == [(offer, {"session_id": session.session_id})]
-    finally:
-        await session.disconnect()
 
 
 def dispatch(session, event_type, data):
@@ -1125,14 +1101,11 @@ def dispatch(session, event_type, data):
 
 async def test_capability_changes_preserve_and_revoke_acknowledgment():
     runtime = Runtime({"ui": {"autoModeRecovery": True, "elicitation": True}})
-    session = await open_session(client_for(runtime), False)
-    try:
+    async with await open_session(client_for(runtime), False) as session:
         dispatch(session, "capabilities.changed", {"ui": {"elicitation": False}})
         assert session.capabilities["ui"] == {"autoModeRecovery": True, "elicitation": False}
         dispatch(session, "capabilities.changed", {"ui": {"autoModeRecovery": False}})
         assert session.capabilities["ui"] == {"autoModeRecovery": False, "elicitation": False}
-    finally:
-        await session.disconnect()
 
 
 @pytest.mark.parametrize(
@@ -1278,17 +1251,14 @@ async def test_callback_rejects_same_id_initialization(operation):
                 except Exception as error:
                     observed.append(error)
 
-        session = await client.create_session(
+        async with await client.create_session(
             session_id="reentry",
             permissions={"on_request": PermissionHandler.approve_all},
             state={"create_session_fs_provider": lambda _session: Provider()},
-        )
-        try:
+        ):
             assert len(observed) == 1
             assert isinstance(observed[0], RuntimeError), repr(observed[0])
             assert "active session callback" in str(observed[0])
-        finally:
-            await session.disconnect()
 
 
 async def test_canonical_callback_rejects_wait_on_its_alias_permit():
@@ -1323,18 +1293,15 @@ async def test_canonical_callback_rejects_wait_on_its_alias_permit():
                 except Exception as error:
                     observed.append(error)
 
-        session = await client.resume_session(
+        async with await client.resume_session(
             canonical_id,
             interaction=recovery_interaction(),
             state={"create_session_fs_provider": lambda _session: Provider()},
             instructions={"skip_custom_instructions": True},
-        )
-        try:
+        ):
             assert len(observed) == 1
             assert isinstance(observed[0], RuntimeError), repr(observed[0])
             assert "active session callback" in str(observed[0])
-        finally:
-            await session.disconnect()
 
 
 async def test_rejected_cleanup_hook_rejects_same_id_resume():

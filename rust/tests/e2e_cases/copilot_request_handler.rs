@@ -840,10 +840,7 @@ async fn reports_chat_span_traceparent_to_handler() {
         .await
         .expect("start client");
 
-        let session = client
-            .create_session(ctx.approve_all_session_config())
-            .await
-            .expect("create session");
+        let session = ctx.create_approve_all_session(&client).await;
         let result = session_send(&session).await;
         let _ = session.disconnect().await;
         assert!(

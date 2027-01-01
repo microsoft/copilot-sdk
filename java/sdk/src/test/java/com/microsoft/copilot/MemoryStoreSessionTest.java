@@ -9,13 +9,7 @@ import com.microsoft.copilot.rpc.SessionPermissionOptions;
 import com.microsoft.copilot.rpc.SessionStateOptions;
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.lang.reflect.Field;
-import java.net.InetAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -49,23 +43,14 @@ class MemoryStoreSessionTest {
      * Fake runtime that, while handling session.create or session.resume, sends a
      * memoryStore.store request to the client and waits for its response.
      */
-    private static final class FakeRuntime implements AutoCloseable {
+    private static final class FakeRuntime extends RpcSocketPair {
 
-        final Socket clientSocket;
-        final Socket serverSocket;
-        final JsonRpcClient rpcClient;
         final List<JsonNode> requests = new CopyOnWriteArrayList<>();
         final CompletableFuture<JsonNode> storeResponse = new CompletableFuture<>();
         final CompletableFuture<JsonNode> detachStoreResponse = new CompletableFuture<>();
         private final Thread thread;
 
         FakeRuntime() throws Exception {
-            var loopback = InetAddress.getLoopbackAddress();
-            try (var ss = new ServerSocket(0, 1, loopback)) {
-                clientSocket = new Socket(loopback, ss.getLocalPort());
-                serverSocket = ss.accept();
-            }
-            rpcClient = JsonRpcClient.fromSocket(clientSocket);
             thread = new Thread(this::run);
             thread.setDaemon(true);
             thread.start();
@@ -76,7 +61,7 @@ class MemoryStoreSessionTest {
                 var in = serverSocket.getInputStream();
                 var out = serverSocket.getOutputStream();
                 JsonNode msg;
-                while ((msg = read(in)) != null) {
+                while ((msg = readMessageOrEof(in)) != null) {
                     if (!msg.has("method") || !msg.has("id")) {
                         continue;
                     }
@@ -90,54 +75,27 @@ class MemoryStoreSessionTest {
                         ObjectNode params = MAPPER.createObjectNode().put("sessionId", sessionId)
                                 .put("subject", "package manager").put("fact", "Use pnpm.")
                                 .put("citations", "package.json").put("reason", "The workspace uses pnpm.");
-                        write(out, MAPPER.createObjectNode().put("jsonrpc", "2.0").put("id", 9000)
+                        writeMessage(out, MAPPER.createObjectNode().put("jsonrpc", "2.0").put("id", 9000)
                                 .put("method", "memoryStore.store").set("params", params));
                         if (detach) {
-                            detachStoreResponse.complete(read(in));
+                            detachStoreResponse.complete(readMessageOrEof(in));
                             result.put("success", true);
                         } else {
-                            storeResponse.complete(read(in));
+                            storeResponse.complete(readMessageOrEof(in));
                             result.put("sessionId", sessionId);
                         }
                     }
-                    write(out, MAPPER.createObjectNode().put("jsonrpc", "2.0").put("id", id).set("result", result));
+                    writeMessage(out,
+                            MAPPER.createObjectNode().put("jsonrpc", "2.0").put("id", id).set("result", result));
                 }
             } catch (Exception e) {
                 // Socket closed.
             }
         }
 
-        private static JsonNode read(InputStream in) throws Exception {
-            var header = new StringBuilder();
-            int b;
-            while ((b = in.read()) != -1) {
-                if (b == '\n' && header.toString().endsWith("\r")) {
-                    break;
-                }
-                header.append((char) b);
-            }
-            if (b == -1) {
-                return null;
-            }
-            in.read();
-            in.read();
-            String hdr = header.toString().trim();
-            int len = Integer.parseInt(hdr.substring(hdr.indexOf(':') + 1).trim());
-            return MAPPER.readTree(in.readNBytes(len));
-        }
-
-        private static void write(OutputStream out, JsonNode message) throws Exception {
-            byte[] bytes = MAPPER.writeValueAsBytes(message);
-            out.write(("Content-Length: " + bytes.length + "\r\n\r\n").getBytes(StandardCharsets.UTF_8));
-            out.write(bytes);
-            out.flush();
-        }
-
         @Override
         public void close() throws Exception {
-            rpcClient.close();
-            clientSocket.close();
-            serverSocket.close();
+            super.close();
             thread.join(3000);
         }
     }

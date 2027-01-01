@@ -14,7 +14,7 @@ use copilot_sdk::{
 use serde_json::json;
 
 use super::support::{
-    DEFAULT_TEST_TOKEN, assistant_message_content, free_tcp_port, wait_for_event,
+    DEFAULT_TEST_TOKEN, assistant_message_content, send_for_assistant_message, wait_for_event,
     with_dedicated_e2e_context,
 };
 
@@ -26,8 +26,7 @@ async fn both_clients_see_tool_request_and_completion_events() {
         "rust_multi_client",
         "both_clients_see_tool_request_and_completion_events",
         async |ctx| {
-            let port = free_tcp_port();
-            let server = ctx.start_tcp_server(port, SHARED_TOKEN).await;
+            let (server, port) = ctx.start_tcp_server(SHARED_TOKEN).await;
             let session1 = server
                 .create_session(
                     CreateSessionOptions::default()
@@ -76,11 +75,11 @@ async fn both_clients_see_tool_request_and_completion_events() {
                     event.parsed_type() == SessionEventType::ExternalToolCompleted
                 });
 
-            let answer = session1
-                .send_and_wait("Use the magic_number tool with seed 'hello' and tell me the result")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer = send_for_assistant_message(
+                &session1,
+                "Use the magic_number tool with seed 'hello' and tell me the result",
+            )
+            .await;
             assert!(assistant_message_content(&answer).contains("MAGIC_hello_42"));
             let _ = tokio::join!(
                 client1_requested,
@@ -110,8 +109,7 @@ async fn one_client_approves_permission_and_both_see_the_result() {
         "multi_client",
         "one_client_approves_permission_and_both_see_the_result",
         async |ctx| {
-            let port = free_tcp_port();
-            let server = ctx.start_tcp_server(port, SHARED_TOKEN).await;
+            let (server, port) = ctx.start_tcp_server(SHARED_TOKEN).await;
             let permission_requests = Arc::new(AtomicUsize::new(0));
             let session1 = server
                 .create_session(
@@ -157,11 +155,11 @@ async fn one_client_approves_permission_and_both_see_the_result() {
                 is_permission_approved,
             );
 
-            let answer = session1
-                .send_and_wait("Create a file called hello.txt containing the text 'hello world'")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer = send_for_assistant_message(
+                &session1,
+                "Create a file called hello.txt containing the text 'hello world'",
+            )
+            .await;
             assert!(!assistant_message_content(&answer).is_empty());
             assert!(
                 permission_requests.load(Ordering::SeqCst) > 0,
@@ -197,8 +195,7 @@ async fn one_client_rejects_permission_and_both_see_the_result() {
         async |ctx| {
             let protected_file = ctx.work_dir().join("protected.txt");
             std::fs::write(&protected_file, "protected content").expect("write protected file");
-            let port = free_tcp_port();
-            let server = ctx.start_tcp_server(port, SHARED_TOKEN).await;
+            let (server, port) = ctx.start_tcp_server(SHARED_TOKEN).await;
             let session1 = server
                 .create_session(
                     CreateSessionOptions::default()
@@ -272,8 +269,7 @@ async fn one_client_rejects_permission_and_both_see_the_result() {
 #[tokio::test]
 async fn disconnecting_client_removes_its_tools() {
     with_dedicated_e2e_context("rust_multi_client", "disconnecting_client_removes_its_tools", async |ctx| {
-        let port = free_tcp_port();
-        let server = ctx.start_tcp_server(port, SHARED_TOKEN).await;
+        let (server, port) = ctx.start_tcp_server(SHARED_TOKEN).await;
         let session1 = server
             .create_session(
                 CreateSessionOptions::default()

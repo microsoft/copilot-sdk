@@ -115,53 +115,12 @@ experimental_wire! { wire_struct;
         "startupModelPolicyPending" if is_none => pub startup_model_policy_pending: Option<bool>,
     }
 
-    pub(crate) struct ModelClearStartupSeedRequest {
-        /// Saved settings provider installed with `sessionModelOverride`; ignored without it.
-        "configProviderId" if is_none => pub config_provider_id: Option<String>,
-        "expectedModel" => pub expected_model: String,
-        /// Provider captured with the startup seed; omission matches only an unqualified seed.
-        "expectedProviderId" if is_none => pub expected_provider_id: Option<String>,
-        /// GPT default-model experiment flag installed with `sessionModelOverride`; omission means false.
-        "gptDefaultModelEnabled" if is_none => pub gpt_default_model_enabled: Option<bool>,
-        /// Staff flag installed with `sessionModelOverride`; omission means false.
-        "isStaff" if is_none => pub is_staff: Option<bool>,
-        /// Session-scoped default-model assignment. When present, the runtime first installs the
-        /// session's standard model inputs (`expectedModel` as the saved settings model, plus
-        /// `configProviderId`, `isStaff` and `gptDefaultModelEnabled`) and then clears the seed, so the
-        /// clear never resolves against empty inputs. The install happens even when the seed is kept.
-        "sessionModelOverride" if is_none => pub session_model_override: Option<String>,
-    }
-
-    /// Conversation and changes for a utility-model branch slug.
-    pub(crate) struct ModelGenerateBranchSlugRequest {
-        /// Summary of the changes the branch will contain.
-        "changeSummary" => pub change_summary: String,
-        /// Conversation messages in their original order.
-        "conversation" => pub conversation: Vec<String>,
-        /// Prefix for the established derived-name fallback.
-        "fallbackPrefix" => pub fallback_prefix: String,
-        /// Original task, when available.
-        "taskPrompt" if is_none => pub task_prompt: Option<String>,
-    }
-
     /// Optional caller inputs for the current model snapshot.
     pub(crate) struct ModelGetCurrentRequest {
         /// Reapplies managed model defaults before the read when true or omitted.
         /// Pass false to read the stored selection without changing the session.
         #[doc(hidden)]
         "applyManagedDefaults" if is_none => pub(crate) apply_managed_defaults: Option<bool>,
-    }
-
-    /// Provider context for a session's initial reasoning effort.
-    pub(crate) struct ModelGetProviderReasoningDefaultRequest {
-        /// The host's alternate agent model setting.
-        "agentModel" if is_none => pub agent_model: Option<String>,
-        /// Whether alternate providers are enabled.
-        "altProvidersEnabled" => pub alt_providers_enabled: bool,
-        /// The model family selected by the host's merged settings.
-        "modelFamily" if is_none => pub model_family: Option<String>,
-        /// Whether the host configured a custom provider.
-        "providerConfigured" => pub provider_configured: bool,
     }
 
     /// Host presentation state the reasoning-summaries policy depends on.
@@ -181,71 +140,10 @@ experimental_wire! { wire_struct;
         "snapshot" if is_none => pub(crate) snapshot: Option<ModelSelectionSnapshot>,
     }
 
-    /// Presentation options for a model status read.
-    pub(crate) struct ModelGetStatusRequest {
-        /// Masks model names that the catalog marks as hidden in streamer mode.
-        "streamerMode" if is_none => pub streamer_mode: Option<bool>,
-    }
-
-    /// Selects the controller's local session projection for an Auto picker read.
-    pub(crate) struct ModelHostAutoAvailabilityRequest {
-        /// Session identifier in the controller's runtime.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Host settings for the one-time cleanup of a redundant reasoning-summaries setting.
-    pub(crate) struct ModelInitializeReasoningSummariesRequest {
-        /// The host's persisted `showReasoning` user setting, omitted when unset.
-        "persistedShowReasoning" if is_none => pub persisted_show_reasoning: Option<bool>,
-        /// Settings paths and host environment that select the settings and global state documents.
-        "settingsContext" => pub settings_context: ModelPickerSettingsContext,
-    }
-
-    /// Startup inputs that an interactive host applies once to its own session.
-    pub(crate) struct ModelInitializeSelectionRequest {
-        /// Context tier requested on the command line.
-        "cliContextTier" if is_none => pub cli_context_tier: Option<String>,
-        /// Model requested on the command line or restored by the host.
-        "cliModel" if is_none => pub cli_model: Option<String>,
-        /// Reasoning effort requested on the command line.
-        "cliReasoningEffort" if is_none => pub cli_reasoning_effort: Option<String>,
-        /// Context tier from host settings, used when the session has none.
-        "fallbackContextTier" if is_none => pub fallback_context_tier: Option<String>,
-        /// Reasoning effort from host settings, used when the session has none.
-        "fallbackReasoningEffort" if is_none => pub fallback_reasoning_effort: Option<String>,
-        /// Whether the signed-in user has staff access.
-        "stateStaff" if is_none => pub state_staff: Option<bool>,
-        /// Masks model names that the catalog marks as hidden in streamer mode.
-        "streamerMode" if is_none => pub streamer_mode: Option<bool>,
-    }
-
     /// Optional listing options.
     pub struct ModelListRequest {
         /// If true, bypasses the per-session model list cache and re-fetches from CAPI.
         "skipCache" if is_none => pub skip_cache: Option<bool>,
-    }
-
-    /// Options for one model-list refresh.
-    pub(crate) struct ModelListWatchRefreshRequest {
-        /// Opaque account selection that must own the catalog. The runtime waits for that
-        /// account's credentials and retries a catalog that belongs to another account.
-        "expectedSelectionId" if is_none => pub expected_selection_id: Option<String>,
-        /// Keep the last successful catalog when this refresh fails. The default is false.
-        "preserveExistingOnFailure" if is_none => pub preserve_existing_on_failure: Option<bool>,
-        /// Bypass the session's model-list cache.
-        "skipCache" => pub skip_cache: bool,
-        /// Identifier that `session.model.listWatch.open` returned to this connection.
-        "watchId" => pub watch_id: String,
-    }
-
-    /// Provider and model inputs that select the catalog a watch lists.
-    pub(crate) struct ModelListWatchUpdateContextRequest {
-        /// Model named on the command line, used to describe a provider model.
-        "cliModel" if is_none => pub cli_model: Option<String>,
-        /// Provider configuration context. The runtime rejects an unresolvable context.
-        "providerContextId" if is_none => pub provider_context_id: Option<String>,
-        /// Identifier that `session.model.listWatch.open` returned to this connection.
-        "watchId" => pub watch_id: String,
     }
 
     pub struct ModelPickerPersistenceRequest {
@@ -291,14 +189,6 @@ experimental_wire! { wire_struct;
         "instance" => pub instance: ModelProviderInstance,
         /// The discovered model to configure.
         "model" => pub model: DiscoveredModel,
-    }
-
-    /// Input for utility-model prompt refinement without a conversation turn.
-    pub(crate) struct ModelRefinePromptRequest {
-        /// Original authenticated local attachment, when the in-process CLI refines an attached draft.
-        "attachId" if is_none => pub attach_id: Option<i64>,
-        /// Draft text to refine. The runtime does not add it to conversation history.
-        "text" => pub text: String,
     }
 
     /// Host inputs for resolving the default model without retaining an agent's selection.
@@ -366,14 +256,6 @@ experimental_wire! { wire_struct;
         "serviceTier" => pub service_tier: ServiceTierOptions,
     }
 
-    /// A message the host shows before its first turn.
-    pub(crate) struct ModelsHeadlessConfigurationMessage {
-        /// Message level: `info` or `warning`.
-        "level" => pub level: String,
-        /// Message text.
-        "text" => pub text: String,
-    }
-
     /// Optional opaque account selection, compatibility GitHub token, streamer-mode masking, or utility-model listing used to list models.
     pub struct ModelsListRequest {
         /// GitHub token accepted for compatibility with existing SDK clients. When provided, resolves this token instead of using the current account.
@@ -384,123 +266,6 @@ experimental_wire! { wire_struct;
         "selectionId" if is_none => pub selection_id: Option<String>,
         /// When true, replaces the display names of preview and hidden models with `Hidden Model N`, and masks their promotion and data-retention text. Model ids are unchanged.
         "streamerMode" if is_none => pub streamer_mode: Option<bool>,
-    }
-
-    /// The model selection a non-interactive host validates before its first turn.
-    pub(crate) struct ModelsResolveHeadlessConfigurationRequest {
-        /// Model the host pins for its agent, which owns reasoning-effort semantics when set.
-        "agentModel" if is_none => pub agent_model: Option<String>,
-        /// Whether alternative model providers are enabled.
-        "altProvidersEnabled" => pub alt_providers_enabled: bool,
-        /// Model named on the command line.
-        "cliModel" if is_none => pub cli_model: Option<String>,
-        /// Reasoning effort named on the command line.
-        "cliReasoningEffort" if is_none => pub cli_reasoning_effort: Option<String>,
-        /// Reasoning effort named in the merged settings.
-        "configReasoningEffort" if is_none => pub config_reasoning_effort: Option<String>,
-        /// Agent mode the session starts in.
-        "initialAgentMode" if is_none => pub initial_agent_mode: Option<String>,
-        /// Model the session had before the host selected one.
-        "initialModel" if is_none => pub initial_model: Option<String>,
-        /// Model family the merged settings select.
-        "modelFamily" if is_none => pub model_family: Option<String>,
-        /// Model entries from a successful `session.model.list`. Omitted when the host has no catalog.
-        "models" if is_none => pub models: Option<Vec<serde_json::Value>>,
-        /// Context tier named in the merged settings for plan mode.
-        "planContextTier" if is_none => pub plan_context_tier: Option<String>,
-        /// Model named in the merged settings for plan mode.
-        "planModel" if is_none => pub plan_model: Option<String>,
-        /// Reasoning effort named in the merged settings for plan mode.
-        "planReasoningEffort" if is_none => pub plan_reasoning_effort: Option<String>,
-        /// Whether the host configured a custom model provider.
-        "providerConfigured" => pub provider_configured: bool,
-        /// Model the host selected for the session.
-        "selectedModel" => pub selected_model: String,
-        /// Session the host runs the turn in.
-        "sessionId" => pub session_id: SessionId,
-        /// Reasoning effort the session currently holds.
-        "sessionReasoningEffort" if is_none => pub session_reasoning_effort: Option<String>,
-        /// Whether the user has token-based billing.
-        "tokenBasedBilling" => pub token_based_billing: bool,
-    }
-
-    /// The validated model, reasoning effort, and plan-mode selection for a non-interactive first turn.
-    pub(crate) struct ModelsResolveHeadlessConfigurationResult {
-        /// Model the turn runs on.
-        "effectiveModel" => pub effective_model: String,
-        /// Error that stops the run, when the selection is not valid.
-        "fatalError" if is_none => pub fatal_error: Option<String>,
-        /// Messages to show before the turn.
-        #[doc(hidden)]
-        "messages" => pub(crate) messages: Vec<ModelsHeadlessConfigurationMessage>,
-        /// Plan-mode context tier.
-        "planContextTier" if is_none => pub plan_context_tier: Option<String>,
-        /// Validated plan-mode model.
-        "planModel" if is_none => pub plan_model: Option<String>,
-        /// Validated plan-mode reasoning effort.
-        "planReasoningEffort" if is_none => pub plan_reasoning_effort: Option<String>,
-        /// Reasoning effort the turn runs with.
-        "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
-        /// Model the host must switch the session to, when it differs from the selection.
-        "switchModel" if is_none => pub switch_model: Option<String>,
-    }
-
-    /// The model selection sources a host gathered before it creates its first session.
-    pub(crate) struct ModelsResolveStartupConfigurationRequest {
-        /// Model the host pins for its agent, which owns reasoning-effort semantics when set.
-        "agentModel" if is_none => pub agent_model: Option<String>,
-        /// Whether alternative model providers are enabled.
-        "altProvidersEnabled" => pub alt_providers_enabled: bool,
-        /// Auto routing profile named on the command line.
-        "cliAutoTier" if is_none => pub cli_auto_tier: Option<String>,
-        /// Context tier named on the command line.
-        "cliContextTier" if is_none => pub cli_context_tier: Option<String>,
-        /// Model named on the command line.
-        "cliModel" if is_none => pub cli_model: Option<String>,
-        /// Reasoning effort named on the command line.
-        "cliReasoningEffort" if is_none => pub cli_reasoning_effort: Option<String>,
-        /// Auto routing profile named in the merged settings.
-        "configAutoTier" if is_none => pub config_auto_tier: Option<String>,
-        /// Context tier named in the merged settings.
-        "configContextTier" if is_none => pub config_context_tier: Option<String>,
-        /// Fusion tier named in the merged settings, unwrapped from its overridable form. A Fusion tier outranks the settings Auto routing profile.
-        "configFusionTier" if is_none => pub config_fusion_tier: Option<String>,
-        /// Model named in the merged settings.
-        "configModel" if is_none => pub config_model: Option<String>,
-        /// Provider ID the merged settings pair with their model.
-        "configProviderId" if is_none => pub config_provider_id: Option<String>,
-        /// Reasoning effort named in the merged settings.
-        "configReasoningEffort" if is_none => pub config_reasoning_effort: Option<String>,
-        /// Whether dynamic Auto routing is available to the session the host will create. Omitted means unavailable.
-        "dynamicAutoTiersEnabled" if is_none => pub dynamic_auto_tiers_enabled: Option<bool>,
-        /// Auto routing profile named in the environment.
-        "environmentAutoTier" if is_none => pub environment_auto_tier: Option<String>,
-        /// Model named in the environment.
-        "environmentModel" if is_none => pub environment_model: Option<String>,
-        /// Model family the merged settings select.
-        "modelFamily" if is_none => pub model_family: Option<String>,
-        /// Whether the host configured a custom model provider.
-        "providerConfigured" => pub provider_configured: bool,
-    }
-
-    /// The model, Auto routing profile, reasoning effort, and context tier a host's first session starts with.
-    pub(crate) struct ModelsResolveStartupConfigurationResult {
-        /// Notice to show when a configured profile the host cannot route on was ignored.
-        "autoTierFallbackNotice" if is_none => pub auto_tier_fallback_notice: Option<String>,
-        /// Runnable Auto routing profile. Omitted when a configured profile was ignored.
-        "initialAutoTier" if is_none => pub initial_auto_tier: Option<String>,
-        /// Whether the Auto routing profile came from the command line or the environment rather than settings. Resume applies only an explicit profile.
-        "initialAutoTierIsExplicit" => pub initial_auto_tier_is_explicit: bool,
-        /// Context tier the session starts with.
-        "initialContextTier" if is_none => pub initial_context_tier: Option<String>,
-        /// Model the session starts with, when one was named.
-        "initialModel" if is_none => pub initial_model: Option<String>,
-        /// Provider ID paired with a settings-selected model.
-        "initialProviderId" if is_none => pub initial_provider_id: Option<String>,
-        /// Reasoning effort the session starts with.
-        "initialReasoningEffort" if is_none => pub initial_reasoning_effort: Option<String>,
-        /// Whether the selected provider defines reasoning-effort semantics.
-        "usesProviderDefinedReasoningEffort" => pub uses_provider_defined_reasoning_effort: bool,
     }
 
     /// Options for a host's startup model admission check.
@@ -579,19 +344,6 @@ experimental_wire! { wire_struct;
         "providers" if is_none => pub providers: Option<Vec<NamedProviderConfig>>,
     }
 
-    /// Inputs for resolving a host provider context.
-    pub(crate) struct ProviderContextResolveRequest {
-        /// Model selected by the host, when present.
-        "cliModel" if is_none => pub cli_model: Option<String>,
-        /// Exact environment snapshot. Omit to read the process environment; an empty map disables ambient discovery.
-        #[doc(hidden)]
-        "environment" if is_none => pub(crate) environment: Option<HashMap<String, String>>,
-        /// Whether the host selected the path explicitly.
-        "isExplicitSource" => pub is_explicit_source: bool,
-        /// Path to the host's provider configuration file. Native wire requests can omit this path for environment-only resolution.
-        "path" if is_none => pub path: Option<String>,
-    }
-
     /// Optional model identifier to scope the endpoint snapshot to.
     pub struct ProviderGetEndpointRequest {
         /// Model identifier the caller intends to use against the returned endpoint. Used to pick the correct wire shape. Omit to use whichever model the session is currently using.
@@ -620,26 +372,6 @@ experimental_wire! { wire_struct;
         "models" => pub models: Vec<String>,
     }
 }
-
-wire_struct! {
-    /// Exclusions applied to a cache-only selection catalog read.
-    pub(crate) struct ModelGetSelectionCatalogRequest {
-        /// Excludes Fusion identities offered as enabled, visible tiers by dynamic Auto metadata.
-        "excludeAutoTierModels" if is_none => pub exclude_auto_tier_models: Option<bool>,
-        /// Azure registry names excluded from each raw source before the cached/registered merge.
-        /// The predicate applies on every read, including newly cached or registered sources.
-        "excludedAzureRegistries" if is_none => pub excluded_azure_registries: Option<Vec<String>>,
-        /// Selection exclusions after the cached/registered merge. Bare IDs match all providers.
-        /// JSON [providerId, modelId] keys match one provider; null matches no provider.
-        "excludedModelIds" if is_none => pub excluded_model_ids: Option<Vec<String>>,
-        /// Model kinds excluded after merge: fusion and routing. Other values have no effect.
-        "excludedModelKinds" if is_none => pub excluded_model_kinds: Option<Vec<String>>,
-    }
-}
-
-/// Whether Auto is available in the controller's model picker.
-#[doc = experimental_type_docs!()]
-pub(crate) type ModelsHostAutoAvailabilityResult = bool;
 
 experimental_wire! { closed_enum;
     /// Account availability of the runtime image model. Discovery errors are returned as errors, not converted to unavailable.
@@ -688,25 +420,6 @@ experimental_wire! { shared_wire_struct;
     pub struct ModelsListTokenPriceUnitsResult {
         /// One entry per model that publishes token prices, in catalog order. A model with no published prices is omitted.
         "units" => pub units: Vec<ModelTokenPriceUnit>,
-    }
-
-    /// Provider context and diagnostics for the host.
-    pub(crate) struct ProviderContextResolveResult,
-    pub(crate) struct ProvidersResolveContextResult {
-        /// Whether a provider context was configured.
-        "configured" => pub configured: bool,
-        /// Opaque identifier of the configured provider context.
-        "contextId" if is_none => pub context_id: Option<String>,
-        /// Provider configuration errors.
-        "errors" => pub errors: Vec<String>,
-        /// Whether GHES credentials were ignored because offline mode is disabled.
-        "ghesCredentialsIgnoredOfflineOff" => pub ghes_credentials_ignored_offline_off: bool,
-        /// Whether the provider is a GHES provider.
-        "isGhes" => pub is_ghes: bool,
-        /// Selected model identifier, when present.
-        "modelId" if is_none => pub model_id: Option<String>,
-        /// Nonfatal diagnostics.
-        "warnings" => pub warnings: Vec<String>,
     }
 
     /// A bearer token supplied by the SDK client for a BYOK provider. The runtime sets it as `Authorization: Bearer <token>` on the outbound request and does no caching; the SDK consumer owns token caching and refresh.

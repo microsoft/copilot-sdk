@@ -15,8 +15,8 @@ use serde_json::json;
 use tokio::sync::{Mutex, mpsc, oneshot};
 
 use super::support::{
-    DEFAULT_TEST_TOKEN, assistant_message_content, free_tcp_port, recv_with_timeout,
-    wait_for_event, with_dedicated_e2e_context,
+    DEFAULT_TEST_TOKEN, assistant_message_content, recv_with_timeout, wait_for_event,
+    with_dedicated_e2e_context,
 };
 
 const SHARED_TOKEN: &str = "rust-pending-work-resume-shared-token";
@@ -32,9 +32,8 @@ async fn should_continue_pending_external_tool_request_after_resume() {
             );
         };
         ctx.set_default_copilot_user();
-        let port = free_tcp_port();
         phase("start managed TCP server");
-        let server = ctx.start_tcp_server(port, SHARED_TOKEN).await;
+        let (server, port) = ctx.start_tcp_server(SHARED_TOKEN).await;
         phase("start first external client");
         let suspended_client = ctx.start_external_client(port, SHARED_TOKEN).await;
         let (started_tx, mut started_rx) = mpsc::unbounded_channel();
@@ -139,13 +138,9 @@ async fn should_report_continuependingwork_true_in_resume_event() {
         "pending_work_resume",
         "should_report_continuependingwork_true_in_resume_event",
         async |ctx| {
-            let port = free_tcp_port();
-            let server = ctx.start_tcp_server(port, SHARED_TOKEN).await;
+            let (server, port) = ctx.start_tcp_server(SHARED_TOKEN).await;
             let first_client = ctx.start_external_client(port, SHARED_TOKEN).await;
-            let session1 = first_client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session1 = ctx.create_approve_all_session(&first_client).await;
             let session_id = session1.id().clone();
             let first = session1
                 .send_and_wait("Reply with exactly: CONTINUE_PENDING_WORK_TRUE_TURN_ONE")

@@ -429,10 +429,11 @@ public final class ExpectedExceptionLogs
                 return false;
             }
             try {
+                // The RPC reader logs before completing its future. Leave sync to
+                // seal(); the unbuffered write already survives JVM termination.
                 journal.write(("Invocation: " + id + "\nSequence: " + sequence + "\nCandidate invocations: "
                         + candidates.stream().map(scope -> scope.id).toList() + "\n"
                         + new SimpleFormatter().format(record)).getBytes(StandardCharsets.UTF_8));
-                journal.getFD().sync();
                 return true;
             } catch (IOException failure) {
                 if (journalFailure == null) {

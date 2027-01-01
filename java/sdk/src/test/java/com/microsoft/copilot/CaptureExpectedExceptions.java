@@ -42,8 +42,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * a transferable capture scope.</dd>
  * <dt>{@code ExpectedExceptionLogs.Scope}</dt>
  * <dd>The package-private state for one invocation: its identity, verified
- * exceptions, remote witnesses, durable journal, and final outcome. Each
- * parameterized-test invocation gets its own scope.</dd>
+ * exceptions, remote witnesses, journal, and final outcome. Each parameterized
+ * test invocation gets its own scope.</dd>
  * <dt>{@code ExpectedExceptionLogs.ConsoleCapture}</dt>
  * <dd>The internal broker installed as a filter on existing root
  * {@link java.util.logging.ConsoleHandler ConsoleHandlers}. It buffers eligible
@@ -223,9 +223,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * {@code @Timeout(threadMode = SEPARATE_THREAD)} execution. This binding does
  * not propagate to arbitrary asynchronous work.</li>
  * <li>Before withholding an eligible record, the broker resolves its producer
- * source metadata and writes and syncs the full formatted diagnostic to every
- * open candidate scope's journal. A record may be buffered before its exception
- * is registered. Candidate scopes are not yet proven owners.</li>
+ * source metadata and writes the full formatted diagnostic to every open
+ * candidate scope's journal. A record may be buffered before its exception is
+ * registered. Candidate scopes are not yet proven owners.</li>
  * <li>After each invocation, the extension seals the scope: it stops retaining
  * new records for that scope, syncs/closes its journal, and checks for journal
  * failures or changed console filters. Sealing is not a success verdict.</li>
@@ -283,13 +283,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * defaulting to {@code target} when the property is absent. Entries include
  * invocation/candidate identities, a sequence, and the full diagnostic.
  * Concurrent candidate journals can contain the same record; that is not proof
- * that every candidate owns it. Java CI uploads this directory separately from
- * Surefire/Failsafe reports, including successful runs.
+ * that every candidate owns it. Preserve this directory separately from the
+ * Surefire/Failsafe reports to retain the journals.
  *
  * <p>
- * Journals are retained even when a verified console record is quiet. Synced
- * records can survive an abrupt child exit when replay cannot run; recovering
- * them still requires preserving the files. If retaining a record fails, it is
+ * Journals are retained even when a verified console record is quiet. Completed
+ * unbuffered writes survive an abrupt JVM exit. The extension syncs the journal
+ * only at sealing, not after each record. If retaining a record fails, it is
  * allowed through to the console. Journal or configuration faults detected
  * during setup/sealing fail the invocation; faults discovered in final
  * reporting force replay and emit a capture error, since a watcher cannot

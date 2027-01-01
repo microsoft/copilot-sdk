@@ -8,11 +8,7 @@ import com.microsoft.copilot.rpc.CopilotClientMode;
 import com.microsoft.copilot.rpc.SessionPermissionOptions;
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.OutputStream;
 import java.lang.reflect.Field;
-import java.net.InetAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -41,11 +37,8 @@ class CreateSessionReKeyEntryTest {
      * A connected socket pair where the server replies to "session.create" with a
      * configurable sessionId and replies to every other request with success.
      */
-    private static final class ReKeyServer implements AutoCloseable {
+    private static final class ReKeyServer extends RpcSocketPair {
 
-        final Socket clientSocket;
-        final Socket serverSocket;
-        final JsonRpcClient rpcClient;
         private volatile boolean running = true;
         private final Thread replyThread;
 
@@ -55,38 +48,15 @@ class CreateSessionReKeyEntryTest {
         ReKeyServer(String returnedSessionId) throws Exception {
             this.returnedSessionId = returnedSessionId;
 
-            var loopback = InetAddress.getLoopbackAddress();
-            try (var ss = new ServerSocket(0, 1, loopback)) {
-                clientSocket = new Socket(loopback, ss.getLocalPort());
-                serverSocket = ss.accept();
-            }
-            rpcClient = JsonRpcClient.fromSocket(clientSocket);
-
             replyThread = new Thread(() -> {
                 try {
                     var in = serverSocket.getInputStream();
                     var out = serverSocket.getOutputStream();
                     while (running) {
-                        // Read Content-Length header
-                        var header = new StringBuilder();
-                        int b;
-                        while ((b = in.read()) != -1) {
-                            if (b == '\n' && header.toString().endsWith("\r")) {
-                                break;
-                            }
-                            header.append((char) b);
-                        }
-                        if (b == -1)
+                        JsonNode msg = readMessageOrEof(in);
+                        if (msg == null) {
                             break;
-                        // Skip blank line
-                        in.read(); // '\r'
-                        in.read(); // '\n'
-
-                        String hdr = header.toString().trim();
-                        int colon = hdr.indexOf(':');
-                        int len = Integer.parseInt(hdr.substring(colon + 1).trim());
-                        byte[] body = in.readNBytes(len);
-                        JsonNode msg = MAPPER.readTree(body);
+                        }
 
                         String method = msg.get("method").asText();
                         long id = msg.get("id").asLong();
@@ -97,12 +67,12 @@ class CreateSessionReKeyEntryTest {
                             result.put("sessionId", returnedSessionId);
                             String response = MAPPER.writeValueAsString(MAPPER.createObjectNode().put("jsonrpc", "2.0")
                                     .put("id", id).set("result", result));
-                            sendRpcMessage(out, response);
+                            writeFrame(out, response.getBytes(StandardCharsets.UTF_8));
                         } else {
                             // Generic success for anything else
                             String response = MAPPER.writeValueAsString(MAPPER.createObjectNode().put("jsonrpc", "2.0")
                                     .put("id", id).set("result", MAPPER.createObjectNode().put("success", true)));
-                            sendRpcMessage(out, response);
+                            writeFrame(out, response.getBytes(StandardCharsets.UTF_8));
                         }
                     }
                 } catch (Exception e) {
@@ -115,20 +85,10 @@ class CreateSessionReKeyEntryTest {
             replyThread.start();
         }
 
-        private static void sendRpcMessage(OutputStream out, String json) throws Exception {
-            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
-            String header = "Content-Length: " + bytes.length + "\r\n\r\n";
-            out.write(header.getBytes(StandardCharsets.UTF_8));
-            out.write(bytes);
-            out.flush();
-        }
-
         @Override
         public void close() throws Exception {
             running = false;
-            rpcClient.close();
-            clientSocket.close();
-            serverSocket.close();
+            super.close();
             replyThread.join(3000);
         }
     }

@@ -27,8 +27,8 @@ import asyncio
 import httpx
 import pytest
 
+from _session_test_helpers import create_approve_all_session
 from copilot import CopilotRequestContext, CopilotRequestHandler
-from copilot.session import PermissionHandler
 
 from ._copilot_request_helpers import (
     is_inference_url,
@@ -83,9 +83,7 @@ class TestCopilotRequestHandlerError:
     async def test_reports_thrown_callback_error_instead_of_hanging(self, throwing_client):
         client, handler = throwing_client
         await client.start()
-        session = await client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(client)
         try:
             # The callback throws on inference; the turn surfaces an error (or
             # completes without an assistant message) rather than hanging.
@@ -108,16 +106,11 @@ class TestCopilotRequestHandlerCancel:
     ):
         client, handler = cancelling_client
         await client.start()
-        session = await client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
-        try:
+        async with await create_approve_all_session(client) as session:
             await session.send("Say OK.")
             await handler.inference_entered.wait()
             await session.abort()
             await handler.abort_seen.wait()
-        finally:
-            await session.disconnect()
 
         assert handler.inference_entered.is_set(), "expected the inference callback to be entered"
         assert handler.saw_abort is True, (

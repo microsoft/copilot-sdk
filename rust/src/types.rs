@@ -2772,12 +2772,7 @@ pub struct SessionInferenceOptions {
     /// Per-property model capability overrides on resume.
     pub capabilities: Option<crate::generated::api_types::ModelCapabilitiesOverride>,
 }
-impl std::fmt::Debug for SessionInferenceOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionInferenceOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionInferenceOptions);
 impl SessionInferenceOptions {
     fn into_wire(
         mut self,
@@ -2915,12 +2910,7 @@ pub struct SessionPolicyOptions {
     /// Set via [`with_managed_settings`](Self::with_managed_settings).
     pub managed_settings: Option<ManagedSettings>,
 }
-impl std::fmt::Debug for SessionPolicyOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionPolicyOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionPolicyOptions);
 impl SessionPolicyOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -2985,12 +2975,7 @@ pub struct SessionEventOptions {
     /// [`Client::prepare_session`](crate::Client::prepare_session).
     pub buffer_capacity: Option<usize>,
 }
-impl std::fmt::Debug for SessionEventOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionEventOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionEventOptions);
 impl SessionEventOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -3055,12 +3040,7 @@ pub struct SessionInteractionOptions {
     /// See [`Self::with_fusion_feedback`].
     pub fusion_feedback: bool,
 }
-impl std::fmt::Debug for SessionInteractionOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionInteractionOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionInteractionOptions);
 impl SessionInteractionOptions {
     fn validate_auto_mode_recovery(&self) -> Result<(), crate::Error> {
         if self.auto_mode_recovery && self.on_auto_mode_switch_request.is_none() {
@@ -3191,11 +3171,7 @@ pub struct SessionToolOptions {
     /// Enable or disable the scheduling tool.
     pub manage_schedule_enabled: Option<bool>,
 }
-impl std::fmt::Debug for SessionToolOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionToolOptions").finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionToolOptions);
 impl SessionToolOptions {
     fn into_wire(self) -> Result<(crate::wire::SessionToolWire, ToolHandlerMap), crate::Error> {
         let tool_handlers = collect_tool_handlers(self.definitions.as_deref().unwrap_or_default())?;
@@ -3290,12 +3266,7 @@ pub struct SessionCanvasOptions {
     /// canvases, so they survive reconnect and CLI restart.
     pub provider: Option<CanvasProviderIdentity>,
 }
-impl std::fmt::Debug for SessionCanvasOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionCanvasOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionCanvasOptions);
 impl SessionCanvasOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -3361,12 +3332,7 @@ pub struct SessionExtensionOptions {
     /// Stable extension identity for canvas/tool providers on this connection.
     pub identity: Option<ExtensionInfo>,
 }
-impl std::fmt::Debug for SessionExtensionOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionExtensionOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionExtensionOptions);
 impl SessionExtensionOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -3440,12 +3406,7 @@ pub struct SessionAgentOptions {
     /// Limit custom-agent discovery to local sources.
     pub local_discovery_only: Option<bool>,
 }
-impl std::fmt::Debug for SessionAgentOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionAgentOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionAgentOptions);
 impl SessionAgentOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -3534,12 +3495,7 @@ pub struct SessionSkillOptions {
     /// Skill names to disable on resume.
     pub disabled_skills: Option<Vec<String>>,
 }
-impl std::fmt::Debug for SessionSkillOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionSkillOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionSkillOptions);
 impl SessionSkillOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -3618,11 +3574,7 @@ pub struct SessionMcpOptions {
     /// resident storage on resume and otherwise use persistent storage.
     pub oauth_token_storage: Option<String>,
 }
-impl std::fmt::Debug for SessionMcpOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionMcpOptions").finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionMcpOptions);
 impl SessionMcpOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -3707,12 +3659,7 @@ pub struct CreateSessionFilesystemOptions {
     /// them when resuming a session.
     pub additional_directories: Option<Vec<PathBuf>>,
 }
-impl std::fmt::Debug for CreateSessionFilesystemOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("CreateSessionFilesystemOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(CreateSessionFilesystemOptions);
 impl CreateSessionFilesystemOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -3774,12 +3721,7 @@ pub struct SessionStateOptions {
     /// Session-scoped filesystem provider; re-supply on resume.
     pub session_fs_provider: Option<Arc<dyn SessionFsProvider>>,
 }
-impl std::fmt::Debug for SessionStateOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionStateOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionStateOptions);
 impl SessionStateOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -3871,12 +3813,7 @@ pub struct CreateSessionInstructionOptions {
     /// `true` in [`crate::ClientMode::Empty`] when unset.
     pub skip_custom_instructions: Option<bool>,
 }
-impl std::fmt::Debug for CreateSessionInstructionOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("CreateSessionInstructionOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(CreateSessionInstructionOptions);
 impl CreateSessionInstructionOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -3949,11 +3886,7 @@ pub struct SessionHookOptions {
     /// Session hook handler. Re-supply on resume.
     pub handlers: Option<Arc<dyn SessionHooks>>,
 }
-impl std::fmt::Debug for SessionHookOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionHookOptions").finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionHookOptions);
 impl SessionHookOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -4000,11 +3933,7 @@ pub struct SessionGitOptions {
     /// Enable or disable Git coauthor trailers.
     pub coauthor_enabled: Option<bool>,
 }
-impl std::fmt::Debug for SessionGitOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionGitOptions").finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionGitOptions);
 impl SessionGitOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -4064,12 +3993,7 @@ pub struct SessionGitHubOptions {
     /// [`with_interactive_user`](Self::with_interactive_user).
     pub interactive_user: Option<bool>,
 }
-impl std::fmt::Debug for SessionGitHubOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionGitHubOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionGitHubOptions);
 impl SessionGitHubOptions {
     fn into_wire(
         self,
@@ -4164,12 +4088,7 @@ pub struct SessionPluginOptions {
     /// Open Plugin directory paths passed through to the CLI on resume.
     pub directories: Option<Vec<PathBuf>>,
 }
-impl std::fmt::Debug for SessionPluginOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionPluginOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionPluginOptions);
 impl SessionPluginOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -4209,12 +4128,7 @@ pub struct SessionPermissionOptions {
     /// Permission policy composed with the request handler.
     pub(crate) policy: Option<crate::permission::Policy>,
 }
-impl std::fmt::Debug for SessionPermissionOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionPermissionOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionPermissionOptions);
 impl SessionPermissionOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -4284,12 +4198,7 @@ pub struct SessionExecutionOptions {
     /// Omitted fields preserve resident values. Re-supply on cold resume.
     pub autopilot: Option<AutopilotOptions>,
 }
-impl std::fmt::Debug for SessionExecutionOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionExecutionOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionExecutionOptions);
 impl SessionExecutionOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -4334,12 +4243,7 @@ pub struct SessionExperimentOptions {
     /// in `copilot-cli` mode, leaving this unset lets the runtime decide.
     pub enable_experimental_mode: Option<bool>,
 }
-impl std::fmt::Debug for SessionExperimentOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionExperimentOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionExperimentOptions);
 impl SessionExperimentOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -4384,12 +4288,7 @@ pub struct ResumeSessionCanvasOptions {
     /// canvases, so they rehydrate against a stable extension id on resume.
     pub provider: Option<CanvasProviderIdentity>,
 }
-impl std::fmt::Debug for ResumeSessionCanvasOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ResumeSessionCanvasOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(ResumeSessionCanvasOptions);
 impl ResumeSessionCanvasOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -4452,12 +4351,7 @@ pub struct SessionInstructionOptions {
     /// Skip automatic custom instruction loading.
     pub skip_custom_instructions: Option<bool>,
 }
-impl std::fmt::Debug for SessionInstructionOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionInstructionOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionInstructionOptions);
 impl SessionInstructionOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -4532,12 +4426,7 @@ pub struct SessionFilesystemOptions {
     /// resolve against the session working directory.
     pub additional_directories: Option<Vec<PathBuf>>,
 }
-impl std::fmt::Debug for SessionFilesystemOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SessionFilesystemOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(SessionFilesystemOptions);
 impl SessionFilesystemOptions {
     /// Construct an empty option group.
     pub fn new() -> Self {
@@ -4678,12 +4567,7 @@ pub struct CreateSessionOptions {
     pub experiments: SessionExperimentOptions,
 }
 
-impl std::fmt::Debug for CreateSessionOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("CreateSessionOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(CreateSessionOptions);
 
 impl Default for CreateSessionOptions {
     /// All wire-level "request" flags and handler fields start unset.
@@ -4757,6 +4641,108 @@ pub(crate) struct SessionOptionsRuntime {
     pub bearer_token_providers: HashMap<String, Arc<dyn BearerTokenProvider>>,
     pub github_token_provider: Option<Arc<dyn GitHubTokenProvider>>,
     pub commands: Option<Vec<CommandDefinition>>,
+}
+
+macro_rules! session_discovery_builders {
+    () => {
+        /// Update the extensions option group.
+        pub fn with_extensions(
+            mut self,
+            configure: impl FnOnce(SessionExtensionOptions) -> SessionExtensionOptions,
+        ) -> Self {
+            self.extensions = configure(self.extensions);
+            self
+        }
+
+        /// Update the agents option group.
+        pub fn with_agents(
+            mut self,
+            configure: impl FnOnce(SessionAgentOptions) -> SessionAgentOptions,
+        ) -> Self {
+            self.agents = configure(self.agents);
+            self
+        }
+
+        /// Update the skills option group.
+        pub fn with_skills(
+            mut self,
+            configure: impl FnOnce(SessionSkillOptions) -> SessionSkillOptions,
+        ) -> Self {
+            self.skills = configure(self.skills);
+            self
+        }
+
+        /// Update the mcp option group.
+        pub fn with_mcp(
+            mut self,
+            configure: impl FnOnce(SessionMcpOptions) -> SessionMcpOptions,
+        ) -> Self {
+            self.mcp = configure(self.mcp);
+            self
+        }
+
+        /// Override the default configuration directory location.
+        pub fn with_config_directory(mut self, directory: impl Into<PathBuf>) -> Self {
+            self.config_directory = Some(directory.into());
+            self
+        }
+
+        /// Enables runtime discovery of supported configuration. Explicitly supplied
+        /// configuration takes precedence; explicit feature roots remain independent.
+        pub fn with_enable_config_discovery(mut self, enable: bool) -> Self {
+            self.enable_config_discovery = Some(enable);
+            self
+        }
+    };
+}
+
+macro_rules! session_integration_builders {
+    () => {
+        /// Update the hooks option group.
+        pub fn with_hooks(
+            mut self,
+            configure: impl FnOnce(SessionHookOptions) -> SessionHookOptions,
+        ) -> Self {
+            self.hooks = configure(self.hooks);
+            self
+        }
+
+        /// Update the git option group.
+        pub fn with_git(
+            mut self,
+            configure: impl FnOnce(SessionGitOptions) -> SessionGitOptions,
+        ) -> Self {
+            self.git = configure(self.git);
+            self
+        }
+
+        /// Update the github option group.
+        pub fn with_github(
+            mut self,
+            configure: impl FnOnce(SessionGitHubOptions) -> SessionGitHubOptions,
+        ) -> Self {
+            self.github = configure(self.github);
+            self
+        }
+
+        /// Update the plugins option group.
+        pub fn with_plugins(
+            mut self,
+            configure: impl FnOnce(SessionPluginOptions) -> SessionPluginOptions,
+        ) -> Self {
+            self.plugins = configure(self.plugins);
+            self
+        }
+
+        /// Update the permissions option group.
+        pub fn with_permissions(
+            mut self,
+            configure: impl FnOnce(SessionPermissionOptions) -> SessionPermissionOptions,
+        ) -> Self {
+            self.permissions = configure(self.permissions);
+            self
+        }
+    };
 }
 
 impl CreateSessionOptions {
@@ -5046,54 +5032,7 @@ impl CreateSessionOptions {
         self
     }
 
-    /// Update the extensions option group.
-    pub fn with_extensions(
-        mut self,
-        configure: impl FnOnce(SessionExtensionOptions) -> SessionExtensionOptions,
-    ) -> Self {
-        self.extensions = configure(self.extensions);
-        self
-    }
-
-    /// Update the agents option group.
-    pub fn with_agents(
-        mut self,
-        configure: impl FnOnce(SessionAgentOptions) -> SessionAgentOptions,
-    ) -> Self {
-        self.agents = configure(self.agents);
-        self
-    }
-
-    /// Update the skills option group.
-    pub fn with_skills(
-        mut self,
-        configure: impl FnOnce(SessionSkillOptions) -> SessionSkillOptions,
-    ) -> Self {
-        self.skills = configure(self.skills);
-        self
-    }
-
-    /// Update the mcp option group.
-    pub fn with_mcp(
-        mut self,
-        configure: impl FnOnce(SessionMcpOptions) -> SessionMcpOptions,
-    ) -> Self {
-        self.mcp = configure(self.mcp);
-        self
-    }
-
-    /// Override the default configuration directory location.
-    pub fn with_config_directory(mut self, directory: impl Into<PathBuf>) -> Self {
-        self.config_directory = Some(directory.into());
-        self
-    }
-
-    /// Enables runtime discovery of supported configuration. Explicitly supplied
-    /// configuration takes precedence; explicit feature roots remain independent.
-    pub fn with_enable_config_discovery(mut self, enable: bool) -> Self {
-        self.enable_config_discovery = Some(enable);
-        self
-    }
+    session_discovery_builders!();
 
     /// Set [`Self::session_lifecycle_mode`] for this new session.
     pub fn with_session_lifecycle_mode(mut self, mode: SessionLifecycleMode) -> Self {
@@ -5140,50 +5079,7 @@ impl CreateSessionOptions {
         self
     }
 
-    /// Update the hooks option group.
-    pub fn with_hooks(
-        mut self,
-        configure: impl FnOnce(SessionHookOptions) -> SessionHookOptions,
-    ) -> Self {
-        self.hooks = configure(self.hooks);
-        self
-    }
-
-    /// Update the git option group.
-    pub fn with_git(
-        mut self,
-        configure: impl FnOnce(SessionGitOptions) -> SessionGitOptions,
-    ) -> Self {
-        self.git = configure(self.git);
-        self
-    }
-
-    /// Update the github option group.
-    pub fn with_github(
-        mut self,
-        configure: impl FnOnce(SessionGitHubOptions) -> SessionGitHubOptions,
-    ) -> Self {
-        self.github = configure(self.github);
-        self
-    }
-
-    /// Update the plugins option group.
-    pub fn with_plugins(
-        mut self,
-        configure: impl FnOnce(SessionPluginOptions) -> SessionPluginOptions,
-    ) -> Self {
-        self.plugins = configure(self.plugins);
-        self
-    }
-
-    /// Update the permissions option group.
-    pub fn with_permissions(
-        mut self,
-        configure: impl FnOnce(SessionPermissionOptions) -> SessionPermissionOptions,
-    ) -> Self {
-        self.permissions = configure(self.permissions);
-        self
-    }
+    session_integration_builders!();
 
     /// Update the execution option group.
     pub fn with_execution(
@@ -5323,12 +5219,7 @@ pub struct ResumeSessionOptions {
     pub experiments: SessionExperimentOptions,
 }
 
-impl std::fmt::Debug for ResumeSessionOptions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ResumeSessionOptions")
-            .finish_non_exhaustive()
-    }
-}
+opaque_debug!(ResumeSessionOptions);
 
 impl ResumeSessionOptions {
     pub(crate) fn validate_auto_mode_recovery(&self) -> Result<(), crate::Error> {
@@ -5669,54 +5560,7 @@ impl ResumeSessionOptions {
         self
     }
 
-    /// Update the extensions option group.
-    pub fn with_extensions(
-        mut self,
-        configure: impl FnOnce(SessionExtensionOptions) -> SessionExtensionOptions,
-    ) -> Self {
-        self.extensions = configure(self.extensions);
-        self
-    }
-
-    /// Update the agents option group.
-    pub fn with_agents(
-        mut self,
-        configure: impl FnOnce(SessionAgentOptions) -> SessionAgentOptions,
-    ) -> Self {
-        self.agents = configure(self.agents);
-        self
-    }
-
-    /// Update the skills option group.
-    pub fn with_skills(
-        mut self,
-        configure: impl FnOnce(SessionSkillOptions) -> SessionSkillOptions,
-    ) -> Self {
-        self.skills = configure(self.skills);
-        self
-    }
-
-    /// Update the mcp option group.
-    pub fn with_mcp(
-        mut self,
-        configure: impl FnOnce(SessionMcpOptions) -> SessionMcpOptions,
-    ) -> Self {
-        self.mcp = configure(self.mcp);
-        self
-    }
-
-    /// Override the default configuration directory location.
-    pub fn with_config_directory(mut self, directory: impl Into<PathBuf>) -> Self {
-        self.config_directory = Some(directory.into());
-        self
-    }
-
-    /// Enables runtime discovery of supported configuration. Explicitly supplied
-    /// configuration takes precedence; explicit feature roots remain independent.
-    pub fn with_enable_config_discovery(mut self, enable: bool) -> Self {
-        self.enable_config_discovery = Some(enable);
-        self
-    }
+    session_discovery_builders!();
 
     /// Set [`Self::session_lifecycle_mode`] for a cold resume.
     pub fn with_session_lifecycle_mode(mut self, mode: SessionLifecycleMode) -> Self {
@@ -5754,50 +5598,7 @@ impl ResumeSessionOptions {
         self
     }
 
-    /// Update the hooks option group.
-    pub fn with_hooks(
-        mut self,
-        configure: impl FnOnce(SessionHookOptions) -> SessionHookOptions,
-    ) -> Self {
-        self.hooks = configure(self.hooks);
-        self
-    }
-
-    /// Update the git option group.
-    pub fn with_git(
-        mut self,
-        configure: impl FnOnce(SessionGitOptions) -> SessionGitOptions,
-    ) -> Self {
-        self.git = configure(self.git);
-        self
-    }
-
-    /// Update the github option group.
-    pub fn with_github(
-        mut self,
-        configure: impl FnOnce(SessionGitHubOptions) -> SessionGitHubOptions,
-    ) -> Self {
-        self.github = configure(self.github);
-        self
-    }
-
-    /// Update the plugins option group.
-    pub fn with_plugins(
-        mut self,
-        configure: impl FnOnce(SessionPluginOptions) -> SessionPluginOptions,
-    ) -> Self {
-        self.plugins = configure(self.plugins);
-        self
-    }
-
-    /// Update the permissions option group.
-    pub fn with_permissions(
-        mut self,
-        configure: impl FnOnce(SessionPermissionOptions) -> SessionPermissionOptions,
-    ) -> Self {
-        self.permissions = configure(self.permissions);
-        self
-    }
+    session_integration_builders!();
 
     /// Update the filesystem option group.
     pub fn with_filesystem(

@@ -28,11 +28,7 @@ func TestEventFidelityE2E(t *testing.T) {
 			mu.Unlock()
 		})
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
-			Prompt: "What is 5+5? Reply with just the number.",
-		}); err != nil {
-			t.Fatalf("SendAndWait failed: %v", err)
-		}
+		requireTurnSuccess(t, session, "What is 5+5? Reply with just the number.", "SendAndWait failed")
 
 		snapshot := snapshotEventFidelityEvents(&mu, &events)
 
@@ -79,11 +75,7 @@ func TestEventFidelityE2E(t *testing.T) {
 			mu.Unlock()
 		})
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
-			Prompt: "What is 5+5? Reply with just the number.",
-		}); err != nil {
-			t.Fatalf("SendAndWait failed: %v", err)
-		}
+		requireTurnSuccess(t, session, "What is 5+5? Reply with just the number.", "SendAndWait failed")
 
 		snapshot := snapshotEventFidelityEvents(&mu, &events)
 
@@ -156,11 +148,7 @@ func TestEventFidelityE2E(t *testing.T) {
 		requireNoError(t, err, "Failed to create session")
 		t.Cleanup(func() { _ = session.Disconnect() })
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
-			Prompt: "Read the file 'order.txt' and tell me what the number is.",
-		}); err != nil {
-			t.Fatalf("SendAndWait failed: %v", err)
-		}
+		requireTurnSuccess(t, session, "Read the file 'order.txt' and tell me what the number is.", "SendAndWait failed")
 
 		messages, err := session.GetEvents(t.Context())
 		requireNoError(t, err, "GetEvents failed")
@@ -261,11 +249,7 @@ func TestEventFidelityE2E(t *testing.T) {
 			mu.Unlock()
 		})
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
-			Prompt: "What is 5+5? Reply with just the number.",
-		}); err != nil {
-			t.Fatalf("SendAndWait failed: %v", err)
-		}
+		requireTurnSuccess(t, session, "What is 5+5? Reply with just the number.", "SendAndWait failed")
 
 		snapshot := snapshotEventFidelityEvents(&mu, &events)
 		for _, event := range snapshot {

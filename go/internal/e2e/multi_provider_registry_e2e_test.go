@@ -131,16 +131,9 @@ func TestMultiProviderRegistryE2E(t *testing.T) {
 		})
 		requireNoError(t, err, "CreateSession failed")
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{Prompt: "What is 5+5?"}); err != nil {
-			t.Fatalf("SendAndWait failed: %v", err)
-		}
+		requireTurnSuccess(t, session, "What is 5+5?", "SendAndWait failed")
 
-		exchanges, err := ctx.GetExchanges()
-		requireNoError(t, err, "GetExchanges failed")
-		if len(exchanges) != 1 {
-			t.Fatalf("Expected exactly 1 exchange, got %d", len(exchanges))
-		}
-		exchange := exchanges[0]
+		exchange := requireSingleExchange(t, ctx)
 
 		// The wire model sent to the provider is the selected model's WireModel,
 		// not its provider-qualified selection id.

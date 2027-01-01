@@ -2033,543 +2033,77 @@ type SkillProvider interface {
 	ReadSkill(ctx context.Context, name string) (string, error)
 }
 
-// CreateSessionOptions configures a new session
-type sessionOptions struct {
-	// OnPermissionRequestWithEnvelope overrides the other permission decision
-	// handlers when non-nil, preserving the complete permission envelope.
-	OnPermissionRequestWithEnvelope PermissionHandlerWithEnvelopeFunc
-	// OnMCPAuthWithConfiguredScope overrides OnMCPAuthRuntimeRefresh and OnMCPAuthRequest when non-nil.
-	OnMCPAuthWithConfiguredScope MCPAuthConfiguredScopeHandler
-	// OnMCPAuthRuntimeRefresh overrides OnMCPAuthRequest when non-nil.
-	OnMCPAuthRuntimeRefresh MCPAuthRuntimeRefreshHandler
-	// AutoModeRecovery enrolls in runtime-owned active-request recovery.
-	// Requires OnAutoModeSwitchRequest; re-supply on resume. The handler must
-	// not resend or rewind the request.
-	AutoModeRecovery bool
-	// FusionFeedback opts in to Copilot Fusion feedback. The runtime asks only
-	// while an opted-in client is attached, and sends
-	// session.fusion_feedback_requested only to opted-in clients. Leave false if the
-	// client cannot show the question, so it does not use up the shared 24-hour
-	// cooldown. Re-supply on resume.
-	FusionFeedback bool
-
-	// AllowMultipleToolCalls permits multiple model tool calls per response (default true).
-	// False is a provider hint, not an execution guarantee: all returned calls are
-	// handled and handlers may run concurrently. Re-supply on cold resume.
-	AllowMultipleToolCalls *bool
-	// SessionID is an optional custom session ID
-	SessionID string
-	// Name names the session at creation, as session.name.set would, and is
-	// validated the same way: non-empty, no leading or trailing whitespace, at
-	// most 100 UTF-16 units, no control characters, and no double quotes. A name
-	// also makes the session persist from the start, so it can be listed and
-	// resumed without ever running a turn. Local sessions only: cloud creation
-	// rejects it.
-	Name string
-	// ClientName identifies the application using the SDK.
-	// Included in the User-Agent header for API requests.
-	ClientName string
-	// Model to use for this session
-	Model string
-	// ReasoningEffort level for models that support it.
-	// Valid values: "low", "medium", "high", "xhigh", "max"
-	// Only applies to models where capabilities.supports.reasoningEffort is true.
-	ReasoningEffort string
-	// ReasoningSummary mode for models that support configurable reasoning summaries.
-	// Use ReasoningSummaryNone to suppress summary output regardless of whether reasoning is enabled.
-	ReasoningSummary ReasoningSummary
-	// ContextTier pins the session to a context window tier for models that support it.
-	// Use ContextTierDefault or ContextTierLongContext for the currently known tiers.
-	ContextTier ContextTier
-	// ServiceTier sets the session's service tier preference. Nil omits the option,
-	// keeping the session's current preference on resume. Flex applies only to requests
-	// whose resolved model lists "flex" in ModelInfo.SupportedServiceTiers; otherwise
-	// requests use the standard tier.
-	//
-	// Experimental: ServiceTier is part of an experimental API and may change or be removed.
-	ServiceTier *ServiceTierOptions
-	// ConfigDirectory overrides the default configuration directory location.
-	// When specified, the session will use this directory for storing config and state.
-	ConfigDirectory string
-	// EnableConfigDiscovery enables runtime discovery of supported configuration.
-	// Explicitly supplied configuration takes precedence over discovered values.
-	// Nil leaves the runtime default unchanged; use Bool(false) to explicitly disable discovery.
+// sessionSetup copies feature groups by value so mode defaults never modify the
+// caller's options. Keep the operation-specific types and wire requests separate.
+type sessionSetup struct {
+	// Named providers are additive to GitHub authentication; pair them with Models,
+	// not a singular provider.
+	Inference             SessionInferenceOptions
+	ClientName            string
+	Model                 string
+	ConfigDirectory       string
 	EnableConfigDiscovery *bool
-	// ExtensionSources selects extension sources without enabling extensions.
-	// Warm resumes cannot change overrides. Cold omission restores existing defaults.
-	ExtensionSources *ExtensionSources
-	// ExtensionPaths adds standalone modules supplied and trusted by the host, without enabling extensions.
-	// Discovered entries and filesystem aliases are unsupported; exact discovered overlaps fail per entry.
-	// Relative entries resolve against the request's working directory. Re-supply on owning resume.
+	ExtensionSources      *ExtensionSources
+	// Discovered entries and filesystem aliases are unsupported. Exact overlaps fail per entry.
 	ExtensionPaths []string
-	// TrustWorkingDirectory trusts the working directory for this session
-	// ("session") or persistently for the user ("user"). Empty leaves trust unchanged.
-	TrustWorkingDirectory WorkingDirectoryTrust
-	TrustedRoots          []TrustedRoot
-	// SkipEmbeddingRetrieval, when non-nil, controls embedding-based retrieval
-	// for this session. Use in multitenant deployments to prevent cross-session
-	// information leakage through the shared embedding cache.
-	SkipEmbeddingRetrieval *bool
-	// EmbeddingCacheStorage controls how the embedding cache is stored for this session.
-	// "persistent" caches on disk and shares across sessions/restarts.
-	// "in-memory" caches in memory only and discards when the session ends.
-	EmbeddingCacheStorage *string
-	// OrganizationCustomInstructions provides organization-level custom instructions
-	// to include in the system prompt. Allows hosts to inject organization-specific
-	// guidance without relying on filesystem-based instruction discovery.
-	OrganizationCustomInstructions *string
-	// EnableOnDemandInstructionDiscovery, when non-nil, controls on-demand discovery
-	// of instruction files (AGENTS.md, .github/copilot-instructions.md, etc.) after
-	// successful file views.
-	EnableOnDemandInstructionDiscovery *bool
-	// IncludeAdditionalDirectoryInstructions loads always-on instructions from additional directories.
-	IncludeAdditionalDirectoryInstructions *bool
-	// EnableFileHooks, when non-nil, controls repository-origin file hooks from
-	// .github/hooks/ and trusted repository-configured roots. It does not control
-	// explicit HookDirectories or Hooks callbacks.
-	EnableFileHooks *bool
-	// EnableHostHooks, when non-nil and false, stops user hooks ($COPILOT_HOME/hooks/*.json and
-	// hooks in $COPILOT_HOME/settings.json) and plugin hooks, including their startup prompts and
-	// hooks in discovered user and plugin custom agents. Managed-policy hooks, callback hooks,
-	// explicit hook directories, and repository hooks keep running. Nil means true.
-	EnableHostHooks *bool
-	// SessionLifecycleMode controls local session end hooks.
-	// Empty inherits the host default, which is interactive for SDK-owned hosts.
-	// Ignored for cloud sessions. Not persisted; supply it again on cold resume.
-	SessionLifecycleMode SessionLifecycleMode
-	// EnableHostGitOperations, when non-nil, controls git operations on the host
-	// filesystem (branch detection, file status, commit history). When false, the
-	// runtime skips host repository operations for the session and omits git
-	// context from the system prompt. Shell commands can still use git, and
-	// organization policy lookups such as content exclusion can still identify
-	// the repository.
-	EnableHostGitOperations *bool
-	// EnableSessionStore, when non-nil, controls the cross-session store for search
-	// and retrieval. When false, session content is not written to or read from the
-	// shared session store.
-	EnableSessionStore *bool
-	// MaxImagesRetained caps how many images the session keeps in memory. Nil keeps every image.
-	MaxImagesRetained *int
-	// EnableSkills, when non-nil, controls skill loading (including builtin skills
-	// and discovered skill directories). When false, no skills are loaded regardless
-	// of SkillDirectories or EnableConfigDiscovery settings.
-	EnableSkills *bool
-	// IncludedBuiltinSkills is the allowlist of runtime-bundled skill names.
-	// In ModeEmpty, nil excludes all built-in skills; a non-nil list opts the
-	// named built-ins back in. Skills from other sources remain eligible.
-	IncludedBuiltinSkills []string
-	// Tools exposes caller-implemented tools to the CLI. A Tool with a nil Handler
-	// is declaration-only; the consumer must resolve its calls via pending tool RPCs.
-	Tools []Tool
-	// SystemMessage configures system message customization
+	State          SessionStateOptions
+	Hooks          SessionHookOptions
+	Git            SessionGitOptions
+	// On warm resume, nil DisabledSkills preserves the list and an empty slice clears it.
+	// Omitting the skill provider unbinds it on resume.
+	Skills SessionSkillOptions
+	// On warm resume, nil definitions and exclusions retain their values; empty slices clear them.
+	Tools         SessionToolOptions
 	SystemMessage *SystemMessageConfig
-	// AvailableTools is a list of tool names to allow. When specified, only these tools will be available.
-	// When ExcludedTools is also set, a tool must match AvailableTools and not match ExcludedTools.
-	AvailableTools []string
-	// ExcludedTools is a list of tool names to disable. All other tools remain available.
-	// Takes precedence over AvailableTools: a tool listed here is disabled even if it
-	// also matches AvailableTools.
-	ExcludedTools []string
-	// ExcludedBuiltInAgents is a list of built-in agent names to exclude from
-	// the session. Excluded built-in agents are hidden from discovery and cannot
-	// be selected or invoked unless a custom agent with the same name is
-	// configured.
-	ExcludedBuiltInAgents []string
-	// IncludedBuiltInAgents allows only the named built-in subagents, subject to
-	// availability and ExcludedBuiltInAgents. A non-nil []string{} disables all
-	// built-in subagents; custom agents remain available, including same-name agents.
-	// Nil uses defaults on create or cold resume and preserves the current allowlist
-	// on warm resume. Not persisted; re-supply on resume after restart.
-	IncludedBuiltInAgents []string
-	// OnPermissionRequest is an optional handler for permission requests from the server.
-	// When it and OnPermissionRequestWithPrompt are both nil and no other connected
-	// client handles permissions, the runtime denies
-	// requests that need approval (user-not-available). Return
-	// &rpc.PermissionDecisionNoResult{} to leave a request pending for the pending
-	// permission RPC.
-	OnPermissionRequest PermissionHandlerFunc
-	// OnPermissionRequestWithPrompt receives the optional derived user-facing
-	// prompt supplied by newer runtimes. When both permission handlers are set,
-	// this handler takes precedence.
-	OnPermissionRequestWithPrompt PermissionHandlerWithPromptFunc
-	// OnMCPAuthRequest is an optional handler for MCP OAuth requests from MCP servers.
-	// When provided, the SDK can satisfy MCP server OAuth requests with host-provided
-	// token data or cancellation.
-	OnMCPAuthRequest MCPAuthHandler
-	// GitHubTokenProvider acquires session-scoped GitHub tokens on demand. It
-	// cannot be combined with GitHubToken.
-	GitHubTokenProvider GitHubTokenProvider
-	// OnUserInputRequest handles legacy question-and-answer requests from the agent
-	// and enables the legacy ask_user tool.
-	OnUserInputRequest UserInputHandler
-	// OnAttributedUserInputRequest is OnUserInputRequest for a host that reports
-	// who answered; see [AttributedUserInputResponse]. When both are set, this
-	// handler takes precedence and OnUserInputRequest is not called.
-	//
-	// Experimental: OnAttributedUserInputRequest is part of an experimental API
-	// and may change or be removed.
-	OnAttributedUserInputRequest AttributedUserInputHandler
-	// OnShellAuthenticationRequest handles passwords and other answers that shell
-	// commands run by the agent ask for. When provided, `sudo -A`, `ssh`, and
-	// `git` prompts reach this handler instead of failing for lack of a
-	// terminal. Cancel requests when nobody can answer.
-	OnShellAuthenticationRequest ShellAuthenticationHandler
-	// AskUserVariant selects the model-facing shape of the ask_user tool.
-	// The zero value preserves legacy behavior. AskUserVariantElicitation also
-	// requires OnElicitationRequest or OnAttributedElicitationRequest so the host
-	// can answer structured forms.
-	AskUserVariant AskUserVariant
-	// Hooks configures hook handlers for session lifecycle events
-	Hooks *SessionHooks
-	// WorkingDirectory is the working directory for the session.
-	// Tool operations will be relative to this directory.
+	Agents        SessionAgentOptions
+	// Resume applies the requested mode before continuing pending work. Empty keeps the restored
+	// mode; if refused, work continues under the mode reported by PermissionModeResult.
+	Permissions SessionPermissionOptions
+	MCP         SessionMCPOptions
+	// Nil telemetry preserves a resident choice. Re-supply FetchManagedSettings on cold resume.
+	// InteractiveUser is not persisted and is ignored on an already active session.
+	GitHub SessionGitHubOptions
+	// On resume, nil commands keep existing registrations; an empty slice clears them.
+	Interaction      SessionInteractionOptions
 	WorkingDirectory string
-	// AdditionalDirectories are directories the agent may access beyond WorkingDirectory.
-	// Relative paths are resolved against WorkingDirectory. Re-supply them when resuming.
-	AdditionalDirectories []string
-	// Streaming enables streaming of assistant message and reasoning chunks.
-	// When non-nil and true, assistant.message_delta and assistant.reasoning_delta
-	// events with deltaContent are sent as the response is generated.
-	// When nil, the runtime decides (currently defaults to non-streaming).
-	Streaming *bool
-	// IncludeSubAgentStreamingEvents includes sub-agent streaming events in the
-	// event stream. When true, streaming delta events from sub-agents (e.g.,
-	// assistant.message_delta, assistant.reasoning_delta, assistant.streaming_delta
-	// with agentId set) are forwarded to this connection. When false, only
-	// non-streaming sub-agent events and subagent.* lifecycle events are forwarded;
-	// streaming deltas from sub-agents are suppressed. When nil, defaults to true.
-	IncludeSubAgentStreamingEvents *bool
-	// DefaultProvider preserves omitted, named, and explicitly cleared routing.
-	DefaultProvider **string
-	// Capi configures provider-scoped CAPI (Copilot API) session options.
-	Capi *CapiSessionOptions
-	// Providers configures named BYOK provider connections. Additive to Copilot
-	// API auth (unlike Provider); combine with Models. Cannot be combined with Provider.
-	//
-	// Experimental: Providers is part of an experimental multi-provider BYOK
-	// surface and may change or be removed in future SDK or CLI releases.
-	Providers []NamedProviderConfig
-	// Models adds BYOK model definitions to the session's selectable model list,
-	// each referencing a Providers entry by name.
-	//
-	// Experimental: Models is part of an experimental multi-provider BYOK
-	// surface and may change or be removed in future SDK or CLI releases.
-	Models []ProviderModelConfig
-	// EnableSessionTelemetry enables or disables internal session telemetry for this session.
-	// When false, disables session telemetry. When nil (the default) or true,
-	// telemetry is enabled for eligible GitHub-authenticated sessions, including
-	// custom Provider (BYOK) sessions. Host and account policies still control
-	// uploads. This is independent of the OpenTelemetry
-	// configuration in ClientOptions.Observability.Telemetry.
-	EnableSessionTelemetry *bool
-	// EnableCitations enables native model citations for supported providers.
-	//
-	// Experimental: EnableCitations is part of an experimental model capability
-	// surface and may change or be removed in future SDK or CLI releases.
-	EnableCitations *bool
-	// EnableFileChangeTracking opts in to capturing file changes from the first
-	// turn for session rewind and cumulative session diff.
-	EnableFileChangeTracking *bool
-	// SessionLimits applies limits to this session's current accounting window.
-	//
-	// Experimental: SessionLimits is part of an experimental runtime accounting
-	// surface and may change or be removed in future SDK or CLI releases.
-	SessionLimits *rpc.SessionLimitsConfig
-	maxToolTurns  *uint32
-	// Autopilot configures continuation without changing the session mode.
-	// Omitted fields use defaults on create and preserve resident values on warm resume.
-	// Experimental: this policy may change in a future release.
-	Autopilot *rpc.AutopilotOptions
-	// EnableExperimentalMode controls whether the session enables experimental
-	// features. When nil, it defaults to false in [ModeEmpty]; otherwise the
-	// runtime decides.
-	EnableExperimentalMode *bool
-	// SkipCustomInstructions, when non-nil, controls whether the runtime loads
-	// custom instruction files. See also [ClientOptions.Mode] = [ModeEmpty].
-	SkipCustomInstructions *bool
-	// RefreshCustomInstructions, when true, invalidates the process-wide custom-instruction
-	// discovery cache before constructing this new session. Nil or false retains the cache.
-	// Sessions already running in this runtime keep the instructions they resolved from
-	// the shared discovery cache until they reload them, even when resumed while still
-	// running; instruction discovery may report the updated files. It does not watch
-	// files or enable disabled instruction loading.
-	RefreshCustomInstructions *bool
-	// CustomAgentsLocalOnly, when non-nil, restricts custom agents to those
-	// defined locally. See also [ClientOptions.Mode] = [ModeEmpty].
-	CustomAgentsLocalOnly *bool
-	// CoauthorEnabled, when non-nil, controls whether the agent is instructed to
-	// include a Co-authored-by trailer in commit messages. Subagents inherit this
-	// setting. See also [ClientOptions.Mode] = [ModeEmpty].
-	CoauthorEnabled *bool
-	// ManageScheduleEnabled, when non-nil, controls whether the
-	// `manage_schedule` tool is exposed. See also [ClientOptions.Mode] =
-	// [ModeEmpty].
-	ManageScheduleEnabled *bool
-	// ModelCapabilities overrides individual model capabilities resolved by the runtime.
-	// Only non-nil fields are applied over the runtime-resolved capabilities.
-	ModelCapabilities *rpc.ModelCapabilitiesOverride
-	// MCPServers configures MCP servers for the session
-	MCPServers map[string]MCPServerConfig
-	// Diagnostics enables explicitly configured session diagnostic sources.
-	// Diagnostics can contain MCP payloads, tool arguments, paths, and server
-	// stderr, so hosts must not upload or export them automatically.
+	// Register both event handlers before the request for known IDs, or on the
+	// read loop as soon as the server assigns the ID, so neither misses early events.
+	Events SessionEventOptions
+	// Re-supply autopilot policy on cold resume.
+	Execution SessionExecutionOptions
+	// Re-supply assignments and flags after a runtime restart.
+	Experiments SessionExperimentOptions
 	Diagnostics *rpc.DiagnosticsConfiguration
-	// MCPOAuthTokenStorage controls how MCP OAuth tokens are stored for this session.
-	// When empty, the client sends "in-memory" in [ModeEmpty]; in other modes nothing
-	// is sent and tokens are stored persistently.
-	MCPOAuthTokenStorage string
-	// AuthClientIDMetadataURL identifies the host for MCP OAuth authorization.
-	// When empty, no host identity is supplied.
-	AuthClientIDMetadataURL string
-	// CustomAgents configures custom agents for the session
-	CustomAgents []CustomAgentConfig
-	// DefaultAgent configures the default agent (the built-in agent that handles turns when no custom agent is selected).
-	// Use ExcludedTools to hide tools from the default agent while keeping them available to sub-agents.
-	DefaultAgent *DefaultAgentConfig
-	// Agent is the name of the custom agent to activate when the session starts.
-	// Must match the Name of one of the agents in CustomAgents.
-	Agent string
-	// SkillDirectories contains explicit discovery-only skill roots, not filesystem grants.
-	// Available without EnableConfigDiscovery, subject to skill/managed disables.
-	// Relative paths resolve once when supplied against the request's effective WorkingDirectory;
-	// retained roots do not move on cwd changes. Nil and omission are equivalent;
-	// an empty non-nil list clears only the explicit SDK contribution.
-	SkillDirectories []string
-	// SkillProvider supplies ephemeral SDK-hosted skills for this session. The
-	// provider is never serialized or persisted; re-supply it when resuming.
-	//
-	// Experimental: this API may change or be removed in future SDK or CLI
-	// releases. Implementations must be safe for concurrent calls.
-	SkillProvider SkillProvider `json:"-"`
-	// AgentDirectories contains explicit discovery-only agent roots, separate from CustomAgents.
-	// No filesystem grant. Available without EnableConfigDiscovery, subject to source/managed
-	// disables. Relative paths resolve once when supplied against the request's effective
-	// WorkingDirectory; retained roots do not move. Nil and omission are equivalent;
-	// an empty non-nil list clears only the explicit SDK contribution.
-	AgentDirectories []string
-	// HookDirectories contains explicit discovery-only file-hook roots, separate from Hooks callbacks.
-	// No filesystem grant. Available without EnableConfigDiscovery or EnableFileHooks
-	// (repository-origin hooks only), subject to hook/managed disables. Relative paths resolve
-	// once when supplied against the request's effective WorkingDirectory; retained roots do not
-	// move. Nil and omission are equivalent; an empty non-nil list clears only the explicit SDK contribution.
-	HookDirectories []string
-	// PluginDirectories is a list of local filesystem paths to Open Plugins-format
-	// directories (https://open-plugins.com/) to load for this session.
-	// Relative paths resolve against WorkingDirectory (or the runtime cwd if unset).
-	// Treated as an explicit opt-in: plugin agents and rules load even when
-	// EnableConfigDiscovery is false.
-	// Nil and omission are equivalent; an empty non-nil list unloads plugins
-	// mounted from these directories on resume.
-	PluginDirectories []string
-	// InstructionDirectories contains explicit discovery-only instruction roots using existing SDK formats.
-	// No filesystem grant. Available without EnableConfigDiscovery, subject to instruction/managed
-	// disables. Relative paths resolve once when supplied against the request's effective
-	// WorkingDirectory; retained roots do not move. Nil and omission are equivalent;
-	// an empty non-nil list clears only the explicit SDK contribution.
-	InstructionDirectories []string
-	// DisabledSkills is a list of skill names to disable
-	DisabledSkills []string
-	// DisabledMCPServers is a list of exact MCP server names to disable for this session.
-	// Disabled servers are not started or authenticated on create or cold resume.
-	// A resident resume cannot stop servers that are already running.
-	DisabledMCPServers []string
-	// SandboxConfig is applied when the session is constructed, before MCP servers start.
-	// Same shape as the sandboxConfig option of session options update;
-	// an identical later update is a no-op.
-	SandboxConfig *rpc.SandboxConfig
-	// InfiniteSessions configures infinite sessions for persistent workspaces and automatic compaction.
-	// When enabled (default), sessions automatically manage context limits and persist state.
-	InfiniteSessions *InfiniteSessionConfig
-	// LargeOutput configures handling of large tool outputs. When a tool produces
-	// output exceeding the configured size, the output is written to a temp file
-	// and a reference is returned to the model instead of the full payload.
-	LargeOutput *LargeToolOutputConfig
-	// ToolSearch overrides the runtime's built-in tool-search behavior, which
-	// defers rarely used tools behind a searchable index. When nil, the runtime
-	// default applies.
-	ToolSearch *ToolSearchConfig
-	// ImageGeneration is the non-persisted image generation opt-in.
-	ImageGeneration *ImageGenerationConfig
-	// ProgrammaticToolCalling is the programmatic tool calling opt-in, which
-	// exposes the `run_program` tool so the model can call tools from a short
-	// program. Off by default. Re-supply after runtime restart.
-	ProgrammaticToolCalling *ProgrammaticToolCallingConfig
-	// Memory configures the memory feature for the session. When omitted, the
-	// runtime default applies.
-	Memory *MemoryConfiguration
-	// StoreMemory stores memories in the app instead of the built-in memory backends.
-	//
-	// The runtime validates the memory, filters secrets and requests approval,
-	// then calls this callback. store_memory succeeds only after the callback
-	// returns nil; an error fails the tool call with a generic message and
-	// nothing is stored elsewhere. While set, the runtime retrieves no memories
-	// and vote_memory is unavailable, so supply recall yourself, for example
-	// through SystemMessage. Requires Memory.Enabled to be true; creating or resuming
-	// a session fails otherwise.
-	// Experimental: this option may change or be removed in a future release.
-	StoreMemory func(ctx context.Context, memory StoredMemory) error `json:"-"`
-	// OnEvent is an optional event handler that is registered on the session before
-	// the session.create RPC is issued. This guarantees that early events emitted
-	// by the CLI during session creation (e.g. session.start) are delivered to the
-	// handler. Equivalent to calling session.On(handler) immediately after creation,
-	// but executes earlier in the lifecycle so no events are missed.
-	OnEvent SessionEventHandler
-	// OnEventWithPermissionEnvelope registers a lossless permission event handler
-	// before session creation. Equivalent to session.OnWithPermissionEnvelope,
-	// but also receives events emitted before CreateSession returns.
-	OnEventWithPermissionEnvelope SessionEventHandler
-	// CreateSessionFSProvider supplies a handler for session filesystem operations.
-	// This takes effect only when ClientOptions.SessionFS is configured.
-	CreateSessionFSProvider func(session *Session) SessionFSProvider
-	// Commands registers slash-commands for this session. Each command appears as
-	// /name in the CLI TUI for the user to invoke. The Handler is called when the
-	// command is executed.
-	Commands []CommandDefinition
-	// OnElicitationRequest is a handler for elicitation requests from the server.
-	// When provided, the server may call back to this client for form-based UI dialogs
-	// (e.g. from MCP tools). Also enables the elicitation capability on the session.
-	OnElicitationRequest ElicitationHandler
-	// OnAttributedElicitationRequest is OnElicitationRequest for a host that
-	// reports who answered; see [AttributedElicitationResult]. When both are
-	// set, this handler takes precedence and OnElicitationRequest is not called.
-	//
-	// Experimental: OnAttributedElicitationRequest is part of an experimental
-	// API and may change or be removed.
-	OnAttributedElicitationRequest AttributedElicitationHandler
-	// OnExitPlanModeRequest is a handler for exit-plan-mode requests from the server.
-	// When provided, enables exitPlanMode.request callbacks for the session.
-	OnExitPlanModeRequest ExitPlanModeRequestHandler
-	// OnAttributedExitPlanModeRequest is OnExitPlanModeRequest for a host that
-	// reports who reviewed the plan; see [AttributedExitPlanModeResult]. When
-	// both are set, this handler takes precedence and OnExitPlanModeRequest is
-	// not called.
-	//
-	// Experimental: OnAttributedExitPlanModeRequest is part of an experimental
-	// API and may change or be removed.
-	OnAttributedExitPlanModeRequest AttributedExitPlanModeRequestHandler
-	// OnAutoModeSwitchRequest is a handler for auto-mode-switch requests from the server.
-	// When provided, enables autoModeSwitch.request callbacks for the session.
-	OnAutoModeSwitchRequest AutoModeSwitchRequestHandler
+	// On resume, nil directories keep mounted plugins; an empty slice unloads them.
+	Plugins    SessionPluginOptions
+	Extensions SessionExtensionOptions
+	// Omitting ExcludedManagedSettings restores full enforcement on warm and cold resume.
+	Policy       SessionPolicyOptions
+	Instructions SessionInstructionOptions
+	// Canvas definitions are also sent on resume, independently of the previously open instances.
+	Canvases SessionCanvasOptions
+	// Local end hooks inherit the host default (interactive for SDK-owned hosts).
+	// Ignored for cloud sessions and resident resumes; not persisted across a restart.
+	SessionLifecycleMode SessionLifecycleMode
+}
 
-	// EnableMCPApps enables MCP Apps (SEP-1865) UI passthrough on this session.
-	//
-	// Experimental: EnableMCPApps is part of an experimental wire-protocol
-	// surface (SEP-1865) and may change or be removed in a future release.
-	//
-	// When true AND the runtime has MCP Apps enabled (via the MCP_APPS feature
-	// flag or COPILOT_MCP_APPS=true environment override), the runtime adds the
-	// mcp-apps capability to the session, which causes it to advertise the
-	// extensions.io.modelcontextprotocol/ui extension to MCP servers (so they
-	// expose _meta.ui.resourceUri on tools) and to expose the
-	// session.rpc.mcp.apps.{listTools,callTool,readResource,setHostContext,
-	// getHostContext,diagnose} JSON-RPC methods.
-	//
-	// If the runtime gate is off, the opt-in is silently dropped server-side
-	// (the runtime logs a warning); the session is created normally but the
-	// MCP Apps surface is unavailable. Inspect the runtime's
-	// capabilities.ui.mcpApps on the create/resume response to detect this.
-	//
-	// SDK consumers MUST set this to true only when they have an iframe renderer
-	// that can display ui:// MCP App bundles. Setting it without a renderer will
-	// cause MCP servers to register UI-enabled tool variants the consumer cannot
-	// display.
-	EnableMCPApps bool
-	// GitHubMCPToolConfig configures the built-in GitHub MCP server.
-	// DisableFormDeferral only applies to that server and only has an effect
-	// when MCP Apps and form-backed GitHub tools are enabled.
-	GitHubMCPToolConfig *GitHubMCPToolConfig
-	// GitHubToken is an optional per-session GitHub token used for authentication.
-	// When provided, the session authenticates as the token's owner instead of
-	// using the global client-level auth.
-	GitHubToken string `json:"-"`
-	// Cloud creates a remote session in the cloud instead of a local session.
-	// The optional repository is associated with the cloud session.
-	Cloud *CloudSessionOptions
-	// Canvases declares canvases this session provides. Sent over the wire on
-	// `session.create`. CanvasHandler must be set when this is non-empty (the
-	// SDK does not enforce this — declarations without a handler will surface
-	// canvas RPCs that return a canvas_handler_unset error envelope).
-	Canvases []CanvasDeclaration
-	// RequestCanvasRenderer asks the host to enable canvas rendering for this session.
-	RequestCanvasRenderer *bool
-	// RequestExtensions opts this connection into the extension surface: when true,
-	// the host wires extension management tools and per-extension tool dispatch onto
-	// the session.
-	RequestExtensions *bool
-	// ExtensionSDKPath optionally overrides the bundled `@microsoft/copilot-sdk` drop
-	// injected into extension subprocesses. When set to an absolute path containing
-	// a valid `copilot-sdk/` folder (with `index.js` and `extension.js` at the
-	// root), the host injects the override into every forked extension; invalid or
-	// missing paths fall back to the bundled SDK silently.
-	ExtensionSDKPath *string
-	// RequireRepositoryTrust requires repository trust before loading extensions
-	// authorized by repository configuration.
-	RequireRepositoryTrust *bool
-	// DisabledExtensions lists source-qualified extension IDs disabled for this session only.
-	DisabledExtensions []string
-	// CanvasHandler receives inbound canvas.open / canvas.close / canvas.action.invoke
-	// requests for this session. The SDK does not maintain a per-canvas registry;
-	// the handler must dispatch on CanvasProviderOpenRequest.CanvasID itself.
-	CanvasHandler CanvasHandler `json:"-"`
-	// ExtensionInfo identifies the stable extension providing this session's canvases.
-	ExtensionInfo *ExtensionInfo
-	// CanvasProvider is the stable identity for a host/SDK connection that
-	// supplies built-in canvases, so they survive reconnect and CLI restart.
-	CanvasProvider *CanvasProviderIdentity
-	// ExpAssignments injects ExP assignment ("flight") data for this session,
-	// in the same JSON shape the Copilot CLI fetches from the experimentation
-	// service (CopilotExpAssignmentResponse). When supplied, the runtime feeds
-	// it into the same feature-flag path as CLI-fetched assignments and stamps
-	// it onto telemetry and the CAPI request header. When absent, the session
-	// does not block on ExP. Malformed payloads are dropped by the runtime
-	// (fail-open).
-	//
-	// Internal: ExpAssignments is part of the SDK's internal API surface,
-	// intended for trusted out-of-process integrators, and is not intended for
-	// general external use.
-	ExpAssignments *CopilotExpAssignmentResponse
-	// FeatureFlags contains feature-flag values resolved by the host for this session.
-	// Re-supply them when resuming after a runtime restart.
-	FeatureFlags map[string]bool
-	// EnableManagedSettings, when set to true, opts the runtime into
-	// self-fetching enterprise managed settings (bypass-permissions policy) at
-	// session bootstrap using the session's GitHubToken. Requires GitHubToken to
-	// be set; if omitted, the runtime is expected to reject session creation
-	// (fail-closed). Unset behaves exactly as before.
-	EnableManagedSettings *bool
-	// ExcludedManagedSettings contains exact dotted setting paths excluded from
-	// fetched, device, and policy-helper policy. Host-injected policy and availability
-	// checks are unaffected. Not persisted; re-supply on resume.
-	ExcludedManagedSettings []string
-	// EnforceManagedModelDefaults, when true, enforces locked managed model
-	// controls for this session. Conflicting changes are rejected; overridable
-	// managed defaults remain mutable.
-	EnforceManagedModelDefaults *bool
-	// InteractiveUser declares that a human drives this session's conversation,
-	// enabling user-message analysis telemetry for user-authored messages.
-	// Automated messages remain excluded. Defaults to false for SDK sessions.
-	// Ignored for cloud sessions.
-	InteractiveUser *bool
-	// PermissionMode is applied before the session's first turn: before
-	// CreateSession returns. It uses the same checks as
-	// session.RPC.Permissions.SetMode; a mode that managed policy or session
-	// capabilities refuse leaves the current mode in place.
-	// Session.PermissionModeResult reports whether it was applied and the
-	// authoritative mode. Empty keeps the default mode. Not supported for cloud
-	// sessions.
-	PermissionMode       rpc.PermissionMode
-	ParkOnAutopilotBlock bool
-	// ManagedSettings supplies host-injected enterprise managed settings for
-	// the session. Unlike EnableManagedSettings (which asks the runtime to
-	// self-fetch account/org and device policy), this provides the managed
-	// policy directly. The runtime validates it with the same
-	// managed-permission parser it uses for fetched policy and composes it
-	// restrictively with any self-fetched (server) and device-managed (MDM)
-	// layers. It is startup-only and not persisted: re-supply it on resume,
-	// where it replaces the prior injected layer (omitting it clears the
-	// layer). It may be combined with EnableManagedSettings. Requires a runtime
-	// whose RPC schema includes managedSettings.
-	ManagedSettings *ManagedSettings
+type sessionOptions struct {
+	sessionSetup
+	SessionID                 string
+	Name                      string
+	Cloud                     *CloudSessionOptions
+	Filesystem                CreateSessionFilesystemOptions
+	RefreshCustomInstructions *bool
+}
+
+type resumeOptions struct {
+	sessionSetup
+	// File tracking requires a valid baseline; earlier untracked changes cannot be reconstructed.
+	Filesystem              SessionFilesystemOptions
+	SuppressResumeEvent     bool
+	ContinuePendingWork     *bool
+	AllowTranscriptRecovery *bool
+	OpenCanvases            []rpc.OpenCanvasInstance
 }
 
 // ManagedSettings is host-injected enterprise managed settings for a session,
@@ -3072,489 +2606,6 @@ type SessionUI struct {
 	session *Session
 }
 
-// ResumeSessionOptions configures options when resuming a session
-type resumeOptions struct {
-	TrustWorkingDirectory ResumeWorkingDirectoryTrust
-	TrustedRoots          []TrustedRoot
-	// OnPermissionRequestWithEnvelope overrides the other permission decision
-	// handlers when non-nil, preserving the complete permission envelope.
-	OnPermissionRequestWithEnvelope PermissionHandlerWithEnvelopeFunc
-	// OnMCPAuthWithConfiguredScope overrides OnMCPAuthRuntimeRefresh and OnMCPAuthRequest when non-nil.
-	OnMCPAuthWithConfiguredScope MCPAuthConfiguredScopeHandler
-	// OnMCPAuthRuntimeRefresh overrides OnMCPAuthRequest when non-nil.
-	OnMCPAuthRuntimeRefresh MCPAuthRuntimeRefreshHandler
-	// AutoModeRecovery enrolls in runtime-owned active-request recovery.
-	// Requires OnAutoModeSwitchRequest; re-supply on resume. The handler must
-	// not resend or rewind the request.
-	AutoModeRecovery bool
-	// FusionFeedback opts in to Copilot Fusion feedback. The runtime asks only
-	// while an opted-in client is attached, and sends
-	// session.fusion_feedback_requested only to opted-in clients. Leave false if the
-	// client cannot show the question, so it does not use up the shared 24-hour
-	// cooldown. Re-supply on resume.
-	FusionFeedback bool
-
-	// AllowMultipleToolCalls permits multiple model tool calls per response (default true).
-	// False is a provider hint, not an execution guarantee: all returned calls are
-	// handled and handlers may run concurrently. Re-supply on cold resume.
-	AllowMultipleToolCalls *bool
-	// ClientName identifies the application using the SDK.
-	// Included in the User-Agent header for API requests.
-	ClientName string
-	// GitHubTokenProvider acquires session-scoped GitHub tokens on demand. It
-	// cannot be combined with GitHubToken.
-	GitHubTokenProvider GitHubTokenProvider
-	// Model to use for this session. Can change the model when resuming.
-	Model string
-	// Tools exposes caller-implemented tools to the CLI. A Tool with a nil Handler
-	// is declaration-only; the consumer must resolve its calls via pending tool RPCs.
-	// An empty non-nil slice replaces the tools previously registered for this
-	// session with none; nil leaves them unchanged.
-	Tools []Tool
-	// SystemMessage configures system message customization
-	SystemMessage *SystemMessageConfig
-	// AvailableTools is a list of tool names to allow. When specified, only these tools will be available.
-	// When ExcludedTools is also set, a tool must match AvailableTools and not match ExcludedTools.
-	AvailableTools []string
-	// ExcludedTools is a list of tool names to disable. All other tools remain available.
-	// Takes precedence over AvailableTools: a tool listed here is disabled even if it
-	// also matches AvailableTools. On warm resume, nil keeps the current exclusions
-	// and an empty non-nil list clears them.
-	ExcludedTools []string
-	// ExcludedBuiltInAgents is a list of built-in agent names to exclude from
-	// the session. Excluded built-in agents are hidden from discovery and cannot
-	// be selected or invoked unless a custom agent with the same name is
-	// configured. On warm resume, nil keeps the current exclusions and an empty
-	// non-nil list clears them.
-	ExcludedBuiltInAgents []string
-	// IncludedBuiltInAgents allows only the named built-in subagents, subject to
-	// availability and ExcludedBuiltInAgents. A non-nil []string{} disables all
-	// built-in subagents; custom agents remain available, including same-name agents.
-	// Nil uses defaults on cold resume and preserves the current allowlist on warm
-	// resume. Not persisted; re-supply on resume after restart.
-	IncludedBuiltInAgents []string
-	// IncludedBuiltinSkills is the allowlist of runtime-bundled skill names.
-	// In ModeEmpty, nil excludes all built-in skills; a non-nil list opts the
-	// named built-ins back in. Skills from other sources remain eligible.
-	IncludedBuiltinSkills []string
-	// DefaultProvider preserves omitted, named, and explicitly cleared routing.
-	DefaultProvider **string
-	// Capi configures provider-scoped CAPI (Copilot API) session options.
-	Capi *CapiSessionOptions
-	// Providers configures named BYOK provider connections. Additive to Copilot
-	// API auth (unlike Provider); combine with Models. Cannot be combined with Provider.
-	//
-	// Experimental: Providers is part of an experimental multi-provider BYOK
-	// surface and may change or be removed in future SDK or CLI releases.
-	Providers []NamedProviderConfig
-	// Models adds BYOK model definitions to the session's selectable model list,
-	// each referencing a Providers entry by name.
-	//
-	// Experimental: Models is part of an experimental multi-provider BYOK
-	// surface and may change or be removed in future SDK or CLI releases.
-	Models []ProviderModelConfig
-	// EnableSessionTelemetry enables or disables internal session telemetry for this session.
-	// When false, disables session telemetry. When true, enables it for eligible
-	// GitHub-authenticated sessions, including custom Provider (BYOK) sessions.
-	// When nil, preserves a resident session's choice; otherwise defaults to enabled.
-	// Host and account policies still control uploads. This is independent of the OpenTelemetry
-	// configuration in ClientOptions.Observability.Telemetry.
-	EnableSessionTelemetry *bool
-	// EnableCitations enables native model citations for supported providers.
-	//
-	// Experimental: EnableCitations is part of an experimental model capability
-	// surface and may change or be removed in future SDK or CLI releases.
-	EnableCitations *bool
-	// EnableFileChangeTracking opts in to capturing file changes for session
-	// rewind and cumulative session diff when the resumed session has a valid
-	// baseline. Earlier untracked changes cannot be reconstructed.
-	EnableFileChangeTracking *bool
-	// SessionLimits applies limits to this session's current accounting window.
-	//
-	// Experimental: SessionLimits is part of an experimental runtime accounting
-	// surface and may change or be removed in future SDK or CLI releases.
-	SessionLimits *rpc.SessionLimitsConfig
-	maxToolTurns  *uint32
-	// Autopilot patches resident policy on warm resume; re-supply on cold resume.
-	// Does not change the session mode.
-	// Experimental: this policy may change in a future release.
-	Autopilot *rpc.AutopilotOptions
-	// EnableExperimentalMode controls whether the session enables experimental
-	// features. When nil, it defaults to false in [ModeEmpty]; otherwise the
-	// runtime decides.
-	EnableExperimentalMode *bool
-	// SkipCustomInstructions, when non-nil, controls whether the runtime loads
-	// custom instruction files. See also [ClientOptions.Mode] = [ModeEmpty].
-	SkipCustomInstructions *bool
-	// CustomAgentsLocalOnly, when non-nil, restricts custom agents to those
-	// defined locally. See also [ClientOptions.Mode] = [ModeEmpty].
-	CustomAgentsLocalOnly *bool
-	// CoauthorEnabled, when non-nil, controls whether the agent is instructed to
-	// include a Co-authored-by trailer in commit messages. Subagents inherit this
-	// setting. See also [ClientOptions.Mode] = [ModeEmpty].
-	CoauthorEnabled *bool
-	// ManageScheduleEnabled, when non-nil, controls whether the
-	// `manage_schedule` tool is exposed. See also [ClientOptions.Mode] =
-	// [ModeEmpty].
-	ManageScheduleEnabled *bool
-	// ModelCapabilities overrides individual model capabilities resolved by the runtime.
-	// Only non-nil fields are applied over the runtime-resolved capabilities.
-	ModelCapabilities *rpc.ModelCapabilitiesOverride
-	// ReasoningEffort level for models that support it.
-	// Valid values: "low", "medium", "high", "xhigh", "max"
-	ReasoningEffort string
-	// ReasoningSummary mode for models that support configurable reasoning summaries.
-	// Use ReasoningSummaryNone to suppress summary output regardless of whether reasoning is enabled.
-	ReasoningSummary ReasoningSummary
-	// ContextTier pins the session to a context window tier for models that support it.
-	// Use ContextTierDefault or ContextTierLongContext for the currently known tiers.
-	ContextTier ContextTier
-	// ServiceTier sets the session's service tier preference. Nil omits the option,
-	// keeping the session's current preference on resume. Flex applies only to requests
-	// whose resolved model lists "flex" in ModelInfo.SupportedServiceTiers; otherwise
-	// requests use the standard tier.
-	//
-	// Experimental: ServiceTier is part of an experimental API and may change or be removed.
-	ServiceTier *ServiceTierOptions
-	// OnPermissionRequest is an optional handler for permission requests from the server.
-	// When it and OnPermissionRequestWithPrompt are both nil and no other connected
-	// client handles permissions, the runtime denies
-	// requests that need approval (user-not-available). Return
-	// &rpc.PermissionDecisionNoResult{} to leave a request pending for the pending
-	// permission RPC.
-	OnPermissionRequest PermissionHandlerFunc
-	// OnPermissionRequestWithPrompt receives the optional derived user-facing
-	// prompt supplied by newer runtimes. When both permission handlers are set,
-	// this handler takes precedence.
-	OnPermissionRequestWithPrompt PermissionHandlerWithPromptFunc
-	// OnMCPAuthRequest is an optional handler for MCP OAuth requests from MCP servers.
-	// See CreateSessionOptions.MCP.OnAuthRequest.
-	OnMCPAuthRequest MCPAuthHandler
-	// OnUserInputRequest handles legacy question-and-answer requests from the agent
-	// and enables the legacy ask_user tool.
-	OnUserInputRequest UserInputHandler
-	// OnAttributedUserInputRequest is OnUserInputRequest for a host that reports
-	// who answered. See SessionInteractionOptions.OnAttributedUserInputRequest.
-	//
-	// Experimental: OnAttributedUserInputRequest is part of an experimental API
-	// and may change or be removed.
-	OnAttributedUserInputRequest AttributedUserInputHandler
-	// OnShellAuthenticationRequest handles passwords and other answers that shell
-	// commands run by the agent ask for. When provided, `sudo -A`, `ssh`, and
-	// `git` prompts reach this handler instead of failing for lack of a
-	// terminal. Cancel requests when nobody can answer.
-	OnShellAuthenticationRequest ShellAuthenticationHandler
-	// AskUserVariant selects the model-facing shape of the ask_user tool.
-	// The zero value preserves legacy behavior. AskUserVariantElicitation also
-	// requires OnElicitationRequest or OnAttributedElicitationRequest so the host
-	// can answer structured forms.
-	AskUserVariant AskUserVariant
-	// Hooks configures hook handlers for session lifecycle events
-	Hooks *SessionHooks
-	// WorkingDirectory is the working directory for the session.
-	// Tool operations will be relative to this directory.
-	WorkingDirectory string
-	// AdditionalDirectories are directories the agent may access beyond WorkingDirectory.
-	// Relative paths are resolved against WorkingDirectory. Re-supply them when resuming.
-	AdditionalDirectories []string
-	// ConfigDirectory overrides the default configuration directory location.
-	ConfigDirectory string
-	// EnableConfigDiscovery enables runtime discovery of supported configuration.
-	// Explicitly supplied configuration takes precedence over discovered values.
-	// Nil leaves the runtime default unchanged; use Bool(false) to explicitly disable discovery.
-	EnableConfigDiscovery *bool
-	// ExtensionSources must match a loaded session; cold omission restores defaults.
-	ExtensionSources *ExtensionSources
-	// ExtensionPaths replaces host-trusted standalone entries. Omission or an empty list removes them.
-	// Discovered entries and filesystem aliases are unsupported; exact discovered overlaps fail per entry.
-	ExtensionPaths []string
-	// SkipEmbeddingRetrieval, when non-nil, controls embedding-based retrieval
-	// for this session. Use in multitenant deployments to prevent cross-session
-	// information leakage through the shared embedding cache.
-	SkipEmbeddingRetrieval *bool
-	// EmbeddingCacheStorage controls how the embedding cache is stored for this session.
-	// "persistent" caches on disk and shares across sessions/restarts.
-	// "in-memory" caches in memory only and discards when the session ends.
-	EmbeddingCacheStorage *string
-	// OrganizationCustomInstructions provides organization-level custom instructions
-	// to include in the system prompt.
-	OrganizationCustomInstructions *string
-	// EnableOnDemandInstructionDiscovery, when non-nil, controls on-demand discovery
-	// of instruction files after successful file views.
-	EnableOnDemandInstructionDiscovery *bool
-	// IncludeAdditionalDirectoryInstructions loads always-on instructions from additional directories.
-	IncludeAdditionalDirectoryInstructions *bool
-	// EnableFileHooks, when non-nil, controls repository-origin file hooks from
-	// .github/hooks/ and trusted repository-configured roots. It does not control
-	// explicit HookDirectories or Hooks callbacks.
-	EnableFileHooks *bool
-	// EnableHostHooks, when non-nil and false, stops user hooks ($COPILOT_HOME/hooks/*.json and
-	// hooks in $COPILOT_HOME/settings.json) and plugin hooks, including their startup prompts and
-	// hooks in discovered user and plugin custom agents. Managed-policy hooks, callback hooks,
-	// explicit hook directories, and repository hooks keep running. Nil means true.
-	EnableHostHooks *bool
-	// SessionLifecycleMode controls local session end hooks on cold resume.
-	// Empty inherits the host default, which is interactive for SDK-owned hosts.
-	// Ignored for resident and cloud sessions. Not persisted.
-	SessionLifecycleMode SessionLifecycleMode
-	// EnableHostGitOperations, when non-nil, controls git operations on the host
-	// filesystem.
-	EnableHostGitOperations *bool
-	// EnableSessionStore, when non-nil, controls the cross-session store for search
-	// and retrieval across sessions.
-	EnableSessionStore *bool
-	// MaxImagesRetained caps how many images the session keeps in memory. Nil keeps every image.
-	MaxImagesRetained *int
-	// EnableSkills, when non-nil, controls skill loading.
-	EnableSkills *bool
-	// Streaming enables streaming of assistant message and reasoning chunks.
-	// When non-nil and true, assistant.message_delta and assistant.reasoning_delta
-	// events with deltaContent are sent as the response is generated.
-	// When nil, the runtime decides (currently defaults to non-streaming).
-	Streaming *bool
-	// IncludeSubAgentStreamingEvents includes sub-agent streaming events in the
-	// event stream. When true, streaming delta events from sub-agents (e.g.,
-	// assistant.message_delta, assistant.reasoning_delta, assistant.streaming_delta
-	// with agentId set) are forwarded to this connection. When false, only
-	// non-streaming sub-agent events and subagent.* lifecycle events are forwarded;
-	// streaming deltas from sub-agents are suppressed. When nil, defaults to true.
-	IncludeSubAgentStreamingEvents *bool
-	// MCPServers configures MCP servers for the session
-	MCPServers map[string]MCPServerConfig
-	// Diagnostics updates explicitly configured sources. Leave it nil on a
-	// resident resume to preserve the current settings.
-	Diagnostics *rpc.DiagnosticsConfiguration
-	// MCPOAuthTokenStorage controls how MCP OAuth tokens are stored for this session.
-	// When empty, the client sends "in-memory" in [ModeEmpty]; in other modes nothing
-	// is sent, so a resident session keeps its current storage and any other session
-	// stores tokens persistently.
-	MCPOAuthTokenStorage string
-	// AuthClientIDMetadataURL identifies the host for MCP OAuth authorization.
-	// When empty, no host identity is supplied.
-	AuthClientIDMetadataURL string
-	// CustomAgents configures custom agents for the session
-	CustomAgents []CustomAgentConfig
-	// DefaultAgent configures the default agent (the built-in agent that handles turns when no custom agent is selected).
-	DefaultAgent *DefaultAgentConfig
-	// Agent is the name of the custom agent to activate when the session starts.
-	// Must match the Name of one of the agents in CustomAgents.
-	Agent string
-	// SkillDirectories contains explicit discovery-only skill roots, not filesystem grants.
-	// Available without EnableConfigDiscovery, subject to skill/managed disables.
-	// Relative paths resolve once when supplied against the request's effective WorkingDirectory;
-	// retained roots do not move on cwd changes. Nil and omission are equivalent;
-	// an empty non-nil list clears only the explicit SDK contribution.
-	SkillDirectories []string
-	// SkillProvider supplies ephemeral SDK-hosted skills for this resumed
-	// session. Re-supply it on every resume; omitting it unbinds any previous
-	// provider.
-	//
-	// Experimental: this API may change or be removed in future SDK or CLI
-	// releases. Implementations must be safe for concurrent calls.
-	SkillProvider SkillProvider `json:"-"`
-	// AgentDirectories contains explicit discovery-only agent roots, separate from CustomAgents.
-	// No filesystem grant. Available without EnableConfigDiscovery, subject to source/managed
-	// disables. Relative paths resolve once when supplied against the request's effective
-	// WorkingDirectory; retained roots do not move. Nil and omission are equivalent;
-	// an empty non-nil list clears only the explicit SDK contribution.
-	AgentDirectories []string
-	// HookDirectories contains explicit discovery-only file-hook roots, separate from Hooks callbacks.
-	// No filesystem grant. Available without EnableConfigDiscovery or EnableFileHooks
-	// (repository-origin hooks only), subject to hook/managed disables. Relative paths resolve
-	// once when supplied against the request's effective WorkingDirectory; retained roots do not
-	// move. Nil and omission are equivalent; an empty non-nil list clears only the explicit SDK contribution.
-	HookDirectories []string
-	// PluginDirectories is a list of local filesystem paths to Open Plugins-format
-	// directories (https://open-plugins.com/) to load for this session.
-	// Relative paths resolve against WorkingDirectory (or the runtime cwd if unset).
-	// Treated as an explicit opt-in: plugin agents and rules load even when
-	// EnableConfigDiscovery is false.
-	// Nil and omission keep the existing plugins; an empty non-nil list unloads
-	// plugins mounted from these directories.
-	PluginDirectories []string
-	// InstructionDirectories contains explicit discovery-only instruction roots using existing SDK formats.
-	// No filesystem grant. Available without EnableConfigDiscovery, subject to instruction/managed
-	// disables. Relative paths resolve once when supplied against the request's effective
-	// WorkingDirectory; retained roots do not move. Nil and omission are equivalent;
-	// an empty non-nil list clears only the explicit SDK contribution.
-	InstructionDirectories []string
-	// DisabledSkills is a list of skill names to disable. On warm resume, nil keeps
-	// the skills disabled before and an empty non-nil list re-enables them.
-	DisabledSkills []string
-	// DisabledMCPServers is a list of exact MCP server names to disable for this session.
-	// Disabled servers are not started or authenticated on create or cold resume.
-	// A resident resume cannot stop servers that are already running.
-	DisabledMCPServers []string
-	// SandboxConfig is applied when the session is constructed, before MCP servers start.
-	// Same shape as the sandboxConfig option of session options update;
-	// an identical later update is a no-op.
-	SandboxConfig *rpc.SandboxConfig
-	// InfiniteSessions configures infinite sessions for persistent workspaces and automatic compaction.
-	InfiniteSessions *InfiniteSessionConfig
-	// LargeOutput configures handling of large tool outputs. When a tool produces
-	// output exceeding the configured size, the output is written to a temp file
-	// and a reference is returned to the model instead of the full payload.
-	LargeOutput *LargeToolOutputConfig
-	// ToolSearch overrides the runtime's built-in tool-search behavior, which
-	// defers rarely used tools behind a searchable index. When nil, the runtime
-	// default applies.
-	ToolSearch *ToolSearchConfig
-	// ImageGeneration is the non-persisted image generation opt-in.
-	ImageGeneration *ImageGenerationConfig
-	// ProgrammaticToolCalling is the programmatic tool calling opt-in, which
-	// exposes the `run_program` tool so the model can call tools from a short
-	// program. Off by default. Re-supply after runtime restart.
-	ProgrammaticToolCalling *ProgrammaticToolCallingConfig
-	// Memory configures the memory feature for the session. When omitted, the
-	// runtime default applies.
-	Memory *MemoryConfiguration
-	// StoreMemory stores memories in the app instead of the built-in memory backends.
-	//
-	// The runtime validates the memory, filters secrets and requests approval,
-	// then calls this callback. store_memory succeeds only after the callback
-	// returns nil; an error fails the tool call with a generic message and
-	// nothing is stored elsewhere. While set, the runtime retrieves no memories
-	// and vote_memory is unavailable, so supply recall yourself, for example
-	// through SystemMessage. Requires Memory.Enabled to be true; creating or resuming
-	// a session fails otherwise.
-	// Experimental: this option may change or be removed in a future release.
-	StoreMemory func(ctx context.Context, memory StoredMemory) error `json:"-"`
-	// GitHubToken is an optional per-session GitHub token used for authentication.
-	// When provided, the session authenticates as the token's owner instead of
-	// using the global client-level auth.
-	GitHubToken string `json:"-"`
-	// SuppressResumeEvent, when true, skips emitting the session.resume event.
-	// Useful for reconnecting to a session without triggering resume-related side effects.
-	SuppressResumeEvent bool
-	// ContinuePendingWork, when non-nil, controls whether the runtime continues any
-	// tool calls or permission prompts that were still pending when the session was
-	// last suspended. Nil leaves the runtime default unchanged; use Bool(false) to
-	// explicitly treat pending work as interrupted on resume. Completed tool results
-	// already durably recorded by the runtime are preserved.
-	//
-	// When true, pending permission requests and external tool calls wait for
-	// caller-supplied results via the corresponding low-level RPC methods. Resuming
-	// does not re-emit restored permission requests or re-invoke permission handlers
-	// or already-dispatched external tool callbacks.
-	// If a pending call was recorded as SDK-handler-backed and resume registers a
-	// handler for that tool, the abandoned callback is interrupted, never replayed.
-	// Handlerless calls remain pending. To supply an abandoned callback's result
-	// manually, resume without a handler for it. Older requests without recorded
-	// callback ownership also remain pending.
-	ContinuePendingWork *bool
-	// AllowTranscriptRecovery controls whether resume repairs a damaged transcript.
-	// Nil uses the runtime default (true) in all modes. Set false to reject recovery.
-	// Recovery may discard a torn tail; inspect Session.TranscriptRecovery().
-	AllowTranscriptRecovery *bool
-	// OnEvent is an optional event handler registered before the session.resume RPC
-	// is issued, ensuring early events are delivered. See CreateSessionOptions.Events.OnEvent.
-	OnEvent SessionEventHandler
-	// OnEventWithPermissionEnvelope registers a lossless permission event handler
-	// before the session.resume RPC. See CreateSessionOptions.Events.OnEventWithPermissionEnvelope.
-	OnEventWithPermissionEnvelope SessionEventHandler
-	// CreateSessionFSProvider supplies a handler for session filesystem operations.
-	// This takes effect only when ClientOptions.SessionFS is configured.
-	CreateSessionFSProvider func(session *Session) SessionFSProvider
-	// Commands registers slash-commands for this session. See CreateSessionOptions.Interaction.Commands.
-	// An empty non-nil slice replaces the commands previously registered for this
-	// session with none; nil leaves them unchanged.
-	Commands []CommandDefinition
-	// OnElicitationRequest is a handler for elicitation requests from the server.
-	// See CreateSessionOptions.Interaction.OnElicitationRequest.
-	OnElicitationRequest ElicitationHandler
-	// OnAttributedElicitationRequest is OnElicitationRequest for a host that
-	// reports who answered. See SessionInteractionOptions.OnAttributedElicitationRequest.
-	//
-	// Experimental: OnAttributedElicitationRequest is part of an experimental
-	// API and may change or be removed.
-	OnAttributedElicitationRequest AttributedElicitationHandler
-	// OnExitPlanModeRequest is a handler for exit-plan-mode requests from the server.
-	// See CreateSessionOptions.Interaction.OnExitPlanModeRequest.
-	OnExitPlanModeRequest ExitPlanModeRequestHandler
-	// OnAttributedExitPlanModeRequest is OnExitPlanModeRequest for a host that
-	// reports who reviewed the plan. See SessionInteractionOptions.OnAttributedExitPlanModeRequest.
-	//
-	// Experimental: OnAttributedExitPlanModeRequest is part of an experimental
-	// API and may change or be removed.
-	OnAttributedExitPlanModeRequest AttributedExitPlanModeRequestHandler
-	// OnAutoModeSwitchRequest is a handler for auto-mode-switch requests from the server.
-	// See CreateSessionOptions.Interaction.OnAutoModeSwitchRequest.
-	OnAutoModeSwitchRequest AutoModeSwitchRequestHandler
-
-	// EnableMCPApps enables MCP Apps (SEP-1865) UI passthrough on resume.
-	// See CreateSessionOptions.MCP.EnableApps.
-	//
-	// Experimental: EnableMCPApps is part of an experimental wire-protocol
-	// surface (SEP-1865) and may change or be removed in a future release.
-	EnableMCPApps bool
-	// GitHubMCPToolConfig configures the built-in GitHub MCP server.
-	// DisableFormDeferral only applies to that server and only has an effect
-	// when MCP Apps and form-backed GitHub tools are enabled.
-	GitHubMCPToolConfig *GitHubMCPToolConfig
-	// Canvases declares canvases this session provides. Sent over the wire on
-	// `session.resume`. See CreateSessionOptions.Canvases.Definitions.
-	Canvases []CanvasDeclaration
-	// OpenCanvases declares canvas instances the caller knows were open before
-	// this resume so the runtime can re-attach them. Sent over the wire on
-	// `session.resume` as `openCanvases`.
-	OpenCanvases []rpc.OpenCanvasInstance
-	// RequestCanvasRenderer asks the host to enable canvas rendering for this session.
-	RequestCanvasRenderer *bool
-	// RequestExtensions opts this connection into the extension surface. See CreateSessionOptions.Extensions.Enabled.
-	RequestExtensions *bool
-	// ExtensionSDKPath optionally overrides the bundled `@microsoft/copilot-sdk` drop
-	// injected into extension subprocesses. See CreateSessionOptions.Extensions.SDKPath.
-	ExtensionSDKPath *string
-	// RequireRepositoryTrust requires repository trust before loading extensions
-	// authorized by repository configuration.
-	RequireRepositoryTrust *bool
-	// DisabledExtensions lists source-qualified extension IDs disabled for this session only.
-	DisabledExtensions []string
-	// CanvasHandler receives inbound canvas.* requests for this session. See CreateSessionOptions.Canvases.Handler.
-	CanvasHandler CanvasHandler `json:"-"`
-	// ExtensionInfo identifies the stable extension providing this session's canvases.
-	ExtensionInfo *ExtensionInfo
-	// CanvasProvider is the stable identity for a host/SDK connection that
-	// supplies built-in canvases. See CreateSessionOptions.Canvases.Provider.
-	CanvasProvider *CanvasProviderIdentity
-	// ExpAssignments injects ExP assignment ("flight") data on resume. See
-	// CreateSessionOptions.Experiments.Assignments. Re-supply on resume so the runtime
-	// re-applies the assignments after a CLI process restart.
-	//
-	// Internal: ExpAssignments is part of the SDK's internal API surface,
-	// intended for trusted out-of-process integrators, and is not intended for
-	// general external use.
-	ExpAssignments *CopilotExpAssignmentResponse
-	// FeatureFlags contains host-resolved feature-flag values to apply on resume.
-	// See CreateSessionOptions.Experiments.Flags.
-	FeatureFlags map[string]bool
-	// EnableManagedSettings injects the same opt-in flag on resume. See
-	// CreateSessionOptions.GitHub.FetchManagedSettings. Re-supply on resume so the runtime
-	// re-applies the managed-settings self-fetch after a CLI process restart.
-	EnableManagedSettings *bool
-	// ExcludedManagedSettings excludes setting paths as on CreateSessionOptions.
-	// Omitting it restores full enforcement on warm and cold resume.
-	ExcludedManagedSettings []string
-	// EnforceManagedModelDefaults re-applies managed model lock enforcement on
-	// resume. See CreateSessionOptions.Policy.EnforceManagedModelDefaults.
-	EnforceManagedModelDefaults *bool
-	// InteractiveUser re-supplies that a human drives this session. It is not
-	// persisted and is ignored if the session is already active in the runtime.
-	InteractiveUser *bool
-	// PermissionMode is applied before resumed pending work continues and
-	// before ResumeSession returns. If it is refused (for example by managed
-	// policy), continued work runs under the mode the session's
-	// PermissionModeResult reports. See CreateSessionOptions.Permissions.Mode. Empty
-	// keeps the restored mode.
-	PermissionMode       rpc.PermissionMode
-	ParkOnAutopilotBlock bool
-	// ManagedSettings re-injects host-provided managed settings on resume. See
-	// CreateSessionOptions.Policy.ManagedSettings. It must be re-supplied on resume: it
-	// replaces the prior injected layer, and omitting it clears that layer so
-	// warm and cold resume behave identically.
-	ManagedSettings *ManagedSettings
-}
-
 // ProviderTokenArgs carries the context passed to a [BearerTokenProvider] callback
 // when the runtime needs a fresh bearer token for a BYOK provider.
 //
@@ -4045,123 +3096,130 @@ type SessionLifecycleEventMetadata struct {
 // SessionLifecycleHandler is a callback for session lifecycle events
 type SessionLifecycleHandler func(event SessionLifecycleEvent)
 
+// sessionRequestFields holds the common wire fields. The envelopes retain
+// their different omission rules and keep canvas inputs before managed settings
+// so marshal errors are reported in the same order.
+type sessionRequestFields struct {
+	AllowMultipleToolCalls             *bool                          `json:"allowMultipleToolCalls,omitempty"`
+	Model                              string                         `json:"model,omitempty"`
+	ClientName                         string                         `json:"clientName,omitempty"`
+	ReasoningEffort                    string                         `json:"reasoningEffort,omitempty"`
+	ReasoningSummary                   ReasoningSummary               `json:"reasoningSummary,omitempty"`
+	ContextTier                        ContextTier                    `json:"contextTier,omitempty"`
+	ServiceTier                        *ServiceTierOptions            `json:"serviceTier,omitempty"`
+	Tools                              []sdkToolDefinition            `json:"tools,omitzero"`
+	SystemMessage                      *SystemMessageConfig           `json:"systemMessage,omitempty"`
+	AvailableTools                     []string                       `json:"availableTools"`
+	IncludedBuiltInAgents              []string                       `json:"includedBuiltinAgents,omitzero"`
+	DefaultProvider                    **string                       `json:"defaultProvider,omitempty"`
+	Capi                               *CapiSessionOptions            `json:"capi,omitempty"`
+	Providers                          []NamedProviderConfig          `json:"providers,omitzero"`
+	Models                             []ProviderModelConfig          `json:"models,omitzero"`
+	EnableSessionTelemetry             *bool                          `json:"enableSessionTelemetry,omitempty"`
+	EnableCitations                    *bool                          `json:"enableCitations,omitempty"`
+	EnableFileChangeTracking           *bool                          `json:"enableFileChangeTracking,omitempty"`
+	SessionLimits                      *rpc.SessionLimitsConfig       `json:"sessionLimits,omitempty"`
+	MaxToolTurns                       *uint32                        `json:"maxToolTurns,omitempty"`
+	Autopilot                          *rpc.AutopilotOptions          `json:"autopilot,omitempty"`
+	IsExperimentalMode                 *bool                          `json:"isExperimentalMode,omitempty"`
+	SkipCustomInstructions             *bool                          `json:"skipCustomInstructions,omitempty"`
+	CustomAgentsLocalOnly              *bool                          `json:"customAgentsLocalOnly,omitempty"`
+	CoauthorEnabled                    *bool                          `json:"coauthorEnabled,omitempty"`
+	ManageScheduleEnabled              *bool                          `json:"manageScheduleEnabled,omitempty"`
+	ModelCapabilities                  *rpc.ModelCapabilitiesOverride `json:"modelCapabilities,omitempty"`
+	RequestPermission                  *bool                          `json:"requestPermission,omitempty"`
+	RequestUserInput                   *bool                          `json:"requestUserInput,omitempty"`
+	RequestShellAuthentication         *bool                          `json:"requestShellAuthentication,omitempty"`
+	AskUserVariant                     AskUserVariant                 `json:"askUserVariant,omitempty"`
+	RequestExitPlanMode                *bool                          `json:"requestExitPlanMode,omitempty"`
+	RequestAutoModeSwitch              *bool                          `json:"requestAutoModeSwitch,omitempty"`
+	RequestAutoModeRecovery            *bool                          `json:"requestAutoModeRecovery,omitempty"`
+	RequestFusionFeedback              *bool                          `json:"requestFusionFeedback,omitempty"`
+	Hooks                              *bool                          `json:"hooks,omitempty"`
+	WorkingDirectory                   string                         `json:"workingDirectory,omitempty"`
+	AdditionalDirectories              []string                       `json:"additionalDirectories,omitzero"`
+	Streaming                          *bool                          `json:"streaming,omitempty"`
+	IncludeSubAgentStreamingEvents     *bool                          `json:"includeSubAgentStreamingEvents,omitempty"`
+	EnableGitHubTelemetryForwarding    *bool                          `json:"enableGitHubTelemetryForwarding,omitempty"`
+	MCPServers                         *map[string]MCPServerConfig    `json:"mcpServers,omitempty"`
+	Diagnostics                        *rpc.DiagnosticsConfiguration  `json:"diagnostics,omitempty"`
+	MCPOAuthTokenStorage               string                         `json:"mcpOAuthTokenStorage,omitempty"`
+	AuthClientIDMetadataURL            string                         `json:"authClientIdMetadataUrl,omitempty"`
+	EnvValueMode                       string                         `json:"envValueMode,omitempty"`
+	CustomAgents                       []CustomAgentConfig            `json:"customAgents,omitzero"`
+	DefaultAgent                       *DefaultAgentConfig            `json:"defaultAgent,omitempty"`
+	Agent                              string                         `json:"agent,omitempty"`
+	ConfigDir                          string                         `json:"configDir,omitempty"`
+	EnableConfigDiscovery              *bool                          `json:"enableConfigDiscovery,omitempty"`
+	ExtensionSources                   *ExtensionSources              `json:"extensionSources,omitempty"`
+	ExtensionPaths                     []string                       `json:"extensionPaths,omitzero"`
+	TrustWorkingDirectory              string                         `json:"trustWorkingDirectory,omitempty"`
+	TrustedRoots                       []TrustedRoot                  `json:"trustedRoots,omitzero"`
+	SkipEmbeddingRetrieval             *bool                          `json:"skipEmbeddingRetrieval,omitempty"`
+	EmbeddingCacheStorage              *string                        `json:"embeddingCacheStorage,omitempty"`
+	OrganizationCustomInstructions     *string                        `json:"organizationCustomInstructions,omitempty"`
+	EnableOnDemandInstructionDiscovery *bool                          `json:"enableOnDemandInstructionDiscovery,omitempty"`
+	EnableFileHooks                    *bool                          `json:"enableFileHooks,omitempty"`
+	EnableHostHooks                    *bool                          `json:"enableHostHooks,omitempty"`
+	SessionLifecycleMode               SessionLifecycleMode           `json:"sessionLifecycleMode,omitempty"`
+	EnableHostGitOperations            *bool                          `json:"enableHostGitOperations,omitempty"`
+	EnableSessionStore                 *bool                          `json:"enableSessionStore,omitempty"`
+	MaxImagesRetained                  *int                           `json:"maxImagesRetained,omitempty"`
+	EnableSkills                       *bool                          `json:"enableSkills,omitempty"`
+	HasSkillProvider                   *bool                          `json:"hasSkillProvider,omitempty"`
+	HasMemoryStore                     *bool                          `json:"hasMemoryStore,omitempty"`
+	SkillDirectories                   []string                       `json:"skillDirectories,omitzero"`
+	AgentDirectories                   []string                       `json:"agentDirectories,omitzero"`
+	HookDirectories                    []string                       `json:"hookDirectories,omitzero"`
+	PluginDirectories                  []string                       `json:"pluginDirectories,omitzero"`
+	InstructionDirectories             []string                       `json:"instructionDirectories,omitzero"`
+	DisabledMCPServers                 *[]string                      `json:"disabledMcpServers,omitempty"`
+	SandboxConfig                      *rpc.SandboxConfig             `json:"sandboxConfig,omitempty"`
+	InfiniteSessions                   *InfiniteSessionConfig         `json:"infiniteSessions,omitempty"`
+	LargeOutput                        *LargeToolOutputConfig         `json:"largeOutput,omitempty"`
+	ToolSearch                         *ToolSearchConfig              `json:"toolSearch,omitempty"`
+	ImageGeneration                    *ImageGenerationConfig         `json:"imageGeneration,omitempty"`
+	ProgrammaticToolCalling            *ProgrammaticToolCallingConfig `json:"programmaticToolCalling,omitempty"`
+	Memory                             *MemoryConfiguration           `json:"memory,omitempty"`
+	Commands                           []wireCommand                  `json:"commands,omitzero"`
+	RequestElicitation                 *bool                          `json:"requestElicitation,omitempty"`
+	RequestMCPApps                     *bool                          `json:"requestMcpApps,omitempty"`
+	GitHubMCPToolConfig                *GitHubMCPToolConfig           `json:"githubMcpToolConfig,omitempty"`
+	GitHubToken                        string                         `json:"gitHubToken,omitempty"`
+	GitHubTokenProviderRegistrationID  string                         `json:"gitHubTokenProviderRegistrationId,omitempty"`
+	RemoteSession                      rpc.RemoteSessionMode          `json:"remoteSession,omitempty"`
+}
+
 // createSessionRequest is the request for session.create
 type createSessionRequest struct {
-	AllowMultipleToolCalls                 *bool                          `json:"allowMultipleToolCalls,omitempty"`
-	Model                                  string                         `json:"model,omitempty"`
-	SessionID                              string                         `json:"sessionId,omitempty"`
-	Name                                   string                         `json:"name,omitempty"`
-	ClientName                             string                         `json:"clientName,omitempty"`
-	ReasoningEffort                        string                         `json:"reasoningEffort,omitempty"`
-	ReasoningSummary                       ReasoningSummary               `json:"reasoningSummary,omitempty"`
-	ContextTier                            ContextTier                    `json:"contextTier,omitempty"`
-	ServiceTier                            *ServiceTierOptions            `json:"serviceTier,omitempty"`
-	Tools                                  []sdkToolDefinition            `json:"tools,omitzero"`
-	SystemMessage                          *SystemMessageConfig           `json:"systemMessage,omitempty"`
-	AvailableTools                         []string                       `json:"availableTools"`
-	ExcludedTools                          []string                       `json:"excludedTools,omitempty"`
-	ExcludedBuiltInAgents                  []string                       `json:"excludedBuiltinAgents,omitempty"`
-	IncludedBuiltInAgents                  []string                       `json:"includedBuiltinAgents,omitzero"`
-	DefaultProvider                        **string                       `json:"defaultProvider,omitempty"`
-	Capi                                   *CapiSessionOptions            `json:"capi,omitempty"`
-	Providers                              []NamedProviderConfig          `json:"providers,omitzero"`
-	Models                                 []ProviderModelConfig          `json:"models,omitzero"`
-	EnableSessionTelemetry                 *bool                          `json:"enableSessionTelemetry,omitempty"`
-	EnableCitations                        *bool                          `json:"enableCitations,omitempty"`
-	EnableFileChangeTracking               *bool                          `json:"enableFileChangeTracking,omitempty"`
-	SessionLimits                          *rpc.SessionLimitsConfig       `json:"sessionLimits,omitempty"`
-	MaxToolTurns                           *uint32                        `json:"maxToolTurns,omitempty"`
-	Autopilot                              *rpc.AutopilotOptions          `json:"autopilot,omitempty"`
-	IsExperimentalMode                     *bool                          `json:"isExperimentalMode,omitempty"`
-	SkipCustomInstructions                 *bool                          `json:"skipCustomInstructions,omitempty"`
-	RefreshCustomInstructions              *bool                          `json:"refreshCustomInstructions,omitempty"`
-	CustomAgentsLocalOnly                  *bool                          `json:"customAgentsLocalOnly,omitempty"`
-	CoauthorEnabled                        *bool                          `json:"coauthorEnabled,omitempty"`
-	ManageScheduleEnabled                  *bool                          `json:"manageScheduleEnabled,omitempty"`
-	ModelCapabilities                      *rpc.ModelCapabilitiesOverride `json:"modelCapabilities,omitempty"`
-	RequestPermission                      *bool                          `json:"requestPermission,omitempty"`
-	RequestUserInput                       *bool                          `json:"requestUserInput,omitempty"`
-	RequestShellAuthentication             *bool                          `json:"requestShellAuthentication,omitempty"`
-	AskUserVariant                         AskUserVariant                 `json:"askUserVariant,omitempty"`
-	RequestExitPlanMode                    *bool                          `json:"requestExitPlanMode,omitempty"`
-	RequestAutoModeSwitch                  *bool                          `json:"requestAutoModeSwitch,omitempty"`
-	RequestAutoModeRecovery                *bool                          `json:"requestAutoModeRecovery,omitempty"`
-	RequestFusionFeedback                  *bool                          `json:"requestFusionFeedback,omitempty"`
-	Hooks                                  *bool                          `json:"hooks,omitempty"`
-	WorkingDirectory                       string                         `json:"workingDirectory,omitempty"`
-	AdditionalDirectories                  []string                       `json:"additionalDirectories,omitzero"`
-	Streaming                              *bool                          `json:"streaming,omitempty"`
-	IncludeSubAgentStreamingEvents         *bool                          `json:"includeSubAgentStreamingEvents,omitempty"`
-	EnableGitHubTelemetryForwarding        *bool                          `json:"enableGitHubTelemetryForwarding,omitempty"`
-	MCPServers                             *map[string]MCPServerConfig    `json:"mcpServers,omitempty"`
-	Diagnostics                            *rpc.DiagnosticsConfiguration  `json:"diagnostics,omitempty"`
-	MCPOAuthTokenStorage                   string                         `json:"mcpOAuthTokenStorage,omitempty"`
-	AuthClientIDMetadataURL                string                         `json:"authClientIdMetadataUrl,omitempty"`
-	EnvValueMode                           string                         `json:"envValueMode,omitempty"`
-	CustomAgents                           []CustomAgentConfig            `json:"customAgents,omitzero"`
-	DefaultAgent                           *DefaultAgentConfig            `json:"defaultAgent,omitempty"`
-	Agent                                  string                         `json:"agent,omitempty"`
-	ConfigDir                              string                         `json:"configDir,omitempty"`
-	EnableConfigDiscovery                  *bool                          `json:"enableConfigDiscovery,omitempty"`
-	ExtensionSources                       *ExtensionSources              `json:"extensionSources,omitempty"`
-	ExtensionPaths                         []string                       `json:"extensionPaths,omitzero"`
-	TrustWorkingDirectory                  string                         `json:"trustWorkingDirectory,omitempty"`
-	TrustedRoots                           []TrustedRoot                  `json:"trustedRoots,omitzero"`
-	SkipEmbeddingRetrieval                 *bool                          `json:"skipEmbeddingRetrieval,omitempty"`
-	EmbeddingCacheStorage                  *string                        `json:"embeddingCacheStorage,omitempty"`
-	OrganizationCustomInstructions         *string                        `json:"organizationCustomInstructions,omitempty"`
-	EnableOnDemandInstructionDiscovery     *bool                          `json:"enableOnDemandInstructionDiscovery,omitempty"`
-	EnableFileHooks                        *bool                          `json:"enableFileHooks,omitempty"`
-	EnableHostHooks                        *bool                          `json:"enableHostHooks,omitempty"`
-	SessionLifecycleMode                   SessionLifecycleMode           `json:"sessionLifecycleMode,omitempty"`
-	EnableHostGitOperations                *bool                          `json:"enableHostGitOperations,omitempty"`
-	EnableSessionStore                     *bool                          `json:"enableSessionStore,omitempty"`
-	MaxImagesRetained                      *int                           `json:"maxImagesRetained,omitempty"`
-	EnableSkills                           *bool                          `json:"enableSkills,omitempty"`
-	HasSkillProvider                       *bool                          `json:"hasSkillProvider,omitempty"`
-	HasMemoryStore                         *bool                          `json:"hasMemoryStore,omitempty"`
-	SkillDirectories                       []string                       `json:"skillDirectories,omitzero"`
-	AgentDirectories                       []string                       `json:"agentDirectories,omitzero"`
-	HookDirectories                        []string                       `json:"hookDirectories,omitzero"`
-	PluginDirectories                      []string                       `json:"pluginDirectories,omitzero"`
-	InstructionDirectories                 []string                       `json:"instructionDirectories,omitzero"`
-	DisabledSkills                         []string                       `json:"disabledSkills,omitempty"`
-	DisabledMCPServers                     *[]string                      `json:"disabledMcpServers,omitempty"`
-	SandboxConfig                          *rpc.SandboxConfig             `json:"sandboxConfig,omitempty"`
-	InfiniteSessions                       *InfiniteSessionConfig         `json:"infiniteSessions,omitempty"`
-	LargeOutput                            *LargeToolOutputConfig         `json:"largeOutput,omitempty"`
-	ToolSearch                             *ToolSearchConfig              `json:"toolSearch,omitempty"`
-	ImageGeneration                        *ImageGenerationConfig         `json:"imageGeneration,omitempty"`
-	ProgrammaticToolCalling                *ProgrammaticToolCallingConfig `json:"programmaticToolCalling,omitempty"`
-	Memory                                 *MemoryConfiguration           `json:"memory,omitempty"`
-	Commands                               []wireCommand                  `json:"commands,omitzero"`
-	RequestElicitation                     *bool                          `json:"requestElicitation,omitempty"`
-	RequestMCPApps                         *bool                          `json:"requestMcpApps,omitempty"`
-	GitHubMCPToolConfig                    *GitHubMCPToolConfig           `json:"githubMcpToolConfig,omitempty"`
-	GitHubToken                            string                         `json:"gitHubToken,omitempty"`
-	GitHubTokenProviderRegistrationID      string                         `json:"gitHubTokenProviderRegistrationId,omitempty"`
-	RemoteSession                          rpc.RemoteSessionMode          `json:"remoteSession,omitempty"`
-	Cloud                                  *CloudSessionOptions           `json:"cloud,omitempty"`
-	Canvases                               []CanvasDeclaration            `json:"canvases,omitempty"`
-	RequestCanvasRenderer                  *bool                          `json:"requestCanvasRenderer,omitempty"`
-	RequestExtensions                      *bool                          `json:"requestExtensions,omitempty"`
-	ExtensionSDKPath                       *string                        `json:"extensionSdkPath,omitempty"`
-	RequireRepositoryTrust                 *bool                          `json:"requireRepositoryTrust,omitempty"`
-	DisabledExtensions                     *[]string                      `json:"disabledExtensions,omitempty"`
-	ExtensionInfo                          *ExtensionInfo                 `json:"extensionInfo,omitempty"`
-	CanvasProvider                         *CanvasProviderIdentity        `json:"canvasProvider,omitempty"`
-	ExpAssignments                         *CopilotExpAssignmentResponse  `json:"expAssignments,omitempty"`
-	FeatureFlags                           *map[string]bool               `json:"featureFlags,omitempty"`
-	EnableManagedSettings                  *bool                          `json:"enableManagedSettings,omitempty"`
-	ExcludedManagedSettings                []string                       `json:"excludedManagedSettings,omitempty"`
-	EnforceManagedModelDefaults            *bool                          `json:"enforceManagedModelDefaults,omitempty"`
-	InteractiveUser                        *bool                          `json:"interactiveUser,omitempty"`
-	PermissionMode                         rpc.PermissionMode             `json:"permissionMode,omitempty"`
-	ParkOnAutopilotBlock                   bool                           `json:"parkOnAutopilotBlock,omitempty"`
-	ManagedSettings                        *ManagedSettings               `json:"managedSettings,omitempty"`
-	Traceparent                            string                         `json:"traceparent,omitempty"`
-	Tracestate                             string                         `json:"tracestate,omitempty"`
-	IncludeAdditionalDirectoryInstructions *bool                          `json:"includeAdditionalDirectoryInstructions,omitempty"`
+	sessionRequestFields
+	SessionID                              string                        `json:"sessionId,omitempty"`
+	Name                                   string                        `json:"name,omitempty"`
+	ExcludedTools                          []string                      `json:"excludedTools,omitempty"`
+	ExcludedBuiltInAgents                  []string                      `json:"excludedBuiltinAgents,omitempty"`
+	RefreshCustomInstructions              *bool                         `json:"refreshCustomInstructions,omitempty"`
+	DisabledSkills                         []string                      `json:"disabledSkills,omitempty"`
+	Cloud                                  *CloudSessionOptions          `json:"cloud,omitempty"`
+	Canvases                               []CanvasDeclaration           `json:"canvases,omitempty"`
+	RequestCanvasRenderer                  *bool                         `json:"requestCanvasRenderer,omitempty"`
+	RequestExtensions                      *bool                         `json:"requestExtensions,omitempty"`
+	ExtensionSDKPath                       *string                       `json:"extensionSdkPath,omitempty"`
+	RequireRepositoryTrust                 *bool                         `json:"requireRepositoryTrust,omitempty"`
+	DisabledExtensions                     *[]string                     `json:"disabledExtensions,omitempty"`
+	ExtensionInfo                          *ExtensionInfo                `json:"extensionInfo,omitempty"`
+	CanvasProvider                         *CanvasProviderIdentity       `json:"canvasProvider,omitempty"`
+	ExpAssignments                         *CopilotExpAssignmentResponse `json:"expAssignments,omitempty"`
+	FeatureFlags                           *map[string]bool              `json:"featureFlags,omitempty"`
+	EnableManagedSettings                  *bool                         `json:"enableManagedSettings,omitempty"`
+	ExcludedManagedSettings                []string                      `json:"excludedManagedSettings,omitempty"`
+	EnforceManagedModelDefaults            *bool                         `json:"enforceManagedModelDefaults,omitempty"`
+	InteractiveUser                        *bool                         `json:"interactiveUser,omitempty"`
+	PermissionMode                         rpc.PermissionMode            `json:"permissionMode,omitempty"`
+	ParkOnAutopilotBlock                   bool                          `json:"parkOnAutopilotBlock,omitempty"`
+	ManagedSettings                        *ManagedSettings              `json:"managedSettings,omitempty"`
+	Traceparent                            string                        `json:"traceparent,omitempty"`
+	Tracestate                             string                        `json:"tracestate,omitempty"`
+	IncludeAdditionalDirectoryInstructions *bool                         `json:"includeAdditionalDirectoryInstructions,omitempty"`
 }
 
 // wireCommand is the wire representation of a command (name + description only, no handler).
@@ -4180,122 +3238,35 @@ type createSessionResponse struct {
 
 // resumeSessionRequest is the request for session.resume
 type resumeSessionRequest struct {
-	TrustWorkingDirectory                  string                         `json:"trustWorkingDirectory,omitempty"`
-	TrustedRoots                           []TrustedRoot                  `json:"trustedRoots,omitzero"`
-	AllowMultipleToolCalls                 *bool                          `json:"allowMultipleToolCalls,omitempty"`
-	SessionID                              string                         `json:"sessionId"`
-	ClientName                             string                         `json:"clientName,omitempty"`
-	Model                                  string                         `json:"model,omitempty"`
-	ReasoningEffort                        string                         `json:"reasoningEffort,omitempty"`
-	ReasoningSummary                       ReasoningSummary               `json:"reasoningSummary,omitempty"`
-	ContextTier                            ContextTier                    `json:"contextTier,omitempty"`
-	ServiceTier                            *ServiceTierOptions            `json:"serviceTier,omitempty"`
-	Tools                                  []sdkToolDefinition            `json:"tools,omitzero"`
-	SystemMessage                          *SystemMessageConfig           `json:"systemMessage,omitempty"`
-	AvailableTools                         []string                       `json:"availableTools"`
-	ExcludedTools                          []string                       `json:"excludedTools,omitzero"`
-	ExcludedBuiltInAgents                  []string                       `json:"excludedBuiltinAgents,omitzero"`
-	IncludedBuiltInAgents                  []string                       `json:"includedBuiltinAgents,omitzero"`
-	DefaultProvider                        **string                       `json:"defaultProvider,omitempty"`
-	Capi                                   *CapiSessionOptions            `json:"capi,omitempty"`
-	Providers                              []NamedProviderConfig          `json:"providers,omitzero"`
-	Models                                 []ProviderModelConfig          `json:"models,omitzero"`
-	EnableSessionTelemetry                 *bool                          `json:"enableSessionTelemetry,omitempty"`
-	EnableCitations                        *bool                          `json:"enableCitations,omitempty"`
-	EnableFileChangeTracking               *bool                          `json:"enableFileChangeTracking,omitempty"`
-	SessionLimits                          *rpc.SessionLimitsConfig       `json:"sessionLimits,omitempty"`
-	MaxToolTurns                           *uint32                        `json:"maxToolTurns,omitempty"`
-	Autopilot                              *rpc.AutopilotOptions          `json:"autopilot,omitempty"`
-	IsExperimentalMode                     *bool                          `json:"isExperimentalMode,omitempty"`
-	SkipCustomInstructions                 *bool                          `json:"skipCustomInstructions,omitempty"`
-	CustomAgentsLocalOnly                  *bool                          `json:"customAgentsLocalOnly,omitempty"`
-	CoauthorEnabled                        *bool                          `json:"coauthorEnabled,omitempty"`
-	ManageScheduleEnabled                  *bool                          `json:"manageScheduleEnabled,omitempty"`
-	ModelCapabilities                      *rpc.ModelCapabilitiesOverride `json:"modelCapabilities,omitempty"`
-	RequestPermission                      *bool                          `json:"requestPermission,omitempty"`
-	RequestUserInput                       *bool                          `json:"requestUserInput,omitempty"`
-	RequestShellAuthentication             *bool                          `json:"requestShellAuthentication,omitempty"`
-	AskUserVariant                         AskUserVariant                 `json:"askUserVariant,omitempty"`
-	RequestExitPlanMode                    *bool                          `json:"requestExitPlanMode,omitempty"`
-	RequestAutoModeSwitch                  *bool                          `json:"requestAutoModeSwitch,omitempty"`
-	RequestAutoModeRecovery                *bool                          `json:"requestAutoModeRecovery,omitempty"`
-	RequestFusionFeedback                  *bool                          `json:"requestFusionFeedback,omitempty"`
-	Hooks                                  *bool                          `json:"hooks,omitempty"`
-	WorkingDirectory                       string                         `json:"workingDirectory,omitempty"`
-	AdditionalDirectories                  []string                       `json:"additionalDirectories,omitzero"`
-	ConfigDir                              string                         `json:"configDir,omitempty"`
-	EnableConfigDiscovery                  *bool                          `json:"enableConfigDiscovery,omitempty"`
-	ExtensionSources                       *ExtensionSources              `json:"extensionSources,omitempty"`
-	ExtensionPaths                         []string                       `json:"extensionPaths,omitzero"`
-	SkipEmbeddingRetrieval                 *bool                          `json:"skipEmbeddingRetrieval,omitempty"`
-	EmbeddingCacheStorage                  *string                        `json:"embeddingCacheStorage,omitempty"`
-	OrganizationCustomInstructions         *string                        `json:"organizationCustomInstructions,omitempty"`
-	EnableOnDemandInstructionDiscovery     *bool                          `json:"enableOnDemandInstructionDiscovery,omitempty"`
-	EnableFileHooks                        *bool                          `json:"enableFileHooks,omitempty"`
-	EnableHostHooks                        *bool                          `json:"enableHostHooks,omitempty"`
-	SessionLifecycleMode                   SessionLifecycleMode           `json:"sessionLifecycleMode,omitempty"`
-	EnableHostGitOperations                *bool                          `json:"enableHostGitOperations,omitempty"`
-	EnableSessionStore                     *bool                          `json:"enableSessionStore,omitempty"`
-	MaxImagesRetained                      *int                           `json:"maxImagesRetained,omitempty"`
-	EnableSkills                           *bool                          `json:"enableSkills,omitempty"`
-	HasSkillProvider                       *bool                          `json:"hasSkillProvider,omitempty"`
-	HasMemoryStore                         *bool                          `json:"hasMemoryStore,omitempty"`
-	DisableResume                          *bool                          `json:"disableResume,omitempty"`
-	ContinuePendingWork                    *bool                          `json:"continuePendingWork,omitempty"`
-	AllowTranscriptRecovery                *bool                          `json:"allowTranscriptRecovery,omitempty"`
-	Streaming                              *bool                          `json:"streaming,omitempty"`
-	IncludeSubAgentStreamingEvents         *bool                          `json:"includeSubAgentStreamingEvents,omitempty"`
-	EnableGitHubTelemetryForwarding        *bool                          `json:"enableGitHubTelemetryForwarding,omitempty"`
-	MCPServers                             *map[string]MCPServerConfig    `json:"mcpServers,omitempty"`
-	Diagnostics                            *rpc.DiagnosticsConfiguration  `json:"diagnostics,omitempty"`
-	MCPOAuthTokenStorage                   string                         `json:"mcpOAuthTokenStorage,omitempty"`
-	AuthClientIDMetadataURL                string                         `json:"authClientIdMetadataUrl,omitempty"`
-	EnvValueMode                           string                         `json:"envValueMode,omitempty"`
-	CustomAgents                           []CustomAgentConfig            `json:"customAgents,omitzero"`
-	DefaultAgent                           *DefaultAgentConfig            `json:"defaultAgent,omitempty"`
-	Agent                                  string                         `json:"agent,omitempty"`
-	SkillDirectories                       []string                       `json:"skillDirectories,omitzero"`
-	AgentDirectories                       []string                       `json:"agentDirectories,omitzero"`
-	HookDirectories                        []string                       `json:"hookDirectories,omitzero"`
-	PluginDirectories                      []string                       `json:"pluginDirectories,omitzero"`
-	InstructionDirectories                 []string                       `json:"instructionDirectories,omitzero"`
-	DisabledSkills                         []string                       `json:"disabledSkills,omitzero"`
-	DisabledMCPServers                     *[]string                      `json:"disabledMcpServers,omitempty"`
-	SandboxConfig                          *rpc.SandboxConfig             `json:"sandboxConfig,omitempty"`
-	InfiniteSessions                       *InfiniteSessionConfig         `json:"infiniteSessions,omitempty"`
-	LargeOutput                            *LargeToolOutputConfig         `json:"largeOutput,omitempty"`
-	ToolSearch                             *ToolSearchConfig              `json:"toolSearch,omitempty"`
-	ImageGeneration                        *ImageGenerationConfig         `json:"imageGeneration,omitempty"`
-	ProgrammaticToolCalling                *ProgrammaticToolCallingConfig `json:"programmaticToolCalling,omitempty"`
-	Memory                                 *MemoryConfiguration           `json:"memory,omitempty"`
-	Commands                               []wireCommand                  `json:"commands,omitzero"`
-	RequestElicitation                     *bool                          `json:"requestElicitation,omitempty"`
-	RequestMCPApps                         *bool                          `json:"requestMcpApps,omitempty"`
-	GitHubMCPToolConfig                    *GitHubMCPToolConfig           `json:"githubMcpToolConfig,omitempty"`
-	GitHubToken                            string                         `json:"gitHubToken,omitempty"`
-	GitHubTokenProviderRegistrationID      string                         `json:"gitHubTokenProviderRegistrationId,omitempty"`
-	RemoteSession                          rpc.RemoteSessionMode          `json:"remoteSession,omitempty"`
-	Canvases                               []CanvasDeclaration            `json:"canvases,omitempty"`
-	OpenCanvases                           []rpc.OpenCanvasInstance       `json:"openCanvases,omitempty"`
-	RequestCanvasRenderer                  *bool                          `json:"requestCanvasRenderer,omitempty"`
-	RequestExtensions                      *bool                          `json:"requestExtensions,omitempty"`
-	ExtensionSDKPath                       *string                        `json:"extensionSdkPath,omitempty"`
-	RequireRepositoryTrust                 *bool                          `json:"requireRepositoryTrust,omitempty"`
-	DisabledExtensions                     *[]string                      `json:"disabledExtensions,omitempty"`
-	ExtensionInfo                          *ExtensionInfo                 `json:"extensionInfo,omitempty"`
-	CanvasProvider                         *CanvasProviderIdentity        `json:"canvasProvider,omitempty"`
-	ExpAssignments                         *CopilotExpAssignmentResponse  `json:"expAssignments,omitempty"`
-	FeatureFlags                           *map[string]bool               `json:"featureFlags,omitempty"`
-	EnableManagedSettings                  *bool                          `json:"enableManagedSettings,omitempty"`
-	ExcludedManagedSettings                []string                       `json:"excludedManagedSettings,omitempty"`
-	EnforceManagedModelDefaults            *bool                          `json:"enforceManagedModelDefaults,omitempty"`
-	InteractiveUser                        *bool                          `json:"interactiveUser,omitempty"`
-	PermissionMode                         rpc.PermissionMode             `json:"permissionMode,omitempty"`
-	ParkOnAutopilotBlock                   bool                           `json:"parkOnAutopilotBlock,omitempty"`
-	ManagedSettings                        *ManagedSettings               `json:"managedSettings,omitempty"`
-	Traceparent                            string                         `json:"traceparent,omitempty"`
-	Tracestate                             string                         `json:"tracestate,omitempty"`
-	IncludeAdditionalDirectoryInstructions *bool                          `json:"includeAdditionalDirectoryInstructions,omitempty"`
+	sessionRequestFields
+	SessionID                              string                        `json:"sessionId"`
+	ExcludedTools                          []string                      `json:"excludedTools,omitzero"`
+	ExcludedBuiltInAgents                  []string                      `json:"excludedBuiltinAgents,omitzero"`
+	DisableResume                          *bool                         `json:"disableResume,omitempty"`
+	ContinuePendingWork                    *bool                         `json:"continuePendingWork,omitempty"`
+	AllowTranscriptRecovery                *bool                         `json:"allowTranscriptRecovery,omitempty"`
+	DisabledSkills                         []string                      `json:"disabledSkills,omitzero"`
+	Canvases                               []CanvasDeclaration           `json:"canvases,omitempty"`
+	OpenCanvases                           []rpc.OpenCanvasInstance      `json:"openCanvases,omitempty"`
+	RequestCanvasRenderer                  *bool                         `json:"requestCanvasRenderer,omitempty"`
+	RequestExtensions                      *bool                         `json:"requestExtensions,omitempty"`
+	ExtensionSDKPath                       *string                       `json:"extensionSdkPath,omitempty"`
+	RequireRepositoryTrust                 *bool                         `json:"requireRepositoryTrust,omitempty"`
+	DisabledExtensions                     *[]string                     `json:"disabledExtensions,omitempty"`
+	ExtensionInfo                          *ExtensionInfo                `json:"extensionInfo,omitempty"`
+	CanvasProvider                         *CanvasProviderIdentity       `json:"canvasProvider,omitempty"`
+	ExpAssignments                         *CopilotExpAssignmentResponse `json:"expAssignments,omitempty"`
+	FeatureFlags                           *map[string]bool              `json:"featureFlags,omitempty"`
+	EnableManagedSettings                  *bool                         `json:"enableManagedSettings,omitempty"`
+	ExcludedManagedSettings                []string                      `json:"excludedManagedSettings,omitempty"`
+	EnforceManagedModelDefaults            *bool                         `json:"enforceManagedModelDefaults,omitempty"`
+	InteractiveUser                        *bool                         `json:"interactiveUser,omitempty"`
+	PermissionMode                         rpc.PermissionMode            `json:"permissionMode,omitempty"`
+	ParkOnAutopilotBlock                   bool                          `json:"parkOnAutopilotBlock,omitempty"`
+	ManagedSettings                        *ManagedSettings              `json:"managedSettings,omitempty"`
+	Traceparent                            string                        `json:"traceparent,omitempty"`
+	Tracestate                             string                        `json:"tracestate,omitempty"`
+	IncludeAdditionalDirectoryInstructions *bool                         `json:"includeAdditionalDirectoryInstructions,omitempty"`
 }
 
 // resumeSessionResponse is the response from session.resume

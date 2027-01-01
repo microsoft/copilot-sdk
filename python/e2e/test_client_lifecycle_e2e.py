@@ -14,8 +14,8 @@ import os
 
 import pytest
 
+from _session_test_helpers import create_approve_all_session
 from copilot import CopilotClient, RuntimeConnection
-from copilot.session import PermissionHandler
 
 from .testharness import E2ETestContext
 
@@ -51,9 +51,7 @@ class TestClientLifecycle:
 
         unsubscribe = ctx.client.on_lifecycle(handler)
         try:
-            async with await ctx.client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            ) as session:
+            async with await create_approve_all_session(ctx.client) as session:
                 event = await created
                 assert event.type == "session.created"
                 assert event.session_id == session.session_id
@@ -70,9 +68,7 @@ class TestClientLifecycle:
 
         unsubscribe = ctx.client.on_lifecycle("session.created", handler)
         try:
-            async with await ctx.client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            ) as session:
+            async with await create_approve_all_session(ctx.client) as session:
                 event = await created
                 assert event.type == "session.created"
                 assert event.session_id == session.session_id
@@ -98,9 +94,7 @@ class TestClientLifecycle:
             lambda evt: active_event.set_result(evt) if not active_event.done() else None,
         )
         try:
-            async with await ctx.client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            ) as session:
+            async with await create_approve_all_session(ctx.client) as session:
                 event = await active_event
                 assert event.session_id == session.session_id
                 assert unsubscribed_count == 0, "Disposed handler should not have fired"
@@ -125,9 +119,7 @@ class TestClientLifecycle:
         loop = asyncio.get_event_loop()
         updated: asyncio.Future = loop.create_future()
 
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
 
         def handler(event):
             if (
@@ -154,9 +146,7 @@ class TestClientLifecycle:
         loop = asyncio.get_event_loop()
         deleted: asyncio.Future = loop.create_future()
 
-        session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(ctx.client)
         session_id = session.session_id
 
         # Do a turn so the session is persisted

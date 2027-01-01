@@ -140,45 +140,12 @@ experimental_wire! { wire_struct;
         "repoOwner" => pub repo_owner: String,
     }
 
-    /// Validated metadata for a custom agent.
-    pub(crate) struct AgentGeneratedMetadata {
-        /// The nonempty agent description.
-        "description" => pub description: String,
-        /// The nonempty agent instructions.
-        "instructions" => pub instructions: String,
-        /// The nonempty agent name.
-        "name" => pub name: String,
-    }
-
     /// Controls whether built-in agents and authored prompt text are included.
     pub struct AgentListRequest {
         /// When true, request the session's configured built-in agents alongside custom agents. Listing applies feature, context, inclusion, exclusion, and user-disabled-agent policy, but does not evaluate transient invocation requirements such as model availability. Built-in metadata may be omitted when the session cannot project it, such as a relay session.
         "includeBuiltInAgents" if is_none => pub include_built_in_agents: Option<bool>,
         /// When true, request authored base prompt text on each AgentInfo. Prompt text may be omitted when unavailable, such as for agents projected through a relay session.
         "includePrompt" if is_none => pub include_prompt: Option<bool>,
-    }
-
-    /// Identifies an accepted metadata attempt for result consumption or cancellation.
-    pub(crate) struct AgentMetadataGenerationRequest {
-        /// The runtime-generated attempt identifier.
-        "generationId" => pub generation_id: String,
-    }
-
-    /// The model returned valid metadata.
-    pub(crate) struct AgentMetadataGenerationResultSuccess {
-        /// The validated agent metadata.
-        #[doc(hidden)]
-        "agent" => pub(crate) agent: AgentGeneratedMetadata,
-        /// Agent metadata generation outcome.
-        "kind" => pub kind: AgentMetadataGenerationResultSuccessKind,
-    }
-
-    /// Generation failed or was cancelled.
-    pub(crate) struct AgentMetadataGenerationResultError {
-        /// Agent metadata generation outcome.
-        "kind" => pub kind: AgentMetadataGenerationResultErrorKind,
-        /// The error message to display to the author.
-        "message" => pub message: String,
     }
 
     /// Model facts used to select an agent metadata model and preserve inherited reasoning effort.
@@ -400,24 +367,6 @@ experimental_wire! { wire_struct;
         "userConfigDir" => pub user_config_dir: String,
     }
 
-    /// The models a custom agent asks for, and the models actually available.
-    pub(crate) struct AgentsCustomAgentInitialModelDecisionParams {
-        /// The agent's declared `model:` entry, serialized. A single name or an ordered list of acceptable names.
-        "agentModelsJson" => pub agent_models_json: String,
-        /// The models available to this session, serialized in the shape the model list carries.
-        "availableModelsJson" => pub available_models_json: String,
-    }
-
-    /// The model to switch to, and the warning to show when the agent's preference could not be met.
-    pub(crate) struct AgentsCustomAgentInitialModelDecisionResult {
-        /// The reasoning effort attached to the selected model preference. Absent when that preference does not specify an effort.
-        "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
-        /// The first available model that matches the agent's preferences. Absent when none of the requested models is available.
-        "targetModel" if is_none => pub target_model: Option<String>,
-        /// What to tell the user about an unmet preference. Absent when the preference was met. A warning with no `targetModel` means the agent's models are all unavailable.
-        "warning" if is_none => pub warning: Option<String>,
-    }
-
     /// Optional project paths to include in agent discovery.
     pub struct AgentsDiscoverRequest {
         /// Explicit discovery-only agent roots, separate from customAgents and filesystem grants. Available without ambient discovery, subject to managed/source disables. Relative paths resolve against the request's effective working directory when supplied. Null and omission are equivalent; an empty array contributes no explicit roots.
@@ -460,65 +409,6 @@ experimental_wire! { wire_struct;
         "content" => pub content: String,
     }
 
-    /// The feature flags to evaluate shipped agents against.
-    pub(crate) struct AgentsGetAvailableBuiltinsRequest {
-        /// The surface asking, which gates agents that only apply to one client. Omit or pass null to apply no client filter.
-        "context" if is_none => pub context: Option<String>,
-        /// Feature flag values keyed by name, evaluated with the runtime's truthiness rules. Omit or pass null for no flags.
-        "featureFlags" if is_none => pub feature_flags: Option<HashMap<String, serde_json::Value>>,
-        /// Flag overrides keyed by name. A null entry uses the corresponding base flag; false explicitly disables it. Omit or pass null for no overrides.
-        "overrides" if is_none => pub overrides: Option<HashMap<String, serde_json::Value>>,
-    }
-
-    /// A shipped agent, named and described.
-    pub(crate) struct BuiltinAgentSummary {
-        /// One-line description of what the agent does.
-        "description" => pub description: String,
-        /// The agent name, as it appears in `getBuiltins`.
-        "name" => pub name: String,
-    }
-
-    /// The shipped agents available under the requested flags.
-    pub(crate) struct AgentsGetAvailableBuiltinsResult {
-        /// Available shipped agents, in the runtime's own order.
-        #[doc(hidden)]
-        "agents" => pub(crate) agents: Vec<BuiltinAgentSummary>,
-    }
-
-    /// The shipped agent whose definition to load.
-    pub(crate) struct AgentsGetBuiltinDefinitionRequest {
-        /// The agent name, which must be one of `getBuiltins`'s `yamlBasedNames`. A name outside that list is special-cased in code and has no definition, and is reported as an error rather than as an empty definition.
-        "name" => pub name: String,
-    }
-
-    /// One shipped agent's definition.
-    pub(crate) struct AgentsGetBuiltinDefinitionResult {
-        /// The agent's definition, serialized as JSON. It carries the authored keys plus the runtime's projected `__nativeCustomAgent` view of the same agent. It is a string rather than an object because the runtime parses it with the agent schema's tolerant shape, which accepts keys this contract does not name.
-        "definitionJson" => pub definition_json: String,
-    }
-
-    /// The shipped agent whose listing entry to load.
-    pub(crate) struct AgentsGetBuiltinListingDefinitionRequest {
-        /// The agent name, taken from `getAvailableBuiltins`. Unlike `getBuiltinDefinition`, the agent that `getBuiltins` reports as special-cased rather than YAML-based is answered here too, from its in-code definition.
-        "name" => pub name: String,
-    }
-
-    /// One shipped agent, projected for a listing.
-    pub(crate) struct AgentsGetBuiltinListingDefinitionResult {
-        /// The agent projected as a custom agent, serialized as JSON. It is a string rather than an object for the same reason as `getBuiltinDefinition`: the runtime parses the underlying definition with the agent schema's tolerant shape, which accepts keys this contract does not name.
-        "definitionJson" => pub definition_json: String,
-    }
-
-    /// The agents this runtime ships, named so a consumer can tell them apart from authored ones.
-    pub(crate) struct AgentsGetBuiltinsResult {
-        /// The subset of `names` a user is allowed to turn off. A shipped agent outside this list is always active and a client should not offer a toggle for it.
-        "disableableNames" => pub disableable_names: Vec<String>,
-        /// Every agent name this runtime ships.
-        "names" => pub names: Vec<String>,
-        /// The subset of `names` defined by a shipped YAML definition. The remainder are special-cased in code and have no definition to load.
-        "yamlBasedNames" => pub yaml_based_names: Vec<String>,
-    }
-
     /// Optional project paths to include when enumerating agent discovery directories.
     pub struct AgentsGetDiscoveryPathsRequest {
         /// Explicit discovery-only agent roots to enumerate, including configured missing directories. Relative paths resolve against the request's effective working directory when supplied. These are not filesystem grants or preferred creation targets. Null and omission are equivalent.
@@ -555,61 +445,6 @@ experimental_wire! { wire_struct;
     pub struct AgentsLoadFilePromptResult {
         /// The Markdown body after the frontmatter.
         "prompt" => pub prompt: String,
-    }
-
-    /// Agent Markdown to validate without file access or session state.
-    pub(crate) struct AgentsParseMarkdownRequest {
-        /// The complete agent Markdown, including its frontmatter.
-        "markdown" => pub markdown: String,
-    }
-
-    /// The authored values and parser defaults of an agent Markdown document.
-    pub(crate) struct ParsedAgentMarkdown {
-        /// Whether to defer tool loading.
-        "deferredToolLoading" if is_none => pub deferred_tool_loading: Option<bool>,
-        /// The required agent description.
-        "description" => pub description: String,
-        /// Whether model-driven invocation is disabled. Defaults to false.
-        "disableModelInvocation" => pub disable_model_invocation: bool,
-        /// The display name, which defaults to the authored name.
-        "displayName" => pub display_name: String,
-        /// Authored GitHub configuration, including additional authored properties.
-        "github" if is_none => pub github: Option<HashMap<String, serde_json::Value>>,
-        /// Normalized declarative hook actions, keyed by event name.
-        "hooks" if is_none => pub hooks: Option<HashMap<String, Vec<HashMap<String, serde_json::Value>>>>,
-        /// Whether to include repository custom instructions.
-        "includeCustomInstructions" if is_none => pub include_custom_instructions: Option<bool>,
-        /// Materialized MCP server configurations, keyed by server name.
-        "mcpServers" if is_none => pub mcp_servers: Option<HashMap<String, serde_json::Value>>,
-        /// The scalar model name, absent when the author supplied a list.
-        "model" if is_none => pub model: Option<String>,
-        /// Whether authored models are preferences or required constraints.
-        "modelPolicy" if is_none => pub model_policy: Option<AgentModelPolicy>,
-        /// Authored model names in priority order, including a scalar as one entry.
-        "models" if is_none => pub models: Option<Vec<String>>,
-        /// The authored name, or the parser's empty default.
-        "name" => pub name: String,
-        /// The Markdown body after the frontmatter.
-        "prompt" => pub prompt: String,
-        /// The authored reasoning effort.
-        "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
-        /// Skill names to preload.
-        "skills" if is_none => pub skills: Option<Vec<String>>,
-        /// Whether the authored tool list is strict.
-        "strictToolsList" if is_none => pub strict_tools_list: Option<bool>,
-        /// Allowed tool names. The default is all tools.
-        "tools" => pub tools: Vec<String>,
-        /// Whether users can select the agent. Defaults to true.
-        "userInvocable" => pub user_invocable: bool,
-    }
-
-    /// Accepts one metadata attempt under the bound session's model, provider, and renewable credential owner.
-    pub(crate) struct AgentStartMetadataGenerationRequest {
-        /// The displayed models. Omission uses the session cache; an empty list remains empty before BYOK models are merged.
-        #[doc(hidden)]
-        "availableModels" if is_none => pub(crate) available_models: Option<Vec<AgentMetadataModel>>,
-        /// The user's description of the agent to create.
-        "description" => pub description: String,
     }
 
     /// A proposed agent name.
@@ -767,15 +602,6 @@ experimental_wire! { wire_struct;
         "connectionId" => pub connection_id: String,
         /// Optional session identifier. Omission selects the host's default session.
         "sessionId" if is_none => pub session_id: Option<SessionId>,
-    }
-
-    /// One request-owned admission decision, sent only to its originating SDK connection.
-    pub(crate) struct AhpSessionAdmissionCallbackRequest {
-        /// Invocation identity supplied by the same client that owns the send.
-        "admissionId" => pub admission_id: String,
-        /// Recheck a deferred guard, or acknowledge the final irreversible admission.
-        #[doc(hidden)]
-        "phase" => pub(crate) phase: AhpSessionAdmissionPhase,
     }
 
     /// Attaches a runtime session facade to an existing AHP session.
@@ -1315,30 +1141,6 @@ experimental_wire! { wire_struct;
         "name" if is_none => pub name: Option<bool>,
     }
 
-    /// Existing initial interactive CLI readiness observation.
-    pub(crate) struct CafeMetricsRecordCliReadyRequest {
-        /// Existing startup_duration_ms, without rounding or a new clock. Absent when unavailable.
-        "durationMs" if is_none => pub duration_ms: Option<f64>,
-        /// Intent captured before the first interactive mount.
-        #[doc(hidden)]
-        "launchScenario" => pub(crate) launch_scenario: CafeMetricsLaunchScenario,
-    }
-
-    /// Terminal result of one resume attempt.
-    pub(crate) struct CafeMetricsRecordResumeResultRequest {
-        /// Terminal outcome.
-        #[doc(hidden)]
-        "outcome" => pub(crate) outcome: CafeMetricsResumeOutcome,
-        /// Bounded result classification.
-        #[doc(hidden)]
-        "reason" => pub(crate) reason: CafeMetricsResumeReason,
-        /// Whether an event-log recovery projection was used.
-        "recovered" => pub recovered: bool,
-        /// Last phase reached.
-        #[doc(hidden)]
-        "stage" => pub(crate) stage: CafeMetricsResumeStage,
-    }
-
     /// Release metadata without credentials or links.
     pub(crate) struct CafeMetricsRelease {
         /// Whether this is a draft.
@@ -1347,12 +1149,6 @@ experimental_wire! { wire_struct;
         "prerelease" => pub prerelease: bool,
         /// Raw release tag.
         "tagName" => pub tag_name: String,
-    }
-
-    /// Preliminary flush or final disposal.
-    pub(crate) struct CafeMetricsShutdownRequest {
-        /// Send at most one batch without stopping recording. Omission means disposal.
-        "flushOnly" if is_none => pub flush_only: Option<bool>,
     }
 
     /// Versions and provider configuration for CAFE.
@@ -1711,522 +1507,6 @@ experimental_wire! { wire_struct;
         "observedAt" => pub observed_at: String,
         /// Bounded authority that supplied the trust field.
         "source" => pub source: CatalogTrustSource,
-    }
-
-    /// Recorded Mission Control logs and the prompt for one remote session.
-    pub(crate) struct CloudTasksSessionLogsInput {
-        /// JSON array of Mission Control logs, as returned by cloudTasks.getSessionLogs. Use [] for absent logs.
-        "logsJson" => pub logs_json: String,
-        /// Prompt to insert before this session's events. Missing, null, or empty inserts no prompt.
-        "prompt" if is_none => pub prompt: Option<String>,
-    }
-
-    /// Recorded remote sessions in the order their events must appear.
-    pub(crate) struct CloudTasksAssembleSessionEventsParams {
-        /// Ordered sessions. Sessions with empty logs contribute no events or prompt.
-        #[doc(hidden)]
-        "sessions" => pub(crate) sessions: Vec<CloudTasksSessionLogsInput>,
-    }
-
-    /// The event timeline assembled from recorded remote sessions.
-    pub(crate) struct CloudTasksAssembleSessionEventsResult {
-        /// JSON event array with one session.start, followed by ordered prompts and converted logs. Empty when no logs produce events.
-        "eventsJson" => pub events_json: String,
-    }
-
-    /// Inputs for reconstructing host metadata from an accepted cloud task.
-    pub(crate) struct CloudTasksBuildSessionMetadataParams {
-        /// Account owner used when the repository has no nonempty owner.
-        "owner" if is_none => pub owner: Option<String>,
-        /// Repository supplied when the host created the task.
-        "repository" if is_none => pub repository: Option<RemoteSessionRepository>,
-        /// Task record returned by Mission Control; service-owned fields remain unrestricted.
-        "task" => pub task: serde_json::Value,
-    }
-
-    /// Session metadata and the first nonempty environment id carried by the task.
-    pub(crate) struct CloudTasksBuildSessionMetadataResult {
-        /// Environment id from the task's sessions, or null when none is present.
-        "environmentId" if is_none => pub environment_id: Option<String>,
-        /// Metadata the host registers for the new remote session.
-        "metadata" => pub metadata: RemoteSessionMetadataValue,
-    }
-
-    /// Describes the cloud coding-agent task to start and the credential to start it under. Target it either by repository, supplying both `repositoryOwner` and `repositoryName`, or by `owner` alone for an account-level run.
-    pub(crate) struct CloudTasksCreateParams {
-        /// Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// The credential the task is created under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Explicit Mission Control endpoint selected by the host. Omission derives it from the identity.
-        "baseUrl" if is_none => pub base_url: Option<String>,
-        /// Name of the embedding client, reported to the service so it can attribute the request.
-        "integrationId" => pub integration_id: String,
-        /// Creates an organization-owned, unlisted multiplayer task when true.
-        "multiplayer" if is_none => pub multiplayer: Option<bool>,
-        /// Account the task is created for when it is not tied to a repository. Supply it only when `repositoryOwner` and `repositoryName` are omitted.
-        "owner" if is_none => pub owner: Option<String>,
-        /// Name of the repository the task runs against. Supply it together with `repositoryOwner`.
-        "repositoryName" if is_none => pub repository_name: Option<String>,
-        /// Account or organization owning the repository the task runs against. Supply it together with `repositoryName`.
-        "repositoryOwner" if is_none => pub repository_owner: Option<String>,
-    }
-
-    /// The outcome of starting a cloud task. A rejected request and a failed one are reported separately: `reason` and `message` describe a request the service declined, while `statusCode` and `errorMessage` describe the HTTP call itself and appear only when one was actually made.
-    pub(crate) struct CloudTasksCreateResult {
-        /// Human-readable explanation of a failed HTTP call, when one failed.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// The error body the service returned, preserved verbatim so a host can surface the service's own message.
-        "errorPayloadJson" if is_none => pub error_payload_json: Option<String>,
-        /// The explanation to show for a declined request, when the service supplied one. This describes the rejection itself, unlike `errorMessage`, which describes a failed HTTP call.
-        "message" if is_none => pub message: Option<String>,
-        /// Whether the task was created.
-        "ok" => pub ok: bool,
-        /// Why the request was declined, when it was. Carried as a free-form string rather than a fixed set because the vocabulary is the service's and grows with it; `policy_blocked`, `validation`, `rate_limited` and `error` are the values seen so far, and a caller should treat an unrecognised one as a generic failure rather than rejecting the response.
-        "reason" if is_none => pub reason: Option<String>,
-        /// The created task record, as returned by the service. Present only when `ok` is true; a caller parses it itself because the runtime does not narrow the service's own shape.
-        "responseJson" if is_none => pub response_json: Option<String>,
-        /// HTTP status code of the response, when one was received.
-        "statusCode" if is_none => pub status_code: Option<i32>,
-    }
-
-    /// Identifies one cloud coding-agent task to delete, and the credential to delete it under.
-    pub(crate) struct CloudTasksDeleteParams {
-        /// Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// The credential the deletion is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it. Required: the task endpoint is per-account, so there is no unauthenticated form of this call.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Explicit Mission Control endpoint selected by the host. Omission derives it from the identity.
-        "baseUrl" if is_none => pub base_url: Option<String>,
-        /// Name of the embedding client, reported to Mission Control so the service can attribute the request.
-        "integrationId" => pub integration_id: String,
-        /// When true, stop without an HTTP request if the identity has no nonempty GitHub credential. Omission preserves the existing request behavior, including the Mission Control access-token override.
-        "requireCredential" if is_none => pub require_credential: Option<bool>,
-        /// Identifier of the cloud task to delete.
-        "taskId" => pub task_id: String,
-    }
-
-    /// The HTTP outcome of deleting a cloud task. When `requireCredential` is true, `credentialResolved` distinguishes missing credentials from an HTTP outcome. HTTP failures retain the service's explanation instead of being raised as errors.
-    pub(crate) struct CloudTasksDeleteResult {
-        /// Present when requireCredential is true. False means no credential was resolved and no HTTP request was made.
-        "credentialResolved" if is_none => pub credential_resolved: Option<bool>,
-        /// Human-readable failure explanation, when the call failed.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// The error body the service returned, preserved verbatim so a host can surface the service's own message.
-        "errorPayloadJson" if is_none => pub error_payload_json: Option<String>,
-        /// Whether the service accepted the deletion.
-        "ok" => pub ok: bool,
-        /// HTTP status code of the response, when one was received.
-        "statusCode" if is_none => pub status_code: Option<i32>,
-    }
-
-    /// Checks whether the supplied GitHub repository can host a multiplayer cloud task.
-    pub(crate) struct CloudTasksGetMultiplayerEligibilityParams {
-        /// Selects which stored credential to resolve when the host holds more than one.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// The credential the repository lookup and Mission Control request use, carried opaquely so no raw token crosses the SDK boundary.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Optional Mission Control base URL override. When omitted, the runtime selects the credential owner's route, including any configured staging override.
-        "baseUrl" if is_none => pub base_url: Option<String>,
-        /// Name of the embedding client, reported to Mission Control.
-        "integrationId" => pub integration_id: String,
-        /// GitHub repository name.
-        "repositoryName" => pub repository_name: String,
-        /// GitHub repository owner.
-        "repositoryOwner" => pub repository_owner: String,
-    }
-
-    /// The repository lookup and Mission Control eligibility outcome. `repositoryFound` is false when the supplied credential cannot see that repository; `ok` describes the Mission Control request and is meaningful only when the repository was found.
-    pub(crate) struct CloudTasksGetMultiplayerEligibilityResult {
-        /// Whether Mission Control allows multiplayer for the repository. Absent when the request failed.
-        "eligible" if is_none => pub eligible: Option<bool>,
-        /// Human-readable explanation when the Mission Control request failed.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// Whether the Mission Control request succeeded. Meaningful only when `repositoryFound` is true.
-        "ok" => pub ok: bool,
-        /// The service-provided eligibility reason, or `repository_required` when the repository is unavailable to this credential.
-        "reason" if is_none => pub reason: Option<String>,
-        /// Whether the supplied GitHub credential can resolve the repository.
-        "repositoryFound" => pub repository_found: bool,
-        /// HTTP status code when the Mission Control request failed.
-        "statusCode" if is_none => pub status_code: Option<i32>,
-    }
-
-    /// Identifies one cloud coding-agent task and the credential to read it under.
-    pub(crate) struct CloudTasksGetParams {
-        /// Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// The credential the read is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token from it. Required: the task endpoint is per-account, so there is no unauthenticated form of this read.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Name of the embedding client, reported to the task API so the service can attribute the request.
-        "integrationId" => pub integration_id: String,
-        /// Identifier of the cloud task to read.
-        "taskId" => pub task_id: String,
-    }
-
-    /// Identifies one cloud coding-agent session whose logs are to be read, and the credential to read them under.
-    pub(crate) struct CloudTasksGetSessionLogsParams {
-        /// Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// The credential the read is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Identifier of the cloud session whose logs are read.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// The outcome of reading a cloud session's logs. `resolved` distinguishes "this credential has no Copilot API endpoint" from "the request was made and failed"; every other field describes a request that was actually attempted.
-    pub(crate) struct CloudTasksGetSessionLogsResult {
-        /// Diagnostics the retrieval produced, in order. Worth logging whatever the outcome, because they explain a partial or empty result that is otherwise reported as success.
-        "debugMessages" if is_none => pub debug_messages: Option<Vec<String>>,
-        /// Categorised failure kind, when the call failed.
-        "errorKind" if is_none => pub error_kind: Option<String>,
-        /// Human-readable failure explanation, when the call failed.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// The error body the API returned, preserved verbatim so a host can surface the service's own message.
-        "errorPayloadJson" if is_none => pub error_payload_json: Option<String>,
-        /// A retrieval fault that is not an HTTP status, such as a malformed response body.
-        "errorString" if is_none => pub error_string: Option<String>,
-        /// The logs, as returned by the API. Absent when none were returned; a caller that wants a list should treat absence as empty.
-        "logsJson" if is_none => pub logs_json: Option<String>,
-        /// Whether the API returned the logs successfully. Meaningful only when `resolved` is true.
-        "ok" => pub ok: bool,
-        /// Whether a Copilot API endpoint could be resolved for the credential at all. When false no request was attempted and every other field is absent or empty, which a caller must not report as a transport failure.
-        "resolved" => pub resolved: bool,
-        /// HTTP status code of the response, when one was received.
-        "statusCode" if is_none => pub status_code: Option<i32>,
-    }
-
-    /// Identifies a Mission Control session and the identity that reads its connection target.
-    pub(crate) struct CloudTasksGetSessionParams {
-        /// Registered credential owner, when the host uses one.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// Identity whose credential and Copilot endpoint the runtime resolves for this request.
-        "authInfo" => pub auth_info: AuthIdentity,
-        /// Live session owned by this SDK server whose retained credential authenticates the lookup.
-        /// The identity must match that session. Cannot be combined with authContextId.
-        "credentialSessionId" if is_none => pub credential_session_id: Option<String>,
-        /// Integration identifier sent to Mission Control.
-        "integrationId" => pub integration_id: String,
-        /// Remote Mission Control session identifier.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Identifies one cloud coding-agent task whose recorded session is to be replayed, and the credential to read it under.
-    pub(crate) struct CloudTasksGetSessionReplayParams {
-        /// Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// The credential the read is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Explicit Mission Control endpoint selected by the host. Omission derives it from the identity.
-        "baseUrl" if is_none => pub base_url: Option<String>,
-        /// Name of the embedding client, reported to the service so it can attribute the request.
-        "integrationId" => pub integration_id: String,
-        /// Identifier of the cloud task whose recorded events are replayed.
-        "taskId" => pub task_id: String,
-    }
-
-    /// A cloud task's recorded events, ordered for replay. Read `preStart` first: it selects which of the two event lists a caller should use, and they differ deliberately.
-    pub(crate) struct CloudTasksGetSessionReplayResult {
-        /// Every recorded event in the same replay order, as a JSON array, whether or not the session has started. This is the list to hand to a subsequent ingress so it can tell which events it has already seen, and unlike `replayEventsJson` it is never emptied.
-        "observedEventsJson" => pub observed_events_json: String,
-        /// True when the task has recorded events but the session has not started yet, so only queued work exists. A started session is anchored by either `session.start` or, for a resumed one, `session.resume`.
-        "preStart" => pub pre_start: bool,
-        /// The events to replay in order to reconstruct the session, as a JSON array. Empty when `preStart` is true, because a session that has not started has nothing to reconstruct and replaying its pending events would invent a history it never had.
-        "replayEventsJson" => pub replay_events_json: String,
-    }
-
-    /// Identifies one cloud coding-agent task whose sharing status is to be read, and the credential to read it under.
-    pub(crate) struct CloudTasksGetSharingStatusParams {
-        /// Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// The credential the read is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it. The token itself is never carried across the door.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Explicit Mission Control endpoint selected by the host. Omission derives it from the identity.
-        "baseUrl" if is_none => pub base_url: Option<String>,
-        /// Name of the embedding client, reported to the service so it can attribute the request.
-        "integrationId" => pub integration_id: String,
-        /// Identifier of the cloud task whose sharing status is read.
-        "taskId" => pub task_id: String,
-    }
-
-    /// Lists Mission Control task metadata under an explicit account, preserving numbered pagination.
-    pub(crate) struct CloudTasksListParams {
-        /// Fetch all numbered pages instead of only the first page.
-        "allPages" => pub all_pages: bool,
-        /// Retained credential context for the account, when supplied by the host.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// Account whose remote tasks are listed.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// GitHub repository-enrichment endpoint override.
-        "debugGithubApiUrl" if is_none => pub debug_github_api_url: Option<String>,
-        /// Include archived tasks as well as active tasks.
-        "includeArchived" => pub include_archived: bool,
-        /// Embedding client attribution sent to Mission Control.
-        "integrationId" => pub integration_id: String,
-        /// List the multiplayer tasks the user created or joined instead of the tasks they own.
-        "joined" if is_none => pub joined: Option<bool>,
-        /// Maximum tasks requested per service page.
-        "limit" => pub limit: f64,
-        /// Maximum raw records to read before filtering and deduplication.
-        "maxRecords" if is_none => pub max_records: Option<i64>,
-        /// Positive numbered page to fetch; cannot be combined with allPages.
-        "page" if is_none => pub page: Option<i64>,
-        /// Preserve all tasks instead of only resumable remote sessions.
-        "taskCatalog" => pub task_catalog: bool,
-        /// Overall listing deadline in milliseconds.
-        "timeoutMs" => pub timeout_ms: f64,
-    }
-
-    /// Remote task metadata and pagination, including structured HTTP or partial-archive failures.
-    pub(crate) struct CloudTasksListResult {
-        /// Archived-task failure accompanying a successful active listing.
-        "archivedFailure" if is_none => pub archived_failure: Option<String>,
-        /// Service failure classification.
-        "errorKind" if is_none => pub error_kind: Option<String>,
-        /// Explanation of a failed listing.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// Original service error payload serialized as JSON.
-        "errorPayloadJson" if is_none => pub error_payload_json: Option<String>,
-        /// Whether raw task pages indicate more records may remain.
-        "hasMore" => pub has_more: bool,
-        /// Whether the active task listing succeeded.
-        "ok" => pub ok: bool,
-        /// Raw task records read before filtering and deduplication.
-        "recordCount" => pub record_count: i64,
-        /// Server-requested cooldown in milliseconds.
-        "retryAfterMs" if is_none => pub retry_after_ms: Option<f64>,
-        /// JSON array of remote session metadata on success.
-        "sessionsJson" if is_none => pub sessions_json: Option<String>,
-        /// HTTP status for a failed listing.
-        "statusCode" if is_none => pub status_code: Option<i64>,
-        /// Whether the overall listing deadline expired.
-        "timedOut" => pub timed_out: bool,
-    }
-
-    /// Looks up the cloud task recorded for a cloud history session, without opening or transferring the remote session.
-    pub(crate) struct CloudTasksLookupCloudHistoryIdParams {
-        /// Retained credential owner used to renew credentials for this request.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// Account identity used to resolve the current credential and Copilot endpoint.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Local credential-owning session attached to this connection on this SDK engine. This routes to the session's current auth owner; it grants no access. Its identity must match authInfo. Never supply the target cloud UUID. Omit for the connection's default credential owner.
-        "authSessionId" if is_none => pub auth_session_id: Option<String>,
-        /// Expected Copilot API endpoint. When supplied, it must match the credential owner's configured endpoint.
-        "copilotApiUrl" if is_none => pub copilot_api_url: Option<String>,
-        /// Client integration identifier sent with the history request.
-        "integrationId" => pub integration_id: String,
-        /// Cloud history session UUID to look up.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Cloud history lookup outcome. This result never opens the mapped task.
-    pub(crate) struct CloudTasksLookupCloudHistoryIdResult {
-        /// Failure detail when cloud history is unavailable.
-        "diagnostic" if is_none => pub diagnostic: Option<String>,
-        /// Outcome: task-id, cloud-only, ambiguous, not-found, or unavailable.
-        "kind" => pub kind: String,
-        /// Canonical session UUID, or the unchanged input when it is not a UUID.
-        "sessionId" => pub session_id: SessionId,
-        /// Unique mapped task identifier when the outcome is task-id.
-        "taskId" if is_none => pub task_id: Option<String>,
-    }
-
-    /// Selects the recorded sessions a host will read for a remote task.
-    pub(crate) struct CloudTasksPlanSessionLogsParams {
-        /// Remote resource identifier included in the diagnostic result.
-        "resourceId" => pub resource_id: String,
-        /// Explicit session order. An empty list falls back to the task's sessions.
-        "sessionIds" if is_none => pub session_ids: Option<Vec<String>>,
-        /// Service-owned task record, or null when the task lookup produced no record.
-        "task" => pub task: serde_json::Value,
-    }
-
-    /// One selected session and the prompt to insert before its recorded events.
-    pub(crate) struct CloudTasksSessionLog {
-        /// Task-session prompt, or null when that session has no recorded prompt.
-        "prompt" if is_none => pub prompt: Option<String>,
-        /// Session whose logs the host reads.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Ordered session-log requests without fetching logs or opening a session.
-    pub(crate) struct CloudTasksPlanSessionLogsResult {
-        /// Diagnostic for the selected sessions, or null when no diagnostic exists.
-        "debugMessage" if is_none => pub debug_message: Option<String>,
-        /// Whether at least one underlying session was selected.
-        "found" => pub found: bool,
-        /// Explicit caller order, or task sessions ordered by creation time.
-        "sessionIds" => pub session_ids: Vec<String>,
-        /// Session identifiers and prompts in the selected order.
-        #[doc(hidden)]
-        "sessionLogs" => pub(crate) session_logs: Vec<CloudTasksSessionLog>,
-        /// Task name, then the first task-session name, or null when neither exists.
-        "sessionName" if is_none => pub session_name: Option<String>,
-    }
-
-    /// A cloud task's recorded event timeline to replay.
-    pub(crate) struct CloudTasksReplaySessionEventsParams {
-        /// JSON event array, as cloudTasks.assembleSessionEvents returns in eventsJson or cloudTasks.getSessionReplay returns in replayEventsJson.
-        "eventsJson" => pub events_json: String,
-    }
-
-    /// The event log a session resumed from the timeline holds.
-    pub(crate) struct CloudTasksReplaySessionEventsResult {
-        /// Every event, in order, as session.eventLog.read returns it for the resumed session.
-        "events" => pub events: Vec<SessionEvent>,
-    }
-
-    /// Repository context of the working directory that would host a resumed remote session.
-    pub(crate) struct CloudTasksResumeWorkingDirectory {
-        /// Checked-out branch.
-        "branch" if is_none => pub branch: Option<String>,
-        /// Repository host type, for example `github`.
-        "hostType" if is_none => pub host_type: Option<String>,
-        /// Repository in `owner/name` form.
-        "repository" if is_none => pub repository: Option<String>,
-    }
-
-    /// Identifies one resume value to resolve to an openable session, the credential for its Mission Control steps, and the candidates the caller has already rejected.
-    pub(crate) struct CloudTasksResolveResumeTargetParams {
-        /// Whether a task with no recorded CLI run can be hosted locally. Set it when the caller resumes with a remote session.
-        "allowEmptyCliTask" => pub allow_empty_cli_task: bool,
-        /// Retained credential owner used to renew credentials for this request. Omit it to resolve the default credential for `authInfo`.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// Account identity for the Mission Control steps. The runtime resolves the current token for each request. Omit it to run only the local lookups.
-        "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
-        /// Overrides the GitHub API base URL the task lookup goes to. Intended for testing against a non-production service; omit it in normal use.
-        "debugGithubApiUrl" if is_none => pub debug_github_api_url: Option<String>,
-        /// Whether the caller can open a cloud session. When false, a task that resolves only to a remote run is reported as unresumable.
-        "hasRemoteSessionManager" => pub has_remote_session_manager: bool,
-        /// The resume value to resolve: a local session identifier or prefix, or a cloud task identifier.
-        "id" => pub id: String,
-        /// Local session identifiers the caller has already rejected, so resolution skips them and returns the next candidate. Pass the identifiers accumulated across earlier calls.
-        "ignoredLocalSessionIds" => pub ignored_local_session_ids: Vec<String>,
-        /// Name of the embedding client, reported to Mission Control so the service can attribute the request.
-        "integrationId" => pub integration_id: String,
-        /// Directory holding persisted session state to scan for a local match. Omit it to use the default session home.
-        "sessionsHome" if is_none => pub sessions_home: Option<String>,
-        /// Skip the exact and prefix local-session lookups, because the caller already rejected their candidate.
-        "skipExactLocal" => pub skip_exact_local: bool,
-        /// Skip the local lookup by task identifier, because the caller already rejected its candidate.
-        "skipTaskLocal" => pub skip_task_local: bool,
-        /// Working-directory repository context used to check whether a remote session can be hosted here. Omit it when the caller has no context.
-        #[doc(hidden)]
-        "workingDirectory" if is_none => pub(crate) working_directory: Option<CloudTasksResumeWorkingDirectory>,
-    }
-
-    /// One step of resume-target resolution. Read `kind` before any other field. A caller that rejects a `session` candidate calls again with the matching skip flag or ignored identifier.
-    pub(crate) struct CloudTasksResolveResumeTargetResult {
-        /// True when the caller must create a local session that hosts the remote session, instead of resuming a persisted one.
-        "createLocal" => pub create_local: bool,
-        /// Repository of the current working directory. Present only when `kind` is `repo-mismatch`.
-        "current" if is_none => pub current: Option<String>,
-        /// Why the cloud lookup produced less than it could have, for logging. It can accompany a successful outcome, so it is not a failure signal.
-        "diagnostic" if is_none => pub diagnostic: Option<String>,
-        /// Machine-readable classification of the failure, when the service supplied one. Treat an unrecognized value as a generic failure.
-        "errorKind" if is_none => pub error_kind: Option<String>,
-        /// Human-readable explanation of a failed Mission Control call. Resolution still reports its outcome.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// The error body the service returned, preserved verbatim so a host can surface the service's own message.
-        "errorPayloadJson" if is_none => pub error_payload_json: Option<String>,
-        /// HTTP status code of the failed call, when one was received.
-        "errorStatusCode" if is_none => pub error_status_code: Option<i32>,
-        /// Existing Mission Control session identifier for a hosted remote session, when the task already has one.
-        "existingMcSessionId" if is_none => pub existing_mc_session_id: Option<String>,
-        /// Repository the remote session expects. Present only when `kind` is `repo-mismatch`.
-        "expected" if is_none => pub expected: Option<String>,
-        /// Outcome: `session` when a session to open matched, `handoff` when the remote session must be handed off, `repo-mismatch` when the remote session belongs to another repository, and `not-found` when nothing matched.
-        "kind" => pub kind: String,
-        /// Mission Control task identifier for a hosted remote session.
-        "mcTaskId" if is_none => pub mc_task_id: Option<String>,
-        /// The remote session record, serialized. Present only when `kind` is `handoff`. It is carried as text because its shape is the service's own.
-        "metadataJson" if is_none => pub metadata_json: Option<String>,
-        /// True when the value resolved to an existing local session, remote session, or known but unresumable task.
-        "resolvedToExisting" => pub resolved_to_existing: bool,
-        /// Identifier of the session to open. Present only when `kind` is `session`.
-        "sessionId" if is_none => pub session_id: Option<SessionId>,
-        /// Where the session candidate came from: `exact-local`, `task-local`, `task-api-local`, or `hosted-remote`.
-        "sessionSource" if is_none => pub session_source: Option<String>,
-        /// Warning to show before the caller hosts the remote session.
-        "warning" if is_none => pub warning: Option<String>,
-    }
-
-    /// Resolves task-derived metadata before a host reconstructs a remote session.
-    pub(crate) struct CloudTasksResolveSessionFacetsParams {
-        /// Explicit session state that takes precedence over the task's state.
-        "state" if is_none => pub state: Option<String>,
-        /// Mission Control task record, with its service-owned fields preserved.
-        "task" if is_none => pub task: Option<serde_json::Value>,
-        /// Explicit task type that takes precedence over the task's collaborators.
-        "taskType" if is_none => pub task_type: Option<String>,
-    }
-
-    /// Metadata for a reconstructed remote session, after explicit overrides apply.
-    pub(crate) struct CloudTasksResolveSessionFacetsResult {
-        /// Nonempty task expiration timestamp; the host retains its own Date override.
-        "staleAt" if is_none => pub stale_at: Option<String>,
-        /// Resolved session state, including an explicit empty-string override.
-        "state" if is_none => pub state: Option<String>,
-        /// Resolved task type, absent when neither a task nor an override exists.
-        "taskType" if is_none => pub task_type: Option<String>,
-    }
-
-    /// Identifies one cloud coding-agent task to resolve to an openable session, the credential to resolve it under, and the local candidates the caller has already rejected.
-    pub(crate) struct CloudTasksResolveTaskIdParams {
-        /// Whether a task carrying no recorded CLI run still counts as a match. Set it when the caller wants the task itself, not only a run that already produced a session.
-        "allowEmptyCliTask" => pub allow_empty_cli_task: bool,
-        /// Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// The credential the lookup is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it. Required: the task endpoint is per-account, so there is no unauthenticated form of this call.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Overrides the GitHub API base URL the task lookup goes to. Intended for testing against a non-production service; omit it in normal use.
-        "debugGithubApiUrl" if is_none => pub debug_github_api_url: Option<String>,
-        /// Whether the caller can open a cloud session. When false, a task that resolves only to a remote run is reported as unresumable instead, because the caller could not act on it.
-        "hasRemoteSessionManager" => pub has_remote_session_manager: bool,
-        /// Local session identifiers the caller has already rejected, so resolution skips them and returns the next candidate. Pass the identifiers accumulated across earlier calls, not only the last one.
-        "ignoredLocalSessionIds" => pub ignored_local_session_ids: Vec<String>,
-        /// Name of the embedding client, reported to Mission Control so the service can attribute the request.
-        "integrationId" => pub integration_id: String,
-        /// Directory holding persisted session state to scan for a local match. Omit it to use the default session home.
-        "sessionsHome" if is_none => pub sessions_home: Option<String>,
-        /// Identifier of the cloud task to resolve.
-        "taskId" => pub task_id: String,
-    }
-
-    /// What a caller should open for the task. The four outcomes are distinct and carry different payloads, so read `kind` before any other field.
-    pub(crate) struct CloudTasksResolveTaskIdResult {
-        /// Why the cloud lookup produced less than it could have, for logging. It accompanies a successful outcome as well, so it is not a failure signal.
-        "diagnostic" if is_none => pub diagnostic: Option<String>,
-        /// Machine-readable classification of the failure, when the service supplied one. The vocabulary is the service's and grows with it, so treat an unrecognized value as a generic failure.
-        "errorKind" if is_none => pub error_kind: Option<String>,
-        /// Human-readable explanation of a failed service call. Present only when `kind` is `error`.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// The error body the service returned, preserved verbatim so a host can surface the service's own message.
-        "errorPayloadJson" if is_none => pub error_payload_json: Option<String>,
-        /// HTTP status code of the failed call, when one was received.
-        "errorStatusCode" if is_none => pub error_status_code: Option<i32>,
-        /// Outcome of the resolution: `local-session` when a persisted session matched, `remote-session` when only a cloud run did, `unresumable-task` when the task exists but cannot be continued, `none` when nothing matched, and `error` when the service call failed.
-        "kind" => pub kind: String,
-        /// The cloud session record, serialized, describing the run to open. Present only when `kind` is `remote-session`. It is carried as text because its shape is the service's own and the runtime does not narrow it.
-        "metadataJson" if is_none => pub metadata_json: Option<String>,
-        /// Identifier of the matched local session. Present only when `kind` is `local-session`.
-        "sessionId" if is_none => pub session_id: Option<SessionId>,
-    }
-
-    /// Identifies one cloud coding-agent task whose sharing status is to be changed, the status to set, and the credential to change it under.
-    pub(crate) struct CloudTasksSetSharingStatusParams {
-        /// Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.
-        "authContextId" if is_none => pub auth_context_id: Option<String>,
-        /// The credential the change is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it. The token itself is never carried across the door.
-        "authInfo" => pub auth_info: serde_json::Value,
-        /// Explicit Mission Control endpoint selected by the host. Omission derives it from the identity.
-        "baseUrl" if is_none => pub base_url: Option<String>,
-        /// Name of the embedding client, reported to the service so it can attribute the request.
-        "integrationId" => pub integration_id: String,
-        /// The sharing status to set, sent to the service verbatim. It is a free-form string rather than a closed set because the service owns these values and may add one; narrowing it here would reject a status the service accepts.
-        "sharingStatus" => pub sharing_status: String,
-        /// Identifier of the cloud task whose sharing status is changed.
-        "taskId" => pub task_id: String,
     }
 
     /// Slash commands available in the session, after applying any include/exclude filters.
@@ -3010,70 +2290,6 @@ experimental_wire! { wire_struct;
         "type" => pub r#type: ExternalToolTextResultForLlmContentTextType,
     }
 
-    /// Acknowledges a local cancellation request, not remote erasure.
-    pub(crate) struct FeedbackUploadCancelResult {
-        /// Whether cancellation was requested before the operation became terminal.
-        "cancelRequested" => pub cancel_requested: bool,
-    }
-
-    /// Identifies the upload owned by this connection.
-    pub(crate) struct FeedbackUploadOperationRequest {
-        /// Opaque operation identifier returned by start; never grants ownership itself.
-        "operationId" => pub operation_id: String,
-    }
-
-    /// Terminal outcome. The saved local file is retained on every outcome.
-    pub(crate) struct FeedbackUploadOutcome {
-        /// Fixed safe error text, excluding raw service responses and credentials.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// HTTP status associated with a failure when available.
-        "httpStatus" if is_none => pub http_status: Option<i32>,
-        /// Acceptance, failure, or local cancellation.
-        #[doc(hidden)]
-        "status" => pub(crate) status: FeedbackUploadStatus,
-        /// Total compressed archive size, or zero when unavailable.
-        "totalBytes" => pub total_bytes: i64,
-        /// Acknowledged archive bytes.
-        "uploadedBytes" => pub uploaded_bytes: i64,
-    }
-
-    /// Latest local progress snapshot for the saved archive.
-    pub(crate) struct FeedbackUploadProgress {
-        /// Current upload phase.
-        #[doc(hidden)]
-        "phase" => pub(crate) phase: FeedbackUploadPhase,
-        /// True when no further upload work remains.
-        "terminal" => pub terminal: bool,
-        /// Compressed archive byte count once the file has been hashed.
-        "totalBytes" if is_none => pub total_bytes: Option<i64>,
-        /// Bytes acknowledged by the service, excluding repeated part retries.
-        "uploadedBytes" => pub uploaded_bytes: i64,
-    }
-
-    /// Read local progress, optionally waiting for a changed revision or terminal outcome. Does not poll the service.
-    pub(crate) struct FeedbackUploadReadRequest {
-        /// When supplied, wait until this revision changes or the operation settles.
-        "afterRevision" if is_none => pub after_revision: Option<i64>,
-        /// Opaque operation identifier returned by start.
-        "operationId" => pub operation_id: String,
-    }
-
-    /// Fresh consent to upload one saved CLI feedback archive with one saved GitHub.com account of this connection's original account owner.
-    pub(crate) struct FeedbackUploadStartForAccountRequest {
-        /// True only after the user has reviewed and affirmatively accepted the upload disclosure.
-        "affirmativeConsent" => pub affirmative_consent: bool,
-        /// Path of the saved gzip-compressed tar archive to upload. The runtime never deletes it.
-        "archivePath" => pub archive_path: String,
-        /// Opaque credential selector returned by account.getAllUsers.
-        "selectionId" => pub selection_id: String,
-    }
-
-    /// Fresh consent to upload the one archive and account authorized at host launch.
-    pub(crate) struct FeedbackUploadStartRequest {
-        /// True only after the user has reviewed and affirmatively accepted the upload disclosure.
-        "affirmativeConsent" => pub affirmative_consent: bool,
-    }
-
     /// Result of disposing a fetch handle.
     pub struct FetchCancelResult {
         /// True if this connection owned a live handle. False for unknown, disposed, or foreign handles.
@@ -3226,14 +2442,6 @@ experimental_wire! { wire_struct;
         "path" => pub path: String,
     }
 
-    /// A folder to check against a persisted trusted-folders list, and the configuration directory holding that list.
-    pub(crate) struct FolderTrustIsTrustedParams {
-        /// Configuration directory to read the trusted-folders list from. Omit it to read the default location; supply it when the host has redirected its configuration, or the check answers from a list the host is not using.
-        "configDir" if is_none => pub config_dir: Option<String>,
-        /// Folder to check. A folder counts as trusted when it is itself listed, when an ancestor is listed, or when its git root is listed.
-        "path" => pub path: String,
-    }
-
     /// Repository and branch that own a canonical Forge proposal.
     pub struct ForgeProposalScope {
         /// Branch name, or the existing unknown sentinel.
@@ -3246,38 +2454,12 @@ experimental_wire! { wire_struct;
         "repo_owner" if is_none => pub repo_owner: Option<String>,
     }
 
-    /// Starts an on-demand or automatic Forge proposal generation.
-    pub(crate) struct ForgeProposalBeginRequest {
-        /// Repository and branch that own the new generation.
-        "scope" => pub scope: ForgeProposalScope,
-        /// Generation trigger.
-        "triggerMode" => pub trigger_mode: ForgeProposalTriggerMode,
-        /// Original path-to-content workspace capture.
-        "workspaceBeforeByPath" if is_none => pub workspace_before_by_path: Option<HashMap<String, String>>,
-        /// Exact path-to-base64 workspace capture. An empty map still marks an exact capture.
-        "workspaceBinaryBeforeByPath" if is_none => pub workspace_binary_before_by_path: Option<HashMap<String, String>>,
-    }
-
-    /// Proposal identifier whose exact binary before-generation capture is requested.
-    pub(crate) struct ForgeProposalBinaryBeforeRequest {
-        /// Canonical proposal identifier.
-        "id" => pub id: String,
-    }
-
     /// Fails stale generations in one canonical proposal scope.
     pub struct ForgeProposalFailStaleRequest {
         /// Repository and branch to inspect.
         "scope" => pub scope: ForgeProposalScope,
         /// Generation age in milliseconds. Defaults to fifteen minutes.
         "timeoutMs" if is_none => pub timeout_ms: Option<f64>,
-    }
-
-    /// Lists canonical Forge proposals in one scope.
-    pub(crate) struct ForgeProposalListRequest {
-        /// Repository and branch to list.
-        "scope" => pub scope: ForgeProposalScope,
-        /// Statuses to include. Absent or empty includes every status.
-        "statuses" if is_none => pub statuses: Option<Vec<ForgeProposalStatus>>,
     }
 
     /// Reconciles a generated artifact with the configured canonical store.
@@ -3298,50 +2480,10 @@ experimental_wire! { wire_struct;
         "workspaceBeforeByPath" if is_none => pub workspace_before_by_path: Option<HashMap<String, String>>,
     }
 
-    /// Moves one canonical Forge proposal to another status.
-    pub(crate) struct ForgeProposalTransitionRequest {
-        /// Current statuses that permit the transition. Absent or empty permits any status.
-        "expectedStatuses" if is_none => pub expected_statuses: Option<Vec<ForgeProposalStatus>>,
-        /// Failure classification to store with the new status.
-        "failureReason" if is_none => pub failure_reason: Option<String>,
-        /// Canonical proposal identifier.
-        "id" => pub id: String,
-        /// New status.
-        "status" => pub status: ForgeProposalStatus,
-    }
-
     /// Proposal identifier whose before-generation capture is requested.
     pub struct ForgeProposalWorkspaceBeforeRequest {
         /// Canonical proposal identifier.
         "id" => pub id: String,
-    }
-
-    /// Selects the configuration directory whose machine-wide state to read.
-    pub(crate) struct GlobalStateLoadForConfigDirRequest {
-        /// Copilot configuration directory to read the state document from, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read the directory the server resolved for itself.
-        "configDir" if is_none => pub config_dir: Option<String>,
-    }
-
-    /// An account the host has signed in to, identified by the server it lives on and the login it uses there. The same person can appear more than once when they use both github.com and an Enterprise server.
-    pub(crate) struct LoggedInUser {
-        /// Source account this account was derived from, when one was recorded.
-        "derivedFrom" if is_none => pub derived_from: Option<String>,
-        /// Host the account belongs to, such as `github.com` or an Enterprise server.
-        "host" => pub host: String,
-        /// Account kind, when the host recorded one. Consumers must tolerate new strings.
-        "kind" if is_none => pub kind: Option<String>,
-        /// Account login on that host.
-        "login" => pub login: String,
-    }
-
-    /// A single top-level key to record in the host's machine-wide state. The write replaces only that key and leaves the rest of the document untouched, so two writers recording different one-off flags do not overwrite each other. The stored credential keys cannot be written through this method.
-    pub(crate) struct GlobalStateWriteKeyRequest {
-        /// Copilot configuration directory to write the state document in, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to write the directory the server resolved for itself. Mirrors `globalState.loadForConfigDir`, so a caller can read and write the same directory.
-        "configDir" if is_none => pub config_dir: Option<String>,
-        /// Top-level key to write, named as it appears in the result of `globalState.load`. It must be one of the writable keys that `globalState.writeKey` lists.
-        "key" => pub key: String,
-        /// Value to store for the key. Omit it, or pass null, to remove the key instead.
-        "value" if is_none => pub value: Option<serde_json::Value>,
     }
 
     /// Pending external tool call request ID, with the tool result or an error describing why it failed.
@@ -3368,16 +2510,6 @@ experimental_wire! { wire_struct;
         "tokenLimit" if is_none => pub token_limit: Option<i64>,
         /// What initiated this compaction request, recorded as the `trigger` on the persisted `session.compaction_start` / `session.compaction_complete` events. When absent, the compaction is persisted without trigger attribution (initiator unknown).
         "trigger" if is_none => pub trigger: Option<HistoryCompactRequestTrigger>,
-    }
-
-    /// Where deferred shell output is written while the chat history is hydrated.
-    pub(crate) struct HistoryGetChatMessagesRequest {
-        /// Session filesystem directory that receives deferred shell output that is too large to return inline.
-        #[doc(hidden)]
-        "outputDir" => pub(crate) output_dir: String,
-        /// Path separator of the session filesystem.
-        #[doc(hidden)]
-        "pathSeparator" => pub(crate) path_separator: String,
     }
 
     /// Event boundary to preview for conversation-and-files rewind.
@@ -3427,28 +2559,6 @@ experimental_wire! { wire_struct;
         "eventId" => pub event_id: String,
     }
 
-    /// One user or managed-policy hook action with its persisted enabled state.
-    pub(crate) struct HookResourceRow {
-        /// Display description of the hook action.
-        "description" => pub description: String,
-        /// Durable content-hash key that user.settings.setHookDisabled accepts.
-        "disableKey" => pub disable_key: String,
-        /// False when the user disabledHooks setting contains the disable key.
-        "enabled" => pub enabled: bool,
-        /// Hook event name.
-        "event" => pub event: String,
-        /// Loader identity of the hook action.
-        "id" => pub id: String,
-        /// Index of the action within its source event.
-        "index" => pub index: i64,
-        /// Whether managed policy supplies the action. Policy actions cannot be disabled.
-        "isPolicy" => pub is_policy: bool,
-        /// Display name of the hook.
-        "name" => pub name: String,
-        /// Source label. Absent when the loader supplies no source.
-        "source" if is_none => pub source: Option<String>,
-    }
-
     /// Optional project paths and host-exclusion behavior for server-scoped hook discovery.
     pub struct HooksDiscoverRequest {
         /// When true, omit host-owned user and plugin hook rows and their diagnostics. Managed-policy hooks and trusted repository hooks remain visible, and host disabledHooks still contribute to each remaining row's effective enabled state. This filters sources rather than simulating a host with no settings.
@@ -3467,21 +2577,6 @@ experimental_wire! { wire_struct;
         "hooks" => pub hooks: Vec<DiscoveredHook>,
         /// Non-fatal source-loading warnings. Discovery remains complete for the affected source, although the source had a recoverable issue. Repository-settings warnings are prefixed with their project path when attribution is available.
         "warnings" => pub warnings: Vec<String>,
-    }
-
-    /// Working directory and optional configuration directory for listing user and managed-policy hook resources.
-    pub(crate) struct HooksListResourcesRequest {
-        /// Copilot configuration directory whose settings and `hooks` directory to read, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read the directory the server resolved for itself.
-        "configDir" if is_none => pub config_dir: Option<String>,
-        /// Absolute working directory used as the hook source root and the repository root for managed-policy discovery.
-        "workingDirectory" => pub working_directory: String,
-    }
-
-    /// User and managed-policy hook actions from the server's configuration, including disabled user actions.
-    pub(crate) struct HooksListResourcesResult {
-        /// Hook actions in loader order.
-        #[doc(hidden)]
-        "hooks" => pub(crate) hooks: Vec<HookResourceRow>,
     }
 
     /// ACP host inputs. These values belong to the embedding application, not an incoming ACP client.
@@ -3636,14 +2731,6 @@ experimental_wire! { wire_struct;
         "hostId" => pub host_id: String,
     }
 
-    /// Editor identity for the trusted host's process-wide usage attribution.
-    pub(crate) struct HostEditorAttributionRequest {
-        /// Editor name from negotiated protocol metadata. Omission clears attribution.
-        "editorName" if is_none => pub editor_name: Option<String>,
-        /// Editor version from negotiated protocol metadata.
-        "editorVersion" if is_none => pub editor_version: Option<String>,
-    }
-
     /// Reports a supervised listener's hosting-task termination and cleanup outcome.
     pub struct HostExitedNotification {
         /// Explicit startup or teardown failure, when present.
@@ -3654,16 +2741,6 @@ experimental_wire! { wire_struct;
         "hostId" => pub host_id: String,
         /// Cause of termination.
         "reason" => pub reason: HostExitReason,
-    }
-
-    /// Runtime identity of one foreground publication.
-    pub(crate) struct HostForegroundSessionPublication {
-        /// Identity of this publication, including repeated selection of the same session.
-        "selectionId" => pub selection_id: i64,
-        /// Canonical session incarnation admitted by this publication.
-        "sessionGeneration" => pub session_generation: i64,
-        /// Session displayed by this view.
-        "sessionId" => pub session_id: SessionId,
     }
 
     /// A request to select a session in the controller's user interface.
@@ -3680,15 +2757,6 @@ experimental_wire! { wire_struct;
         "error" if is_none => pub error: Option<String>,
         /// Whether the controller selected the requested SDK session or cleared its selection.
         "success" => pub success: bool,
-    }
-
-    /// Outcome of an explicit foreground publication or conditional clear.
-    pub(crate) struct HostForegroundSessionUpdate {
-        /// False when the expected publication or session incarnation has changed.
-        "applied" => pub applied: bool,
-        /// New identity when returnPublication is enabled.
-        #[doc(hidden)]
-        "publication" if is_none => pub(crate) publication: Option<HostForegroundSessionPublication>,
     }
 
     /// Foreground-session inputs for a locally discoverable background host.
@@ -3783,64 +2851,6 @@ experimental_wire! { wire_struct;
         "token" if is_none => pub token: Option<String>,
     }
 
-    /// Authorization URL from a specific host-driven MCP OAuth flow.
-    pub(crate) struct HostMcpOauthAuthorizationUrlRequest {
-        /// URL the application presents to the user.
-        "authorizationUrl" => pub authorization_url: String,
-        /// Identifier of the active host-driven flow.
-        "flowId" => pub flow_id: String,
-        /// Canonical native session identifier.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Progress from a specific host-driven MCP OAuth flow.
-    pub(crate) struct HostMcpOauthFlowStatusRequest {
-        /// Identifier of the active host-driven flow.
-        "flowId" => pub flow_id: String,
-        /// Optional explanation for the status.
-        "message" => pub message: Option<String>,
-        /// Optional serialized flow details.
-        "payloadJson" => pub payload_json: Option<String>,
-        /// Canonical native session identifier.
-        "sessionId" => pub session_id: SessionId,
-        /// Runtime OAuth flow status.
-        "status" => pub status: String,
-    }
-
-    /// An MCP OAuth store operation on the application's registered store.
-    pub(crate) struct HostMcpOauthStoreRequest {
-        /// Arguments for that store method.
-        "args" => pub args: serde_json::Value,
-        /// Store method already selected by the runtime's OAuth store implementation.
-        "method" => pub method: String,
-        /// Canonical native session identifier.
-        "sessionId" => pub session_id: SessionId,
-        /// Application store identifier from the host-driven flow.
-        "storeId" => pub store_id: String,
-    }
-
-    /// The application store's response to a read or write.
-    pub(crate) struct HostMcpOauthStoreResult {
-        /// Store failure text.
-        "error" if is_none => pub error: Option<String>,
-        /// Whether the store operation succeeded.
-        "ok" => pub ok: bool,
-        /// Successful store result, including null for an absent grant.
-        "value" if is_none => pub value: Option<serde_json::Value>,
-    }
-
-    /// A runtime request for an application memory snapshot.
-    pub(crate) struct HostMemorySnapshotRequest {
-        /// Include the application's detailed memory information.
-        "captureFullMemory" => pub capture_full_memory: bool,
-    }
-
-    /// Memory information returned by the original application.
-    pub(crate) struct HostMemorySnapshotResult {
-        /// Application memory snapshot, or null when no snapshot is available.
-        "snapshot" => pub snapshot: Option<String>,
-    }
-
     /// One non-prompting host-policy decision requested before the runtime invokes the Assisted Permissions judge.
     pub struct HostPolicyPreCheckRequest {
         /// Agent mode captured for the request, when available.
@@ -3931,80 +2941,9 @@ experimental_wire! { wire_struct;
         "workingDirectory" => pub working_directory: String,
     }
 
-    /// Release a session retention lease from its original controller connection.
-    pub(crate) struct HostReleaseSessionRetentionRequest {
-        /// Runtime lease identifier from host.retainSession.
-        "retentionId" => pub retention_id: i64,
-        /// Session associated with the lease.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Whether the caller released its session retention lease.
-    pub(crate) struct HostReleaseSessionRetentionResult {
-        /// False for an unknown, foreign, or already released lease.
-        "released" => pub released: bool,
-    }
-
     /// A session retained by the original runtime controller.
     pub(crate) struct HostRetainSessionRequest {
         /// Existing local session to retain independently of foreground selection.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// A connection-owned session retention lease.
-    pub(crate) struct HostRetainSessionResult {
-        /// Runtime lease identifier, released automatically when its connection closes.
-        "retentionId" => pub retention_id: i64,
-    }
-
-    /// The application rendered the original failure.
-    pub(crate) struct HostSessionCleanupErrorRendered {
-        /// Rendered cleanup error or a native error from failed rendering.
-        "kind" => pub kind: HostSessionCleanupErrorRenderedKind,
-        /// Original failure text, sanitized by the runtime before publication.
-        "message" => pub message: String,
-    }
-
-    /// An error from the native callback boundary while rendering a cleanup failure.
-    pub(crate) struct HostSessionCleanupRenderingFailure {
-        /// The boundary error's cause, when present.
-        "cause" => pub cause: Option<Box<HostSessionCleanupRenderingFailure>>,
-        /// Native callback error discriminator.
-        #[doc(hidden)]
-        "kind" => pub(crate) kind: HostSessionCleanupRenderingFailureKind,
-        /// Boundary error message.
-        "message" => pub message: String,
-        /// Native callback status.
-        "status" => pub status: String,
-    }
-
-    /// Rendering the original application error failed.
-    pub(crate) struct HostSessionCleanupErrorRenderingFailure {
-        /// Rendered cleanup error or a native error from failed rendering.
-        "kind" => pub kind: HostSessionCleanupErrorRenderingFailureKind,
-        /// Native boundary error from the failed rendering operation.
-        #[doc(hidden)]
-        "secondary" => pub(crate) secondary: HostSessionCleanupRenderingFailure,
-    }
-
-    /// An application cleanup request within the runtime-owned session close operation.
-    pub(crate) struct HostSessionCleanupRequest {
-        /// Whether session-end hooks may finish independently of the caller.
-        "detachSessionEndHooks" => pub detach_session_end_hooks: bool,
-        /// Canonical public session identifier.
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Result of application cleanup before native shutdown.
-    pub(crate) struct HostSessionCleanupResult {
-        /// Application shutdown failure bound to its original native session generation.
-        #[doc(hidden)]
-        "facadeShutdownFailure" if is_none => pub(crate) facade_shutdown_failure: Option<HostSessionCleanupFailure>,
-    }
-
-    /// A request to release application references after canonical session shutdown.
-    pub(crate) struct HostSessionClosedRequest {
-        /// Canonical public session identifier.
         "sessionId" => pub session_id: SessionId,
     }
 
@@ -4051,18 +2990,6 @@ experimental_wire! { wire_struct;
         "handoffId" => pub handoff_id: String,
     }
 
-    /// The foreground selection already made by the original runtime controller.
-    pub(crate) struct HostSetForegroundSessionRequest {
-        /// Clear only this matching publication and session incarnation. Requires a null sessionId.
-        #[doc(hidden)]
-        "expectedPublication" if is_none => pub(crate) expected_publication: Option<HostForegroundSessionPublication>,
-        /// Return a new publication identity for conditional cleanup. Requires a non-null sessionId. Defaults to false.
-        #[doc(hidden)]
-        "returnPublication" if is_none => pub(crate) return_publication: Option<bool>,
-        /// Existing local session, or null to clear the foreground selection.
-        "sessionId" => pub session_id: Option<SessionId>,
-    }
-
     /// Changes remote session creation admission without disconnecting clients.
     pub struct HostSetSessionCreationPolicyRequest {
         /// After acknowledgement, subsequent remote creation admissions use this policy. Already-admitted requests may finish.
@@ -4105,29 +3032,6 @@ experimental_wire! { wire_struct;
         "token" if is_none => pub token: Option<String>,
         /// Actual bound WebSocket URL, including the allocated port.
         "url" if is_none => pub url: Option<String>,
-    }
-
-    /// Resolved attribution and policy for an application-owned runtime.
-    pub(crate) struct HostTelemetryOptions {
-        /// First-party client type: cli-interactive, cli-prompt, cli-acp, or cli-server.
-        "clientType" => pub client_type: String,
-        /// Whether this application has staff configuration.
-        "configStaff" => pub config_staff: bool,
-        /// Whether a custom model provider disables first-party uploads.
-        "hasCustomProvider" => pub has_custom_provider: bool,
-        /// Whether this application runs in server mode.
-        "serverMode" => pub server_mode: bool,
-        /// Whether streamer mode disables sensitive diagnostics.
-        "streamerMode" => pub streamer_mode: bool,
-    }
-
-    /// Application facts for the runtime-owned process telemetry pipeline.
-    pub(crate) struct HostTelemetryConfiguration {
-        /// Runtime telemetry service configuration serialized by the host.
-        "hostConfigJson" => pub host_config_json: String,
-        /// Resolved application telemetry policy and attribution.
-        #[doc(hidden)]
-        "options" => pub(crate) options: HostTelemetryOptions,
     }
 
     /// Selects a transport owned by this SDK connection.
@@ -4243,22 +3147,6 @@ experimental_wire! { wire_struct;
         "projectPath" if is_none => pub project_path: Option<String>,
     }
 
-    /// Explicit discovery arguments for one location, supplied by the caller rather than derived from a session.
-    pub(crate) struct InstructionsDiscoverRepoSourcesRequest {
-        /// Extra directories to scan alongside instruction directories configured in the runtime environment.
-        "additionalDirs" if is_none => pub additional_dirs: Option<Vec<String>>,
-        /// Copilot configuration directory for user-level sources. An omitted or empty value uses the server's configuration home.
-        "configDir" if is_none => pub config_dir: Option<String>,
-        /// Working directory whose instruction sources should also be included. Omission adds no separate working-directory scope.
-        "cwdPath" if is_none => pub cwd_path: Option<String>,
-        /// When true, also discover instruction files nested below the location.
-        "enableChildInstructions" if is_none => pub enable_child_instructions: Option<bool>,
-        /// When true, include the sources a command-line host reads. Hosts that are not the CLI omit it.
-        "isCli" if is_none => pub is_cli: Option<bool>,
-        /// Repository location to discover. An empty string selects no repository scope; cwdPath can still supply working-directory sources.
-        "location" => pub location: String,
-    }
-
     /// Optional project paths to include in instruction discovery.
     pub struct InstructionsDiscoverRequest {
         /// Optional configuration root for personal instructions and plugins. Omission retains the connection's root.
@@ -4297,16 +3185,6 @@ experimental_wire! { wire_struct;
         "schema" => pub schema: serde_json::Value,
         /// Optional strict enforcement setting for OpenAI providers. Omitted uses the provider default. Anthropic always enforces its supported schema subset.
         "strict" if is_none => pub strict: Option<bool>,
-    }
-
-    /// Cursor-based request for experimental runtime lifecycle diagnostic events. The default max is 100 (maximum 500); the default waitMs is zero (maximum 30000).
-    pub(crate) struct LifecycleDiagnosticsReadRequest {
-        /// Opaque cursor returned by an earlier lifecycle diagnostics read. Omit to start at the oldest retained event.
-        "cursor" if is_none => pub cursor: Option<String>,
-        /// Maximum number of events to return, from 1 through 500. Omit for 100.
-        "max" if is_none => pub max: Option<i64>,
-        /// Maximum time in milliseconds to wait for a new event, from 0 through 30000.
-        "waitMs" if is_none => pub wait_ms: Option<i32>,
     }
 
     /// Set to terminate the response with a transport-level failure. Implies end-of-stream; any further chunks for this requestId are ignored.
@@ -4795,14 +3673,6 @@ experimental_wire! { wire_struct;
         "planReasoningEffort" if is_none => pub plan_reasoning_effort: Option<String>,
         /// Whether leaving plan mode should restore the session's previous model.
         "restorePlanModel" if is_none => pub restore_plan_model: Option<bool>,
-    }
-
-    /// Input for utility-model session name generation.
-    pub(crate) struct NameGenerateRequest {
-        /// Whether a user explicitly requested the name. Defaults to false.
-        "manual" if is_none => pub manual: Option<bool>,
-        /// Conversation text from which to derive a name.
-        "userMessage" => pub user_message: String,
     }
 
     /// Auto-generated session summary to apply as the session's name when no user-set name exists.
@@ -5376,72 +4246,6 @@ experimental_wire! { wire_struct;
         "handle" => pub handle: String,
     }
 
-    /// One atomic edit of an allowed top-level repository setting.
-    pub(crate) struct RepoSettingsEditRequest {
-        /// One canonical top-level repository setting that the allowlist permits.
-        "key" => pub key: String,
-        /// Set a scalar, add or remove a string list item, or remove the setting. The handler rejects a missing or incompatible value.
-        #[doc(hidden)]
-        "operation" => pub(crate) operation: SettingsEditOperation,
-        /// Absolute path of the repository root.
-        "repoRoot" => pub repo_root: String,
-        /// Shared or local repository settings file.
-        #[doc(hidden)]
-        "scope" => pub(crate) scope: RepoSettingsEditScope,
-        /// Required boolean, string or number for set, required string for add-item and remove-item, and forbidden for remove. The runtime rejects all other JSON values.
-        "value" if is_none => pub value: Option<serde_json::Value>,
-    }
-
-    /// Which repository settings file to read.
-    pub(crate) struct RepoSettingsReadRawRequest {
-        /// Absolute path of the repository root.
-        "repoRoot" => pub repo_root: String,
-        /// Use repo for shared settings or local for settings.local.json. Other scopes are rejected.
-        "scope" => pub scope: String,
-    }
-
-    /// Parsed repository settings without normalization or layering.
-    pub(crate) struct RepoSettingsReadRawResult {
-        /// Stored JSON values after the existing JSONC parser and prototype-safety checks. Empty when the file is missing, blank, or invalid.
-        "config" => pub config: serde_json::Value,
-        /// True when the file exists but did not parse, so `config` is empty for that reason rather than because nothing is set.
-        "invalid" => pub invalid: bool,
-    }
-
-    /// The complete set of repository-overridable settings to store.
-    pub(crate) struct RepoSettingsWriteAllRequest {
-        /// Absolute path of the repository root.
-        "repoRoot" => pub repo_root: String,
-        /// Use repo for shared settings or local for settings.local.json. Other scopes are rejected.
-        "scope" => pub scope: String,
-        /// Object of allowed settings to store. Missing allowlisted keys are removed. Other input keys are ignored, while unknown stored keys are preserved.
-        "settings" => pub settings: serde_json::Value,
-    }
-
-    /// One key to write or remove in a repository settings file.
-    pub(crate) struct RepoSettingsWriteKeyRequest {
-        /// True to remove the key instead of writing it.
-        "delete" if is_none => pub delete: Option<bool>,
-        /// Canonical top-level key permitted by the repository settings allowlist.
-        "key" => pub key: String,
-        /// Absolute path of the repository root.
-        "repoRoot" => pub repo_root: String,
-        /// Use repo for shared settings or local for settings.local.json. Other scopes are rejected.
-        "scope" => pub scope: String,
-        /// Value to validate and write. Required unless delete is true; a null value is validated, not treated as deletion.
-        "value" if is_none => pub value: Option<serde_json::Value>,
-    }
-
-    /// Reads only the trusted repository contribution to one resource disable list.
-    pub(crate) struct RepositoryDisabledNamesRequest {
-        /// Host paths and environment that select the user document.
-        "context" => pub context: UserSettingsHostContext,
-        /// Resource disable list to inspect.
-        "key" => pub key: RepositoryDisabledKey,
-        /// Directory whose repository and persisted trust determine the overlay.
-        "workingDirectory" => pub working_directory: String,
-    }
-
     /// Provider-native structured output format. JSON Schema is forwarded without rewriting or validating the schema or the generated output.
     pub struct ResponseFormat {
         /// JSON Schema and provider options for the turn's output.
@@ -5530,12 +4334,6 @@ experimental_wire! { wire_struct;
         "sessionLifecycleMode" if is_none => pub session_lifecycle_mode: Option<SessionLifecycleMode>,
         /// Working directory for host defaults and relative launcher paths; does not change process cwd.
         "workingDirectory" if is_none => pub working_directory: Option<String>,
-    }
-
-    /// Forwards the runtime's own `tracing` records to the calling host.
-    pub(crate) struct RuntimeLogForwardRequest {
-        /// The most verbose record level to forward when forwarding starts.
-        "maxLevel" => pub max_level: FileLogLevel,
     }
 
     /// An authorization URL for the host browser.
@@ -5794,34 +4592,6 @@ experimental_wire! { wire_struct;
         "message" => pub message: String,
         /// Internal delivery options, including passive policy.
         "options" if is_none => pub options: Option<serde_json::Value>,
-    }
-
-    /// A settings value to redact before showing it.
-    pub(crate) struct SettingsRedactValueForDisplayRequest {
-        /// Where the value sits in the settings tree, which decides which parts of it are secret.
-        "basePath" => pub base_path: Vec<String>,
-        /// The value to redact.
-        "value" => pub value: serde_json::Value,
-    }
-
-    /// A settings value with its secret-bearing parts replaced.
-    pub(crate) struct SettingsRedactValueForDisplayResult {
-        /// The value with every secret-bearing part replaced by a redacted placeholder.
-        "value" => pub value: serde_json::Value,
-    }
-
-    /// One key to remove from a settings file, named exactly as it appears in the file.
-    pub(crate) struct SettingsRemoveRawKeyRequest {
-        /// Absolute path of the settings file to edit.
-        "filePath" => pub file_path: String,
-        /// The key to remove, spelled as it appears in the file. It need not be a recognized setting: this exists to remove keys the loader rejected.
-        "rawKey" => pub raw_key: String,
-    }
-
-    /// The outcome of the settings-file edit.
-    pub(crate) struct SettingsRemoveRawKeyResult {
-        /// `ok` when the edit completed, including an absent key. `invalid` means the existing file could not be parsed and remained unchanged.
-        "status" => pub status: String,
     }
 
     /// User-requested shell execution cancellation handle.
@@ -6324,34 +5094,10 @@ experimental_wire! { wire_struct;
         "subagents" => pub subagents: Option<SubagentSettingsConfig>,
     }
 
-    /// Internal absolute code-change totals reported by the owning host.
-    pub(crate) struct UsageSetCodeChangesRequest {
-        /// Absolute changed-file count; omission preserves the previous count.
-        "filesCount" if is_none => pub files_count: Option<f64>,
-        /// Absolute added-line total, replacing the previous reading.
-        "linesAdded" => pub lines_added: f64,
-        /// Absolute removed-line total, replacing the previous reading.
-        "linesRemoved" => pub lines_removed: f64,
-    }
-
     /// Desired sharing status for the session.
     pub struct VisibilitySetRequest {
         /// Sharing status to apply. "repo" makes the session visible to repository readers; "unshared" restricts it to the creator and collaborators.
         "status" => pub status: SessionVisibilityStatus,
-    }
-
-    /// Explicit GitHub-account approvals for MCP servers supplied by the runtime owner.
-    pub(crate) struct HostPrepareMcpGitHubAuthRequest {
-        /// Unprepared explicit MCP server configuration, serialized as JSON.
-        "additionalConfigJson" => pub additional_config_json: String,
-        /// Explicit server-name and approved-origin pairs from the application.
-        "specifications" => pub specifications: Vec<String>,
-    }
-
-    /// Remaining MCP configuration after the canonical runtime records GitHub-account approvals.
-    pub(crate) struct HostPrepareMcpGitHubAuthResult {
-        /// Explicit MCP configuration after approved servers move into native grant storage.
-        "additionalConfigJson" => pub additional_config_json: String,
     }
 
     /// Request ID of a pending `user_input.requested` event and the user's response.
@@ -6361,20 +5107,6 @@ experimental_wire! { wire_struct;
         /// The unique request ID from the user_input.requested event
         "requestId" => pub request_id: RequestId,
         "response" => pub response: UIUserInputResponseWithImages,
-    }
-
-    /// A typed request to the original host's retained persistence resources.
-    pub(crate) struct PersistenceBarrierParams {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-        /// Resource barrier to await.
-        "phase" => pub phase: SessionPersistenceBarrierPhase,
-        /// Runtime-assigned identity for this flush, independent of concurrent flushes.
-        "operationId" => pub operation_id: String,
-        /// Whether the original writer must persist an otherwise empty session.
-        "force" => pub force: bool,
-        /// Native flush failure, combined with retained callback failures at completion.
-        "nativeFailure" if is_none => pub native_failure: Option<String>,
     }
 }
 
@@ -6417,27 +5149,6 @@ wire_struct! {
         "kind" => pub kind: AgentsCreateFileResultErrorKind,
         /// The error message to show to the author.
         "message" => pub message: String,
-    }
-
-    /// Parsing and MCP configuration materialization succeeded.
-    pub(crate) struct AgentsParseMarkdownResultSuccess {
-        /// The authored values with parser defaults applied.
-        #[doc(hidden)]
-        "agent" => pub(crate) agent: ParsedAgentMarkdown,
-        /// Agent Markdown validation outcome.
-        "kind" => pub kind: AgentsParseMarkdownResultSuccessKind,
-        /// Warnings for ignored or unsupported fields, in parser order.
-        "warnings" => pub warnings: Vec<String>,
-    }
-
-    /// Parsing or MCP configuration materialization failed.
-    pub(crate) struct AgentsParseMarkdownResultError {
-        /// Agent Markdown validation outcome.
-        "kind" => pub kind: AgentsParseMarkdownResultErrorKind,
-        /// The complete error message, including all validation issues.
-        "message" => pub message: String,
-        /// Empty on failure, matching the parser's legacy result.
-        "warnings" => pub warnings: Vec<String>,
     }
 
     /// Connect directly to an AHP WebSocket endpoint.
@@ -6711,18 +5422,6 @@ wire_struct! {
     pub struct EmbedderAgentRegistrySpawnResultUnexpected {
         /// Controller delegate result or error classification.
         "kind" => pub kind: EmbedderAgentRegistrySpawnResultUnexpectedKind,
-    }
-
-    /// Runtime-owned wire payload for a server-to-client hook callback invocation.
-    pub(crate) struct HookInvokeRequest {
-        "hookType" => pub hook_type: HookType,
-        "input" => pub input: serde_json::Value,
-        "sessionId" => pub session_id: SessionId,
-    }
-
-    /// Optional output returned by an SDK callback hook.
-    pub(crate) struct HookInvokeResponse {
-        "output" if is_none => pub output: Option<serde_json::Value>,
     }
 
     /// Listener readiness, returned only after binding and the supervised participant's SDK handshake.
@@ -7680,9 +6379,6 @@ experimental_wire! { empty_record;
 
     /// Empty acknowledgement for a completed host lifecycle operation.
     pub struct AzureMlDiscardResult {}
-
-    /// Acknowledges completion of one original-host persistence barrier.
-    pub(crate) struct PersistenceBarrierResult {}
 }
 
 /// Parameters for one connection-owned Entra acquisition callback.
@@ -7911,22 +6607,6 @@ impl FetchSendResultFile {
         }
         serializer.serialize_str("file")
     }
-}
-
-/// A cleanup failure whose attribution the runtime verifies before publication.
-#[doc = experimental_type_docs!()]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct HostSessionCleanupFailure {
-    /// Rendered application error.
-    #[doc(hidden)]
-    pub(crate) failure: HostSessionCleanupError,
-    /// Original native resource generation.
-    pub generation: String,
-    /// Native resource of the application facade.
-    pub native_session_id: String,
-    /// Original application binding token.
-    pub registration_token: String,
 }
 
 request_options! {
@@ -8213,10 +6893,6 @@ pub type ConnectorSessionAccountResult = Option<ConnectorSessionAccount>;
 #[doc = experimental_type_docs!()]
 pub type HostAuthenticateResult = Option<HostAuthenticationResult>;
 
-/// Null by default, or the outcome of an explicit publication or conditional clear.
-#[doc = experimental_type_docs!()]
-pub(crate) type HostSetForegroundSessionResult = Option<HostForegroundSessionUpdate>;
-
 /// HTTP headers as a map from lowercased header name to a list of values. Multi-valued headers (e.g. Set-Cookie) preserve all values.
 #[doc = experimental_type_docs!()]
 pub type LlmInferenceHeaders = HashMap<String, Vec<String>>;
@@ -8233,21 +6909,11 @@ pub type UIElicitationResponseContent = HashMap<String, serde_json::Value>;
 #[doc = experimental_type_docs!()]
 pub type AhpConnectionsAuthenticateResult = Vec<AhpConnectionResourceAuthResult>;
 
-/// Whether each matching unconsumed handle was removed, in request order.
-#[doc = experimental_type_docs!()]
-pub(crate) type CatalogReleaseHandlesResult = Vec<bool>;
-
 experimental_wire! { untagged_enum;
     /// Indicates whether the command was accepted into the local execution queue.
     pub enum EnqueueCommandResult {
         AcceptedEnqueueCommandResult(AcceptedEnqueueCommandResult),
         UnsupportedEnqueueCommandResult(UnsupportedEnqueueCommandResult),
-    }
-
-    /// The validated metadata or the existing model-generation error.
-    pub(crate) enum AgentMetadataGenerationResult {
-        Success(AgentMetadataGenerationResultSuccess),
-        Error(AgentMetadataGenerationResultError),
     }
 
     /// Outcome of an agentRegistry.spawn call.
@@ -8262,12 +6928,6 @@ experimental_wire! { untagged_enum;
     pub enum AgentsCreateFileResult {
         Success(AgentsCreateFileResultSuccess),
         Error(AgentsCreateFileResultError),
-    }
-
-    /// The parser outcome, including warnings or an accumulated validation error.
-    pub(crate) enum AgentsParseMarkdownResult {
-        Success(AgentsParseMarkdownResultSuccess),
-        Error(AgentsParseMarkdownResultError),
     }
 
     /// Transport selected for an outgoing connection.
@@ -8455,12 +7115,6 @@ experimental_wire! { untagged_enum;
     pub enum HostAgentRegistryPrepareSpawnResult {
         Prepared(HostAgentRegistrySpawnPrepared),
         ValidationError(AgentRegistrySpawnValidationError),
-    }
-
-    /// A rendered application shutdown error.
-    pub(crate) enum HostSessionCleanupError {
-        Rendered(HostSessionCleanupErrorRendered),
-        RenderingFailure(HostSessionCleanupErrorRenderingFailure),
     }
 
     /// Local disk requirement evaluation.
@@ -8747,68 +7401,6 @@ experimental_wire! { closed_enum;
         Dev => "dev",
         /// Release package.
         Release => "release",
-    }
-
-    /// Initial requested CLI launch intent, not the eventual selection.
-    pub(crate) enum CafeMetricsLaunchScenario {
-        /// Intentional new session.
-        Fresh => "fresh",
-        /// Explicit resume or continue.
-        Resume => "resume",
-        /// Undecided startup selection.
-        Picker => "picker",
-        /// Explicit remote entry.
-        Remote => "remote",
-        /// Restart manifest.
-        Restart => "restart",
-        /// Intent unavailable.
-        UnknownValue => "unknown",
-    }
-
-    /// Terminal resume outcome.
-    pub(crate) enum CafeMetricsResumeOutcome {
-        /// Resumed.
-        Success => "success",
-        /// Recovered and resumed.
-        Recovered => "recovered",
-        /// Resume failed.
-        Failed => "failed",
-        /// No session found.
-        NotFound => "not_found",
-    }
-
-    /// Bounded resume reason, without error text.
-    pub(crate) enum CafeMetricsResumeReason {
-        /// No detail.
-        None => "none",
-        /// Recovered event log.
-        LogRecovered => "log_recovered",
-        /// Corrupt event log.
-        LogCorrupt => "log_corrupt",
-        /// Legacy format.
-        LegacyFormat => "legacy_format",
-        /// Recovery I/O failed.
-        RecoveryIo => "recovery_io",
-        /// Hydration failed.
-        Hydration => "hydration",
-        /// Construction failed.
-        Construction => "construction",
-        /// Queue restore failed.
-        Queue => "queue",
-        /// Session not found.
-        NotFound => "not_found",
-    }
-
-    /// Last resume phase.
-    pub(crate) enum CafeMetricsResumeStage {
-        /// Read the event log.
-        EventLog => "event_log",
-        /// Construct the session.
-        Construction => "construction",
-        /// Restore the queue.
-        QueueRestore => "queue_restore",
-        /// Resume complete.
-        Complete => "complete",
     }
 
     /// Reason startup was refused.
@@ -9297,38 +7889,6 @@ experimental_wire! { closed_enum;
         Dark => "dark",
     }
 
-    /// Final acceptance-only upload outcome.
-    pub(crate) enum FeedbackUploadStatus {
-        /// Accepted for processing, not necessarily processed.
-        Accepted => "accepted",
-        /// Failed, possibly after partial transmission.
-        Failed => "failed",
-        /// Canceled locally, not proof of remote erasure.
-        Canceled => "canceled",
-    }
-
-    /// Current phase of the archive upload.
-    pub(crate) enum FeedbackUploadPhase {
-        /// Waiting to start.
-        Created => "created",
-        /// Opening and hashing the saved archive.
-        Packaging => "packaging",
-        /// Creating the remote job.
-        CreatingJob => "creating_job",
-        /// Sending archive parts.
-        StagingBlocks => "staging_blocks",
-        /// Requesting service acceptance.
-        CompletingJob => "completing_job",
-        /// Stopping upload work.
-        Canceling => "canceling",
-        /// Accepted for processing.
-        Accepted => "accepted",
-        /// Upload failed.
-        Failed => "failed",
-        /// Upload canceled locally.
-        Canceled => "canceled",
-    }
-
     /// Identifies a local filesystem failure, not a network failure or retry decision.
     pub enum FetchFileErrorKind {
         FileSystem => "fileSystem",
@@ -9597,14 +8157,6 @@ experimental_wire! { closed_enum;
         Immediate => "immediate",
     }
 
-    /// Which repository settings file to edit.
-    pub(crate) enum RepoSettingsEditScope {
-        /// The shared repository settings file.
-        Repo => "repo",
-        /// The local repository settings file.
-        Local => "local",
-    }
-
     /// A session-scoped sandbox transition applied while handling a slash command
     pub enum SandboxSessionChange {
         /// The sandbox is off for the rest of this session; nothing was persisted and a new session starts from saved and managed policy.
@@ -9701,10 +8253,6 @@ experimental_wire! { closed_enum;
 }
 
 constant_enum! {
-    /// Agent metadata generation outcome.
-    pub(crate) enum AgentMetadataGenerationResultSuccessKind { Success => "success" },
-    pub(crate) enum AgentMetadataGenerationResultErrorKind { Error => "error" }
-
     /// Discriminator: child_process.spawn itself failed
     pub enum AgentRegistrySpawnErrorKind { SpawnError => "spawn-error" }
 
@@ -9720,10 +8268,6 @@ constant_enum! {
     /// Agent file creation outcome.
     pub enum AgentsCreateFileResultSuccessKind { Success => "success" },
     pub enum AgentsCreateFileResultErrorKind { Error => "error" }
-
-    /// Agent Markdown validation outcome.
-    pub(crate) enum AgentsParseMarkdownResultSuccessKind { Success => "success" },
-    pub(crate) enum AgentsParseMarkdownResultErrorKind { Error => "error" }
 
     /// Outgoing AHP transport discriminator.
     pub enum AhpConnectionTransportDirectKind { Direct => "direct" },
@@ -9871,13 +8415,6 @@ constant_enum! {
 
     /// Discriminator for successful pure validation, not launch authorization.
     pub enum HostAgentRegistrySpawnPreparedKind { Prepared => "prepared" }
-
-    /// Rendered cleanup error or a native error from failed rendering.
-    pub(crate) enum HostSessionCleanupErrorRenderedKind { Rendered => "rendered" },
-    pub(crate) enum HostSessionCleanupErrorRenderingFailureKind { RenderingFailure => "renderingFailure" }
-
-    /// A callback failed at the Node native boundary.
-    pub(crate) enum HostSessionCleanupRenderingFailureKind { Napi => "napi" }
 
     /// Constant value. Always "github".
     pub enum InstalledPluginSourceGitHubSource { GitHub => "github" }
@@ -10257,35 +8794,6 @@ experimental_wire! { shared_wire_struct;
         "leaseId" => pub lease_id: String,
     }
 
-    /// The HTTP outcome of reading a cloud task, rather than the task alone. A 404 arrives here as a non-ok result with `statusCode` 404, not as an error, so a caller can tell an absent task apart from a failed call.
-    pub(crate) struct CloudTasksGetResult,
-    pub(crate) struct CloudTasksGetSessionResult {
-        /// Categorised failure kind, when the call failed.
-        "errorKind" if is_none => pub error_kind: Option<String>,
-        /// Human-readable failure explanation, when the call failed.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-        /// The error body the API returned, preserved verbatim so a host can surface the service's own message.
-        "errorPayloadJson" if is_none => pub error_payload_json: Option<String>,
-        /// Whether the API returned the task successfully.
-        "ok" => pub ok: bool,
-        /// The task record, as returned by the API. Present only when `ok` is true; a caller parses it itself because the runtime does not narrow the API's own shape.
-        "payloadJson" if is_none => pub payload_json: Option<String>,
-        /// HTTP status code of the response, when one was received.
-        "statusCode" if is_none => pub status_code: Option<i32>,
-    }
-
-    /// The sharing status a cloud task carries after the call. Read `credentialResolved` first: when it is false no request was attempted at all, which is a different outcome from a request the service declined.
-    pub(crate) struct CloudTasksSharingStatusResult,
-    pub(crate) struct CloudTasksGetSharingStatusResult,
-    pub(crate) struct CloudTasksSetSharingStatusResult {
-        /// Whether a credential could be resolved for the supplied `authInfo` at all. When false no request was attempted and every other field is absent, which a caller must not report as a transport failure: the account simply has no usable credential.
-        "credentialResolved" => pub credential_resolved: bool,
-        /// Whether the service returned the task successfully. Meaningful only when `credentialResolved` is true.
-        "ok" => pub ok: bool,
-        /// The task's sharing status, as the service reported it. Absent when the call did not succeed, and also when the service returned a task that carries no sharing status at all. It is a free-form string rather than a closed set because the service owns these values; a caller that only understands some of them should treat an unrecognized one as unknown rather than as an error.
-        "sharingStatus" if is_none => pub sharing_status: Option<String>,
-    }
-
     /// Eligible accounts.
     pub struct ConnectorDiscoveryAccountList,
     pub struct ConnectorsGetAccountsResult {
@@ -10322,32 +8830,6 @@ experimental_wire! { shared_wire_struct;
         "revision" => pub revision: i64,
     }
 
-    /// Feedback upload destination resolved from the connection's credential environment. Exactly one field is present.
-    pub(crate) struct FeedbackUploadConfigurationResult,
-    pub(crate) struct FeedbackUploadGetConfigurationResult {
-        /// Validated feedback upload service origin.
-        "apiUrl" if is_none => pub api_url: Option<String>,
-        /// Fixed safe text that explains why the configured destination is invalid.
-        "errorMessage" if is_none => pub error_message: Option<String>,
-    }
-
-    /// Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.
-    pub(crate) struct FeedbackUploadSnapshot,
-    pub(crate) struct FeedbackUploadStartResult,
-    pub(crate) struct FeedbackUploadStartForAccountResult,
-    pub(crate) struct FeedbackUploadReadResult {
-        /// Opaque identifier scoped to the owning connection.
-        "operationId" => pub operation_id: String,
-        /// Present exactly when the operation is terminal.
-        #[doc(hidden)]
-        "outcome" if is_none => pub(crate) outcome: Option<FeedbackUploadOutcome>,
-        /// Current local upload progress.
-        #[doc(hidden)]
-        "progress" => pub(crate) progress: FeedbackUploadProgress,
-        /// Monotonically increasing revision of the local snapshot.
-        "revision" => pub revision: i64,
-    }
-
     /// Read-only state health for hosts that report recovery problems or first-launch status.
     pub struct GlobalStateDiagnosticsResult,
     pub struct GlobalStateGetDiagnosticsResult {
@@ -10355,53 +8837,6 @@ experimental_wire! { shared_wire_struct;
         "hasState" => pub has_state: bool,
         /// State file that JSONC recovery cannot read as an object; absent for missing or readable files.
         "unreadablePath" if is_none => pub unreadable_path: Option<String>,
-    }
-
-    /// The host's machine-wide state. Every field is optional because a fresh install has recorded nothing yet, so a reader must treat an absent field as `not yet`, never as a negative answer. Stored credentials are deliberately absent from this shape.
-    pub(crate) struct GlobalStateLoadResult,
-    pub(crate) struct GlobalStateLoadForConfigDirResult {
-        /// Whether the app tip has been shown.
-        "appTipShown" if is_none => pub app_tip_shown: Option<bool>,
-        /// Terminals the user has already been asked to set up, so the host does not ask twice.
-        "askedSetupTerminals" if is_none => pub asked_setup_terminals: Option<Vec<String>>,
-        /// When the Auto-feedback hint was last shown, as an ISO 8601 timestamp. It enforces the once-per-day cap for non-staff users across restarts.
-        "autoFeedbackLastPromptedAt" if is_none => pub auto_feedback_last_prompted_at: Option<String>,
-        /// When the bad-session feedback nudge was last shown, as an ISO 8601 timestamp. It enforces the nudge's roughly monthly cap (weekly for staff) across restarts.
-        "feedbackNudgeLastShownAt" if is_none => pub feedback_nudge_last_shown_at: Option<String>,
-        /// When the host first ran on this machine.
-        "firstLaunchAt" if is_none => pub first_launch_at: Option<String>,
-        /// Plugins installed on this machine.
-        "installedPlugins" if is_none => pub installed_plugins: Option<Vec<InstalledPlugin>>,
-        /// Account used for the most recent sign-in.
-        #[doc(hidden)]
-        "lastLoggedInUser" if is_none => pub(crate) last_logged_in_user: Option<LoggedInUser>,
-        /// Every account the host has signed in to on this machine.
-        #[doc(hidden)]
-        "loggedInUsers" if is_none => pub(crate) logged_in_users: Option<Vec<LoggedInUser>>,
-        /// Whether the one-off cleanup of stored reasoning summaries has run.
-        "reasoningSummariesCleanupDone" if is_none => pub reasoning_summaries_cleanup_done: Option<bool>,
-        /// Models the user selected recently, most recent first.
-        "recentModelIds" if is_none => pub recent_model_ids: Option<Vec<String>>,
-        /// Whether the user declined to trust the sandbox credential proxy CA.
-        "sandboxCredentialProxyCaDeclined" if is_none => pub sandbox_credential_proxy_ca_declined: Option<bool>,
-        /// Whether the sandbox onboarding has been shown.
-        "sandboxOnboardingShown" if is_none => pub sandbox_onboarding_shown: Option<bool>,
-        /// Whether the user is a GitHub or Microsoft staff member, which unlocks internal-only behavior.
-        "staff" if is_none => pub staff: Option<bool>,
-        /// Whether the user was recognized as GitHub staff.
-        "staffGithub" if is_none => pub staff_github: Option<bool>,
-        /// When the staff-only log level migration last ran.
-        "staffLogLevelMigrationAt" if is_none => pub staff_log_level_migration_at: Option<String>,
-        /// Whether the user was recognized as Microsoft staff.
-        "staffMicrosoft" if is_none => pub staff_microsoft: Option<bool>,
-        /// When the staff-only model reset last ran.
-        "staffModelResetAt" if is_none => pub staff_model_reset_at: Option<String>,
-        /// When the staff-only update channel migration last ran.
-        "staffUpdateChannelMigrationAt" if is_none => pub staff_update_channel_migration_at: Option<String>,
-        /// Folders where the user declined the init prompt, so it stays hidden there.
-        "suppressInitFolders" if is_none => pub suppress_init_folders: Option<Vec<String>>,
-        /// Folders the user has marked as trusted.
-        "trustedFolders" if is_none => pub trusted_folders: Option<Vec<String>>,
     }
 
     /// Stable compute identity stored atomically in the canonical settings document.
@@ -10480,13 +8915,6 @@ experimental_wire! { shared_wire_struct;
     pub struct InstructionsGetDiscoveryPathsResult {
         /// Canonical instruction create/discovery files and directories, in priority order
         "paths" => pub paths: Vec<InstructionDiscoveryPath>,
-    }
-
-    /// The prompt the init command runs.
-    pub(crate) struct InstructionsInitPromptResult,
-    pub(crate) struct InstructionsGetInitPromptResult {
-        /// Prompt text authoring repository instructions.
-        "prompt" => pub prompt: String,
     }
 
     /// Runtime catalog entry, including installation and inference metadata.

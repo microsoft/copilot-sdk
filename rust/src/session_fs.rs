@@ -1,6 +1,6 @@
 //! Session filesystem provider — virtualizable filesystem layer over JSON-RPC.
 //!
-//! When [`ClientOptions::session_fs`] is set, the SDK tells the CLI to delegate
+//! When [`crate::ClientOptions::session_fs`] is set, the SDK tells the CLI to delegate
 //! all per-session filesystem operations (`readFile`, `writeFile`, `stat`, ...)
 //! to a [`SessionFsProvider`] registered on each session. This lets host
 //! applications sandbox sessions, project files into in-memory or remote
@@ -17,7 +17,7 @@
 //!
 //! Provider methods return [`Result<T, FsError>`]. The SDK adapts these into
 //! the schema's `{ ..., error: Option<SessionFsError> }` payload, mapping
-//! [`FsErrorKind::NotFound`](crate::session_fs::FsErrorKind::NotFound) to
+//! [`FsErrorKind::NotFound`] to
 //! the wire's `ENOENT` and everything else to `UNKNOWN`.
 //! A [`From<std::io::Error>`] conversion is provided so handlers
 //! backed by [`tokio::fs`](https://docs.rs/tokio/latest/tokio/fs/index.html)

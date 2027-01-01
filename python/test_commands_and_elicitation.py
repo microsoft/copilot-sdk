@@ -11,7 +11,8 @@ from unittest.mock import Mock
 import pytest
 
 from _client_test_helpers import spawned_client
-from copilot import CopilotClient, RuntimeConnection
+from _session_test_helpers import create_approve_all_session, loopback_client
+from copilot import CopilotClient
 from copilot.session import (
     AutoModeSwitchRequest,
     AutoModeSwitchResponse,
@@ -77,9 +78,7 @@ class TestCommands:
     async def test_forwards_commands_in_session_resume_rpc(self):
         """Verifies that commands are serialized in session.resume payload."""
         async with spawned_client() as client:
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
 
             captured: dict = {}
 
@@ -251,9 +250,7 @@ class TestUiElicitation:
 
             client._client.request = mock_request
 
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
             assert session.capabilities == {"ui": {"elicitation": True}}
 
 
@@ -287,9 +284,7 @@ class TestOnElicitationContext:
         async with spawned_client() as client:
             captured = _capture_requests(client)
 
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
             assert session is not None
 
             payload = captured["session.create"]
@@ -328,9 +323,7 @@ class TestOnElicitationContext:
     async def test_sends_mode_callback_flags_on_resume_when_handlers_provided(self):
         """Verifies mode callback flags are sent on session.resume."""
         async with spawned_client() as client:
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
             captured: dict = {}
 
             async def mock_request(method, params, **kwargs):
@@ -541,9 +534,7 @@ class TestOnElicitationContext:
 
 
 def _client_with_session() -> tuple[CopilotClient, CopilotSession]:
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     session = CopilotSession("session-1", Mock())
     client._sessions[session.session_id] = session
     return client, session

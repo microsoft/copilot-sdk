@@ -10,9 +10,7 @@ use copilot_sdk::{
     RequestId, ResumeSessionOptions, SessionId,
 };
 
-use super::support::{
-    DEFAULT_TEST_TOKEN, free_tcp_port, wait_for_event, with_dedicated_e2e_context,
-};
+use super::support::{DEFAULT_TEST_TOKEN, wait_for_event, with_dedicated_e2e_context};
 
 const SHARED_TOKEN: &str = "rust-multi-client-cmd-shared-token";
 
@@ -22,8 +20,7 @@ async fn client_receives_commands_changed_when_another_client_joins_with_command
         "multi_client_commands_elicitation",
         "client_receives_commands_changed_when_another_client_joins_with_commands",
         async |ctx| {
-            let port = free_tcp_port();
-            let server = ctx.start_tcp_server(port, SHARED_TOKEN).await;
+            let (server, port) = ctx.start_tcp_server(SHARED_TOKEN).await;
             let session1 = server
                 .create_session(ctx.approve_all_session_config())
                 .await
@@ -77,8 +74,7 @@ async fn capabilities_changed_fires_when_elicitation_provider_disconnects() {
         "multi_client_commands_elicitation",
         "capabilities_changed_fires_when_elicitation_provider_disconnects",
         async |ctx| {
-            let port = free_tcp_port();
-            let server = ctx.start_tcp_server(port, SHARED_TOKEN).await;
+            let (server, port) = ctx.start_tcp_server(SHARED_TOKEN).await;
             let session1 = server
                 .create_session(ctx.approve_all_session_config())
                 .await

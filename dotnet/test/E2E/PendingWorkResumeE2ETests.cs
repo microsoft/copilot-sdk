@@ -29,11 +29,11 @@ public class PendingWorkResumeE2ETests(E2ETestFixture fixture, ITestOutputHelper
         var originalToolInvocations = 0;
         var resumedToolInvocations = 0;
 
-        await using var server = Ctx.CreateClient(options: new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: SharedToken) });
+        await using var server = Ctx.CreateTcpServerClient(SharedToken);
         await server.StartAsync();
         var runtimePort = GetRuntimePort(server);
 
-        using var suspendedClient = Ctx.CreateClient(options: new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForTcp("127.0.0.1", runtimePort, connectionToken: SharedToken) });
+        using var suspendedClient = Ctx.CreateTcpPeer(runtimePort, SharedToken);
         var session1 = await Ctx.CreateSessionAsync(suspendedClient, new CreateSessionOptions
         {
             Tools = new SessionToolOptions { Definitions = [AIFunctionFactory.Create(ResumePermissionTool, "resume_permission_tool")] },
@@ -60,7 +60,7 @@ public class PendingWorkResumeE2ETests(E2ETestFixture fixture, ITestOutputHelper
 
             await ForceStopAfterSessionLockObservedAsync(suspendedClient, sessionId);
 
-            await using var resumedTcpClient = Ctx.CreateClient(options: new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForTcp("127.0.0.1", runtimePort, connectionToken: SharedToken) });
+            await using var resumedTcpClient = Ctx.CreateTcpPeer(runtimePort, SharedToken);
             var session2 = await Ctx.ResumeSessionAsync(resumedTcpClient, sessionId, new ResumeSessionOptions
             {
                 ContinuePendingWork = true,
@@ -176,12 +176,12 @@ public class PendingWorkResumeE2ETests(E2ETestFixture fixture, ITestOutputHelper
 
         // Write phases outside xUnit's per-test buffer so a host-aborted run retains the last await.
         Console.Error.WriteLine($"Pending-work resume: starting server; disconnectOriginalClient={disconnectOriginalClient}");
-        await using var server = Ctx.CreateClient(options: new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: SharedToken) });
+        await using var server = Ctx.CreateTcpServerClient(SharedToken);
         await server.StartAsync();
         var runtimePort = GetRuntimePort(server);
 
         Console.Error.WriteLine("Pending-work resume: creating original session");
-        using var suspendedClient = Ctx.CreateClient(options: new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForTcp("127.0.0.1", runtimePort, connectionToken: SharedToken) });
+        using var suspendedClient = Ctx.CreateTcpPeer(runtimePort, SharedToken);
         var session1 = await Ctx.CreateSessionAsync(suspendedClient, new CreateSessionOptions
         { Tools = new SessionToolOptions { Definitions = [AIFunctionFactory.Create(BlockingExternalTool, "resume_external_tool")] }, Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } });
         var sessionId = session1.SessionId;
@@ -202,7 +202,7 @@ public class PendingWorkResumeE2ETests(E2ETestFixture fixture, ITestOutputHelper
                 await ForceStopAfterSessionLockObservedAsync(suspendedClient, sessionId);
             }
 
-            await using var resumedClient = Ctx.CreateClient(options: new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForTcp("127.0.0.1", runtimePort, connectionToken: SharedToken) });
+            await using var resumedClient = Ctx.CreateTcpPeer(runtimePort, SharedToken);
 
             // In warm mode the original client still owns the tool registration;
             // re-registering it from the resumed client would cause a name-clash. In
@@ -286,12 +286,12 @@ public class PendingWorkResumeE2ETests(E2ETestFixture fixture, ITestOutputHelper
         var releaseOriginalToolB = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         Console.Error.WriteLine("Parallel pending-work resume: starting server");
-        await using var server = Ctx.CreateClient(options: new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForSpawnedTcp(connectionToken: SharedToken) });
+        await using var server = Ctx.CreateTcpServerClient(SharedToken);
         await server.StartAsync().WaitAsync(PendingWorkTimeout);
         var runtimePort = GetRuntimePort(server);
 
         Console.Error.WriteLine("Parallel pending-work resume: creating original session");
-        using var suspendedClient = Ctx.CreateClient(options: new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForTcp("127.0.0.1", runtimePort, connectionToken: SharedToken) });
+        using var suspendedClient = Ctx.CreateTcpPeer(runtimePort, SharedToken);
         var session1 = await Ctx.CreateSessionAsync(suspendedClient, new CreateSessionOptions
         { Tools = new SessionToolOptions { Definitions = [AIFunctionFactory.Create(BlockingToolA, "pending_lookup_a"), AIFunctionFactory.Create(BlockingToolB, "pending_lookup_b"),] }, Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } }).WaitAsync(PendingWorkTimeout);
         var sessionId = session1.SessionId;
@@ -318,7 +318,7 @@ public class PendingWorkResumeE2ETests(E2ETestFixture fixture, ITestOutputHelper
             releaseOriginalToolB.TrySetResult("ORIGINAL_B_SHOULD_NOT_WIN");
 
             Console.Error.WriteLine("Parallel pending-work resume: resuming session");
-            await using var resumedClient = Ctx.CreateClient(options: new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForTcp("127.0.0.1", runtimePort, connectionToken: SharedToken) });
+            await using var resumedClient = Ctx.CreateTcpPeer(runtimePort, SharedToken);
             var session2 = await Ctx.ResumeSessionAsync(resumedClient, sessionId, new ResumeSessionOptions
             { ContinuePendingWork = true, Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll } }).WaitAsync(PendingWorkTimeout);
 

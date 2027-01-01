@@ -19,6 +19,17 @@ import (
 	"github.com/klauspost/compress/zstd"
 )
 
+func requireNoError(t *testing.T, err error, context ...string) {
+	if err == nil {
+		return
+	}
+	t.Helper()
+	if len(context) == 0 {
+		t.Fatal(err)
+	}
+	t.Fatalf("%s: %v", context[0], err)
+}
+
 func resetGlobals() {
 	setupMu.Lock()
 	defer setupMu.Unlock()
@@ -59,18 +70,14 @@ func TestInstallFallback(t *testing.T) {
 				binaryName, content = runtimeExecutableName(), wrapper
 			}
 			legacyDir := filepath.Join(os.TempDir(), "copilot-sdk", config.Version)
-			if err := os.MkdirAll(legacyDir, 0755); err != nil {
-				t.Fatal(err)
-			}
+			requireNoError(t, os.MkdirAll(legacyDir, 0755))
 			for artifact, data := range map[string][]byte{
 				binaryNameForOS(): cli, runtimeExecutableName(): wrapper, "runtime.node": node,
 			} {
 				if runtime.GOOS != "windows" {
 					data = []byte("legacy")
 				}
-				if err := os.WriteFile(filepath.Join(legacyDir, artifact), data, 0755); err != nil {
-					t.Fatal(err)
-				}
+				requireNoError(t, os.WriteFile(filepath.Join(legacyDir, artifact), data, 0755))
 			}
 
 			path, err := installBundle()
@@ -107,9 +114,7 @@ func TestConfiguredInstallDirPreservesOverridesWithoutUserCache(t *testing.T) {
 		t.Setenv(key, home)
 	}
 	cacheDir, err := os.UserCacheDir()
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	if dir, err := configuredInstallDir(); dir != filepath.Join(cacheDir, "copilot-sdk") || err != nil {
 		t.Fatalf("available user cache: dir=%q err=%v", dir, err)
 	}
@@ -166,9 +171,7 @@ func TestInstallRuntimeWritesRetainedAssets(t *testing.T) {
 	})
 
 	gotWrapper, err := installRuntimeAt(tempDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	installDir := filepath.Dir(gotWrapper)
 	if got, err := os.ReadFile(filepath.Join(installDir, "ripgrep", "bin", "test-platform", "rg")); err != nil || string(got) != "ripgrep" {
 		t.Fatalf("ripgrep content=%q err=%v", got, err)
@@ -190,19 +193,13 @@ func runtimeAssetsArchive(t *testing.T, files map[string]assetFixture) []byte {
 	tarWriter := tar.NewWriter(gzipWriter)
 	for name, fixture := range files {
 		header := &tar.Header{Name: name, Mode: fixture.mode, Size: int64(len(fixture.content)), Typeflag: tar.TypeReg}
-		if err := tarWriter.WriteHeader(header); err != nil {
-			t.Fatal(err)
-		}
+		requireNoError(t, tarWriter.WriteHeader(header))
 		if _, err := tarWriter.Write(fixture.content); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := tarWriter.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := gzipWriter.Close(); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, tarWriter.Close())
+	requireNoError(t, gzipWriter.Close())
 	return buffer.Bytes()
 }
 
@@ -227,9 +224,7 @@ func TestInstallRuntimeWritesAdjacentPairWithoutCLI(t *testing.T) {
 	})
 
 	gotWrapper, err := installRuntimeAt(tempDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	if gotWrapper != filepath.Join(tempDir, "1.2.3", runtimeExecutableName()) {
 		t.Fatalf("RuntimePath() = %q", gotWrapper)
 	}
@@ -465,26 +460,20 @@ func TestInstallAtWritesBinaryAndLicense(t *testing.T) {
 	}
 
 	got, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatalf("read binary: %v", err)
-	}
+	requireNoError(t, err, "read binary")
 	if !bytes.Equal(got, content) {
 		t.Fatalf("binary content mismatch")
 	}
 
 	licensePath := path + ".license"
 	license, err := os.ReadFile(licensePath)
-	if err != nil {
-		t.Fatalf("read license: %v", err)
-	}
+	requireNoError(t, err, "read license")
 	if string(license) != "license" {
 		t.Fatalf("license content mismatch")
 	}
 
 	gotHash, err := hashFile(path)
-	if err != nil {
-		t.Fatalf("hash file: %v", err)
-	}
+	requireNoError(t, err, "hash file")
 	if !bytes.Equal(gotHash, hash[:]) {
 		t.Fatalf("hash mismatch")
 	}
@@ -515,9 +504,7 @@ func TestInstallAtInstallsRuntimePairAndAssetsWithoutRuntimeLib(t *testing.T) {
 	})
 
 	path, err := installAt(tempDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	installDir := filepath.Dir(path)
 	if got, err := os.ReadFile(filepath.Join(installDir, runtimeExecutableName())); err != nil || !bytes.Equal(got, wrapper) {
 		t.Fatalf("runtime wrapper content=%q err=%v", got, err)
@@ -534,12 +521,8 @@ func TestInstallAtExistingBinaryHashMismatch(t *testing.T) {
 	resetGlobals()
 	tempDir := t.TempDir()
 	binaryPath := filepath.Join(tempDir, binaryNameForOS())
-	if err := os.MkdirAll(filepath.Dir(binaryPath), 0755); err != nil {
-		t.Fatalf("mkdir: %v", err)
-	}
-	if err := os.WriteFile(binaryPath, []byte("bad"), 0755); err != nil {
-		t.Fatalf("write binary: %v", err)
-	}
+	requireNoError(t, os.MkdirAll(filepath.Dir(binaryPath), 0755), "mkdir")
+	requireNoError(t, os.WriteFile(binaryPath, []byte("bad"), 0755), "write binary")
 
 	goodHash := sha256.Sum256([]byte("good"))
 	config = Config{
@@ -586,9 +569,7 @@ func TestInstallAtFailedCLIWriteCanBeRetried(t *testing.T) {
 
 	config.Cli = bytes.NewReader(content)
 	path, err := installAt(tempDir)
-	if err != nil {
-		t.Fatalf("retrying installAt(): %v", err)
-	}
+	requireNoError(t, err, "retrying installAt()")
 	if got, err := os.ReadFile(path); err != nil || !bytes.Equal(got, content) {
 		t.Fatalf("installed CLI content=%q err=%v", got, err)
 	}
@@ -647,9 +628,7 @@ func TestPathRetriesRewindableArtifactAfterWriteFailure(t *testing.T) {
 			if path := Path(); path != "" {
 				t.Fatalf("Path() = %q despite obstructed artifact installation", path)
 			}
-			if err := os.Remove(blocked); err != nil {
-				t.Fatal(err)
-			}
+			requireNoError(t, os.Remove(blocked))
 			if path := Path(); path != filepath.Join(dir, binaryNameForOS()) {
 				t.Fatalf("retry Path() = %q; want installed CLI", path)
 			}
@@ -678,18 +657,14 @@ func TestRuntimePathRetriesAssetsAfterFailedPath(t *testing.T) {
 		Directory: dir,
 	})
 	blocked := filepath.Join(dir, "definitions")
-	if err := os.WriteFile(blocked, []byte("not a directory"), 0600); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, os.WriteFile(blocked, []byte("not a directory"), 0600))
 	if path := Path(); path != "" {
 		t.Fatalf("Path() = %q despite obstructed assets", path)
 	}
 	if path, err := RuntimePath(); err == nil || path != "" {
 		t.Fatalf("RuntimePath() = %q, %v; want asset installation failure", path, err)
 	}
-	if err := os.Remove(blocked); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, os.Remove(blocked))
 	if path, err := RuntimePath(); err != nil || path != filepath.Join(dir, runtimeExecutableName()) {
 		t.Fatalf("retry RuntimePath() = %q, %v", path, err)
 	}
@@ -738,15 +713,11 @@ func TestInstallVerifiedFileRewindsToTheReadersInitialOffset(t *testing.T) {
 	if err := installVerifiedFile(path, reader, hash[:], 0644, "artifact"); err == nil {
 		t.Fatal("installVerifiedFile() succeeded with an obstructed destination")
 	}
-	if err := os.Remove(path); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, os.Remove(path))
 	// A different destination, as when COPILOT_HOME changes between attempts,
 	// must still start from the reader's original offset.
 	other := filepath.Join(t.TempDir(), "artifact")
-	if err := installVerifiedFile(other, reader, hash[:], 0644, "artifact"); err != nil {
-		t.Fatalf("retry installVerifiedFile() in another directory: %v", err)
-	}
+	requireNoError(t, installVerifiedFile(other, reader, hash[:], 0644, "artifact"), "retry installVerifiedFile() in another directory")
 	if got, err := os.ReadFile(other); err != nil || !bytes.Equal(got, content) {
 		t.Fatalf("installed content=%q err=%v", got, err)
 	}
@@ -777,13 +748,9 @@ func TestInstallVerifiedFileKeepsFileReaderOpenUntilPublished(t *testing.T) {
 	hash := sha256.Sum256(content)
 	dir := t.TempDir()
 	source := filepath.Join(dir, "source")
-	if err := os.WriteFile(source, content, 0600); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, os.WriteFile(source, content, 0600))
 	f, err := os.Open(source)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	defer f.Close()
 	dest := filepath.Join(dir, "artifact")
 	reader := newRetryableReader(&obstructingFile{File: f, path: dest})
@@ -792,12 +759,8 @@ func TestInstallVerifiedFileKeepsFileReaderOpenUntilPublished(t *testing.T) {
 	if err := installVerifiedFile(dest, reader, hash[:], 0644, "artifact"); err == nil {
 		t.Fatal("installVerifiedFile() succeeded with an obstructed destination")
 	}
-	if err := os.Remove(dest); err != nil {
-		t.Fatal(err)
-	}
-	if err := installVerifiedFile(dest, reader, hash[:], 0644, "artifact"); err != nil {
-		t.Fatalf("retry after a failed rename: %v", err)
-	}
+	requireNoError(t, os.Remove(dest))
+	requireNoError(t, installVerifiedFile(dest, reader, hash[:], 0644, "artifact"), "retry after a failed rename")
 	if got, err := os.ReadFile(dest); err != nil || !bytes.Equal(got, content) {
 		t.Fatalf("installed content=%q err=%v", got, err)
 	}
@@ -830,13 +793,9 @@ func TestRuntimePathRetainsReadersForLaterCLIInstall(t *testing.T) {
 				fileReader := func(name string) *os.File {
 					t.Helper()
 					source := filepath.Join(t.TempDir(), name)
-					if err := os.WriteFile(source, content, 0600); err != nil {
-						t.Fatal(err)
-					}
+					requireNoError(t, os.WriteFile(source, content, 0600))
 					f, err := os.Open(source)
-					if err != nil {
-						t.Fatal(err)
-					}
+					requireNoError(t, err)
 					t.Cleanup(func() { _ = f.Close() })
 					return f
 				}
@@ -849,16 +808,12 @@ func TestRuntimePathRetainsReadersForLaterCLIInstall(t *testing.T) {
 				})
 				if cachedRuntime {
 					for _, name := range []string{runtimeExecutableName(), "runtime.node"} {
-						if err := os.WriteFile(filepath.Join(dir, name), content, 0755); err != nil {
-							t.Fatal(err)
-						}
+						requireNoError(t, os.WriteFile(filepath.Join(dir, name), content, 0755))
 					}
 				}
 				wantCLI := filepath.Join(dir, binaryNameForOS())
 				if cachedCLI {
-					if err := os.WriteFile(wantCLI, content, 0755); err != nil {
-						t.Fatal(err)
-					}
+					requireNoError(t, os.WriteFile(wantCLI, content, 0755))
 				}
 				if path, err := RuntimePath(); err != nil || path != filepath.Join(dir, runtimeExecutableName()) {
 					t.Fatalf("RuntimePath() = %q, %v; want installed runtime", path, err)
@@ -889,31 +844,19 @@ func TestUnusedReadersSurviveRuntimeFirstWarmCacheAndCacheSwitch(t *testing.T) {
 	opened := map[string]*os.File{}
 	for name, content := range files {
 		path := filepath.Join(root, "src-"+name)
-		if err := os.WriteFile(path, content, 0600); err != nil {
-			t.Fatal(err)
-		}
+		requireNoError(t, os.WriteFile(path, content, 0600))
 		f, err := os.Open(path)
-		if err != nil {
-			t.Fatal(err)
-		}
+		requireNoError(t, err)
 		defer f.Close()
 		opened[name] = f
 	}
 	sum := func(b []byte) []byte { h := sha256.Sum256(b); return h[:] }
 	first, second := filepath.Join(root, "first"), filepath.Join(root, "second")
-	if err := os.MkdirAll(first, 0755); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, os.MkdirAll(first, 0755))
 	// A warm runtime pair in the first cache, so RuntimePath() reads nothing.
-	if err := os.WriteFile(filepath.Join(first, "runtime.node"), node, 0644); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(first, runtimeExecutableName()), wrapper, 0755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Mkdir(filepath.Join(first, binaryNameForOS()+".license"), 0755); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, os.WriteFile(filepath.Join(first, "runtime.node"), node, 0644))
+	requireNoError(t, os.WriteFile(filepath.Join(first, runtimeExecutableName()), wrapper, 0755))
+	requireNoError(t, os.Mkdir(filepath.Join(first, binaryNameForOS()+".license"), 0755))
 	Setup(Config{
 		Cli: opened["cli"], CliHash: sum(cli), License: []byte("license"),
 		RuntimeNode: opened["node"], RuntimeNodeHash: sum(node),
@@ -938,25 +881,25 @@ func TestUnusedReadersSurviveRuntimeFirstWarmCacheAndCacheSwitch(t *testing.T) {
 	}
 }
 
-func TestSetupKeepsStartOnlySeekableReadersStreaming(t *testing.T) {
-	content := bytes.Repeat([]byte("native runtime image "), 4096)
+func newRewindableZstd(t *testing.T, content []byte) *rewindableZstd {
+	t.Helper()
 	var compressed bytes.Buffer
 	encoder, err := zstd.NewWriter(&compressed)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	if _, err := encoder.Write(content); err != nil {
 		t.Fatal(err)
 	}
-	if err := encoder.Close(); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, encoder.Close())
 	decoder, err := zstd.NewReader(bytes.NewReader(compressed.Bytes()))
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	t.Cleanup(decoder.Close)
-	wrapped, ok := newRetryableReader(&rewindableZstd{Decoder: decoder, compressed: compressed.Bytes()}).(*retryableReader)
+	return &rewindableZstd{Decoder: decoder, compressed: compressed.Bytes()}
+}
+
+func TestSetupKeepsStartOnlySeekableReadersStreaming(t *testing.T) {
+	content := bytes.Repeat([]byte("native runtime image "), 4096)
+	decoder := newRewindableZstd(t, content)
+	wrapped, ok := newRetryableReader(decoder).(*retryableReader)
 	if !ok || wrapped.start != 0 {
 		t.Fatalf("newRetryableReader() = %#v; want a streaming reader starting at 0", wrapped)
 	}
@@ -983,9 +926,7 @@ func TestPathRetriesNonSeekableReaderConfiguredThroughSetup(t *testing.T) {
 	if path := Path(); path != "" {
 		t.Fatalf("Path() = %q despite an obstructed install", path)
 	}
-	if err := os.Remove(blocked); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, os.Remove(blocked))
 	if path := Path(); path != blocked {
 		t.Fatalf("retry Path() = %q; want %q", path, blocked)
 	}
@@ -1009,39 +950,20 @@ func (r *obstructedOnce) Read(p []byte) (int, error) {
 func TestInstallVerifiedFileRewindsZstdDecoderAfterWriteFailure(t *testing.T) {
 	content := bytes.Repeat([]byte("native runtime image "), 4096)
 	hash := sha256.Sum256(content)
-	var compressed bytes.Buffer
-	encoder, err := zstd.NewWriter(&compressed)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := encoder.Write(content); err != nil {
-		t.Fatal(err)
-	}
-	if err := encoder.Close(); err != nil {
-		t.Fatal(err)
-	}
-	decoder, err := zstd.NewReader(bytes.NewReader(compressed.Bytes()))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(decoder.Close)
+	decoder := newRewindableZstd(t, content)
 	dir := t.TempDir()
 	path := filepath.Join(dir, "runtime.node")
 	// Obstruct the destination part-way through the stream, so the first
 	// attempt fails at the rename after the decoder has been partly consumed.
 	reader := &obstructingReader{
-		reader: &rewindableZstd{Decoder: decoder, compressed: compressed.Bytes()},
+		reader: decoder,
 		path:   path,
 	}
 	if err := installVerifiedFile(path, reader, hash[:], 0644, "runtime.node"); err == nil {
 		t.Fatal("installVerifiedFile() succeeded with an obstructed destination")
 	}
-	if err := os.Remove(path); err != nil {
-		t.Fatal(err)
-	}
-	if err := installVerifiedFile(path, reader, hash[:], 0644, "runtime.node"); err != nil {
-		t.Fatalf("retrying installVerifiedFile(): %v", err)
-	}
+	requireNoError(t, os.Remove(path))
+	requireNoError(t, installVerifiedFile(path, reader, hash[:], 0644, "runtime.node"), "retrying installVerifiedFile()")
 	if got, err := os.ReadFile(path); err != nil || !bytes.Equal(got, content) {
 		t.Fatalf("installed content differs (err=%v, len=%d want %d)", err, len(got), len(content))
 	}
@@ -1068,15 +990,11 @@ func TestPathRetriesLicenseWriteBeforeCachingSuccess(t *testing.T) {
 	hash := sha256.Sum256(content)
 	Setup(Config{Cli: bytes.NewReader(content), CliHash: hash[:], License: []byte("license"), Directory: dir})
 	licensePath := filepath.Join(dir, binaryNameForOS()+".license")
-	if err := os.Mkdir(licensePath, 0755); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, os.Mkdir(licensePath, 0755))
 	if path := Path(); path != "" {
 		t.Fatalf("Path() = %q although the license could not be written", path)
 	}
-	if err := os.Remove(licensePath); err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, os.Remove(licensePath))
 	if path := Path(); path == "" {
 		t.Fatal("Path() stayed empty after the license path was cleared")
 	}
@@ -1090,9 +1008,7 @@ func TestPathRetriesLicenseWriteBeforeCachingSuccess(t *testing.T) {
 func assertNoInstalledCLI(t *testing.T, dir string) {
 	t.Helper()
 	entries, err := os.ReadDir(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	for _, entry := range entries {
 		if entry.Name() != ".copilot-cli.lock" {
 			t.Fatalf("failed install left %q in %s", entry.Name(), dir)
@@ -1169,15 +1085,11 @@ func TestInstallAtExistingBinaryInstallsMissingRuntime(t *testing.T) {
 	resetGlobals()
 	tempDir := t.TempDir()
 	versionDir := filepath.Join(tempDir, "1.2.3")
-	if err := os.MkdirAll(versionDir, 0755); err != nil {
-		t.Fatalf("mkdir: %v", err)
-	}
+	requireNoError(t, os.MkdirAll(versionDir, 0755), "mkdir")
 
 	cliContent := []byte("cli")
 	cliPath := filepath.Join(versionDir, binaryNameForOS())
-	if err := os.WriteFile(cliPath, cliContent, 0755); err != nil {
-		t.Fatalf("write CLI: %v", err)
-	}
+	requireNoError(t, os.WriteFile(cliPath, cliContent, 0755), "write CLI")
 	cliHash := sha256.Sum256(cliContent)
 	runtimeContent := []byte("runtime")
 	runtimeHash := sha256.Sum256(runtimeContent)
@@ -1190,9 +1102,7 @@ func TestInstallAtExistingBinaryInstallsMissingRuntime(t *testing.T) {
 	}
 
 	gotCLIPath, err := installAt(tempDir)
-	if err != nil {
-		t.Fatalf("installAt(): %v", err)
-	}
+	requireNoError(t, err, "installAt()")
 	if gotCLIPath != cliPath {
 		t.Fatalf("installAt() = %q, want %q", gotCLIPath, cliPath)
 	}

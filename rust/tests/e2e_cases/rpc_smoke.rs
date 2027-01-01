@@ -21,10 +21,7 @@ async fn should_round_trip_generated_server_and_session_rpc() {
             assert_eq!(pong.message, "pong: typed rpc test");
             assert!(!pong.timestamp.is_empty());
 
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
             assert_eq!(
                 session.rpc().mode().get().await.expect("get mode"),
                 SessionMode::Interactive

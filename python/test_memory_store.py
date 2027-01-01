@@ -9,10 +9,9 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+from _session_test_helpers import loopback_client
 from copilot import (
     CloudSessionOptions,
-    CopilotClient,
-    RuntimeConnection,
     StoredMemory,
 )
 from copilot._jsonrpc import JsonRpcClient, JsonRpcError
@@ -28,9 +27,7 @@ _PARAMS = {
 
 
 async def test_create_and_resume_bind_store_before_request() -> None:
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     captured: list[tuple[str, dict]] = []
     stored: list[str] = []
 
@@ -63,9 +60,7 @@ async def test_create_and_resume_bind_store_before_request() -> None:
 
 
 async def test_store_memory_requires_enabled_memory_before_any_request() -> None:
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     client._client = Mock()
     client._client.request = AsyncMock()
 
@@ -85,9 +80,7 @@ async def test_store_memory_requires_enabled_memory_before_any_request() -> None
 
 
 async def test_memory_store_request_invokes_callback() -> None:
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     session = CopilotSession("session-1", Mock())
     stored: list[StoredMemory] = []
 
@@ -110,9 +103,7 @@ async def test_memory_store_request_invokes_callback() -> None:
 
 
 async def test_memory_store_errors_are_generic() -> None:
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
 
     with pytest.raises(JsonRpcError) as unknown_session:
         await client._handle_memory_store(_PARAMS)
@@ -166,9 +157,7 @@ def _track_dispatch(rpc_client: JsonRpcClient) -> asyncio.Event:
 def _memory_store_peer(
     store: Callable[[StoredMemory], Awaitable[None]],
 ) -> tuple[_WriteOnlyProcess, JsonRpcClient, asyncio.Event]:
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     process = _WriteOnlyProcess()
     rpc_client = JsonRpcClient(process)
     rpc_client._loop = asyncio.get_running_loop()
@@ -286,9 +275,7 @@ async def test_memory_store_callback_raising_base_exception_is_a_failure() -> No
 
 @pytest.mark.parametrize("teardown", ["delete", "close"])
 async def test_memory_store_is_cleared_on_client_teardown(teardown: str) -> None:
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-    )
+    client = loopback_client()
     session = CopilotSession("session-1", Mock())
     session._register_memory_store(AsyncMock())
     client._sessions["session-1"] = session

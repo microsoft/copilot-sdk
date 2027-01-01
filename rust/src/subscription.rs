@@ -16,7 +16,7 @@
 //! `futures::StreamExt` (filtering, mapping, batching, racing with
 //! `tokio::select!`, etc.) without learning the SDK's internal channel
 //! choice. A simple `while let Ok(event) = sub.recv().await { ... }` loop
-//! also works for callers who don't need the [`Stream`](tokio_stream::Stream)
+//! also works for callers who don't need the [`Stream`]
 //! surface.
 //!
 //! # Resume bootstrap and lag policy
@@ -31,7 +31,7 @@
 //! event in order; a slow subscriber does not block the producer or another
 //! subscriber, and one that stops reading keeps its backlog in memory until it
 //! is dropped. Only [`LifecycleSubscription`] still has a bounded buffer: when
-//! it falls behind, the next call yields [`Lagged`](crate::subscription::Lagged)
+//! it falls behind, the next call yields [`Lagged`]
 //! with the number of skipped events.
 
 use std::collections::VecDeque;

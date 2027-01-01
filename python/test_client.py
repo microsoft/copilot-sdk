@@ -20,6 +20,13 @@ import pytest
 
 import copilot.client as client_module
 from _client_test_helpers import spawned_client
+from _session_test_helpers import (
+    create_approve_all_session,
+    loopback_client,
+    resume_approve_all_session,
+    sdk_cloud_session_options,
+    stdio_client,
+)
 from copilot import (
     CanvasProviderIdentity,
     CapiSessionOptions,
@@ -48,8 +55,6 @@ from copilot._generated.rpc import (
 )
 from copilot._jsonrpc import JsonRpcClient, JsonRpcError
 from copilot.client import (
-    CloudSessionOptions,
-    CloudSessionRepository,
     CopilotExpAssignmentResponse,
     ExpConfigEntry,
     ManagedSettings,
@@ -67,7 +72,7 @@ from copilot.rpc import (
     SessionFSReadFileBytesRequest,
     SessionFSWriteFileBytesRequest,
 )
-from copilot.session import CopilotSession, PermissionHandler
+from copilot.session import CopilotSession, PermissionHandler, SessionFsConfig
 from copilot.session_events import (
     AssistantMessageData,
     CommandExecuteData,
@@ -1452,10 +1457,23 @@ class TestRelativeCliPath:
         assert launched == [(relative_path, str(working_dir))]
 
 
-def _connected_client() -> tuple[CopilotClient, Mock]:
-    client = CopilotClient(
-        mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
+def posix_session_client(*, binary: bool = False) -> CopilotClient:
+    session_fs: SessionFsConfig = {
+        "initial_working_directory": "/",
+        "session_state_path": "/session-state",
+        "conventions": "posix",
+    }
+    if binary:
+        session_fs["capabilities"] = {"binary": True}
+    return CopilotClient(
+        mode="coding-agent",
+        session_fs=session_fs,
+        runtime=RuntimeConnection.for_tcp("localhost", 1234),
     )
+
+
+def _connected_client() -> tuple[CopilotClient, Mock]:
+    client = loopback_client()
     rpc = Mock(stop=AsyncMock())
     client._client = rpc
     client._state = "connected"
@@ -1738,15 +1756,7 @@ class TestClientShutdown:
     async def test_shutdown_rejects_cloud_publication_after_session_snapshot(
         self, shutdown, restart
     ):
-        client = CopilotClient(
-            mode="coding-agent",
-            session_fs={
-                "initial_working_directory": "/",
-                "session_state_path": "/session-state",
-                "conventions": "posix",
-            },
-            runtime=RuntimeConnection.for_tcp("localhost", 1234),
-        )
+        client = posix_session_client()
         loop = asyncio.get_running_loop()
         rpc = JsonRpcClient(Mock())
         rpc._loop = loop
@@ -1778,11 +1788,7 @@ class TestClientShutdown:
         client._state = "connected"
         creation = asyncio.create_task(
             client.create_session(
-                cloud=CloudSessionOptions(
-                    repository=CloudSessionRepository(
-                        owner="github", name="copilot-sdk", branch="main"
-                    )
-                ),
+                cloud=sdk_cloud_session_options(),
                 state={"create_session_fs_provider": create_provider},
             )
         )
@@ -2196,9 +2202,7 @@ class TestClientShutdown:
         assert calls == []
         process.kill.assert_called_once()
 
-        external_client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
+        external_client = loopback_client()
         external_client._rpc = Mock(runtime=Runtime())
         external_client._is_external_server = True
 
@@ -2405,9 +2409,7 @@ class TestClientShutdown:
 
     async def test_force_stop_external_server_clears_process_references(self):
         process = Mock()
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
+        client = loopback_client()
         client._is_external_server = True
         client._process = process
         client._cli_process = process
@@ -2421,9 +2423,7 @@ class TestClientShutdown:
         assert client._cli_process is None
 
     async def test_force_stop_cancels_pending_external_tools(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
+        client = loopback_client()
         session = CopilotSession("session-1", Mock())
         cancelled = asyncio.Event()
         started = asyncio.Event()
@@ -2446,9 +2446,7 @@ class TestClientShutdown:
         assert session._destroyed
 
     async def test_connection_close_cancels_pending_external_tools(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
+        client = loopback_client()
         session = CopilotSession("session-1", Mock())
         cancelled = asyncio.Event()
         started = asyncio.Event()
@@ -2474,9 +2472,7 @@ class TestClientShutdown:
         assert client._sessions == {"session-1": session}
 
     def test_connection_close_tolerates_event_loop_close_race(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
+        client = loopback_client()
         session = CopilotSession("session-1", Mock())
         loop = Mock()
         loop.is_closed.return_value = False
@@ -2494,9 +2490,7 @@ class TestClientShutdown:
     async def test_connection_close_retires_waits_after_dispatch_without_scheduling_command(
         self, monkeypatch
     ):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
+        client = loopback_client()
         session = CopilotSession("session-1", Mock())
         client._sessions["session-1"] = session
         rpc = client._client = JsonRpcClient(Mock())
@@ -2533,9 +2527,7 @@ class TestClientShutdown:
         assert not session._destroyed
 
     async def test_connection_close_keeps_buffered_structured_completion_before_admission(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
+        client = loopback_client()
         session = CopilotSession("session-1", Mock())
         loop = asyncio.get_running_loop()
         client._sessions["session-1"] = session
@@ -2724,9 +2716,7 @@ class TestPermissionHandlerOptional:
 
     async def test_resume_session_allows_none_permission_handler(self):
         async with spawned_client() as client:
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
             resumed = await client.resume_session(
                 session.session_id, permissions={"on_request": None}
             )
@@ -2830,9 +2820,7 @@ class TestCreateSessionConfig:
 
     @pytest.mark.parametrize("method", ["create", "resume"])
     async def test_ask_user_variant_rejects_unknown_values(self, method):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-        )
+        client = stdio_client(CLI_PATH)
 
         with pytest.raises(ValueError, match="ask_user_variant"):
             if method == "create":
@@ -2918,9 +2906,7 @@ class TestCreateSessionConfig:
             assert client._get_session(session_id) is None
 
     async def test_failed_resume_does_not_restore_disconnected_session(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-        )
+        client = stdio_client(CLI_PATH)
         client._client = Mock(stop=AsyncMock())
         client._state = "connected"
         self._mock_session_requests(client)
@@ -3105,13 +3091,7 @@ class TestCreateSessionConfig:
                     return result
                 return {}
 
-            cloud = CloudSessionOptions(
-                repository=CloudSessionRepository(
-                    owner="github",
-                    name="copilot-sdk",
-                    branch="main",
-                )
-            )
+            cloud = sdk_cloud_session_options()
 
             client._client.request = mock_request
             await client.create_session(
@@ -3344,13 +3324,7 @@ class TestCreateSessionConfig:
 
             client._client.request = mock_request
             await client.create_session(
-                cloud=CloudSessionOptions(
-                    repository=CloudSessionRepository(
-                        owner="github",
-                        name="copilot-sdk",
-                        branch="main",
-                    )
-                ),
+                cloud=sdk_cloud_session_options(),
                 permissions={"on_request": PermissionHandler.approve_all},
             )
 
@@ -3366,16 +3340,7 @@ class TestCreateSessionConfig:
     async def test_cloud_create_deletes_session_on_binary_provider_validation_failure(
         self, cleanup_failure, caplog
     ):
-        client = CopilotClient(
-            mode="coding-agent",
-            session_fs={
-                "initial_working_directory": "/",
-                "session_state_path": "/session-state",
-                "conventions": "posix",
-                "capabilities": {"binary": True},
-            },
-            runtime=RuntimeConnection.for_tcp("localhost", 1234),
-        )
+        client = posix_session_client(binary=True)
         requests = []
 
         async def mock_request(method, params, **kwargs):
@@ -3391,11 +3356,7 @@ class TestCreateSessionConfig:
         client._client = Mock(request=mock_request)
         with pytest.raises(ValueError, match="does not implement SessionFsBinaryProvider"):
             await client.create_session(
-                cloud=CloudSessionOptions(
-                    repository=CloudSessionRepository(
-                        owner="github", name="copilot-sdk", branch="main"
-                    )
-                ),
+                cloud=sdk_cloud_session_options(),
                 state={"create_session_fs_provider": lambda _: Mock(spec=SessionFsProvider)},
             )
 
@@ -3411,16 +3372,7 @@ class TestCreateSessionConfig:
     async def test_cloud_create_cancellation_waits_for_provider_validation(
         self, valid_provider, replace_session
     ):
-        client = CopilotClient(
-            mode="coding-agent",
-            session_fs={
-                "initial_working_directory": "/",
-                "session_state_path": "/session-state",
-                "conventions": "posix",
-                "capabilities": {"binary": True},
-            },
-            runtime=RuntimeConnection.for_tcp("localhost", 1234),
-        )
+        client = posix_session_client(binary=True)
         loop = asyncio.get_running_loop()
         provider_started = asyncio.Event()
         callback_finished = asyncio.Event()
@@ -3460,11 +3412,7 @@ class TestCreateSessionConfig:
         client._client = Mock(request=mock_request)
         creation = asyncio.create_task(
             client.create_session(
-                cloud=CloudSessionOptions(
-                    repository=CloudSessionRepository(
-                        owner="github", name="copilot-sdk", branch="main"
-                    )
-                ),
+                cloud=sdk_cloud_session_options(),
                 state={"create_session_fs_provider": create_provider},
             )
         )
@@ -3531,16 +3479,7 @@ class TestCreateSessionConfig:
 
     @pytest.mark.parametrize("operation", ["create", "resume"])
     async def test_failed_provider_setup_retires_retained_factory_session(self, operation):
-        client = CopilotClient(
-            mode="coding-agent",
-            session_fs={
-                "initial_working_directory": "/",
-                "session_state_path": "/session-state",
-                "conventions": "posix",
-                "capabilities": {"binary": True},
-            },
-            runtime=RuntimeConnection.for_tcp("localhost", 1234),
-        )
+        client = posix_session_client(binary=True)
         client._client = Mock(request=AsyncMock())
         original = CopilotSession("session-1", client._client)
         retained_sessions = []
@@ -3572,15 +3511,7 @@ class TestCreateSessionConfig:
     async def test_failed_session_admission_retires_retained_factory_session(
         self, operation, cancelled
     ):
-        client = CopilotClient(
-            mode="coding-agent",
-            session_fs={
-                "initial_working_directory": "/",
-                "session_state_path": "/session-state",
-                "conventions": "posix",
-            },
-            runtime=RuntimeConnection.for_tcp("localhost", 1234),
-        )
+        client = posix_session_client()
         request_started = asyncio.Event()
         release_request = asyncio.Event()
         retained_sessions = []
@@ -3635,9 +3566,7 @@ class TestCreateSessionConfig:
                 await asyncio.gather(admission, return_exceptions=True)
 
     async def test_cloud_create_preserves_session_when_interest_registration_fails(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1234)
-        )
+        client = loopback_client()
         requests = []
 
         async def mock_request(method, params, **kwargs):
@@ -3653,11 +3582,7 @@ class TestCreateSessionConfig:
         client._client = Mock(request=mock_request)
         with pytest.raises(RuntimeError, match="interest registration failed"):
             await client.create_session(
-                cloud=CloudSessionOptions(
-                    repository=CloudSessionRepository(
-                        owner="github", name="copilot-sdk", branch="main"
-                    )
-                ),
+                cloud=sdk_cloud_session_options(),
                 mcp={"on_auth_request": lambda request: {"kind": "cancelled"}},
             )
 
@@ -4204,13 +4129,8 @@ class TestCreateSessionConfig:
             assert captured["session.create"]["permissions"]["sandbox"] == {"enabled": False}
             assert captured["session.resume"]["permissions"]["sandbox"] == {"enabled": False}
 
-            omitted_session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
-            await client.resume_session(
-                omitted_session.session_id,
-                permissions={"on_request": PermissionHandler.approve_all},
-            )
+            omitted_session = await create_approve_all_session(client)
+            await resume_approve_all_session(client, omitted_session.session_id)
             assert "disabledServers" not in captured["session.create"].get("mcp", {})
             assert "disabledServers" not in captured["session.resume"].get("mcp", {})
             assert "sandbox" not in captured["session.create"].get("permissions", {})
@@ -4244,13 +4164,8 @@ class TestCreateSessionConfig:
                 assert captured[method]["tools"]["definitions"] == []
                 assert captured[method]["interaction"]["commands"] == []
 
-            omitted_session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
-            await client.resume_session(
-                omitted_session.session_id,
-                permissions={"on_request": PermissionHandler.approve_all},
-            )
+            omitted_session = await create_approve_all_session(client)
+            await resume_approve_all_session(client, omitted_session.session_id)
             for method in ("session.create", "session.resume"):
                 assert "definitions" not in captured[method].get("agents", {})
                 assert "servers" not in captured[method].get("mcp", {})
@@ -4341,13 +4256,8 @@ class TestCreateSessionConfig:
             assert captured["session.create"]["experiments"]["flags"] == feature_flags
             assert captured["session.resume"]["experiments"]["flags"] == feature_flags
 
-            omitted_session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
-            await client.resume_session(
-                omitted_session.session_id,
-                permissions={"on_request": PermissionHandler.approve_all},
-            )
+            omitted_session = await create_approve_all_session(client)
+            await resume_approve_all_session(client, omitted_session.session_id)
             for method in ("session.create", "session.resume"):
                 assert "memory" not in captured[method].get("state", {})
                 assert "assignments" not in captured[method].get("experiments", {})
@@ -4367,9 +4277,7 @@ class TestSessionEventRouting:
                 return super().get(key, default)
 
         if transport == "stdio":
-            client = CopilotClient(
-                mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-            )
+            client = stdio_client(CLI_PATH)
             client._process = Mock()
             connect = client._connect_via_stdio
         else:
@@ -4924,9 +4832,7 @@ class TestSessionConfigForwarding:
 
     async def test_session_send_forwards_request_headers(self):
         async with spawned_client() as client:
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
 
             captured = {}
             original_request = client._client.request
@@ -4960,16 +4866,12 @@ class TestSessionConfigForwarding:
                 return await original_request(method, params, **kwargs)
 
             client._client.request = mock_request
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
             await client.create_session(
                 permissions={"on_request": PermissionHandler.approve_all},
                 events={"include_sub_agent_streaming_events": False},
             )
-            await client.resume_session(
-                session.session_id, permissions={"on_request": PermissionHandler.approve_all}
-            )
+            await resume_approve_all_session(client, session.session_id)
             await client.resume_session(
                 session.session_id,
                 permissions={"on_request": PermissionHandler.approve_all},
@@ -5047,9 +4949,7 @@ class TestSessionConfigForwarding:
 
     async def test_resume_session_forwards_continue_pending_work_only_when_set(self):
         async with spawned_client() as client:
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
 
             captured: dict = {}
             original_request = client._client.request
@@ -5066,18 +4966,14 @@ class TestSessionConfigForwarding:
                 continue_pending_work=True,
                 permissions={"on_request": PermissionHandler.approve_all},
             )
-            await client.resume_session(
-                session.session_id, permissions={"on_request": PermissionHandler.approve_all}
-            )
+            await resume_approve_all_session(client, session.session_id)
             explicit, default = captured["session.resume"]
             assert explicit["continuePendingWork"] is True
             assert "continuePendingWork" not in default
 
     async def test_set_model_sends_correct_rpc(self):
         async with spawned_client() as client:
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
 
             captured = []
             original_request = client._client.request
@@ -5117,9 +5013,7 @@ class TestSessionConfigForwarding:
 class TestSetAutoTier:
     async def test_set_auto_tier_sends_correct_rpc(self):
         async with spawned_client() as client:
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
 
             captured = []
             original_request = client._client.request
@@ -5228,18 +5122,14 @@ class TestMcpOAuthTokenStorage:
 
 class TestCopilotClientContextManager:
     async def test_aenter_calls_start_and_returns_self(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-        )
+        client = stdio_client(CLI_PATH)
         with patch.object(client, "start", new_callable=AsyncMock) as mock_start:
             result = await client.__aenter__()
             mock_start.assert_awaited_once()
             assert result is client
 
     async def test_aexit_calls_stop(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-        )
+        client = stdio_client(CLI_PATH)
         with patch.object(client, "stop", new_callable=AsyncMock) as mock_stop:
             await client.__aexit__(None, None, None)
             mock_stop.assert_awaited_once()
@@ -5595,12 +5485,8 @@ class TestGitHubTelemetry:
 
         try:
             captured = _capture_with_stubbed_resume(client)
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
-            await client.resume_session(
-                session.session_id, permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
+            await resume_approve_all_session(client, session.session_id)
             for method in ("session.create", "session.resume"):
                 assert captured[method]["github"]["telemetryForwarding"] is True
         finally:
@@ -5609,12 +5495,8 @@ class TestGitHubTelemetry:
     async def test_create_and_resume_session_omit_forwarding_without_handler(self):
         async with spawned_client() as client:
             captured = _capture_with_stubbed_resume(client)
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
-            await client.resume_session(
-                session.session_id, permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session = await create_approve_all_session(client)
+            await resume_approve_all_session(client, session.session_id)
             for method in ("session.create", "session.resume"):
                 assert "telemetryForwarding" not in captured[method].get("github", {})
 
@@ -5651,9 +5533,7 @@ class TestGitHubTelemetry:
         assert captured["connect"]["enableGitHubTelemetryForwarding"] is True
 
     async def test_connect_omits_unconfigured_options(self):
-        client = CopilotClient(
-            mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
-        )
+        client = stdio_client(CLI_PATH)
         captured = _capture_connect(client)
         await client._verify_protocol_version()
         assert "enableGitHubTelemetryForwarding" not in captured["connect"]

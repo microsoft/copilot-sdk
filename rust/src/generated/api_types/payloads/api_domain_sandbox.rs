@@ -55,14 +55,6 @@ experimental_wire! { wire_struct;
         "readwritePaths" if is_none => pub readwrite_paths: Option<Vec<String>>,
     }
 
-    /// Sandbox configurations to compare under runtime identity rules.
-    pub(crate) struct SandboxConfigsEqualParams {
-        /// Previous configuration. Absent means no sandbox.
-        "a" if is_none => pub a: Option<serde_json::Value>,
-        /// New configuration. Absent means no sandbox.
-        "b" if is_none => pub b: Option<serde_json::Value>,
-    }
-
     /// The result of atomically consuming the user's first-enable sandbox marker.
     pub struct SandboxConsumeOnboardingResult {
         /// True only when this call first records that the user saw sandbox onboarding. False when a previous call or sandbox enable command already recorded the marker.
@@ -75,47 +67,6 @@ experimental_wire! { wire_struct;
         "decisionContext" if is_none => pub decision_context: Option<PermissionDecisionContext>,
         /// Identifier of the exact pending sandbox-bypass permission request that authorized the session opt-out.
         "requestId" => pub request_id: RequestId,
-    }
-
-    /// A sandbox config and the per-feature routing flag to resolve it for.
-    pub(crate) struct SandboxEffectiveForOptionalParams {
-        /// The routing flag naming the feature being launched, such as `sandboxMcpServers` or `sandboxLspServers`.
-        "routingFlag" => pub routing_flag: String,
-        /// The session's resolved `sandbox` slice. Omitted when the host has none, which yields a disabled sandbox rather than an error.
-        "sandbox" if is_none => pub sandbox: Option<serde_json::Value>,
-    }
-
-    /// One slash command, as typed, to test against the enforcement-block allowlist.
-    pub(crate) struct SandboxEnforcementCommandAllowedParams {
-        /// The command's arguments, in order. Pass an empty array for a bare command: several entries in the allowlist admit the bare form and refuse every argument.
-        "args" => pub args: Vec<String>,
-        /// The command name as the user typed it, with or without its leading slash.
-        "commandName" => pub command_name: String,
-    }
-
-    /// One file-picker suggestion offered up for the sandbox filesystem check.
-    pub(crate) struct SandboxPickerCandidate {
-        /// Whether the suggestion is a directory. A directory the policy does not itself allow may still be needed as a waypoint to an allowed subtree.
-        "isDirectory" => pub is_directory: bool,
-        /// Absolute path the suggestion would attach.
-        "path" => pub path: String,
-    }
-
-    /// A batch of file-picker candidates to check against a prepared policy.
-    pub(crate) struct SandboxFilterPickerCandidatesParams {
-        /// The candidates to check, in the order the answers are returned.
-        #[doc(hidden)]
-        "candidates" => pub(crate) candidates: Vec<SandboxPickerCandidate>,
-        /// The session's working directory, matching the one the policy was prepared from.
-        "cwd" => pub cwd: String,
-        /// The policy returned by `sandbox.preparePickerPolicy`. Omitted keeps every candidate.
-        "sandbox" if is_none => pub sandbox: Option<serde_json::Value>,
-    }
-
-    /// Per-candidate allow decisions, positionally aligned with the request.
-    pub(crate) struct SandboxFilterPickerCandidatesResult {
-        /// One decision per candidate, in the same order. Always the same length as the request's `candidates`.
-        "allowed" => pub allowed: Vec<bool>,
     }
 
     /// The fixed command that makes one manual host change. The runtime builds it only from its own table.
@@ -154,36 +105,6 @@ experimental_wire! { wire_struct;
         "packages" => pub packages: Vec<String>,
     }
 
-    /// Effective sandbox and managed policy used for the learning-mode probe.
-    pub(crate) struct SandboxLearningModeStartParams {
-        /// Effective sandbox configuration.
-        "config" => pub config: serde_json::Value,
-        /// Authoritative managed sandbox floor.
-        "managedSandbox" if is_none => pub managed_sandbox: Option<serde_json::Value>,
-    }
-
-    /// One sandbox value to normalize before saving it.
-    pub(crate) struct SandboxNormalizeInputParams {
-        /// Runtime rule to apply.
-        "kind" => pub kind: SandboxInputKind,
-        /// User-entered value.
-        "value" => pub value: String,
-    }
-
-    /// Normalized value, absent when the runtime rejects a proxy URL.
-    pub(crate) struct SandboxNormalizeInputResult {
-        /// Accepted value. Invalid host patterns produce a request error.
-        "value" if is_none => pub value: Option<String>,
-    }
-
-    /// The path a user is about to grant.
-    pub(crate) struct SandboxPathGrantWarningParams {
-        /// Whether the grant is read-only. Omitted means read/write, which gets the stricter advice.
-        "readOnly" if is_none => pub read_only: Option<bool>,
-        /// The grant as it will reach the sandbox: unquoted, anchored to the session's working directory and normalized. A relative path can give a false negative.
-        "resolvedPath" => pub resolved_path: String,
-    }
-
     /// Sparse entry-level add/remove delta for one authored sandbox filesystem path list.
     pub struct SandboxPathListEdit {
         /// Literal path entries to append to the target list.
@@ -194,38 +115,6 @@ experimental_wire! { wire_struct;
         "list" => pub list: SandboxPathListKey,
         /// Literal path entries to remove from the target list.
         "remove" if is_none => pub remove: Option<Vec<String>>,
-    }
-
-    /// Policy values a host needs to describe the effective sandbox.
-    pub(crate) struct SandboxPolicyPresentationParams {
-        /// Whether managed policy allows an individual command bypass.
-        "allowBypass" if is_none => pub allow_bypass: Option<bool>,
-        /// Effective sandbox configuration, after managed composition.
-        "config" => pub config: serde_json::Value,
-        /// Whether unresolved policy enabled the fail-closed sandbox floor.
-        "enabledByUndeterminedPolicy" if is_none => pub enabled_by_undetermined_policy: Option<bool>,
-        /// Whether managed policy requires the sandbox.
-        "managedRequiresSandbox" if is_none => pub managed_requires_sandbox: Option<bool>,
-        /// Whether the managed policy remains unresolved.
-        "policyUndetermined" if is_none => pub policy_undetermined: Option<bool>,
-        /// Explicit sandbox flag, before feature gating.
-        "sandboxFlag" if is_none => pub sandbox_flag: Option<bool>,
-        /// Saved user preference before the managed floor applies.
-        "userSandboxEnabled" if is_none => pub user_sandbox_enabled: Option<bool>,
-    }
-
-    /// The working directory and sandbox settings to build a file-picker policy from.
-    pub(crate) struct SandboxPreparePickerPolicyParams {
-        /// The session's working directory. Git discovery and grant canonicalization are resolved against it.
-        "cwd" => pub cwd: String,
-        /// The session's resolved `sandbox` slice. Omitted, or disabled, yields no policy and every candidate is kept.
-        "sandbox" if is_none => pub sandbox: Option<serde_json::Value>,
-    }
-
-    /// The prepared file-picker policy, or none when the sandbox is disabled.
-    pub(crate) struct SandboxPreparePickerPolicyResult {
-        /// The prepared policy to pass back to `sandbox.filterPickerCandidates`. Absent when the sandbox is disabled or absent, in which case filtering keeps every candidate.
-        "sandboxJson" if is_none => pub sandbox_json: Option<serde_json::Value>,
     }
 
     /// Selects a Copilot profile and the credential hosts that its sandbox credential-proxy certificate authority must cover. The runtime always adds the hosts from that profile's saved user settings.
@@ -304,14 +193,6 @@ experimental_wire! { wire_struct;
         "passed" => pub passed: bool,
     }
 
-    /// The user's sandbox settings and the managed sandbox floor to raise them to.
-    pub(crate) struct SandboxResolveFlooredConfigParams {
-        /// The effective managed `sandbox` slice acting as a floor. Omitted when no administrator policy applies, in which case the user's own settings stand unchanged.
-        "managedSandbox" if is_none => pub managed_sandbox: Option<serde_json::Value>,
-        /// The user's own `sandbox` settings slice. Omitted when the user has configured none, which still yields the managed floor rather than a disabled sandbox.
-        "userSandbox" if is_none => pub user_sandbox: Option<serde_json::Value>,
-    }
-
     /// The user's sandbox settings raised to the managed floor.
     pub struct SandboxResolveFlooredConfigResult {
         /// The floored sandbox config, normalized through the declared sandbox shape so only declared fields in a fixed order are present.
@@ -359,27 +240,6 @@ experimental_wire! { wire_struct;
         /// Optional local session ID used to validate newly introduced Windows Enumerate overlaps against the session's effective policy before saving.
         "validationSessionId" if is_none => pub validation_session_id: Option<String>,
     }
-
-    /// The managed sandbox policy in force, which selects which remedy the notice offers.
-    pub(crate) struct SandboxUnsupportedStartupNoticeParams {
-        /// True when the sandbox stayed on only because the managed policy could not be determined. Distinguishes a policy that positively enforces the sandbox from one that merely failed to resolve, which is the difference between telling the user to contact an administrator and telling them to wait. Defaults to false.
-        "enabledByUndeterminedPolicy" if is_none => pub enabled_by_undetermined_policy: Option<bool>,
-        /// The managed `sandbox` slice, when a policy supplies one. The notice treats the sandbox as enforced only when this both enables it and sets `failIfUnavailable`, because a managed sandbox that tolerates being unavailable still leaves the user able to turn it off.
-        "managedSandbox" if is_none => pub managed_sandbox: Option<serde_json::Value>,
-    }
-}
-
-/// Request for an admitted host to use its original remote sandbox owner.
-#[doc = experimental_type_docs!()]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct SandboxInvokeOwnedRequest {
-    /// Typed operation and its existing request parameters.
-    #[doc(hidden)]
-    pub(crate) operation: serde_json::Value,
-    /// Transport selector; runtime authority and bindings still govern access.
-    #[doc(hidden)]
-    pub(crate) owner: SandboxTransportOwner,
 }
 
 request_options! {
@@ -580,13 +440,6 @@ experimental_wire! { shared_wire_struct;
         "url" => pub url: String,
     }
 
-    /// The sandbox a named feature actually launches under.
-    pub(crate) struct SandboxEffectiveForOptionalResult,
-    pub(crate) struct SandboxResolveForOptionalResult {
-        /// The effective sandbox config for the requested feature, or a disabled sandbox when the feature is routed out of it.
-        "sandboxJson" => pub sandbox_json: serde_json::Value,
-    }
-
     /// Whether the host running this runtime can run the command sandbox. The runtime checks `supported` once per process. A capability answer can change while the process runs, for example after the user installs a missing package.
     pub struct SandboxHostSupport,
     pub struct SandboxGetHostSupportResult {
@@ -596,35 +449,6 @@ experimental_wire! { shared_wire_struct;
         "reason" if is_none => pub reason: Option<String>,
         /// Whether a process-containment backend is usable on this host: Seatbelt on macOS, Bubblewrap on Linux, or ProcessContainer on Windows.
         "supported" => pub supported: bool,
-    }
-
-    /// How shell commands start under the managed learning policy.
-    pub(crate) struct SandboxLearningModeStartResult,
-    pub(crate) struct SandboxGetLearningModeStartResult {
-        /// Explanation when the host cannot apply the managed learning policy.
-        "notice" if is_none => pub notice: Option<String>,
-        /// Whether the host can allow and record denials.
-        "relaxed" => pub relaxed: bool,
-    }
-
-    /// Advice for a path grant, when it needs any.
-    pub(crate) struct SandboxPathGrantWarningResult,
-    pub(crate) struct SandboxGetPathGrantWarningResult {
-        /// The user-facing warning. Absent when the grant needs none, so a host can call unconditionally and show only what it gets.
-        "warning" if is_none => pub warning: Option<String>,
-    }
-
-    /// Authoritative policy labels and opt-out capability for a host.
-    pub(crate) struct SandboxPolicyPresentationResult,
-    pub(crate) struct SandboxGetPolicyPresentationResult {
-        /// Notice used when the user declines an advisory managed floor.
-        "advisoryFloorDeclinedNotice" => pub advisory_floor_declined_notice: String,
-        /// Whether the effective policy permits a session opt-out.
-        "allowsOptOut" => pub allows_opt_out: bool,
-        /// Notice when managed policy overrides an explicit flag.
-        "flagOverriddenByPolicyNotice" if is_none => pub flag_overridden_by_policy_notice: Option<String>,
-        /// Notice when managed policy enables the sandbox.
-        "managedFloorNotice" if is_none => pub managed_floor_notice: Option<String>,
     }
 
     /// Result of creating the persistent certificate authority of the sandbox credential proxy.
@@ -682,12 +506,5 @@ experimental_wire! { shared_wire_struct;
         "passed" => pub passed: bool,
         /// True when every check passed but this runtime process still reports the sandbox as unsupported, because it probed the host before the fix. Restart the process so sessions can use the sandbox and the unsupported warning stops. A network capability the process refused is re-checked in place and never requires a restart.
         "restartRequired" => pub restart_required: bool,
-    }
-
-    /// The startup warning, absent when the machine can run a sandbox.
-    pub(crate) struct SandboxUnsupportedStartupNoticeResult,
-    pub(crate) struct SandboxGetUnsupportedStartupNoticeResult {
-        /// The user-facing warning, carrying the platform remedy and the recovery the policy in force actually allows. Absent when this machine supports a sandbox, so a host can call unconditionally and print only what it gets.
-        "notice" if is_none => pub notice: Option<String>,
     }
 }

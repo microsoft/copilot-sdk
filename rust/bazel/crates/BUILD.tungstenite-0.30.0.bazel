@@ -73,7 +73,7 @@ vendored_crate(
         "@sdk_vendor__log-0.4.35//:log",
         "@sdk_vendor__rand-0.10.5//:rand",
         "@sdk_vendor__sha1-0.11.0//:sha1",
-        "@sdk_vendor__thiserror-2.0.28//:thiserror",
+        "@sdk_vendor__thiserror-2.0.30//:thiserror",
     ] + select({
         "@rules_rust//rust/platform:aarch64-apple-darwin": [
             "@sdk_vendor__rustls-0.23.49//:rustls",  # aarch64-apple-darwin

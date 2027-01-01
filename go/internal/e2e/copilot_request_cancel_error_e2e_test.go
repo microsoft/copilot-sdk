@@ -62,14 +62,10 @@ func TestCopilotRequestError(t *testing.T) {
 	client := newCopilotRequestClient(ctx, handler)
 	t.Cleanup(func() { client.ForceStop() })
 
-	if err := client.Start(t.Context()); err != nil {
-		t.Fatalf("Failed to start client: %v", err)
-	}
+	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
 	session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
-	if err != nil {
-		t.Fatalf("Failed to create session: %v", err)
-	}
+	requireNoError(t, err, "Failed to create session")
 
 	// The transport throws on inference; the agent layer surfaces it as an
 	// error or an event rather than hanging.
@@ -132,14 +128,10 @@ func TestCopilotRequestCancel(t *testing.T) {
 	client := newCopilotRequestClient(ctx, handler)
 	t.Cleanup(func() { client.ForceStop() })
 
-	if err := client.Start(t.Context()); err != nil {
-		t.Fatalf("Failed to start client: %v", err)
-	}
+	requireNoError(t, client.Start(t.Context()), "Failed to start client")
 
 	session, err := client.CreateSession(t.Context(), &copilot.CreateSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}})
-	if err != nil {
-		t.Fatalf("Failed to create session: %v", err)
-	}
+	requireNoError(t, err, "Failed to create session")
 
 	if _, err := session.Send(t.Context(), copilot.MessageOptions{Prompt: "Say OK."}); err != nil {
 		t.Fatalf("send failed: %v", err)
@@ -149,9 +141,7 @@ func TestCopilotRequestCancel(t *testing.T) {
 	case <-time.After(60 * time.Second):
 		t.Fatal("Timed out waiting for the inference transport call")
 	}
-	if err := session.Abort(t.Context()); err != nil {
-		t.Fatalf("abort failed: %v", err)
-	}
+	requireNoError(t, session.Abort(t.Context()), "abort failed")
 
 	select {
 	case <-transport.abortSeen:

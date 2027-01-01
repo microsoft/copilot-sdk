@@ -1,6 +1,4 @@
 use crate::byok;
-use copilot_sdk::{RuntimeConnection, SpawnedTcpRuntimeOptions, TcpRuntimeOptions};
-use std::net::TcpListener;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -9,7 +7,7 @@ use base64::Engine;
 use bytes::Bytes;
 use copilot_sdk::handler::ApproveAllHandler;
 use copilot_sdk::{
-    Attachment, Client, CopilotHttpRequest, CopilotHttpResponse, CopilotRequestContext,
+    Attachment, CopilotHttpRequest, CopilotHttpResponse, CopilotRequestContext,
     CopilotRequestError, CopilotRequestHandler, CreateSessionOptions, ErrorKind, MessageOptions,
     ProviderConfig, ResumeSessionOptions, SessionLimitsConfig, TrustedRoot, TrustedRootScope,
 };
@@ -244,10 +242,7 @@ async fn should_apply_session_limits_on_resume() {
     E2E.run(
         "should_apply_session_limits_on_resume",
         async |ctx, client| {
-            let session1 = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session1 = ctx.create_approve_all_session(&client).await;
             let session2 = client
                 .resume_session(
                     ResumeSessionOptions::new(session1.id().clone())
@@ -328,10 +323,7 @@ async fn should_apply_excluded_built_in_agents_on_resume() {
     E2E.run(
         "should_apply_excluded_built_in_agents_on_resume",
         async |ctx, client| {
-            let session1 = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session1 = ctx.create_approve_all_session(&client).await;
             let session2 = client
                 .resume_session(
                     ResumeSessionOptions::new(session1.id().clone())
@@ -657,33 +649,17 @@ async fn should_enable_citations_for_anthropic_file_attachments_on_resume() {
     }
     with_dedicated_e2e_context_no_snapshot(async |ctx| {
         let handler = RecordingHandler::default();
-        let port = free_tcp_port();
-        let token = "rust-citation-resume-token".to_string();
-        let server = Client::start(
-            ctx.client_options_with_transport(RuntimeConnection::SpawnedTcp(
-                SpawnedTcpRuntimeOptions {
-                    process: Default::default(),
-                    port,
-                    connection_token: Some(token.clone()),
-                },
-            ))
-            .with_models(|group| group.with_request_handler(handler.clone())),
-        )
-        .await
-        .expect("start TCP server client");
+        let token = "rust-citation-resume-token";
+        let (server, port) = ctx
+            .start_tcp_server_with_options(token, |options| {
+                options.with_models(|group| group.with_request_handler(handler.clone()))
+            })
+            .await;
         let session1 = server
             .create_session(ctx.approve_all_session_config())
             .await
             .expect("create session");
-        let resume_client = Client::start(ctx.client_options_with_transport(
-            RuntimeConnection::Tcp(TcpRuntimeOptions {
-                host: "127.0.0.1".to_string(),
-                port,
-                connection_token: Some(token),
-            }),
-        ))
-        .await
-        .expect("start external client");
+        let resume_client = ctx.start_external_client(port, token).await;
         let session2 = resume_client
             .resume_session(
                 ResumeSessionOptions::new(session1.id().clone())
@@ -725,9 +701,4 @@ async fn should_enable_citations_for_anthropic_file_attachments_on_resume() {
         server.stop().await.expect("stop TCP server client");
     })
     .await;
-}
-
-fn free_tcp_port() -> u16 {
-    let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind free TCP port");
-    listener.local_addr().expect("local addr").port()
 }

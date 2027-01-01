@@ -17,10 +17,7 @@ async fn fires_session_todos_changed_and_exposes_rows_and_dependencies() {
     E2E.run(
         "fires_session_todos_changed_and_exposes_rows_and_dependencies",
         async |ctx, client| {
-            let session = client
-                .create_session(ctx.approve_all_session_config())
-                .await
-                .expect("create session");
+            let session = ctx.create_approve_all_session(&client).await;
 
             let todos_changed = wait_for_event(session.subscribe(), "todos changed", |event| {
                 event.parsed_type() == SessionEventType::SessionTodosChanged

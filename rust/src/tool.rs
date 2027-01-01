@@ -1,9 +1,9 @@
 //! Typed tool definition framework.
 //!
-//! Provides the [`ToolHandler`](crate::tool::ToolHandler) trait for
+//! Provides the [`ToolHandler`] trait for
 //! implementing tools as named types. Attach a handler to a
 //! [tool definition](crate::types::Tool) via
-//! [`Tool::with_handler`](crate::types::Tool::with_handler), then install
+//! [`crate::types::Tool::with_handler`], then install
 //! the resulting tools on a session via
 //! [`SessionToolOptions::with_definitions`](crate::types::SessionToolOptions::with_definitions).
 //! The SDK builds an internal name-keyed registry from the handlers and

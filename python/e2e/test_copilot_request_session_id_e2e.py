@@ -21,6 +21,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from _session_test_helpers import create_approve_all_session
 from copilot import CopilotRequestContext, CopilotRequestHandler, TelemetryConfig
 from copilot.session import PermissionHandler
 from e2e.testharness.provider_options import byok_inference
@@ -89,9 +90,7 @@ class TestCopilotRequestSessionId:
         client, handler = session_id_client
         await client.start()
         baseline = len(handler.records)
-        session = await client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session = await create_approve_all_session(client)
         TestCopilotRequestSessionId.capi_session_id = session.session_id
         text = ""
         try:
@@ -172,13 +171,8 @@ class TestCopilotRequestTraceContext:
             },
         )
         try:
-            session = await client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
-            try:
+            async with await create_approve_all_session(client) as session:
                 text = assistant_text(await session.send_and_wait("Say OK.", timeout=float("inf")))
-            finally:
-                await session.disconnect()
             assert "OK from the synthetic" in text
         finally:
             # Stopping the client flushes the file exporter.

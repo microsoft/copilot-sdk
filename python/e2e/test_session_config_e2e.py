@@ -9,6 +9,7 @@ import uuid
 import httpx
 import pytest
 
+from _session_test_helpers import create_approve_all_session
 from copilot import (
     CopilotClient,
     CopilotRequestHandler,
@@ -402,9 +403,7 @@ class TestSessionConfig:
         await session.disconnect()
 
     async def test_should_forward_custom_provider_headers_on_resume(self, ctx: E2ETestContext):
-        session1 = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session1 = await create_approve_all_session(ctx.client)
         session_id = session1.session_id
 
         session2 = await ctx.client.resume_session(
@@ -505,9 +504,7 @@ class TestSessionConfig:
         await session.disconnect()
 
     async def test_should_apply_session_limits_on_resume(self, ctx: E2ETestContext):
-        session1 = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session1 = await create_approve_all_session(ctx.client)
         session2 = await ctx.client.resume_session(
             session1.session_id,
             permissions={"on_request": PermissionHandler.approve_all},
@@ -524,9 +521,7 @@ class TestSessionConfig:
         excluded_agent = "explore"
         prompt = "What is 1+1?"
 
-        baseline_session = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        baseline_session = await create_approve_all_session(ctx.client)
         baseline_exchange = await _send_and_get_next_exchange(baseline_session, ctx, prompt)
         assert excluded_agent in await _get_task_agent_types(ctx, baseline_exchange)
         await baseline_session.disconnect()
@@ -544,9 +539,7 @@ class TestSessionConfig:
 
     async def test_should_apply_excluded_built_in_agents_on_resume(self, ctx: E2ETestContext):
         excluded_agent = "explore"
-        session1 = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session1 = await create_approve_all_session(ctx.client)
         session2 = await ctx.client.resume_session(
             session1.session_id,
             permissions={"on_request": PermissionHandler.approve_all},
@@ -613,9 +606,7 @@ class TestSessionConfig:
         )
         await server_client.start()
         try:
-            session1 = await server_client.create_session(
-                permissions={"on_request": PermissionHandler.approve_all}
-            )
+            session1 = await create_approve_all_session(server_client)
             assert server_client.runtime_port is not None
             resume_client = CopilotClient(
                 mode="coding-agent",
@@ -673,9 +664,7 @@ class TestSessionConfig:
         with open(os.path.join(sub_dir, "resume-marker.txt"), "w", encoding="utf-8") as f:
             f.write("I am in the resume working directory")
 
-        session1 = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session1 = await create_approve_all_session(ctx.client)
         session_id = session1.session_id
 
         session2 = await ctx.client.resume_session(
@@ -693,9 +682,7 @@ class TestSessionConfig:
         await session1.disconnect()
 
     async def test_should_apply_systemmessage_on_session_resume(self, ctx: E2ETestContext):
-        session1 = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session1 = await create_approve_all_session(ctx.client)
         session_id = session1.session_id
 
         resume_instruction = "End the response with RESUME_SYSTEM_MESSAGE_SENTINEL."
@@ -774,9 +761,7 @@ class TestSessionConfig:
         await session1.disconnect()
 
     async def test_should_apply_availabletools_on_session_resume(self, ctx: E2ETestContext):
-        session1 = await ctx.client.create_session(
-            permissions={"on_request": PermissionHandler.approve_all}
-        )
+        session1 = await create_approve_all_session(ctx.client)
         session_id = session1.session_id
 
         session2 = await ctx.client.resume_session(

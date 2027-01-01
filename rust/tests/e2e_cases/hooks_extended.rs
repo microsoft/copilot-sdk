@@ -14,7 +14,7 @@ use copilot_sdk::{CreateSessionOptions, Error, Tool, ToolInvocation, ToolResult}
 use serde_json::json;
 use tokio::sync::mpsc;
 
-use super::support::{assistant_message_content, recv_with_timeout};
+use super::support::{assistant_message_content, recv_with_timeout, send_for_assistant_message};
 
 #[tokio::test]
 async fn should_invoke_onsessionstart_hook_on_new_session() {
@@ -85,11 +85,7 @@ async fn should_invoke_userpromptsubmitted_hook_and_modify_prompt() {
                 .await
                 .expect("create session");
 
-            let answer = session
-                .send_and_wait("Say something else")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer = send_for_assistant_message(&session, "Say something else").await;
             let input = recv_with_timeout(&mut rx, "userPromptSubmitted hook").await;
             assert!(input.prompt.contains("Say something else"));
             assert!(input.timestamp > 0.0);
@@ -115,11 +111,7 @@ async fn should_invoke_userprompttransformed_hook_and_modify_transformed_prompt(
                 .await
                 .expect("create session");
 
-            let answer = session
-                .send_and_wait("Answer the request above.")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer = send_for_assistant_message(&session, "Answer the request above.").await;
             let input = recv_with_timeout(&mut rx, "userPromptTransformed hook").await;
             assert!(input.prompt.contains("Answer the request above."));
             assert!(
@@ -154,11 +146,9 @@ async fn should_invoke_agentstop_hook_and_apply_block_response() {
                 .await
                 .expect("create session");
 
-            let answer = session
-                .send_and_wait("Reply with exactly: AGENT_STOP_INITIAL")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer =
+                send_for_assistant_message(&session, "Reply with exactly: AGENT_STOP_INITIAL")
+                    .await;
             let first = recv_with_timeout(&mut rx, "first agentStop hook").await;
             let second = recv_with_timeout(&mut rx, "second agentStop hook").await;
 
@@ -195,11 +185,11 @@ async fn should_allow_pretooluse_to_return_modifiedargs_and_suppressoutput() {
                 .await
                 .expect("create session");
 
-            let answer = session
-                .send_and_wait("Call echo_value with value 'original', then reply with the result.")
-                .await
-                .expect("send")
-                .expect("assistant message");
+            let answer = send_for_assistant_message(
+                &session,
+                "Call echo_value with value 'original', then reply with the result.",
+            )
+            .await;
             let mut saw_echo = false;
             while let Ok(input) = rx.try_recv() {
                 saw_echo |= input.tool_name == "echo_value";

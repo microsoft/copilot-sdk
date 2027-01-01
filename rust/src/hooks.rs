@@ -2,7 +2,7 @@
 //!
 //! Hooks let you intercept and modify CLI behavior — approve or deny tool
 //! use, rewrite user prompts, inject context at session start, and handle
-//! errors. Implement [`SessionHooks`](crate::hooks::SessionHooks) and pass it to
+//! errors. Implement [`SessionHooks`] and pass it to
 //! [`Client::create_session`](crate::Client::create_session).
 
 use std::path::PathBuf;

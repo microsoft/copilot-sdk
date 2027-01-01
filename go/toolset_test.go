@@ -221,42 +221,42 @@ func TestSystemMessageForMode_codingAgentPassthrough(t *testing.T) {
 func TestApplyConfigDefaultsForMode_emptyDefaultsGranularFlags(t *testing.T) {
 	c := NewClient(&ClientOptions{Mode: ModeEmpty, Runtime: SpawnedStdioConnection{BaseDirectory: t.TempDir()}})
 	cfg := (&CreateSessionOptions{}).normalize()
-	c.applyConfigDefaultsForMode(cfg)
-	if cfg.SkipEmbeddingRetrieval == nil || *cfg.SkipEmbeddingRetrieval != true {
-		t.Errorf("expected SkipEmbeddingRetrieval=true in empty mode, got %v", cfg.SkipEmbeddingRetrieval)
+	c.applyConfigDefaultsForMode(&cfg.sessionSetup)
+	if cfg.State.SkipEmbeddingRetrieval == nil || *cfg.State.SkipEmbeddingRetrieval != true {
+		t.Errorf("expected SkipEmbeddingRetrieval=true in empty mode, got %v", cfg.State.SkipEmbeddingRetrieval)
 	}
-	if cfg.EmbeddingCacheStorage == nil || *cfg.EmbeddingCacheStorage != *String("in-memory") {
-		t.Errorf("expected EmbeddingCacheStorage=in-memory in empty mode, got %v", cfg.EmbeddingCacheStorage)
+	if cfg.State.EmbeddingCacheStorage == nil || *cfg.State.EmbeddingCacheStorage != *String("in-memory") {
+		t.Errorf("expected EmbeddingCacheStorage=in-memory in empty mode, got %v", cfg.State.EmbeddingCacheStorage)
 	}
-	if cfg.EnableOnDemandInstructionDiscovery == nil || *cfg.EnableOnDemandInstructionDiscovery != false {
-		t.Errorf("expected EnableOnDemandInstructionDiscovery=false in empty mode, got %v", cfg.EnableOnDemandInstructionDiscovery)
+	if cfg.Instructions.OnDemandDiscovery == nil || *cfg.Instructions.OnDemandDiscovery != false {
+		t.Errorf("expected EnableOnDemandInstructionDiscovery=false in empty mode, got %v", cfg.Instructions.OnDemandDiscovery)
 	}
-	if cfg.EnableFileHooks == nil || *cfg.EnableFileHooks != false {
-		t.Errorf("expected EnableFileHooks=false in empty mode, got %v", cfg.EnableFileHooks)
+	if cfg.Hooks.EnableRepositoryHooks == nil || *cfg.Hooks.EnableRepositoryHooks != false {
+		t.Errorf("expected EnableFileHooks=false in empty mode, got %v", cfg.Hooks.EnableRepositoryHooks)
 	}
-	if cfg.EnableHostGitOperations == nil || *cfg.EnableHostGitOperations != false {
-		t.Errorf("expected EnableHostGitOperations=false in empty mode, got %v", cfg.EnableHostGitOperations)
+	if cfg.Git.EnableHostGitOperations == nil || *cfg.Git.EnableHostGitOperations != false {
+		t.Errorf("expected EnableHostGitOperations=false in empty mode, got %v", cfg.Git.EnableHostGitOperations)
 	}
-	if cfg.EnableSessionStore == nil || *cfg.EnableSessionStore != false {
-		t.Errorf("expected EnableSessionStore=false in empty mode, got %v", cfg.EnableSessionStore)
+	if cfg.State.EnableCrossSessionStore == nil || *cfg.State.EnableCrossSessionStore != false {
+		t.Errorf("expected EnableSessionStore=false in empty mode, got %v", cfg.State.EnableCrossSessionStore)
 	}
-	if cfg.EnableSkills == nil || *cfg.EnableSkills != false {
-		t.Errorf("expected EnableSkills=false in empty mode, got %v", cfg.EnableSkills)
+	if cfg.Skills.Enabled == nil || *cfg.Skills.Enabled != false {
+		t.Errorf("expected EnableSkills=false in empty mode, got %v", cfg.Skills.Enabled)
 	}
-	if cfg.Memory == nil || cfg.Memory.Enabled != false {
-		t.Errorf("expected Memory.Enabled=false in empty mode, got %v", cfg.Memory)
+	if cfg.State.Memory == nil || cfg.State.Memory.Enabled != false {
+		t.Errorf("expected Memory.Enabled=false in empty mode, got %v", cfg.State.Memory)
 	}
-	if cfg.CustomAgentsLocalOnly == nil || !*cfg.CustomAgentsLocalOnly {
-		t.Errorf("expected CustomAgentsLocalOnly=true in empty mode, got %v", cfg.CustomAgentsLocalOnly)
+	if cfg.Agents.LocalDiscoveryOnly == nil || !*cfg.Agents.LocalDiscoveryOnly {
+		t.Errorf("expected CustomAgentsLocalOnly=true in empty mode, got %v", cfg.Agents.LocalDiscoveryOnly)
 	}
-	if cfg.EnableSessionTelemetry == nil || *cfg.EnableSessionTelemetry != false {
-		t.Errorf("expected telemetry default false in empty mode, got %v", cfg.EnableSessionTelemetry)
+	if cfg.GitHub.TelemetryEnabled == nil || *cfg.GitHub.TelemetryEnabled != false {
+		t.Errorf("expected telemetry default false in empty mode, got %v", cfg.GitHub.TelemetryEnabled)
 	}
-	if cfg.EnableExperimentalMode == nil || *cfg.EnableExperimentalMode != false {
-		t.Errorf("expected experimental mode default false in empty mode, got %v", cfg.EnableExperimentalMode)
+	if cfg.Experiments.EnableExperimentalMode == nil || *cfg.Experiments.EnableExperimentalMode != false {
+		t.Errorf("expected experimental mode default false in empty mode, got %v", cfg.Experiments.EnableExperimentalMode)
 	}
-	if cfg.MCPOAuthTokenStorage != "in-memory" {
-		t.Errorf("expected MCPOAuthTokenStorage 'in-memory' in empty mode, got %q", cfg.MCPOAuthTokenStorage)
+	if cfg.MCP.OAuthTokenStorage != "in-memory" {
+		t.Errorf("expected MCPOAuthTokenStorage 'in-memory' in empty mode, got %q", cfg.MCP.OAuthTokenStorage)
 	}
 }
 
@@ -265,38 +265,38 @@ func TestApplyConfigDefaultsForMode_emptyHonorsCallerGranularFlags(t *testing.T)
 	falseVal := false
 	trueVal := true
 	cfg := (&CreateSessionOptions{State: SessionStateOptions{SkipEmbeddingRetrieval: &falseVal, EmbeddingCacheStorage: String("persistent"), EnableCrossSessionStore: &trueVal, Memory: &MemoryConfiguration{Enabled: true}}, Instructions: CreateSessionInstructionOptions{OnDemandDiscovery: &trueVal}, Hooks: SessionHookOptions{EnableRepositoryHooks: &trueVal}, Git: SessionGitOptions{EnableHostGitOperations: &trueVal}, Skills: SessionSkillOptions{Enabled: &trueVal}, Agents: SessionAgentOptions{LocalDiscoveryOnly: &falseVal}, GitHub: SessionGitHubOptions{TelemetryEnabled: &trueVal}, MCP: SessionMCPOptions{OAuthTokenStorage: "persistent"}}).normalize()
-	c.applyConfigDefaultsForMode(cfg)
-	if cfg.EnableSessionTelemetry == nil || *cfg.EnableSessionTelemetry != true {
+	c.applyConfigDefaultsForMode(&cfg.sessionSetup)
+	if cfg.GitHub.TelemetryEnabled == nil || *cfg.GitHub.TelemetryEnabled != true {
 		t.Errorf("caller-supplied telemetry must win")
 	}
-	if cfg.MCPOAuthTokenStorage != "persistent" {
-		t.Errorf("caller-supplied MCPOAuthTokenStorage must win, got %q", cfg.MCPOAuthTokenStorage)
+	if cfg.MCP.OAuthTokenStorage != "persistent" {
+		t.Errorf("caller-supplied MCPOAuthTokenStorage must win, got %q", cfg.MCP.OAuthTokenStorage)
 	}
-	if *cfg.SkipEmbeddingRetrieval != false {
+	if *cfg.State.SkipEmbeddingRetrieval != false {
 		t.Errorf("caller-supplied SkipEmbeddingRetrieval must win")
 	}
-	if *cfg.EmbeddingCacheStorage != *String("persistent") {
+	if *cfg.State.EmbeddingCacheStorage != *String("persistent") {
 		t.Errorf("caller-supplied EmbeddingCacheStorage must win")
 	}
-	if *cfg.EnableOnDemandInstructionDiscovery != true {
+	if *cfg.Instructions.OnDemandDiscovery != true {
 		t.Errorf("caller-supplied EnableOnDemandInstructionDiscovery must win")
 	}
-	if *cfg.EnableFileHooks != true {
+	if *cfg.Hooks.EnableRepositoryHooks != true {
 		t.Errorf("caller-supplied EnableFileHooks must win")
 	}
-	if *cfg.EnableHostGitOperations != true {
+	if *cfg.Git.EnableHostGitOperations != true {
 		t.Errorf("caller-supplied EnableHostGitOperations must win")
 	}
-	if *cfg.EnableSessionStore != true {
+	if *cfg.State.EnableCrossSessionStore != true {
 		t.Errorf("caller-supplied EnableSessionStore must win")
 	}
-	if *cfg.EnableSkills != true {
+	if *cfg.Skills.Enabled != true {
 		t.Errorf("caller-supplied EnableSkills must win")
 	}
-	if cfg.Memory == nil || cfg.Memory.Enabled != true {
+	if cfg.State.Memory == nil || cfg.State.Memory.Enabled != true {
 		t.Errorf("caller-supplied Memory must win")
 	}
-	if cfg.CustomAgentsLocalOnly == nil || *cfg.CustomAgentsLocalOnly {
+	if cfg.Agents.LocalDiscoveryOnly == nil || *cfg.Agents.LocalDiscoveryOnly {
 		t.Errorf("caller-supplied CustomAgentsLocalOnly must win")
 	}
 }
@@ -304,39 +304,39 @@ func TestApplyConfigDefaultsForMode_emptyHonorsCallerGranularFlags(t *testing.T)
 func TestApplyConfigDefaultsForMode_codingAgentLeavesGranularFlagsNil(t *testing.T) {
 	c := NewClient(&ClientOptions{Mode: ModeCodingAgent})
 	cfg := (&CreateSessionOptions{}).normalize()
-	c.applyConfigDefaultsForMode(cfg)
-	if cfg.SkipEmbeddingRetrieval != nil {
+	c.applyConfigDefaultsForMode(&cfg.sessionSetup)
+	if cfg.State.SkipEmbeddingRetrieval != nil {
 		t.Errorf("non-empty mode must not default SkipEmbeddingRetrieval")
 	}
-	if cfg.EnableOnDemandInstructionDiscovery != nil {
+	if cfg.Instructions.OnDemandDiscovery != nil {
 		t.Errorf("non-empty mode must not default EnableOnDemandInstructionDiscovery")
 	}
-	if cfg.EnableFileHooks != nil {
+	if cfg.Hooks.EnableRepositoryHooks != nil {
 		t.Errorf("non-empty mode must not default EnableFileHooks")
 	}
-	if cfg.EnableHostGitOperations != nil {
+	if cfg.Git.EnableHostGitOperations != nil {
 		t.Errorf("non-empty mode must not default EnableHostGitOperations")
 	}
-	if cfg.EnableSessionStore != nil {
+	if cfg.State.EnableCrossSessionStore != nil {
 		t.Errorf("non-empty mode must not default EnableSessionStore")
 	}
-	if cfg.EnableSkills != nil {
+	if cfg.Skills.Enabled != nil {
 		t.Errorf("non-empty mode must not default EnableSkills")
 	}
-	if cfg.Memory != nil {
+	if cfg.State.Memory != nil {
 		t.Errorf("non-empty mode must not default Memory")
 	}
-	if cfg.CustomAgentsLocalOnly != nil {
+	if cfg.Agents.LocalDiscoveryOnly != nil {
 		t.Errorf("non-empty mode must not default CustomAgentsLocalOnly")
 	}
-	if cfg.EnableSessionTelemetry != nil {
+	if cfg.GitHub.TelemetryEnabled != nil {
 		t.Errorf("non-empty mode must not default telemetry")
 	}
-	if cfg.EnableExperimentalMode != nil {
+	if cfg.Experiments.EnableExperimentalMode != nil {
 		t.Errorf("non-empty mode must not default experimental mode")
 	}
-	if cfg.MCPOAuthTokenStorage != "" {
-		t.Errorf("non-empty mode must not default MCPOAuthTokenStorage, got %q", cfg.MCPOAuthTokenStorage)
+	if cfg.MCP.OAuthTokenStorage != "" {
+		t.Errorf("non-empty mode must not default MCPOAuthTokenStorage, got %q", cfg.MCP.OAuthTokenStorage)
 	}
 }
 
@@ -344,14 +344,14 @@ func TestApplyResumeDefaultsForMode_customAgentsLocalOnly(t *testing.T) {
 	c := NewClient(&ClientOptions{Mode: ModeEmpty, Runtime: SpawnedStdioConnection{BaseDirectory: t.TempDir()}})
 
 	cfg := (&ResumeSessionOptions{}).normalize()
-	c.applyResumeDefaultsForMode(cfg)
-	if cfg.CustomAgentsLocalOnly == nil || !*cfg.CustomAgentsLocalOnly {
-		t.Errorf("expected CustomAgentsLocalOnly=true in empty mode, got %v", cfg.CustomAgentsLocalOnly)
+	c.applyConfigDefaultsForMode(&cfg.sessionSetup)
+	if cfg.Agents.LocalDiscoveryOnly == nil || !*cfg.Agents.LocalDiscoveryOnly {
+		t.Errorf("expected CustomAgentsLocalOnly=true in empty mode, got %v", cfg.Agents.LocalDiscoveryOnly)
 	}
 
 	cfg = (&ResumeSessionOptions{Agents: SessionAgentOptions{LocalDiscoveryOnly: Bool(false)}}).normalize()
-	c.applyResumeDefaultsForMode(cfg)
-	if cfg.CustomAgentsLocalOnly == nil || *cfg.CustomAgentsLocalOnly {
+	c.applyConfigDefaultsForMode(&cfg.sessionSetup)
+	if cfg.Agents.LocalDiscoveryOnly == nil || *cfg.Agents.LocalDiscoveryOnly {
 		t.Errorf("caller-supplied CustomAgentsLocalOnly must win")
 	}
 }
@@ -359,17 +359,17 @@ func TestApplyResumeDefaultsForMode_customAgentsLocalOnly(t *testing.T) {
 func TestApplyResumeDefaultsForMode_emptyDefaultsExperimentalModeFalse(t *testing.T) {
 	c := NewClient(&ClientOptions{Mode: ModeEmpty, Runtime: SpawnedStdioConnection{BaseDirectory: t.TempDir()}})
 	cfg := (&ResumeSessionOptions{}).normalize()
-	c.applyResumeDefaultsForMode(cfg)
-	if cfg.EnableExperimentalMode == nil || *cfg.EnableExperimentalMode != false {
-		t.Errorf("expected experimental mode default false in empty mode, got %v", cfg.EnableExperimentalMode)
+	c.applyConfigDefaultsForMode(&cfg.sessionSetup)
+	if cfg.Experiments.EnableExperimentalMode == nil || *cfg.Experiments.EnableExperimentalMode != false {
+		t.Errorf("expected experimental mode default false in empty mode, got %v", cfg.Experiments.EnableExperimentalMode)
 	}
 }
 
 func TestApplyResumeDefaultsForMode_codingAgentLeavesExperimentalModeNil(t *testing.T) {
 	c := NewClient(&ClientOptions{Mode: ModeCodingAgent})
 	cfg := (&ResumeSessionOptions{}).normalize()
-	c.applyResumeDefaultsForMode(cfg)
-	if cfg.EnableExperimentalMode != nil {
+	c.applyConfigDefaultsForMode(&cfg.sessionSetup)
+	if cfg.Experiments.EnableExperimentalMode != nil {
 		t.Errorf("non-empty mode must not default experimental mode")
 	}
 }
