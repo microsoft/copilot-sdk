@@ -442,11 +442,13 @@ public class JsonRpcTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task JsonRpc_Dispose_With_Queued_Send_Does_Not_Write_Another_Frame(bool cancelQueued)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task JsonRpc_Dispose_With_Queued_Send_Does_Not_Write_Another_Frame(bool cancelQueued, bool failActiveFlush)
     {
-        using var sendStream = new GatedSendStream();
+        var flushError = failActiveFlush ? new IOException("flush failed") : null;
+        using var sendStream = new GatedSendStream(failActiveFlush, flushError);
         using var rpc = new JsonRpcReflection(sendStream, Stream.Null);
         using var cancellation = new CancellationTokenSource();
         var active = rpc.InvokeAsync<string>("active", args: null);
@@ -480,7 +482,7 @@ public class JsonRpcTests
         var queuedError = await Record.ExceptionAsync(() => queued!);
         cancellation.Cancel();
         Assert.False(queuedSerialized);
-        Assert.Same(shutdownError, activeError);
+        Assert.Same(flushError ?? shutdownError, activeError);
         if (cancelQueued)
         {
             Assert.IsAssignableFrom<OperationCanceledException>(queuedError);
@@ -488,11 +490,19 @@ public class JsonRpcTests
         else
         {
             Assert.Same(shutdownError, queuedError);
-            Assert.Contains(originalStackTrace, queuedError.StackTrace, StringComparison.Ordinal);
+            // Rethrowing one exception on two threads at once can interleave its stack trace, so check
+            // it only when the active send fails with its own error instead of also rethrowing shutdownError.
+            if (failActiveFlush)
+            {
+                Assert.Contains(originalStackTrace, queuedError.StackTrace, StringComparison.Ordinal);
+            }
             var lateError = await Record.ExceptionAsync(() =>
                 rpc.InvokeAsync<string>("afterShutdown", args: null));
             Assert.Same(shutdownError, lateError);
-            Assert.Contains(originalStackTrace, lateError.StackTrace, StringComparison.Ordinal);
+            if (failActiveFlush)
+            {
+                Assert.Contains(originalStackTrace, lateError.StackTrace, StringComparison.Ordinal);
+            }
         }
         Assert.Equal(
             CreateFrame("""{"jsonrpc":"2.0","id":1,"method":"active"}"""),
