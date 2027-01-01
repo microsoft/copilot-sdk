@@ -1,3 +1,3 @@
-export const COPILOT_CLI_VERSION = "1.0.130-22";
+export const COPILOT_CLI_VERSION = "1.0.130-23";
 
 export const COPILOT_CLI_USE_NPM_PACKAGE = false;

@@ -7,9 +7,6 @@
 
 package com.microsoft.copilot.generated.rpc;
 
-import com.microsoft.copilot.CopilotExperimental;
-import java.util.concurrent.CompletableFuture;
-
 /**
  * API methods for the {@code tools.largeOutput} namespace.
  *
@@ -23,17 +20,6 @@ final class ServerToolsLargeOutputApi {
     /** @param caller the RPC transport function */
     ServerToolsLargeOutputApi(RpcCaller caller) {
         this.caller = caller;
-    }
-
-    /**
-     * Removes expired tool output files using the runtime's retention policy. Refuses extension callers.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<Void> cleanup() {
-        return caller.invoke("tools.largeOutput.cleanup", java.util.Map.of(), Void.class);
     }
 
 }

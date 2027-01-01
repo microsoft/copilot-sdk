@@ -7,9 +7,6 @@
 
 package com.microsoft.copilot.generated.rpc;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.microsoft.copilot.CopilotExperimental;
 import java.util.concurrent.CompletableFuture;
 
@@ -59,20 +56,6 @@ public final class SessionPermissionsLocationsApi {
     }
 
     /**
-     * Reports whether an approval saved for the session's location approves MCP sampling requests from a server. Each saved approval is matched on its own kind, so an approval for the tools of a server that happens to be named like a rule kind is not read as a sampling approval, which the rules `apply` reports cannot tell apart. Reading installs the location's saved approvals only when they have not been loaded yet and never restores approvals removed from the session. Blanket approval and launch rules are not considered. Marked internal because it carries one CLI decision; it can become public once an SDK consumer needs it.
-     * <p>
-     * Note: the {@code sessionId} field in the params record is overridden
-     * by the session-scoped wrapper; any value provided is ignored.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<Boolean> checkSamplingApproval(SessionPermissionsLocationsCheckSamplingApprovalParams params) {
-        return caller.invoke("session.permissions.locations.checkSamplingApproval", RpcMapper.sessionParams(params, this.sessionId), Boolean.class);
-    }
-
-    /**
      * Persists a tool approval for a permission location and applies its rules to this session's live permission service.
      * <p>
      * Note: the {@code sessionId} field in the params record is overridden
@@ -86,60 +69,4 @@ public final class SessionPermissionsLocationsApi {
         return caller.invoke("session.permissions.locations.addToolApproval", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsLocationsAddToolApprovalResult.class);
     }
 
-}
-
-/**
- * MCP server whose sampling requests to check against the approvals saved for the session's location.
- *
- * @apiNote This method is experimental and may change in a future version.
- * @since 1.0.0
- */
-@CopilotExperimental
-@javax.annotation.processing.Generated("copilot-sdk-codegen")
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(ignoreUnknown = true)
-record SessionPermissionsLocationsCheckSamplingApprovalParams(
-    /** Target session identifier */
-    @JsonProperty("sessionId") String sessionId,
-    /** Name of the MCP server that sent the sampling request */
-    @JsonProperty("serverName") String serverName
-) {
-
-    /** {@return a new builder requiring calls to {@code serverName}} */
-    @com.microsoft.copilot.CopilotExperimental
-    public static Builder builder() { return new Builder(); }
-
-    /**
-     * Named alternative to positional construction. Setters take wire values and return this builder.
-     * @since 2.0.0
-     */
-    @com.microsoft.copilot.CopilotExperimental
-    public static final class Builder {
-        private Builder() {}
-        private String sessionId;
-        private String serverName;
-
-        /**
-         * Optional {@code sessionId}: Target session identifier
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder sessionId(String value) {
-            this.sessionId = value;
-            return this;
-        }
-
-        /**
-         * Required, non-null {@code serverName}: Name of the MCP server that sent the sampling request
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder serverName(String value) {
-            this.serverName = value;
-            return this;
-        }
-
-        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
-        public SessionPermissionsLocationsCheckSamplingApprovalParams build() {
-            return new SessionPermissionsLocationsCheckSamplingApprovalParams(sessionId, WireJson.required(serverName, "serverName"));
-        }
-    }
 }

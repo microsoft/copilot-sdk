@@ -7,9 +7,6 @@
 
 package com.microsoft.copilot.generated.rpc;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.microsoft.copilot.CopilotExperimental;
 import java.util.concurrent.CompletableFuture;
 
@@ -28,20 +25,6 @@ public final class SessionNameApi {
     SessionNameApi(RpcCaller caller, String sessionId) {
         this.caller = caller;
         this.sessionId = sessionId;
-    }
-
-    /**
-     * Generates a friendly session name with the original session's utility-model policy and renewable credentials. Does not change the stored name.
-     * <p>
-     * Note: the {@code sessionId} field in the params record is overridden
-     * by the session-scoped wrapper; any value provided is ignored.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<UtilityPromptResult> generate(SessionNameGenerateParams params) {
-        return caller.invoke("session.name.generate", RpcMapper.sessionParams(params, this.sessionId), UtilityPromptResult.class);
     }
 
     /**
@@ -83,72 +66,4 @@ public final class SessionNameApi {
         return caller.invoke("session.name.setAuto", RpcMapper.sessionParams(params, this.sessionId), SessionNameSetAutoResult.class);
     }
 
-}
-
-/**
- * Input for utility-model session name generation.
- *
- * @apiNote This method is experimental and may change in a future version.
- * @since 1.0.0
- */
-@CopilotExperimental
-@javax.annotation.processing.Generated("copilot-sdk-codegen")
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(ignoreUnknown = true)
-record SessionNameGenerateParams(
-    /** Target session identifier */
-    @JsonProperty("sessionId") String sessionId,
-    /** Conversation text from which to derive a name. */
-    @JsonProperty("userMessage") String userMessage,
-    /** Whether a user explicitly requested the name. Defaults to false. */
-    @JsonProperty("manual") Boolean manual
-) {
-
-    /** {@return a new builder requiring calls to {@code userMessage}} */
-    @com.microsoft.copilot.CopilotExperimental
-    public static Builder builder() { return new Builder(); }
-
-    /**
-     * Named alternative to positional construction. Setters take wire values and return this builder.
-     * @since 2.0.0
-     */
-    @com.microsoft.copilot.CopilotExperimental
-    public static final class Builder {
-        private Builder() {}
-        private String sessionId;
-        private String userMessage;
-        private Boolean manual;
-
-        /**
-         * Optional {@code sessionId}: Target session identifier
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder sessionId(String value) {
-            this.sessionId = value;
-            return this;
-        }
-
-        /**
-         * Required, non-null {@code userMessage}: Conversation text from which to derive a name.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder userMessage(String value) {
-            this.userMessage = value;
-            return this;
-        }
-
-        /**
-         * Optional {@code manual}: Whether a user explicitly requested the name. Defaults to false.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder manual(Boolean value) {
-            this.manual = value;
-            return this;
-        }
-
-        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
-        public SessionNameGenerateParams build() {
-            return new SessionNameGenerateParams(sessionId, WireJson.required(userMessage, "userMessage"), manual);
-        }
-    }
 }

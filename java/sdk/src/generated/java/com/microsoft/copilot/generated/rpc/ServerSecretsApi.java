@@ -7,9 +7,6 @@
 
 package com.microsoft.copilot.generated.rpc;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.microsoft.copilot.CopilotExperimental;
 import java.util.concurrent.CompletableFuture;
 
@@ -26,17 +23,6 @@ public final class ServerSecretsApi {
     /** @param caller the RPC transport function */
     ServerSecretsApi(RpcCaller caller) {
         this.caller = caller;
-    }
-
-    /**
-     * Redacts host output with the runtime's current secret sources, including when SDK-managed secret registration is disabled. Extensions cannot call this method. Does not retain the input.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<SecretsFilterResult> filterForHost(SecretsFilterForHostParams params) {
-        return caller.invoke("secrets.filterForHost", params, SecretsFilterResult.class);
     }
 
     /**
@@ -72,56 +58,4 @@ public final class ServerSecretsApi {
         return caller.invoke("secrets.filter", params, SecretsFilterResult.class);
     }
 
-}
-
-/**
- * Content to redact with the runtime's process filter.
- *
- * @apiNote This method is experimental and may change in a future version.
- * @since 1.0.0
- */
-@CopilotExperimental
-@javax.annotation.processing.Generated("copilot-sdk-codegen")
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(ignoreUnknown = true)
-record SecretsFilterForHostParams(
-    /** Content to redact. The runtime never returns its registered secret values. */
-    @JsonProperty("text") String text,
-    /** Content representation. Defaults to plain text. */
-    @JsonProperty("format") SecretFilterFormat format
-) {
-
-    /** {@return a new builder requiring calls to {@code text}} */
-    public static Builder builder() { return new Builder(); }
-
-    /**
-     * Named alternative to positional construction. Setters take wire values and return this builder.
-     * @since 2.0.0
-     */
-    public static final class Builder {
-        private Builder() {}
-        private String text;
-        private SecretFilterFormat format;
-
-        /**
-         * Required, non-null {@code text}: Content to redact. The runtime never returns its registered secret values.
-         */
-        public Builder text(String value) {
-            this.text = value;
-            return this;
-        }
-
-        /**
-         * Optional {@code format}: Content representation. Defaults to plain text.
-         */
-        public Builder format(SecretFilterFormat value) {
-            this.format = value;
-            return this;
-        }
-
-        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
-        public SecretsFilterForHostParams build() {
-            return new SecretsFilterForHostParams(WireJson.required(text, "text"), format);
-        }
-    }
 }

@@ -7,9 +7,6 @@
 
 package com.microsoft.copilot.generated.rpc;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.microsoft.copilot.CopilotExperimental;
 import java.util.concurrent.CompletableFuture;
 
@@ -89,17 +86,6 @@ public final class SessionMetadataApi {
     @CopilotExperimental
     public CompletableFuture<SessionMetadataIsProcessingResult> isProcessing() {
         return caller.invoke("session.metadata.isProcessing", java.util.Map.of("sessionId", this.sessionId), SessionMetadataIsProcessingResult.class);
-    }
-
-    /**
-     * Reads identifying metadata from the live session without workspace I/O, execution-directory restoration, or event publication.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<MetadataGetLiveMetadataResult> getLiveMetadata() {
-        return caller.invoke("session.metadata.getLiveMetadata", java.util.Map.of("sessionId", this.sessionId), MetadataGetLiveMetadataResult.class);
     }
 
     /**
@@ -194,151 +180,4 @@ public final class SessionMetadataApi {
         return caller.invoke("session.metadata.recomputeContextTokens", RpcMapper.sessionParams(params, this.sessionId), SessionMetadataRecomputeContextTokensResult.class);
     }
 
-}
-
-/**
- * Identifying metadata held by the live session, read without workspace I/O or execution-directory restoration.
- *
- * @apiNote This type is experimental and may change in a future version.
- *
- * @since 1.0.0
- */
-@CopilotExperimental
-@javax.annotation.processing.Generated("copilot-sdk-codegen")
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(ignoreUnknown = true)
-@com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = MetadataGetLiveMetadataResult.$NullableDeserializer.class)
-record MetadataGetLiveMetadataResult(
-    /** ISO 8601 time when the session started. */
-    @JsonProperty("startTime") String startTime,
-    /** Current session summary, when one is set. */
-    @JsonProperty("summary") String summary,
-    /** SDK client name that identifies the session's consumer, when one is set. */
-    @JsonProperty("clientName") String clientName,
-    /** Repository name in the session's current options, when one is set. */
-    @JsonProperty("repositoryName") String repositoryName,
-    /** ID of the parent session that spawned this detached session, when the session is detached. */
-    @JsonProperty("detachedFromSpawningParentSessionId") String detachedFromSpawningParentSessionId,
-    /** Whether the host granted authoritative trust to the session's workspace. False when trust comes only from persisted folder-trust state. */
-    @JsonProperty("authoritativeWorkspaceTrust") Boolean authoritativeWorkspaceTrust,
-    /** Whether runtime discovery of supported configuration is enabled for the session. */
-    @JsonProperty("enableConfigDiscovery") Boolean enableConfigDiscovery,
-    @com.fasterxml.jackson.annotation.JsonIgnore java.util.Set<String> $explicitNulls
-) {
-
-    /**
-     * Creates a record positionally.
-     * Use {@link #builder()} for named construction.
-     */
-    MetadataGetLiveMetadataResult { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
-
-    /** {@return a new builder requiring calls to {@code startTime}} */
-    @com.microsoft.copilot.CopilotExperimental
-    public static Builder builder() { return new Builder(); }
-
-    /**
-     * Named alternative to positional construction. Setters take wire values and return this builder.
-     * @since 2.0.0
-     */
-    @com.microsoft.copilot.CopilotExperimental
-    public static final class Builder {
-        private Builder() {}
-        private final java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-        private String startTime;
-        private String summary;
-        private String clientName;
-        private String repositoryName;
-        private String detachedFromSpawningParentSessionId;
-        private Boolean authoritativeWorkspaceTrust;
-        private Boolean enableConfigDiscovery;
-
-        /**
-         * Required, non-null {@code startTime}: ISO 8601 time when the session started.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder startTime(String value) {
-            this.startTime = value;
-            return this;
-        }
-
-        /**
-         * Optional {@code summary}: Current session summary, when one is set.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder summary(String value) {
-            this.summary = WireJson.trackNull(this.$explicitNulls, "summary", value);
-            return this;
-        }
-
-        /**
-         * Optional {@code clientName}: SDK client name that identifies the session's consumer, when one is set.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder clientName(String value) {
-            this.clientName = WireJson.trackNull(this.$explicitNulls, "clientName", value);
-            return this;
-        }
-
-        /**
-         * Optional {@code repositoryName}: Repository name in the session's current options, when one is set.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder repositoryName(String value) {
-            this.repositoryName = WireJson.trackNull(this.$explicitNulls, "repositoryName", value);
-            return this;
-        }
-
-        /**
-         * Optional {@code detachedFromSpawningParentSessionId}: ID of the parent session that spawned this detached
-         * session, when the session is detached.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder detachedFromSpawningParentSessionId(String value) {
-            this.detachedFromSpawningParentSessionId = WireJson.trackNull(this.$explicitNulls, "detachedFromSpawningParentSessionId", value);
-            return this;
-        }
-
-        /**
-         * Optional {@code authoritativeWorkspaceTrust}: Whether the host granted authoritative trust to the session's
-         * workspace. False when trust comes only from persisted folder-trust state.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder authoritativeWorkspaceTrust(Boolean value) {
-            this.authoritativeWorkspaceTrust = value;
-            return this;
-        }
-
-        /**
-         * Optional {@code enableConfigDiscovery}: Whether runtime discovery of supported configuration is enabled for
-         * the session.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder enableConfigDiscovery(Boolean value) {
-            this.enableConfigDiscovery = value;
-            return this;
-        }
-
-        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
-        public MetadataGetLiveMetadataResult build() {
-            return new MetadataGetLiveMetadataResult(WireJson.required(startTime, "startTime"), summary, clientName, repositoryName, detachedFromSpawningParentSessionId, authoritativeWorkspaceTrust,
-                    enableConfigDiscovery, WireJson.explicitNulls($explicitNulls::contains, "summary", "clientName", "repositoryName", "detachedFromSpawningParentSessionId"));
-        }
-    }
-
-    @com.fasterxml.jackson.annotation.JsonAnyGetter
-    @JsonInclude(value = JsonInclude.Include.ALWAYS, content = JsonInclude.Include.ALWAYS)
-    public java.util.Map<String, Object> $nullableProperties() {
-        return WireJson.nullProperties($explicitNulls, summary == null ? "summary" : null, clientName == null ? "clientName" : null, repositoryName == null ? "repositoryName" : null,
-                detachedFromSpawningParentSessionId == null ? "detachedFromSpawningParentSessionId" : null);
-    }
-
-    public static final class $NullableDeserializer extends com.fasterxml.jackson.databind.JsonDeserializer<MetadataGetLiveMetadataResult> {
-        @Override
-        public MetadataGetLiveMetadataResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
-                com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            var tree = WireJson.readObject(parser, context, MetadataGetLiveMetadataResult.class);
-            var $explicitNulls = WireJson.explicitNulls(tree, "summary", "clientName", "repositoryName", "detachedFromSpawningParentSessionId");
-            return new MetadataGetLiveMetadataResult(WireJson.readProperty(context, tree, "startTime", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "summary", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "clientName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "repositoryName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "detachedFromSpawningParentSessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "authoritativeWorkspaceTrust", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "enableConfigDiscovery", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
-        }
-    }
 }

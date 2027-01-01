@@ -7,9 +7,6 @@
 
 package com.microsoft.copilot.generated.rpc;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.microsoft.copilot.CopilotExperimental;
 import java.util.concurrent.CompletableFuture;
 
@@ -42,17 +39,6 @@ public final class SessionSandboxApi {
     }
 
     /**
-     * Reads this runtime's cached enforcement latch without contacting a remote owner or probing a sandbox backend. Hosts use this to answer owner-status callbacks without re-entering the remote status request.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<SandboxEnforcementStatus> getCachedEnforcementStatus() {
-        return caller.invoke("session.sandbox.getCachedEnforcementStatus", java.util.Map.of("sessionId", this.sessionId), SandboxEnforcementStatus.class);
-    }
-
-    /**
      * Reads authoritative effective sandbox policy, source attribution and temporary choices for one live session.
      *
      * @apiNote This method is experimental and may change in a future version.
@@ -61,17 +47,6 @@ public final class SessionSandboxApi {
     @CopilotExperimental
     public CompletableFuture<SessionSandboxGetStateResult> getState() {
         return caller.invoke("session.sandbox.getState", java.util.Map.of("sessionId", this.sessionId), SessionSandboxGetStateResult.class);
-    }
-
-    /**
-     * Registers the live session's configured sandbox credentials with the runtime's process secret filter. Resolves credentials inside the runtime and returns no secret values. Local hosts call this after sandbox option updates so later logs redact the current proxy credentials.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<Void> registerProxySecrets() {
-        return caller.invoke("session.sandbox.registerProxySecrets", java.util.Map.of("sessionId", this.sessionId), Void.class);
     }
 
     /**
@@ -86,20 +61,6 @@ public final class SessionSandboxApi {
     @CopilotExperimental
     public CompletableFuture<SessionSandboxResetSessionChoicesResult> resetSessionChoices(SessionSandboxResetSessionChoicesParams params) {
         return caller.invoke("session.sandbox.resetSessionChoices", RpcMapper.sessionParams(params, this.sessionId), SessionSandboxResetSessionChoicesResult.class);
-    }
-
-    /**
-     * Invokes a closed sandbox operation through the session's original authenticated attachment or AHP owner. Requires a trusted in-process host and a matching runtime-owned session binding. Never falls back to the local presentation session.
-     * <p>
-     * Note: the {@code sessionId} field in the params record is overridden
-     * by the session-scoped wrapper; any value provided is ignored.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<SandboxInvokeOwnedResult> invokeOwned(SessionSandboxInvokeOwnedParams params) {
-        return caller.invoke("session.sandbox.invokeOwned", RpcMapper.sessionParams(params, this.sessionId), SandboxInvokeOwnedResult.class);
     }
 
     /**
@@ -180,121 +141,4 @@ public final class SessionSandboxApi {
         return caller.invoke("session.sandbox.getRemoteMcpEgress", RpcMapper.sessionParams(params, this.sessionId), SessionSandboxGetRemoteMcpEgressResult.class);
     }
 
-}
-
-/**
- * Existing result of the sandbox operation on its original transport owner.
- *
- * @apiNote This type is experimental and may change in a future version.
- *
- * @since 1.0.0
- */
-@CopilotExperimental
-@javax.annotation.processing.Generated("copilot-sdk-codegen")
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(ignoreUnknown = true)
-record SandboxInvokeOwnedResult(
-    /** Operation-specific result, including null for operations without a value. */
-    @JsonInclude(JsonInclude.Include.ALWAYS)
-    @JsonProperty("value") Object value
-) {
-
-    /** {@return a new builder requiring calls to {@code value}} */
-    @com.microsoft.copilot.CopilotExperimental
-    public static Builder builder() { return new Builder(); }
-
-    /**
-     * Named alternative to positional construction. Setters take wire values and return this builder.
-     * @since 2.0.0
-     */
-    @com.microsoft.copilot.CopilotExperimental
-    public static final class Builder {
-        private Builder() {}
-        private Object value;
-        private boolean $presence0;
-
-        /**
-         * Must call this setter for {@code value}, even if null: Operation-specific result, including null for
-         * operations without a value.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder value(Object value) {
-            this.value = value;
-            this.$presence0 = true;
-            return this;
-        }
-
-        /** {@return a new record} Throws {@link IllegalStateException} if a required setter is omitted. */
-        public SandboxInvokeOwnedResult build() {
-            return new SandboxInvokeOwnedResult(WireJson.required(value, "value", $presence0));
-        }
-    }
-}
-
-/**
- * Request for an admitted host to use its original remote sandbox owner.
- *
- * @apiNote This method is experimental and may change in a future version.
- * @since 1.0.0
- */
-@CopilotExperimental
-@javax.annotation.processing.Generated("copilot-sdk-codegen")
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(ignoreUnknown = true)
-record SessionSandboxInvokeOwnedParams(
-    /** Target session identifier */
-    @JsonProperty("sessionId") String sessionId,
-    /** Transport selector; runtime authority and bindings still govern access. */
-    @JsonProperty("owner") Object owner,
-    /** Typed operation and its existing request parameters. */
-    @JsonProperty("operation") Object operation
-) {
-
-    /** {@return a new builder requiring calls to {@code owner, operation}} */
-    @com.microsoft.copilot.CopilotExperimental
-    public static Builder builder() { return new Builder(); }
-
-    /**
-     * Named alternative to positional construction. Setters take wire values and return this builder.
-     * @since 2.0.0
-     */
-    @com.microsoft.copilot.CopilotExperimental
-    public static final class Builder {
-        private Builder() {}
-        private String sessionId;
-        private Object owner;
-        private Object operation;
-
-        /**
-         * Optional {@code sessionId}: Target session identifier
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder sessionId(String value) {
-            this.sessionId = value;
-            return this;
-        }
-
-        /**
-         * Required, non-null {@code owner}: Transport selector; runtime authority and bindings still govern access.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder owner(Object value) {
-            this.owner = value;
-            return this;
-        }
-
-        /**
-         * Required, non-null {@code operation}: Typed operation and its existing request parameters.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder operation(Object value) {
-            this.operation = value;
-            return this;
-        }
-
-        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
-        public SessionSandboxInvokeOwnedParams build() {
-            return new SessionSandboxInvokeOwnedParams(sessionId, WireJson.required(owner, "owner"), WireJson.required(operation, "operation"));
-        }
-    }
 }

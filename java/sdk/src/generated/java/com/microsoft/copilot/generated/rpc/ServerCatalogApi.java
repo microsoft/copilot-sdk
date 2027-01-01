@@ -7,11 +7,7 @@
 
 package com.microsoft.copilot.generated.rpc;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.microsoft.copilot.CopilotExperimental;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -27,17 +23,6 @@ public final class ServerCatalogApi {
     /** @param caller the RPC transport function */
     ServerCatalogApi(RpcCaller caller) {
         this.caller = caller;
-    }
-
-    /**
-     * Discards a collection of unconsumed candidate or installation-plan handles in one operation. Returns one boolean per input in the same order: true only when that handle was removed; absent, consumed, foreign or wrong-kind handles return false. Repeated handles return true at most once. Does not install anything, cancel an installation, or release selection references. Server-scoped because catalog handles also exist before a session is created.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<List<Boolean>> releaseHandles(CatalogReleaseHandlesParams params) {
-        return caller.invoke("catalog.releaseHandles", params, RpcMapper.INSTANCE.getTypeFactory().constructCollectionType(List.class, Boolean.class));
     }
 
     /**
@@ -106,125 +91,4 @@ public final class ServerCatalogApi {
         return caller.invoke("catalog.planInstallFromReference", params, CatalogReferenceInstallationResult.class);
     }
 
-}
-
-/**
- * One unconsumed search candidate or installation plan to discard.
- *
- * @since 1.0.0
- */
-@javax.annotation.processing.Generated("copilot-sdk-codegen")
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(ignoreUnknown = true)
-record CatalogReleasableHandle(
-    /** Kind of disposable handle. Selection references require catalog.select instead. */
-    @JsonProperty("kind") CatalogReleasableHandleKind kind,
-    /** Opaque handle returned by a catalog search or installation plan. Never log this value. */
-    @JsonProperty("handle") String handle
-) {
-
-    /** {@return a new builder requiring calls to {@code kind, handle}} */
-    public static Builder builder() { return new Builder(); }
-
-    /**
-     * Named alternative to positional construction. Setters take wire values and return this builder.
-     * @since 2.0.0
-     */
-    public static final class Builder {
-        private Builder() {}
-        private CatalogReleasableHandleKind kind;
-        private String handle;
-
-        /**
-         * Required, non-null {@code kind}: Kind of disposable handle. Selection references require catalog.select
-         * instead.
-         */
-        public Builder kind(CatalogReleasableHandleKind value) {
-            this.kind = value;
-            return this;
-        }
-
-        /**
-         * Required, non-null {@code handle}: Opaque handle returned by a catalog search or installation plan. Never log
-         * this value.
-         */
-        public Builder handle(String value) {
-            this.handle = value;
-            return this;
-        }
-
-        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
-        public CatalogReleasableHandle build() {
-            return new CatalogReleasableHandle(WireJson.required(kind, "kind"), WireJson.required(handle, "handle"));
-        }
-    }
-
-    @Override
-    public String toString() {
-        return "CatalogReleasableHandle[kind=" + kind + ", handle=" + (handle == null ? null : "<redacted>") + "]";
-    }
-}
-
-/**
- * Kind of unconsumed catalog handle to discard.
- *
- * @since 1.0.0
- */
-@javax.annotation.processing.Generated("copilot-sdk-codegen")
-enum CatalogReleasableHandleKind {
-    /** The {@code candidate} variant. */
-    CANDIDATE("candidate"),
-    /** The {@code plan} variant. */
-    PLAN("plan");
-
-    private final String value;
-    CatalogReleasableHandleKind(String value) { this.value = value; }
-    @com.fasterxml.jackson.annotation.JsonValue
-    public String getValue() { return value; }
-    @com.fasterxml.jackson.annotation.JsonCreator
-    public static CatalogReleasableHandleKind fromValue(String value) {
-        return WireJson.enumValue(values(), CatalogReleasableHandleKind::getValue, value, "CatalogReleasableHandleKind");
-    }
-}
-
-/**
- * Discards unconsumed catalog handles in one collection without installing anything.
- *
- * @apiNote This method is experimental and may change in a future version.
- * @since 1.0.0
- */
-@CopilotExperimental
-@javax.annotation.processing.Generated("copilot-sdk-codegen")
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(ignoreUnknown = true)
-record CatalogReleaseHandlesParams(
-    /** Handles to discard. Results retain this order, including repeated handles. */
-    @JsonProperty("handles") List<CatalogReleasableHandle> handles
-) {
-
-    /** {@return a new builder requiring calls to {@code handles}} */
-    public static Builder builder() { return new Builder(); }
-
-    /**
-     * Named alternative to positional construction. Setters take wire values and return this builder.
-     * @since 2.0.0
-     */
-    public static final class Builder {
-        private Builder() {}
-        private List<CatalogReleasableHandle> handles;
-
-        /**
-         * Required, non-null {@code handles}: Handles to discard. Results retain this order, including repeated
-         * handles.
-         */
-        public Builder handles(List<CatalogReleasableHandle> value) {
-            this.handles = value;
-            return this;
-        }
-
-        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
-        public CatalogReleaseHandlesParams build() {
-            return new CatalogReleaseHandlesParams(WireJson.required(handles, "handles"));
-        }
-    }
 }

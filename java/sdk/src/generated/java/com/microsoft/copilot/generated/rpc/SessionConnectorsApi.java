@@ -7,9 +7,6 @@
 
 package com.microsoft.copilot.generated.rpc;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.microsoft.copilot.CopilotExperimental;
 import java.util.concurrent.CompletableFuture;
 
@@ -169,86 +166,4 @@ public final class SessionConnectorsApi {
         return caller.invoke("session.connectors.reconcile", RpcMapper.sessionParams(params, this.sessionId), SessionConnectorsReconcileResult.class);
     }
 
-    /**
-     * Reconciles a fresh authoritative Connector catalog during startup. The shared deadline fails unfinished server starts individually; catalog, admission, and structural failures withdraw the Connector projection.
-     * <p>
-     * Note: the {@code sessionId} field in the params record is overridden
-     * by the session-scoped wrapper; any value provided is ignored.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<ConnectorStatus> reconcileForStartup(SessionConnectorsReconcileForStartupParams params) {
-        return caller.invoke("session.connectors.reconcileForStartup", RpcMapper.sessionParams(params, this.sessionId), ConnectorStatus.class);
-    }
-
-    /**
-     * Removes the runtime-owned Connector MCP projection without changing service-side connections.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<ConnectorStatus> withdrawProjection() {
-        return caller.invoke("session.connectors.withdrawProjection", java.util.Map.of("sessionId", this.sessionId), ConnectorStatus.class);
-    }
-
-}
-
-/**
- * Pins a Connector operation to one host-owned GitHub account through its opaque selection ID. Provider tokens are never accepted.
- *
- * @apiNote This method is experimental and may change in a future version.
- * @since 1.0.0
- */
-@CopilotExperimental
-@javax.annotation.processing.Generated("copilot-sdk-codegen")
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(ignoreUnknown = true)
-record SessionConnectorsReconcileForStartupParams(
-    /** Target session identifier */
-    @JsonProperty("sessionId") String sessionId,
-    /** Opaque account selection ID previously returned by an account discovery API. */
-    @JsonProperty("accountId") String accountId
-) {
-
-    /** {@return a new builder requiring calls to {@code accountId}} */
-    @com.microsoft.copilot.CopilotExperimental
-    public static Builder builder() { return new Builder(); }
-
-    /**
-     * Named alternative to positional construction. Setters take wire values and return this builder.
-     * @since 2.0.0
-     */
-    @com.microsoft.copilot.CopilotExperimental
-    public static final class Builder {
-        private Builder() {}
-        private String sessionId;
-        private String accountId;
-
-        /**
-         * Optional {@code sessionId}: Target session identifier
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder sessionId(String value) {
-            this.sessionId = value;
-            return this;
-        }
-
-        /**
-         * Required, non-null {@code accountId}: Opaque account selection ID previously returned by an account discovery
-         * API.
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder accountId(String value) {
-            this.accountId = value;
-            return this;
-        }
-
-        /** {@return a new record} Throws {@link IllegalStateException} for missing required inputs or invalid nulls. */
-        public SessionConnectorsReconcileForStartupParams build() {
-            return new SessionConnectorsReconcileForStartupParams(sessionId, WireJson.required(accountId, "accountId"));
-        }
-    }
 }

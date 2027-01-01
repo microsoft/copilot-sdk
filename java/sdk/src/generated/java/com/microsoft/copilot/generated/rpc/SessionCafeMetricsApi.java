@@ -7,9 +7,6 @@
 
 package com.microsoft.copilot.generated.rpc;
 
-import com.microsoft.copilot.CopilotExperimental;
-import java.util.concurrent.CompletableFuture;
-
 /**
  * API methods for the {@code cafeMetrics} namespace.
  *
@@ -25,28 +22,6 @@ final class SessionCafeMetricsApi {
     SessionCafeMetricsApi(RpcCaller caller, String sessionId) {
         this.caller = caller;
         this.sessionId = sessionId;
-    }
-
-    /**
-     * Records live model-call events, including subagents, and root compaction events. Replaces any earlier recorder. Requires the private trusted CLI host capability.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<Void> attach() {
-        return caller.invoke("session.cafeMetrics.attach", java.util.Map.of("sessionId", this.sessionId), Void.class);
-    }
-
-    /**
-     * Stops recording this session. Does nothing if it has no recorder. Requires the private trusted CLI host capability.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    CompletableFuture<Void> detach() {
-        return caller.invoke("session.cafeMetrics.detach", java.util.Map.of("sessionId", this.sessionId), Void.class);
     }
 
 }
