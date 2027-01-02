@@ -3188,38 +3188,39 @@ type sessionRequestFields struct {
 	GitHubToken                        string                         `json:"gitHubToken,omitempty"`
 	GitHubTokenProviderRegistrationID  string                         `json:"gitHubTokenProviderRegistrationId,omitempty"`
 	RemoteSession                      rpc.RemoteSessionMode          `json:"remoteSession,omitempty"`
+
+	RequestCanvasRenderer                  *bool                   `json:"requestCanvasRenderer,omitempty"`
+	RequestExtensions                      *bool                   `json:"requestExtensions,omitempty"`
+	ExtensionSDKPath                       *string                 `json:"extensionSdkPath,omitempty"`
+	RequireRepositoryTrust                 *bool                   `json:"requireRepositoryTrust,omitempty"`
+	DisabledExtensions                     *[]string               `json:"disabledExtensions,omitempty"`
+	ExtensionInfo                          *ExtensionInfo          `json:"extensionInfo,omitempty"`
+	CanvasProvider                         *CanvasProviderIdentity `json:"canvasProvider,omitempty"`
+	FeatureFlags                           *map[string]bool        `json:"featureFlags,omitempty"`
+	EnableManagedSettings                  *bool                   `json:"enableManagedSettings,omitempty"`
+	ExcludedManagedSettings                []string                `json:"excludedManagedSettings,omitempty"`
+	EnforceManagedModelDefaults            *bool                   `json:"enforceManagedModelDefaults,omitempty"`
+	InteractiveUser                        *bool                   `json:"interactiveUser,omitempty"`
+	PermissionMode                         rpc.PermissionMode      `json:"permissionMode,omitempty"`
+	ParkOnAutopilotBlock                   bool                    `json:"parkOnAutopilotBlock,omitempty"`
+	Traceparent                            string                  `json:"traceparent,omitempty"`
+	Tracestate                             string                  `json:"tracestate,omitempty"`
+	IncludeAdditionalDirectoryInstructions *bool                   `json:"includeAdditionalDirectoryInstructions,omitempty"`
 }
 
 // createSessionRequest is the request for session.create
 type createSessionRequest struct {
 	sessionRequestFields
-	SessionID                              string                        `json:"sessionId,omitempty"`
-	Name                                   string                        `json:"name,omitempty"`
-	ExcludedTools                          []string                      `json:"excludedTools,omitempty"`
-	ExcludedBuiltInAgents                  []string                      `json:"excludedBuiltinAgents,omitempty"`
-	RefreshCustomInstructions              *bool                         `json:"refreshCustomInstructions,omitempty"`
-	DisabledSkills                         []string                      `json:"disabledSkills,omitempty"`
-	Cloud                                  *CloudSessionOptions          `json:"cloud,omitempty"`
-	Canvases                               []CanvasDeclaration           `json:"canvases,omitempty"`
-	RequestCanvasRenderer                  *bool                         `json:"requestCanvasRenderer,omitempty"`
-	RequestExtensions                      *bool                         `json:"requestExtensions,omitempty"`
-	ExtensionSDKPath                       *string                       `json:"extensionSdkPath,omitempty"`
-	RequireRepositoryTrust                 *bool                         `json:"requireRepositoryTrust,omitempty"`
-	DisabledExtensions                     *[]string                     `json:"disabledExtensions,omitempty"`
-	ExtensionInfo                          *ExtensionInfo                `json:"extensionInfo,omitempty"`
-	CanvasProvider                         *CanvasProviderIdentity       `json:"canvasProvider,omitempty"`
-	ExpAssignments                         *CopilotExpAssignmentResponse `json:"expAssignments,omitempty"`
-	FeatureFlags                           *map[string]bool              `json:"featureFlags,omitempty"`
-	EnableManagedSettings                  *bool                         `json:"enableManagedSettings,omitempty"`
-	ExcludedManagedSettings                []string                      `json:"excludedManagedSettings,omitempty"`
-	EnforceManagedModelDefaults            *bool                         `json:"enforceManagedModelDefaults,omitempty"`
-	InteractiveUser                        *bool                         `json:"interactiveUser,omitempty"`
-	PermissionMode                         rpc.PermissionMode            `json:"permissionMode,omitempty"`
-	ParkOnAutopilotBlock                   bool                          `json:"parkOnAutopilotBlock,omitempty"`
-	ManagedSettings                        *ManagedSettings              `json:"managedSettings,omitempty"`
-	Traceparent                            string                        `json:"traceparent,omitempty"`
-	Tracestate                             string                        `json:"tracestate,omitempty"`
-	IncludeAdditionalDirectoryInstructions *bool                         `json:"includeAdditionalDirectoryInstructions,omitempty"`
+	SessionID                 string                        `json:"sessionId,omitempty"`
+	Name                      string                        `json:"name,omitempty"`
+	ExcludedTools             []string                      `json:"excludedTools,omitempty"`
+	ExcludedBuiltInAgents     []string                      `json:"excludedBuiltinAgents,omitempty"`
+	RefreshCustomInstructions *bool                         `json:"refreshCustomInstructions,omitempty"`
+	DisabledSkills            []string                      `json:"disabledSkills,omitempty"`
+	Cloud                     *CloudSessionOptions          `json:"cloud,omitempty"`
+	Canvases                  []CanvasDeclaration           `json:"canvases,omitempty"`
+	ExpAssignments            *CopilotExpAssignmentResponse `json:"expAssignments,omitempty"`
+	ManagedSettings           *ManagedSettings              `json:"managedSettings,omitempty"`
 }
 
 // wireCommand is the wire representation of a command (name + description only, no handler).
@@ -3239,34 +3240,17 @@ type createSessionResponse struct {
 // resumeSessionRequest is the request for session.resume
 type resumeSessionRequest struct {
 	sessionRequestFields
-	SessionID                              string                        `json:"sessionId"`
-	ExcludedTools                          []string                      `json:"excludedTools,omitzero"`
-	ExcludedBuiltInAgents                  []string                      `json:"excludedBuiltinAgents,omitzero"`
-	DisableResume                          *bool                         `json:"disableResume,omitempty"`
-	ContinuePendingWork                    *bool                         `json:"continuePendingWork,omitempty"`
-	AllowTranscriptRecovery                *bool                         `json:"allowTranscriptRecovery,omitempty"`
-	DisabledSkills                         []string                      `json:"disabledSkills,omitzero"`
-	Canvases                               []CanvasDeclaration           `json:"canvases,omitempty"`
-	OpenCanvases                           []rpc.OpenCanvasInstance      `json:"openCanvases,omitempty"`
-	RequestCanvasRenderer                  *bool                         `json:"requestCanvasRenderer,omitempty"`
-	RequestExtensions                      *bool                         `json:"requestExtensions,omitempty"`
-	ExtensionSDKPath                       *string                       `json:"extensionSdkPath,omitempty"`
-	RequireRepositoryTrust                 *bool                         `json:"requireRepositoryTrust,omitempty"`
-	DisabledExtensions                     *[]string                     `json:"disabledExtensions,omitempty"`
-	ExtensionInfo                          *ExtensionInfo                `json:"extensionInfo,omitempty"`
-	CanvasProvider                         *CanvasProviderIdentity       `json:"canvasProvider,omitempty"`
-	ExpAssignments                         *CopilotExpAssignmentResponse `json:"expAssignments,omitempty"`
-	FeatureFlags                           *map[string]bool              `json:"featureFlags,omitempty"`
-	EnableManagedSettings                  *bool                         `json:"enableManagedSettings,omitempty"`
-	ExcludedManagedSettings                []string                      `json:"excludedManagedSettings,omitempty"`
-	EnforceManagedModelDefaults            *bool                         `json:"enforceManagedModelDefaults,omitempty"`
-	InteractiveUser                        *bool                         `json:"interactiveUser,omitempty"`
-	PermissionMode                         rpc.PermissionMode            `json:"permissionMode,omitempty"`
-	ParkOnAutopilotBlock                   bool                          `json:"parkOnAutopilotBlock,omitempty"`
-	ManagedSettings                        *ManagedSettings              `json:"managedSettings,omitempty"`
-	Traceparent                            string                        `json:"traceparent,omitempty"`
-	Tracestate                             string                        `json:"tracestate,omitempty"`
-	IncludeAdditionalDirectoryInstructions *bool                         `json:"includeAdditionalDirectoryInstructions,omitempty"`
+	SessionID               string                        `json:"sessionId"`
+	ExcludedTools           []string                      `json:"excludedTools,omitzero"`
+	ExcludedBuiltInAgents   []string                      `json:"excludedBuiltinAgents,omitzero"`
+	DisableResume           *bool                         `json:"disableResume,omitempty"`
+	ContinuePendingWork     *bool                         `json:"continuePendingWork,omitempty"`
+	AllowTranscriptRecovery *bool                         `json:"allowTranscriptRecovery,omitempty"`
+	DisabledSkills          []string                      `json:"disabledSkills,omitzero"`
+	Canvases                []CanvasDeclaration           `json:"canvases,omitempty"`
+	OpenCanvases            []rpc.OpenCanvasInstance      `json:"openCanvases,omitempty"`
+	ExpAssignments          *CopilotExpAssignmentResponse `json:"expAssignments,omitempty"`
+	ManagedSettings         *ManagedSettings              `json:"managedSettings,omitempty"`
 }
 
 // resumeSessionResponse is the response from session.resume

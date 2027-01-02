@@ -4248,24 +4248,15 @@ impl McpServerCardEmbedded {
 pub struct ForgeProposalManifestEntry {
     /// Expected content hash after generation; null means deletion.
     #[serde(rename = "after_hash", skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "ForgeProposalManifestEntry::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub after_hash: Option<Option<String>>,
     /// Captured content before generation. Absence remains distinct from explicit null.
     #[serde(rename = "before_content", skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "ForgeProposalManifestEntry::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub before_content: Option<Option<String>>,
     /// Content hash before generation; null means that no file existed.
     #[serde(rename = "before_hash", skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "ForgeProposalManifestEntry::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub before_hash: Option<Option<String>>,
     /// File-change classification.
     #[serde(rename = "change_type")]
@@ -4277,18 +4268,6 @@ pub struct ForgeProposalManifestEntry {
     pub path: String,
 }
 
-impl ForgeProposalManifestEntry {
-    fn deserialize_present_nullable<'de, D, T>(
-        deserializer: D,
-    ) -> Result<Option<Option<T>>, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-        T: Deserialize<'de>,
-    {
-        Option::<T>::deserialize(deserializer).map(Some)
-    }
-}
-
 /// A tool request from an external conversation.
 #[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -4296,27 +4275,12 @@ impl ForgeProposalManifestEntry {
 pub struct HistoryImportToolRequest {
     /// Original tool arguments.
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "HistoryImportToolRequest::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub arguments: Option<Option<serde_json::Value>>,
     /// Original tool name.
     pub name: String,
     /// Identifier shared with the invocation and result.
     pub tool_call_id: String,
-}
-
-impl HistoryImportToolRequest {
-    fn deserialize_present_nullable<'de, D, T>(
-        deserializer: D,
-    ) -> Result<Option<Option<T>>, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-        T: Deserialize<'de>,
-    {
-        Option::<T>::deserialize(deserializer).map(Some)
-    }
 }
 
 /// A tool invocation from an external conversation.
@@ -4326,10 +4290,7 @@ impl HistoryImportToolRequest {
 pub struct HistoryImportToolInvocation {
     /// Original tool arguments.
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "HistoryImportToolInvocation::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub arguments: Option<Option<serde_json::Value>>,
     /// Identifier shared with the tool request and result.
     pub tool_call_id: String,
@@ -4338,18 +4299,6 @@ pub struct HistoryImportToolInvocation {
     /// Identifier shared with records from the original turn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub turn_id: Option<String>,
-}
-
-impl HistoryImportToolInvocation {
-    fn deserialize_present_nullable<'de, D, T>(
-        deserializer: D,
-    ) -> Result<Option<Option<T>>, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-        T: Deserialize<'de>,
-    {
-        Option::<T>::deserialize(deserializer).map(Some)
-    }
 }
 
 experimental_wire! { empty_record;

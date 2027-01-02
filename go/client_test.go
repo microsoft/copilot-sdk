@@ -6051,10 +6051,10 @@ func TestSessionRequests_FeatureFlags(t *testing.T) {
 		req  any
 		want any
 	}{
-		{"create", createSessionRequest{FeatureFlags: &featureFlags}, wantFlags},
-		{"resume", resumeSessionRequest{SessionID: "s1", FeatureFlags: &featureFlags}, wantFlags},
-		{"create empty", createSessionRequest{FeatureFlags: &emptyFlags}, map[string]any{}},
-		{"resume empty", resumeSessionRequest{SessionID: "s1", FeatureFlags: &emptyFlags}, map[string]any{}},
+		{"create", createSessionRequest{sessionRequestFields: sessionRequestFields{FeatureFlags: &featureFlags}}, wantFlags},
+		{"resume", resumeSessionRequest{SessionID: "s1", sessionRequestFields: sessionRequestFields{FeatureFlags: &featureFlags}}, wantFlags},
+		{"create empty", createSessionRequest{sessionRequestFields: sessionRequestFields{FeatureFlags: &emptyFlags}}, map[string]any{}},
+		{"resume empty", resumeSessionRequest{SessionID: "s1", sessionRequestFields: sessionRequestFields{FeatureFlags: &emptyFlags}}, map[string]any{}},
 		{"create unset", createSessionRequest{}, nil},
 		{"resume unset", resumeSessionRequest{SessionID: "s1"}, nil},
 	} {
@@ -6087,10 +6087,12 @@ func TestSessionRequests_ManagedSettings(t *testing.T) {
 
 	t.Run("includes managedSettings on create when set", func(t *testing.T) {
 		assertWireFields(t, requestWireJSON(t, createSessionRequest{
-			EnableManagedSettings:       Bool(true),
-			ExcludedManagedSettings:     []string{"sandbox", "allowedMcpServers"},
-			EnforceManagedModelDefaults: Bool(true),
-			ManagedSettings:             settings,
+			sessionRequestFields: sessionRequestFields{
+				EnableManagedSettings:       Bool(true),
+				ExcludedManagedSettings:     []string{"sandbox", "allowedMcpServers"},
+				EnforceManagedModelDefaults: Bool(true),
+			},
+			ManagedSettings: settings,
 		}), map[string]any{
 			"github.fetchManagedSettings":        true,
 			"policy.excludedManagedSettings":     []any{"sandbox", "allowedMcpServers"},
@@ -6107,7 +6109,13 @@ func TestSessionRequests_ManagedSettings(t *testing.T) {
 	})
 
 	t.Run("includes managedSettings on resume when set", func(t *testing.T) {
-		raw := requestWireJSON(t, resumeSessionRequest{SessionID: "s1", ManagedSettings: settings, ExcludedManagedSettings: []string{"deniedMcpServers"}})
+		raw := requestWireJSON(t, resumeSessionRequest{
+			SessionID:       "s1",
+			ManagedSettings: settings,
+			sessionRequestFields: sessionRequestFields{
+				ExcludedManagedSettings: []string{"deniedMcpServers"},
+			},
+		})
 		assertWireFields(t, raw, map[string]any{"policy.excludedManagedSettings": []any{"deniedMcpServers"}})
 		var m map[string]any
 		requireNoError(t, json.Unmarshal(raw, &m))

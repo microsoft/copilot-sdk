@@ -3602,10 +3602,7 @@ pub struct M365QuotaSnapshot {
     pub access_state: Option<String>,
     /// Remaining AI credits, including shared limits. -1 means no applicable cap limits the balance.
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "M365QuotaSnapshot::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub available_quantity: Option<Option<i64>>,
     /// Capacity decision, for example available, exhausted or not_applicable.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3615,38 +3612,23 @@ pub struct M365QuotaSnapshot {
     pub consumed_quantity: Option<f64>,
     /// Monthly AI credit entitlement. -1 means the entitlement is uncapped.
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "M365QuotaSnapshot::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub entitled_quantity: Option<Option<i64>>,
     /// Whether the quota check passed, independently of the numeric balance.
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "M365QuotaSnapshot::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub has_quota: Option<Option<bool>>,
     /// Explanation of the service decision.
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "M365QuotaSnapshot::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub reason: Option<Option<String>>,
     /// Metered service, for example CopilotCode.
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "M365QuotaSnapshot::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub service: Option<Option<String>>,
     /// Quota source reported by Microsoft 365.
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "M365QuotaSnapshot::deserialize_present_nullable"
-    )]
+    #[serde(default, deserialize_with = "crate::jsonrpc::present_json_field")]
     pub source: Option<Option<String>>,
     /// Start of the UTC monthly reporting period, in ISO 8601 format.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3666,18 +3648,6 @@ pub struct M365QuotaSnapshot {
     /// Unit of consumedQuantity, for example ai_credits.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub usage_unit: Option<String>,
-}
-
-impl M365QuotaSnapshot {
-    fn deserialize_present_nullable<'de, D, T>(
-        deserializer: D,
-    ) -> Result<Option<Option<T>>, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-        T: Deserialize<'de>,
-    {
-        Option::<T>::deserialize(deserializer).map(Some)
-    }
 }
 
 wire_struct! {

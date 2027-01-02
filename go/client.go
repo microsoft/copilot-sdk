@@ -1544,6 +1544,7 @@ func (c *Client) fillSessionRequest(req *sessionRequestFields, config *sessionSe
 	req.HookDirectories = config.Hooks.Directories
 	req.PluginDirectories = config.Plugins.Directories
 	req.InstructionDirectories = config.Instructions.Directories
+	req.IncludeAdditionalDirectoryInstructions = config.Instructions.IncludeAdditionalDirectories
 	if config.MCP.DisabledServers != nil {
 		req.DisabledMCPServers = &config.MCP.DisabledServers
 	}
@@ -1599,6 +1600,22 @@ func (c *Client) fillSessionRequest(req *sessionRequestFields, config *sessionSe
 	if config.Permissions.OnRequest != nil || config.Permissions.OnRequestWithPrompt != nil || config.Permissions.OnRequestWithEnvelope != nil {
 		req.RequestPermission = Bool(true)
 	}
+	req.ExtensionInfo = config.Extensions.Identity
+	req.CanvasProvider = config.Canvases.Provider
+	req.RequestCanvasRenderer = config.Canvases.RequestRenderer
+	req.RequestExtensions = config.Extensions.Enabled
+	req.ExtensionSDKPath = config.Extensions.SDKPath
+	req.RequireRepositoryTrust = config.Extensions.RequireRepositoryTrust
+	req.DisabledExtensions = config.Extensions.DisabledExtensions
+	if config.Experiments.Flags != nil {
+		req.FeatureFlags = &config.Experiments.Flags
+	}
+	req.EnableManagedSettings = config.GitHub.FetchManagedSettings
+	req.ExcludedManagedSettings = config.Policy.ExcludedManagedSettings
+	req.EnforceManagedModelDefaults = config.Policy.EnforceManagedModelDefaults
+	req.InteractiveUser = config.GitHub.InteractiveUser
+	req.PermissionMode = config.Permissions.Mode
+	req.ParkOnAutopilotBlock = config.Permissions.ParkOnAutopilotBlock
 }
 
 func (c *Client) createSession(ctx context.Context, config *sessionOptions) (*Session, error) {
@@ -1649,7 +1666,6 @@ func (c *Client) createSession(ctx context.Context, config *sessionOptions) (*Se
 	req := createSessionRequest{}
 	req.TrustWorkingDirectory = string(config.Filesystem.TrustWorkingDirectory)
 	req.TrustedRoots = config.Filesystem.TrustedRoots
-	req.IncludeAdditionalDirectoryInstructions = config.Instructions.IncludeAdditionalDirectories
 	if config.Tools.Definitions != nil {
 		req.Tools = toolDefinitionsForWire(config.Tools.Definitions)
 	}
@@ -1670,23 +1686,7 @@ func (c *Client) createSession(ctx context.Context, config *sessionOptions) (*Se
 	req.DisabledSkills = config.Skills.DisabledSkills
 	req.Cloud = config.Cloud
 	req.Canvases = config.Canvases.Definitions
-	req.ExtensionInfo = config.Extensions.Identity
-	req.CanvasProvider = config.Canvases.Provider
-	req.RequestCanvasRenderer = config.Canvases.RequestRenderer
-	req.RequestExtensions = config.Extensions.Enabled
-	req.ExtensionSDKPath = config.Extensions.SDKPath
-	req.RequireRepositoryTrust = config.Extensions.RequireRepositoryTrust
-	req.DisabledExtensions = config.Extensions.DisabledExtensions
 	req.ExpAssignments = config.Experiments.Assignments
-	if config.Experiments.Flags != nil {
-		req.FeatureFlags = &config.Experiments.Flags
-	}
-	req.EnableManagedSettings = config.GitHub.FetchManagedSettings
-	req.ExcludedManagedSettings = config.Policy.ExcludedManagedSettings
-	req.EnforceManagedModelDefaults = config.Policy.EnforceManagedModelDefaults
-	req.InteractiveUser = config.GitHub.InteractiveUser
-	req.PermissionMode = config.Permissions.Mode
-	req.ParkOnAutopilotBlock = config.Permissions.ParkOnAutopilotBlock
 	req.ManagedSettings = config.Policy.ManagedSettings
 
 	traceparent, tracestate := getTraceContext(ctx)
@@ -2053,7 +2053,6 @@ func (c *Client) resumeSession(ctx context.Context, sessionID string, config *re
 	req.TrustWorkingDirectory = string(config.Filesystem.TrustWorkingDirectory)
 	req.TrustedRoots = config.Filesystem.TrustedRoots
 	req.AdditionalDirectories = config.Filesystem.AdditionalDirectories
-	req.IncludeAdditionalDirectoryInstructions = config.Instructions.IncludeAdditionalDirectories
 	if config.SuppressResumeEvent {
 		req.DisableResume = Bool(true)
 	}
@@ -2062,23 +2061,7 @@ func (c *Client) resumeSession(ctx context.Context, sessionID string, config *re
 	req.DisabledSkills = config.Skills.DisabledSkills
 	req.Canvases = config.Canvases.Definitions
 	req.OpenCanvases = config.OpenCanvases
-	req.ExtensionInfo = config.Extensions.Identity
-	req.CanvasProvider = config.Canvases.Provider
-	req.RequestCanvasRenderer = config.Canvases.RequestRenderer
-	req.RequestExtensions = config.Extensions.Enabled
-	req.ExtensionSDKPath = config.Extensions.SDKPath
-	req.RequireRepositoryTrust = config.Extensions.RequireRepositoryTrust
-	req.DisabledExtensions = config.Extensions.DisabledExtensions
 	req.ExpAssignments = config.Experiments.Assignments
-	if config.Experiments.Flags != nil {
-		req.FeatureFlags = &config.Experiments.Flags
-	}
-	req.EnableManagedSettings = config.GitHub.FetchManagedSettings
-	req.ExcludedManagedSettings = config.Policy.ExcludedManagedSettings
-	req.EnforceManagedModelDefaults = config.Policy.EnforceManagedModelDefaults
-	req.InteractiveUser = config.GitHub.InteractiveUser
-	req.PermissionMode = config.Permissions.Mode
-	req.ParkOnAutopilotBlock = config.Permissions.ParkOnAutopilotBlock
 	req.ManagedSettings = config.Policy.ManagedSettings
 
 	traceparent, tracestate := getTraceContext(ctx)
